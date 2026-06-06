@@ -15,6 +15,11 @@ const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 let clerkSessionCache = null;
 
+function safeRole(value) {
+  const role = String(value || "").trim().toLowerCase();
+  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
+}
+
 export const supabaseReady = !LOCAL_AUTH_ONLY && Boolean(
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
@@ -48,6 +53,7 @@ function mapClerkUser(user) {
   const firstName = user.firstName || "";
   const lastName = user.lastName || "";
   const fullName = user.fullName || `${firstName} ${lastName}`.trim() || email.split("@")[0] || "KonuKazan Ogrencisi";
+  const role = safeRole(user.publicMetadata?.role || user.unsafeMetadata?.role);
   return {
     id: user.id,
     email,
@@ -61,7 +67,7 @@ function mapClerkUser(user) {
       username: user.username || email.split("@")[0] || "",
       avatar_url: user.imageUrl || "",
       picture: user.imageUrl || "",
-      role: "student",
+      role,
     },
     app_metadata: { provider: "clerk" },
   };

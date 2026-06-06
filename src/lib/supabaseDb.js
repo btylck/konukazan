@@ -74,6 +74,7 @@ function clerkUserFromSdk(user) {
   const firstName = user?.firstName || "";
   const lastName = user?.lastName || "";
   const fullName = user?.fullName || `${firstName} ${lastName}`.trim() || email.split("@")[0] || brandConfig.defaultStudentName;
+  const role = safeRole(user?.publicMetadata?.role || user?.unsafeMetadata?.role);
   return {
     id: user?.id,
     email,
@@ -82,7 +83,13 @@ function clerkUserFromSdk(user) {
     username: user?.username || email.split("@")[0] || brandConfig.defaultUsername,
     fullName,
     avatarUrl: user?.imageUrl || "",
+    role,
   };
+}
+
+function safeRole(value) {
+  const role = String(value || "").trim().toLowerCase();
+  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
 }
 
 function encodeValue(value) {
@@ -225,7 +232,17 @@ export async function ensureClerkProfile(rawUser) {
   const existing = await rest(`profiles?clerk_user_id=eq.${encodeValue(clerkUser.id)}&select=*&limit=1`)
     .then((result) => result.data?.[0] || null)
     .catch(() => null);
-  if (existing) return existing;
+  if (existing) {
+    if (clerkUser.role && existing.role !== clerkUser.role) {
+      const updated = await rest(`profiles?id=eq.${encodeValue(existing.id)}`, {
+        method: "PATCH",
+        prefer: "return=representation",
+        body: { role: clerkUser.role, updated_at: new Date().toISOString() },
+      }).catch(() => null);
+      return updated?.data?.[0] || existing;
+    }
+    return existing;
+  }
 
   const usernameSeed = clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername;
   const username = await suggestProfileUsername(usernameSeed).catch(() => String(usernameSeed).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 10).toLocaleLowerCase("tr") || brandConfig.defaultUsername);
@@ -244,7 +261,7 @@ export async function ensureClerkProfile(rawUser) {
       last_name: lastName,
       display_name: displayName,
       name: displayName,
-      role: "student",
+      role: clerkUser.role || "student",
       provider: "clerk",
       avatar_url: clerkUser.avatarUrl || null,
       profile_completed: false,
