@@ -89,8 +89,8 @@ export default function App() {
           <Route path="reports" element={<PageShell><ReportsPage /></PageShell>} />
           <Route path="admin" element={<RequireRole game={game} roles={["admin"]}><PageShell><AdminPanelPage /></PageShell></RequireRole>} />
           <Route path="teacher" element={<RequireRole game={game} roles={["teacher"]}><PageShell><TeacherPanelPage /></PageShell></RequireRole>} />
-          <Route path="institution" element={<RequireRole game={game} roles={["institution", "admin"]}><PageShell><InstitutionPanelPage /></PageShell></RequireRole>} />
-          <Route path="editor" element={<RequireRole game={game} roles={["admin", "editor"]}><PageShell><EditorPanelPage /></PageShell></RequireRole>} />
+          <Route path="institution" element={<RequireRole game={game} roles={["admin"]}><PageShell><InstitutionPanelPage /></PageShell></RequireRole>} />
+          <Route path="editor" element={<RequireRole game={game} roles={["admin"]}><PageShell><EditorPanelPage /></PageShell></RequireRole>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -131,6 +131,7 @@ function RequireProfile({ game, children }) {
 }
 
 function RequireRole({ game, roles, children }) {
+  if (roles.includes("admin") && (game.backendError || !game.state.roleVerified)) return <Navigate to="/app/dashboard" replace />;
   if (!roles.includes(game.state.role)) return <Navigate to="/app/dashboard" replace />;
   return children;
 }

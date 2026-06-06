@@ -181,9 +181,9 @@ function protectedRole(current = {}, incoming = {}) {
   const incomingRole = allowedRoles.has(incoming.role) ? incoming.role : "";
   const sameUser = Boolean(current.userId && incoming.userId && current.userId === incoming.userId);
   if (["admin", "editor", "institution", "teacher"].includes(incomingRole)) return incomingRole;
-  if (sameUser && current.role === "admin") return "admin";
-  if (sameUser && current.role === "editor") return "editor";
-  if (sameUser && current.role === "institution") return "institution";
+  if (sameUser && current.roleVerified && current.role === "admin") return "admin";
+  if (sameUser && current.roleVerified && current.role === "editor") return "editor";
+  if (sameUser && current.roleVerified && current.role === "institution") return "institution";
   if (sameUser && current.role === "teacher") return "teacher";
   if (incoming.teacherVerification?.status === "approved") return "teacher";
   return incomingRole || "student";
@@ -218,11 +218,15 @@ function readState() {
     const stored = sessionUserId ? localStorage.getItem(stateStorageKey(sessionUserId)) : localStorage.getItem(STORAGE_KEY);
     if (!stored) return applyLocalDailyActivity({ ...defaultUser });
     const parsed = JSON.parse(stored);
+    const safeParsed = { ...parsed };
+    if (["admin", "editor", "institution"].includes(safeParsed.role) && !safeParsed.roleVerified && !isDemoAdminProfile(safeParsed)) {
+      safeParsed.role = "student";
+    }
     const isDemo = localStorage.getItem(DEMO_SESSION_KEY) === "1";
-    const needsDemoCoinGrant = (isDemo || parsed.coins === 2000) && (parsed.demoCoinGrantVersion || 0) < DEMO_COIN_GRANT_VERSION;
+    const needsDemoCoinGrant = (isDemo || safeParsed.coins === 2000) && (safeParsed.demoCoinGrantVersion || 0) < DEMO_COIN_GRANT_VERSION;
     return applyLocalDailyActivity({
       ...defaultUser,
-      ...parsed,
+      ...safeParsed,
       ...(needsDemoCoinGrant ? { coins: DEMO_STARTING_COINS, demoCoinGrantVersion: DEMO_COIN_GRANT_VERSION } : {}),
     });
   } catch {
@@ -330,6 +334,7 @@ export function useGameState() {
             lastName: storedProfile.last_name || baseState.lastName,
             username: storedProfile.username || baseState.username,
             role: storedProfile.role || "student",
+            roleVerified: true,
             profileLink: storedProfile.profile_link || (storedProfile.username ? `@${storedProfile.username}` : baseState.profileLink),
             profileImage: storedProfile.avatar_url || baseState.profileImage || "",
             avatarStyle: storedProfile.avatar_url || baseState.profileImage ? "photo" : "default",

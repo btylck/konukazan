@@ -24,7 +24,7 @@ export function isDemoAdminProfile(profile = {}) {
   return (
     profile.userId === DEMO_ADMIN_USER_ID ||
     profile.id === DEMO_ADMIN_USER_ID ||
-    normalizeEmail(profile.email) === normalizeEmail(DEMO_ADMIN_EMAIL)
+    Boolean(DEMO_ADMIN_EMAIL && normalizeEmail(profile.email) === normalizeEmail(DEMO_ADMIN_EMAIL))
   );
 }
 

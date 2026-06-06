@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from "react";
-import { BarChart3, BookOpen, Bot, Building2, ClipboardCheck, FileCheck2, Home, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
+import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { brandConfig } from "../../config/brand";
 import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
@@ -30,8 +30,6 @@ const sideTabs = [
   { to: "/app/shop", label: "Mağaza", icon: ShoppingBag },
   { to: "/app/admin", label: "Admin Paneli", icon: ShieldCheck, roles: ["admin"] },
   { to: "/app/teacher", label: "Öğretmen", icon: School, roles: ["teacher"] },
-  { to: "/app/institution", label: "Kurum", icon: Building2, roles: ["institution", "admin"] },
-  { to: "/app/editor", label: "Editör", icon: ClipboardCheck, roles: ["admin", "editor"] },
 ];
 
 function navClass({ isActive }) {
@@ -44,9 +42,17 @@ function navClass({ isActive }) {
 
 export function AppLayout({ game }) {
   const location = useLocation();
-  const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(game.state.role));
+  const navigate = useNavigate();
+  const privilegedRoleVerified = Boolean(game.state.roleVerified);
+  const effectiveRole = (!privilegedRoleVerified || game.backendError) && game.state.role === "admin" ? "student" : game.state.role;
+  const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
   const dark = game.state.selectedTheme === "gece";
   const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";
+
+  async function logout() {
+    await clearAuthSession();
+    navigate("/login", { replace: true });
+  }
 
   useEffect(() => {
     document.documentElement.classList.toggle("theme-night-root", dark);
@@ -83,6 +89,10 @@ export function AppLayout({ game }) {
             </div>
           </div>
         </div>
+        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[1.1rem] border border-rose-300/20 bg-rose-500/12 px-3 py-2.5 text-sm font-black text-rose-100 hover:bg-rose-500/22">
+          <LogOut size={17} />
+          Çıkış yap
+        </button>
       </aside>
 
       <main className="app-stage mx-auto max-w-[1460px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-60 lg:pr-4 lg:pt-6 xl:pl-64">
@@ -123,10 +133,16 @@ export function AppLayout({ game }) {
 }
 
 function TopHeader({ game, desktop = false }) {
+  const navigate = useNavigate();
   const dark = game.state.selectedTheme === "gece";
   const greetingName = studentDisplayName(game.state);
   function toggleTheme() {
     game.saveProfile({ selectedTheme: dark ? "gunduz" : "gece", theme: dark ? "light" : "dark" });
+  }
+
+  async function logout() {
+    await clearAuthSession();
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -151,6 +167,10 @@ function TopHeader({ game, desktop = false }) {
         </div>
         <HeartCounter count={game.state.hearts} />
         <CoinCounter count={game.state.coins} />
+        <button type="button" onClick={logout} aria-label="Çıkış yap" className={`button-pop hidden h-12 items-center gap-2 rounded-2xl border px-3 text-sm font-black shadow-lg md:flex ${dark ? "border-rose-300/15 bg-rose-500/12 text-rose-100 shadow-blue-950/20" : "border-rose-100 bg-white/85 text-rose-600 shadow-blue-950/10"}`}>
+          <LogOut size={18} />
+          Çıkış
+        </button>
       </div>
     </header>
   );
