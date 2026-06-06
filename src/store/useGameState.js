@@ -16,7 +16,7 @@ function stateStorageKey(userId) {
 
 function currentSessionUserId() {
   const session = getStoredSession();
-  return session?.user?.id || session?.session?.user?.id || "";
+  return session?.profileId || session?.profile_id || session?.user?.profileId || session?.user?.profile_id || session?.user?.id || session?.session?.user?.id || "";
 }
 
 function clamp(value, min = 0, max = 100) {
@@ -177,12 +177,16 @@ function examStatsFromResults(examResults = []) {
 
 function protectedRole(current = {}, incoming = {}) {
   if (isDemoAdminProfile(incoming) || isDemoAdminProfile(current)) return "admin";
-  if (current.role === "admin") return "admin";
-  if (current.role === "editor") return "editor";
-  if (current.role === "institution") return "institution";
-  if (current.role === "teacher") return "teacher";
+  const allowedRoles = new Set(["student", "teacher", "parent", "institution", "editor", "admin"]);
+  const incomingRole = allowedRoles.has(incoming.role) ? incoming.role : "";
+  const sameUser = Boolean(current.userId && incoming.userId && current.userId === incoming.userId);
+  if (["admin", "editor", "institution", "teacher"].includes(incomingRole)) return incomingRole;
+  if (sameUser && current.role === "admin") return "admin";
+  if (sameUser && current.role === "editor") return "editor";
+  if (sameUser && current.role === "institution") return "institution";
+  if (sameUser && current.role === "teacher") return "teacher";
   if (incoming.teacherVerification?.status === "approved") return "teacher";
-  return "student";
+  return incomingRole || "student";
 }
 
 function mergeExamResultState(current, result, { includeWrongs = true } = {}) {
@@ -211,7 +215,7 @@ function mergeExamResultState(current, result, { includeWrongs = true } = {}) {
 function readState() {
   try {
     const sessionUserId = currentSessionUserId();
-    const stored = localStorage.getItem(stateStorageKey(sessionUserId)) || localStorage.getItem(STORAGE_KEY);
+    const stored = sessionUserId ? localStorage.getItem(stateStorageKey(sessionUserId)) : localStorage.getItem(STORAGE_KEY);
     if (!stored) return applyLocalDailyActivity({ ...defaultUser });
     const parsed = JSON.parse(stored);
     const isDemo = localStorage.getItem(DEMO_SESSION_KEY) === "1";
@@ -311,64 +315,76 @@ export function useGameState() {
         if (!active || !storedProfile) return;
         const activeDates = dailyActivity.map((item) => item.activity_date);
         const computedStreak = streakFromDates(activeDates);
-        setState((current) => ({
-          ...current,
-          userId: storedProfile.id || current.userId,
-          email: storedProfile.email || current.email,
-          name: storedProfile.display_name || storedProfile.name || `${storedProfile.first_name || brandConfig.defaultFirstName} ${storedProfile.last_name || brandConfig.defaultLastName}`.trim(),
-          displayName: storedProfile.display_name || storedProfile.name || current.displayName,
-          profileCompleted: Boolean(storedProfile.profile_completed || current.profileCompleted),
-          firstName: storedProfile.first_name || current.firstName,
-          lastName: storedProfile.last_name || current.lastName,
-          username: storedProfile.username || current.username,
-          role: storedProfile.role || current.role || "student",
-          profileLink: storedProfile.profile_link || (storedProfile.username ? `@${storedProfile.username}` : current.profileLink),
-          profileImage: storedProfile.avatar_url || current.profileImage || "",
-          avatarStyle: storedProfile.avatar_url || current.profileImage ? "photo" : "default",
-          grade: storedProfile.grade || current.grade,
-          goal: storedProfile.goal || current.goal,
-          googleAvatarUrl: current.googleAvatarUrl || metadata.avatar_url || metadata.picture || "",
-          bio: storedProfile.bio || current.bio,
-          createdAt: storedProfile.created_at || current.createdAt,
-          streak: Math.max(storedProfile.streak_count || 0, computedStreak, current.streak || 0),
-          longestStreak: Math.max(storedProfile.longest_streak || 0, computedStreak, current.longestStreak || 0),
-          lastActiveDate: storedProfile.last_active_date || current.lastActiveDate,
-          activeDates,
-          weeklyActivity: weeklyActivityFromDates(activeDates, current.weeklyActivity),
-          selectedTheme: storedProfile.theme === "light" ? "gunduz" : "gece",
-          authProvider: storedProfile.provider || current.authProvider || "email",
-          totalTests: Math.max(storedProfile.total_tests || 0, current.totalTests || 0),
-          correctAnswers: Math.max(storedProfile.total_correct || 0, current.correctAnswers || 0),
-          xp: Math.max(progressSnapshot?.xp || 0, storedProfile.xp || 0, current.xp || 0),
-          coins: Math.max(progressSnapshot?.coins || 0, storedProfile.coins || 0, current.coins || 0),
-          hearts: Math.max(progressSnapshot?.hearts || 0, storedProfile.hearts || 0, current.hearts || 0),
-          solvedQuestions: Math.max(progressSnapshot?.solved_questions || 0, current.solvedQuestions || 0),
-          completedTopics: mergeUniqueArrays(current.completedTopics, progressSnapshot?.completed_topics),
-          completedTasks: mergeUniqueArrays(current.completedTasks, progressSnapshot?.completed_tasks),
-          topicMastery: { ...(current.topicMastery || {}), ...(progressSnapshot?.topic_mastery || {}) },
-          reviewQueue: Array.isArray(progressSnapshot?.review_queue) && progressSnapshot.review_queue.length ? progressSnapshot.review_queue : current.reviewQueue,
-          notes: remoteNotes.length ? remoteNotes.map(noteFromRemote) : current.notes,
-          wrongs: remoteWrongs.length ? [...remoteWrongs, ...(current.wrongs || []).filter((wrong) => !remoteWrongs.some((item) => item.questionId === wrong.questionId))] : current.wrongs,
-          weeklyExamAttempts: remoteExamResults.length
+        setState((current) => {
+          const remoteUserId = storedProfile.id || current.userId;
+          const sameUser = !current.userId || current.userId === remoteUserId;
+          const baseState = sameUser ? current : { ...defaultUser };
+          return {
+            ...baseState,
+            userId: remoteUserId,
+            email: storedProfile.email || baseState.email,
+            name: storedProfile.display_name || storedProfile.name || `${storedProfile.first_name || brandConfig.defaultFirstName} ${storedProfile.last_name || brandConfig.defaultLastName}`.trim(),
+            displayName: storedProfile.display_name || storedProfile.name || baseState.displayName,
+            profileCompleted: Boolean(storedProfile.profile_completed || baseState.profileCompleted),
+            firstName: storedProfile.first_name || baseState.firstName,
+            lastName: storedProfile.last_name || baseState.lastName,
+            username: storedProfile.username || baseState.username,
+            role: storedProfile.role || "student",
+            profileLink: storedProfile.profile_link || (storedProfile.username ? `@${storedProfile.username}` : baseState.profileLink),
+            profileImage: storedProfile.avatar_url || baseState.profileImage || "",
+            avatarStyle: storedProfile.avatar_url || baseState.profileImage ? "photo" : "default",
+            grade: storedProfile.grade || baseState.grade,
+            goal: storedProfile.goal || baseState.goal,
+            googleAvatarUrl: baseState.googleAvatarUrl || metadata.avatar_url || metadata.picture || "",
+            bio: storedProfile.bio || baseState.bio,
+            createdAt: storedProfile.created_at || baseState.createdAt,
+            streak: Math.max(storedProfile.streak_count || 0, computedStreak, baseState.streak || 0),
+            longestStreak: Math.max(storedProfile.longest_streak || 0, computedStreak, baseState.longestStreak || 0),
+            lastActiveDate: storedProfile.last_active_date || baseState.lastActiveDate,
+            activeDates,
+            weeklyActivity: weeklyActivityFromDates(activeDates, baseState.weeklyActivity),
+            selectedTheme: storedProfile.theme === "light" ? "gunduz" : "gece",
+            authProvider: storedProfile.provider || baseState.authProvider || "email",
+            totalTests: Math.max(storedProfile.total_tests || 0, baseState.totalTests || 0),
+            correctAnswers: Math.max(storedProfile.total_correct || 0, baseState.correctAnswers || 0),
+            xp: Math.max(progressSnapshot?.xp || 0, storedProfile.xp || 0, baseState.xp || 0),
+            coins: Math.max(progressSnapshot?.coins || 0, storedProfile.coins || 0, baseState.coins || 0),
+            hearts: Math.max(progressSnapshot?.hearts || 0, baseState.hearts || 0),
+            solvedQuestions: Math.max(progressSnapshot?.solved_questions || 0, baseState.solvedQuestions || 0),
+            completedTopics: mergeUniqueArrays(baseState.completedTopics, progressSnapshot?.completed_topics),
+            completedTasks: mergeUniqueArrays(baseState.completedTasks, progressSnapshot?.completed_tasks),
+            topicMastery: { ...(baseState.topicMastery || {}), ...(progressSnapshot?.topic_mastery || {}) },
+            reviewQueue: Array.isArray(progressSnapshot?.review_queue) && progressSnapshot.review_queue.length ? progressSnapshot.review_queue : baseState.reviewQueue,
+            notes: remoteNotes.length ? remoteNotes.map(noteFromRemote) : baseState.notes,
+            wrongs: remoteWrongs.length ? [...remoteWrongs, ...(baseState.wrongs || []).filter((wrong) => !remoteWrongs.some((item) => item.questionId === wrong.questionId))] : baseState.wrongs,
+            weeklyExamAttempts: remoteExamResults.length
             ? {
-                ...(current.weeklyExamAttempts || {}),
+                ...(baseState.weeklyExamAttempts || {}),
                 ...Object.fromEntries(remoteExamResults.filter(Boolean).map((result) => [result.examId, result])),
               }
-            : current.weeklyExamAttempts,
-          examResults: remoteExamResults.length ? remoteExamResults.filter(Boolean) : current.examResults,
-          lastExamResult: remoteExamResults[0] || current.lastExamResult,
-          examStats: remoteExamResults.length ? examStatsFromResults(remoteExamResults.filter(Boolean)) : current.examStats,
-        }));
+            : baseState.weeklyExamAttempts,
+            examResults: remoteExamResults.length ? remoteExamResults.filter(Boolean) : baseState.examResults,
+            lastExamResult: remoteExamResults[0] || baseState.lastExamResult,
+            examStats: remoteExamResults.length ? examStatsFromResults(remoteExamResults.filter(Boolean)) : baseState.examStats,
+          };
+        });
         setBackendError("");
       } catch (error) {
         if (active) setBackendError(error.message || "Supabase profil/seri sistemi çalışmadı.");
       }
     }
+    function handleAuthSession() {
+      const nextState = readState();
+      initialStateRef.current = nextState;
+      setState(nextState);
+      syncProfileAndStreak();
+    }
+
     syncProfileAndStreak();
-    window.addEventListener("konukazan:auth-session", syncProfileAndStreak);
+    window.addEventListener("konukazan:auth-session", handleAuthSession);
     return () => {
       active = false;
-      window.removeEventListener("konukazan:auth-session", syncProfileAndStreak);
+      window.removeEventListener("konukazan:auth-session", handleAuthSession);
     };
   }, []);
 

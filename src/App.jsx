@@ -87,10 +87,10 @@ export default function App() {
           <Route path="exam" element={<PageShell><ExamPage /></PageShell>} />
           <Route path="exam-results" element={<PageShell><ExamResultsPage /></PageShell>} />
           <Route path="reports" element={<PageShell><ReportsPage /></PageShell>} />
-          <Route path="admin" element={<PageShell><AdminPanelPage /></PageShell>} />
-          <Route path="teacher" element={<PageShell><TeacherPanelPage /></PageShell>} />
-          <Route path="institution" element={<PageShell><InstitutionPanelPage /></PageShell>} />
-          <Route path="editor" element={<PageShell><EditorPanelPage /></PageShell>} />
+          <Route path="admin" element={<RequireRole game={game} roles={["admin"]}><PageShell><AdminPanelPage /></PageShell></RequireRole>} />
+          <Route path="teacher" element={<RequireRole game={game} roles={["teacher"]}><PageShell><TeacherPanelPage /></PageShell></RequireRole>} />
+          <Route path="institution" element={<RequireRole game={game} roles={["institution", "admin"]}><PageShell><InstitutionPanelPage /></PageShell></RequireRole>} />
+          <Route path="editor" element={<RequireRole game={game} roles={["admin", "editor"]}><PageShell><EditorPanelPage /></PageShell></RequireRole>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -127,6 +127,11 @@ function NavigateToAppExamLeaderboard() {
 function RequireProfile({ game, children }) {
   const isDemo = String(game.state.userId || "").startsWith("demo-");
   if (!isDemo && !game.state.profileCompleted) return <Navigate to="/profile-complete" replace />;
+  return children;
+}
+
+function RequireRole({ game, roles, children }) {
+  if (!roles.includes(game.state.role)) return <Navigate to="/app/dashboard" replace />;
   return children;
 }
 

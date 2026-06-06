@@ -90,16 +90,15 @@ function readClerkSession() {
 export function setClerkAuthSession({ user, token }) {
   const mappedUser = mapClerkUser(user);
   if (!mappedUser || !token) return null;
-  const existingSession = readClerkSession();
   const session = {
     access_token: token,
     token_type: "bearer",
-    profileId: existingSession?.profileId || existingSession?.profile_id || mappedUser.profileId || mappedUser.profile_id || "",
-    profile_id: existingSession?.profile_id || existingSession?.profileId || mappedUser.profile_id || mappedUser.profileId || "",
+    profileId: "",
+    profile_id: "",
     user: {
       ...mappedUser,
-      profileId: existingSession?.profileId || existingSession?.profile_id || mappedUser.profileId || mappedUser.profile_id || "",
-      profile_id: existingSession?.profile_id || existingSession?.profileId || mappedUser.profile_id || mappedUser.profileId || "",
+      profileId: "",
+      profile_id: "",
     },
     clerk: true,
     created_at: new Date().toISOString(),

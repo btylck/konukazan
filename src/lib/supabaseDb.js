@@ -173,7 +173,7 @@ export async function fetchProfile(userId) {
   const id = currentUserId(userId);
   const clerkUserId = currentClerkUserId();
   if (!supabaseReady || (!id && !clerkUserId) || String(id).startsWith("demo-") || String(id).startsWith("local-")) return null;
-  const path = clerkUserId && !isUuid(id)
+  const path = clerkUserId
     ? `profiles?clerk_user_id=eq.${encodeValue(clerkUserId)}&select=*&limit=1`
     : `profiles?id=eq.${encodeValue(id)}&select=*&limit=1`;
   return rest(path).then((result) => result.data?.[0] || null);
