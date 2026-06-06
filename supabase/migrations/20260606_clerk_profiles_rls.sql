@@ -1,5 +1,19 @@
 create extension if not exists "pgcrypto";
 
+alter table public.profiles drop constraint if exists profiles_id_fkey;
+alter table public.profiles alter column id set default gen_random_uuid();
+alter table public.profiles add column if not exists clerk_user_id text;
+alter table public.profiles add column if not exists full_name text;
+create unique index if not exists profiles_clerk_user_id_unique on public.profiles(clerk_user_id) where clerk_user_id is not null;
+
+alter table public.profiles drop constraint if exists profiles_provider_check;
+alter table public.profiles add constraint profiles_provider_check
+  check (provider in ('email', 'google', 'supabase', 'clerk'));
+
+update public.profiles
+set full_name = coalesce(full_name, display_name, name)
+where full_name is null;
+
 create or replace function public.current_clerk_user_id()
 returns text
 language sql
@@ -35,20 +49,6 @@ as $$
   end
   from token
 $$;
-
-alter table public.profiles drop constraint if exists profiles_id_fkey;
-alter table public.profiles alter column id set default gen_random_uuid();
-alter table public.profiles add column if not exists clerk_user_id text;
-alter table public.profiles add column if not exists full_name text;
-create unique index if not exists profiles_clerk_user_id_unique on public.profiles(clerk_user_id) where clerk_user_id is not null;
-
-alter table public.profiles drop constraint if exists profiles_provider_check;
-alter table public.profiles add constraint profiles_provider_check
-  check (provider in ('email', 'google', 'supabase', 'clerk'));
-
-update public.profiles
-set full_name = coalesce(full_name, display_name, name)
-where full_name is null;
 
 drop policy if exists "profiles clerk own read" on public.profiles;
 create policy "profiles clerk own read"
