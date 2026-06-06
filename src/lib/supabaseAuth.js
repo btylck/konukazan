@@ -346,13 +346,13 @@ export async function signUpWithEmail({ email, password, name, firstName, lastNa
 }
 
 export async function signInWithEmail({ email, password, remember = true }) {
-  if (isDemoAdminCredentials(email, password)) {
-    const user = demoAdminUser();
-    const session = persistLocalSession(user, true);
-    return { user, session };
-  }
-
   if (!supabaseReady || !supabase) {
+    if (isDemoAdminCredentials(email, password)) {
+      const user = demoAdminUser();
+      const session = persistLocalSession(user, true);
+      return { user, session };
+    }
+
     const normalizedEmail = normalizeEmail(email);
     const users = readLocalUsers();
     const record = users[normalizedEmail];

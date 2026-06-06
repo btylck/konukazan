@@ -31,6 +31,11 @@ const genderOptions = [
   },
 ];
 
+function safeRole(value) {
+  const role = String(value || "").trim().toLowerCase();
+  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
+}
+
 function profileError(error) {
   const message = String(error?.message || "");
   if (message.includes("kullanıcı adı") || message.includes("kullanici adi")) return message;
@@ -105,6 +110,7 @@ export function Auth({ game }) {
 
   async function createProfileFromUser(user, payload = {}) {
     const metadata = user?.user_metadata || {};
+    const provider = user?.app_metadata?.provider || (String(user?.id || "").startsWith("local-") ? "local" : "email");
     const emailName = (user?.email || payload.email || "ogrenci").split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 10);
     const username = normalizeUsername(metadata.username || payload.username || emailName || brandConfig.defaultUsername);
     const firstName = metadata.firstName || metadata.first_name || payload.firstName || brandConfig.defaultFirstName;
@@ -119,14 +125,14 @@ export function Auth({ game }) {
       name: metadata.name || metadata.full_name || payload.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName,
       grade: metadata.grade || payload.grade || form.grade,
       goal: metadata.goal || payload.goal || form.goal,
-      role: user?.id === "demo-admin" || metadata.role === "admin" ? "admin" : "student",
+      role: user?.id === "demo-admin" ? "admin" : safeRole(metadata.role || payload.role),
       email: user?.email || payload.email,
       profileImage: game.state.profileImage || "",
       avatarStyle: game.state.profileImage ? "photo" : "default",
       profileCompleted,
       displayName: metadata.displayName || metadata.display_name || metadata.name || metadata.full_name || "",
       selectedTheme: game.state.selectedTheme || "gunduz",
-      authProvider: "local",
+      authProvider: provider,
       gender,
     });
   }

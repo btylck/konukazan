@@ -63,6 +63,7 @@ const { error: profileError } = await supabase.from("profiles").upsert({
   username: "admin",
   first_name: "Admin",
   last_name: "KonuKazan",
+  full_name: "KonuKazan Admin",
   display_name: "Admin",
   name: "KonuKazan Admin",
   role: "admin",
