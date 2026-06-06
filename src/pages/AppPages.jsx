@@ -888,6 +888,7 @@ export function QuizPage() {
         selected={selected}
         isLast={index === quizQuestions.length - 1}
         onRepeat={() => navigate("/app/lesson/" + question.topicId + "/mini-anlatim")}
+        onHint={() => navigate(`/app/coach?topic=${encodeURIComponent(question.topic)}`)}
         onNext={next}
       />
       {game.state.hearts <= 0 ? <Modal title="Kalplerin bitti" confirmText="Mağazaya git" onConfirm={() => navigate("/app/shop")}>Biraz bekle veya coin ile ek kalp al.</Modal> : null}
@@ -1028,12 +1029,12 @@ function AnswerOption({ option, optionIndex, selected, correctAnswer, onChoose }
   );
 }
 
-function QuestionActions({ selected, isLast, onRepeat, onNext }) {
+function QuestionActions({ selected, isLast, onRepeat, onHint, onNext }) {
   return (
     <div className="kk-action-bar">
       <div className="flex flex-wrap gap-2">
         <GhostButton onClick={onRepeat}>Konuyu tekrar et</GhostButton>
-        <GhostButton>İpucu al</GhostButton>
+        <GhostButton onClick={onHint}>İpucu al</GhostButton>
       </div>
       <PrimaryButton disabled={!selected} onClick={selected ? onNext : undefined} className={!selected ? "opacity-55" : ""}>
         {selected ? (isLast ? "Sonuçları gör" : "Sonraki soru") : "Kontrol et"}
@@ -1684,7 +1685,7 @@ function VideoSearchPanel({ query, onQuery, subject, onSubject, grade, onGrade, 
       <div className="kk-video-searchbar">
         <Search size={22} className="text-blue-600" />
         <input id="video-search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Konu, ders, kanal veya sınıf ara..." />
-        <button type="button">Ara</button>
+        <button type="button" onClick={() => document.getElementById("video-search")?.focus()}>Ara</button>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-5">
         <PremiumSelect label="Ders" value={subject} onChange={onSubject}><option value="all">Tüm dersler</option>{subjects.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}</PremiumSelect>
@@ -4632,6 +4633,7 @@ export function ExamResultsPage() {
 
 export function AdminPanelPage() {
   const game = useGame();
+  const navigate = useNavigate();
   if (game.state.role !== "admin") {
     return (
       <section className="page-enter mx-auto max-w-3xl">
@@ -4668,7 +4670,7 @@ export function AdminPanelPage() {
       <PageTitle
         title="Admin Paneli"
         subtitle="Kullanıcı rolleri, içerik denetimi, sınav operasyonu, destek ve sistem sağlığı için ana yönetim ekranı."
-        action={<PrimaryButton>Yeni duyuru</PrimaryButton>}
+        action={<PrimaryButton onClick={() => navigate("/app/reports")}>Yeni duyuru</PrimaryButton>}
       />
 
       <div className="grid gap-4 md:grid-cols-5">
@@ -4683,7 +4685,7 @@ export function AdminPanelPage() {
                 <h2 className="text-2xl font-black">Kullanıcı ve rol yönetimi</h2>
                 <p className="font-semibold text-slate-500">Admin, editör, kurum ve öğretmen yetkileri tek merkezden izlenir.</p>
               </div>
-              <button type="button" className="button-pop rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white">Rol ata</button>
+              <button type="button" onClick={() => navigate("/app/institution")} className="button-pop rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white">Rol ata</button>
             </div>
             <div className="mt-5 grid gap-3 lg:grid-cols-3">
               {platformRoles.map((role) => (
@@ -4709,6 +4711,7 @@ export function AdminPanelPage() {
               title="İçerik denetimi"
               subtitle="Taslak, kontrol bekleyen, yayındaki ve hatalı bildirilen içerikler."
               action="Kuyruğu aç"
+              onAction={() => navigate("/app/editor")}
             >
               <div className="mt-4 space-y-3">
                 {contentPipeline.slice(0, 4).map((item) => (
@@ -4728,6 +4731,7 @@ export function AdminPanelPage() {
               title="Sınav operasyonu"
               subtitle="Haftalık LGS denemeleri, soru kilidi, sıralama ve sonuç akışı."
               action="Sınav ayarla"
+              onAction={() => navigate("/app/exams")}
             >
               <div className="mt-4 space-y-3">
                 {trialHistory.map((trial) => (
@@ -4791,13 +4795,13 @@ export function AdminPanelPage() {
             </div>
           </div>
 
-          <AdminFeatureCard icon={Activity} title="Sistem sağlığı" subtitle="Temel servislerin operasyon durumu." action="Logları aç">
+          <AdminFeatureCard icon={Activity} title="Sistem sağlığı" subtitle="Temel servislerin operasyon durumu." action="Logları aç" onAction={() => navigate("/app/reports")}>
             <div className="mt-4 space-y-3">
               {healthRows.map(([label, status, detail, tone]) => <AdminHealthRow key={label} label={label} status={status} detail={detail} tone={tone} />)}
             </div>
           </AdminFeatureCard>
 
-          <AdminFeatureCard icon={AlertTriangle} title="Destek ve güvenlik" subtitle="Hata bildirimi, uygunsuz içerik ve hesap inceleme kuyruğu." action="Talepleri aç">
+          <AdminFeatureCard icon={AlertTriangle} title="Destek ve güvenlik" subtitle="Hata bildirimi, uygunsuz içerik ve hesap inceleme kuyruğu." action="Talepleri aç" onAction={() => navigate("/app/reports")}>
             <div className="mt-4 grid gap-3">
               {[
                 ["Soru hatası", "7 açık bildirim"],
@@ -4812,10 +4816,15 @@ export function AdminPanelPage() {
             </div>
           </AdminFeatureCard>
 
-          <AdminFeatureCard icon={Settings} title="Hızlı işlemler" subtitle="En sık kullanılan yönetim aksiyonları." action="Ayarlar">
+          <AdminFeatureCard icon={Settings} title="Hızlı işlemler" subtitle="En sık kullanılan yönetim aksiyonları." action="Ayarlar" onAction={() => navigate("/app/profile")}>
             <div className="mt-4 grid gap-2">
-              {["Admin duyurusu yayınla", "Yeni deneme taslağı aç", "Editör daveti gönder", "Bakım modu mesajı hazırla"].map((item) => (
-                <button key={item} type="button" className="button-pop rounded-2xl border border-white/70 bg-white/75 px-4 py-3 text-left text-sm font-black text-slate-700 shadow-inner hover:bg-blue-600 hover:text-white">
+              {[
+                ["Admin duyurusu yayınla", "/app/reports"],
+                ["Yeni deneme taslağı aç", "/app/exams"],
+                ["Editör daveti gönder", "/app/editor"],
+                ["Bakım modu mesajı hazırla", "/app/reports"],
+              ].map(([item, route]) => (
+                <button key={item} type="button" onClick={() => navigate(route)} className="button-pop rounded-2xl border border-white/70 bg-white/75 px-4 py-3 text-left text-sm font-black text-slate-700 shadow-inner hover:bg-blue-600 hover:text-white">
                   {item}
                 </button>
               ))}
@@ -4841,6 +4850,7 @@ export function AdminPanelPage() {
 
 export function TeacherPanelPage() {
   const game = useGame();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     schoolName: game.state.teacherVerification?.schoolName || "",
     branch: game.state.teacherVerification?.branch || "",
@@ -4936,7 +4946,7 @@ export function TeacherPanelPage() {
                   <h2 className="text-2xl font-black">{classroom.name}</h2>
                   <p className="font-bold text-slate-500">{classroom.teacher} · {classroom.students} öğrenci</p>
                 </div>
-                <PrimaryButton>Test ata</PrimaryButton>
+                <PrimaryButton onClick={() => navigate("/app/tests")}>Test ata</PrimaryButton>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 <MetricCard label="Başarı" value={`%${classroom.averageAccuracy}`} compact />
@@ -4953,7 +4963,7 @@ export function TeacherPanelPage() {
           <div className="game-hero rounded-[2rem] p-5 text-white">
             <h3 className="relative z-10 text-xl font-black">Yeni ödev oluştur</h3>
             <p className="relative z-10 mt-2 font-bold text-white/80">Ders, konu, zorluk ve bitiş tarihini seçerek sınıfa net bir çalışma görevi gönder.</p>
-            <PrimaryButton className="relative z-10 mt-4 bg-white text-blue-700 hover:bg-white">Ödev taslağı oluştur</PrimaryButton>
+            <PrimaryButton onClick={() => navigate("/app/tests")} className="relative z-10 mt-4 bg-white text-blue-700 hover:bg-white">Ödev taslağı oluştur</PrimaryButton>
           </div>
           {mockAssignments.map((assignment) => (
             <div key={assignment.id} className="premium-card rounded-3xl p-4">
@@ -5028,6 +5038,7 @@ export function InstitutionPanelPage() {
 
 export function EditorPanelPage() {
   const game = useGame();
+  const navigate = useNavigate();
   if (!["admin", "editor"].includes(game.state.role)) {
     return (
       <section className="page-enter mx-auto max-w-3xl">
@@ -5060,7 +5071,7 @@ export function EditorPanelPage() {
               <h2 className="text-2xl font-black">İçerik üretim kuyruğu</h2>
               <p className="font-semibold text-slate-500">Her içerik taslak, kontrol, onay ve yayın durumlarıyla takip edilir.</p>
             </div>
-            <PrimaryButton>Yeni soru ekle</PrimaryButton>
+            <PrimaryButton onClick={() => navigate("/app/tests")}>Yeni soru ekle</PrimaryButton>
           </div>
           <div className="mt-5 space-y-3">
             {contentPipeline.map((item) => (
@@ -5107,7 +5118,7 @@ export function EditorPanelPage() {
   );
 }
 
-function AdminFeatureCard({ icon: Icon, title, subtitle, action, children }) {
+function AdminFeatureCard({ icon: Icon, title, subtitle, action, onAction, children }) {
   return (
     <div className="premium-card rounded-[2rem] p-5">
       <div className="flex items-start justify-between gap-3">
@@ -5120,7 +5131,7 @@ function AdminFeatureCard({ icon: Icon, title, subtitle, action, children }) {
             <p className="mt-1 text-sm font-bold leading-6 text-slate-500">{subtitle}</p>
           </div>
         </div>
-        <button type="button" className="button-pop shrink-0 rounded-2xl border border-white/70 bg-white/75 px-3 py-2 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-600 hover:text-white">
+        <button type="button" onClick={onAction} className="button-pop shrink-0 rounded-2xl border border-white/70 bg-white/75 px-3 py-2 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-600 hover:text-white">
           {action}
         </button>
       </div>

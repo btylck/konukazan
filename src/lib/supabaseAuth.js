@@ -90,10 +90,17 @@ function readClerkSession() {
 export function setClerkAuthSession({ user, token }) {
   const mappedUser = mapClerkUser(user);
   if (!mappedUser || !token) return null;
+  const existingSession = readClerkSession();
   const session = {
     access_token: token,
     token_type: "bearer",
-    user: mappedUser,
+    profileId: existingSession?.profileId || existingSession?.profile_id || mappedUser.profileId || mappedUser.profile_id || "",
+    profile_id: existingSession?.profile_id || existingSession?.profileId || mappedUser.profile_id || mappedUser.profileId || "",
+    user: {
+      ...mappedUser,
+      profileId: existingSession?.profileId || existingSession?.profile_id || mappedUser.profileId || mappedUser.profile_id || "",
+      profile_id: existingSession?.profile_id || existingSession?.profileId || mappedUser.profile_id || mappedUser.profileId || "",
+    },
     clerk: true,
     created_at: new Date().toISOString(),
   };
@@ -105,6 +112,27 @@ export function setClerkAuthSession({ user, token }) {
   localStorage.removeItem(DEMO_SESSION_KEY);
   window.dispatchEvent(new CustomEvent("konukazan:auth-session", { detail: { provider: "clerk" } }));
   return session;
+}
+
+export function setClerkProfileSession(profile = {}) {
+  const profileId = profile.id || profile.profile_id || profile.profileId || "";
+  if (!profileId) return null;
+  const session = readClerkSession();
+  if (!session?.clerk) return null;
+  const nextSession = {
+    ...session,
+    profileId,
+    profile_id: profileId,
+    user: {
+      ...(session.user || {}),
+      profileId,
+      profile_id: profileId,
+    },
+  };
+  clerkSessionCache = nextSession;
+  localStorage.setItem(CLERK_SESSION_KEY, JSON.stringify({ session: nextSession, user: nextSession.user }));
+  window.dispatchEvent(new CustomEvent("konukazan:auth-session", { detail: { provider: "clerk", profileId } }));
+  return nextSession;
 }
 
 export function clearClerkAuthSession() {

@@ -50,14 +50,15 @@ function currentUserId(fallbackId) {
   const session = getStoredSession();
   if (isClerkSession(session)) {
     if (isUuid(fallbackId)) return fallbackId;
-    return fallbackId || session?.profileId || session?.profile_id || session?.user?.profileId || session?.user?.profile_id || session?.user?.id;
+    const profileId = session?.profileId || session?.profile_id || session?.user?.profileId || session?.user?.profile_id || "";
+    return isUuid(profileId) ? profileId : "";
   }
   return session?.user?.id || session?.session?.user?.id || fallbackId;
 }
 
 function hasRemoteUser(fallbackId) {
   const userId = currentUserId(fallbackId);
-  return Boolean(supabaseReady && userId && !String(userId).startsWith("demo-") && !String(userId).startsWith("local-"));
+  return Boolean(supabaseReady && isUuid(userId) && !String(userId).startsWith("demo-") && !String(userId).startsWith("local-"));
 }
 
 function isUuid(value) {
@@ -128,7 +129,7 @@ export async function upsertProfile(profile) {
   const userId = currentUserId(profile.userId);
   const clerkUserId = currentClerkUserId();
   const usingClerk = Boolean(clerkUserId);
-  if (!supabaseReady || !userId || String(userId).startsWith("demo-") || String(userId).startsWith("local-")) return { ok: true, local: true, data: [profile] };
+  if (!supabaseReady || (!usingClerk && !userId) || String(userId).startsWith("demo-") || String(userId).startsWith("local-")) return { ok: true, local: true, data: [profile] };
   const firstName = profile.firstName || profile.first_name || profile.name?.split(" ")[0] || brandConfig.defaultFirstName;
   const lastName = profile.lastName || profile.last_name || profile.name?.split(" ").slice(1).join(" ") || brandConfig.defaultLastName;
   const username = (profile.username || profile.profileLink || brandConfig.defaultUsername).replace("@", "").toLocaleLowerCase("tr");
@@ -180,7 +181,8 @@ export async function fetchProfile(userId) {
 
 export async function updateProfileFields(state, fields) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || String(userId).startsWith("demo-") || String(userId).startsWith("local-")) return { ok: true, local: true, data: [{ ...state, ...fields }] };
+  const clerkUserId = currentClerkUserId();
+  if (!supabaseReady || (!userId && !clerkUserId) || String(userId).startsWith("demo-") || String(userId).startsWith("local-")) return { ok: true, local: true, data: [{ ...state, ...fields }] };
   const profileId = isUuid(userId) ? userId : (await fetchProfile(userId))?.id;
   if (!profileId) throw new Error("Supabase profil kaydı bulunamadı.");
   const username = fields.username ? fields.username.replace("@", "").toLocaleLowerCase("tr") : "";
@@ -211,9 +213,10 @@ export async function updateProfileFields(state, fields) {
 
 export async function validateProfileUsername(username, currentUser = null) {
   if (!supabaseReady) return { ok: true, username };
+  const currentProfileId = currentUser || currentUserId();
   const result = await rpc("validate_profile_username", {
     p_username: username,
-    p_current_user: currentUser || currentUserId(),
+    p_current_user: isUuid(currentProfileId) ? currentProfileId : null,
   });
   return normalizeRpcJson(result);
 }
@@ -275,22 +278,22 @@ export async function ensureClerkProfile(rawUser) {
 
 export async function handleDailyActivity(state) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return null;
+  if (!hasRemoteUser(userId)) return null;
   return rpc("handle_daily_activity", { p_activity_date: localDateString() });
 }
 
 export async function fetchDailyActivity(state, days = 14) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return [];
+  if (!hasRemoteUser(userId)) return [];
   const since = new Date();
   since.setDate(since.getDate() - days);
-  const result = await rest(`daily_activity?user_id=eq.${userId}&activity_date=gte.${localDateString(since)}&select=activity_date&order=activity_date.asc`);
+  const result = await rest(`daily_activity?user_id=eq.${encodeValue(userId)}&activity_date=gte.${localDateString(since)}&select=activity_date&order=activity_date.asc`);
   return result.data || [];
 }
 
 export async function saveProgressSnapshot(state) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return { ok: false, local: true };
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   const progress = await rest("student_progress", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=minimal",
@@ -310,7 +313,7 @@ export async function saveProgressSnapshot(state) {
       updated_at: new Date().toISOString(),
     },
   });
-  await rest(`profiles?id=eq.${userId}`, {
+  await rest(`profiles?id=eq.${encodeValue(userId)}`, {
     method: "PATCH",
     prefer: "return=minimal",
     body: {
@@ -330,21 +333,21 @@ export async function saveProgressSnapshot(state) {
 
 export async function fetchProgressSnapshot(state = {}) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return null;
-  const result = await rest(`student_progress?user_id=eq.${userId}&select=*&limit=1`);
+  if (!hasRemoteUser(userId)) return null;
+  const result = await rest(`student_progress?user_id=eq.${encodeValue(userId)}&select=*&limit=1`);
   return result.data?.[0] || null;
 }
 
 export async function fetchUserNotes(state = {}) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return [];
-  const result = await rest(`student_notes?user_id=eq.${userId}&select=*&order=updated_at.desc`);
+  if (!hasRemoteUser(userId)) return [];
+  const result = await rest(`student_notes?user_id=eq.${encodeValue(userId)}&select=*&order=updated_at.desc`);
   return result.data || [];
 }
 
 export async function upsertUserNote(state = {}, note = {}) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return { ok: false, local: true };
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   return rest("student_notes", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=representation",
@@ -367,7 +370,7 @@ export async function upsertUserNote(state = {}, note = {}) {
 export async function deleteUserNote(state = {}, noteId) {
   const userId = currentUserId(state.userId);
   if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-")) return { ok: false, local: true };
-  return rest(`student_notes?id=eq.${noteId}&user_id=eq.${userId}`, {
+  return rest(`student_notes?id=eq.${encodeValue(noteId)}&user_id=eq.${encodeValue(userId)}`, {
     method: "DELETE",
     prefer: "return=minimal",
   });
@@ -375,7 +378,7 @@ export async function deleteUserNote(state = {}, noteId) {
 
 export async function recordQuizAttempt(state, result) {
   const userId = currentUserId(state.userId);
-  if (!userId || userId.startsWith("demo-")) return { ok: false, demo: true };
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   return rest("quiz_attempts", {
     method: "POST",
     prefer: "return=minimal",
@@ -397,7 +400,7 @@ export async function recordQuizAttempt(state, result) {
 
 export async function recordExamAttempt(state, result) {
   const userId = currentUserId(state.userId);
-  if (!userId || userId.startsWith("demo-")) return { ok: false, demo: true };
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   return rest("exam_attempts", {
     method: "POST",
     prefer: "return=minimal",
@@ -796,7 +799,7 @@ export async function fetchUserWrongAnswers(state, limit = 80) {
 
 export async function recordWrongAnswer(state, wrong) {
   const userId = currentUserId(state.userId);
-  if (!userId || userId.startsWith("demo-")) return { ok: false, demo: true };
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   return rest("wrong_answers", {
     method: "POST",
     prefer: "return=minimal",
@@ -820,8 +823,8 @@ export async function recordWrongAnswer(state, wrong) {
 
 export async function markWrongAnswerFixed(state, wrong) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-") || userId.startsWith("local-") || !wrong?.questionId) return { ok: false, local: true };
-  return rest(`wrong_answers?user_id=eq.${userId}&question_id=eq.${wrong.questionId}`, {
+  if (!hasRemoteUser(userId) || !wrong?.questionId) return { ok: false, local: true };
+  return rest(`wrong_answers?user_id=eq.${encodeValue(userId)}&question_id=eq.${encodeValue(wrong.questionId)}`, {
     method: "PATCH",
     prefer: "return=minimal",
     body: {
@@ -833,7 +836,7 @@ export async function markWrongAnswerFixed(state, wrong) {
 
 export async function submitTeacherVerification(state, verification) {
   const userId = currentUserId(state.userId);
-  if (!userId || userId.startsWith("demo-")) return { ok: false, demo: true };
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   return rest("teacher_verifications", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=minimal",
@@ -851,7 +854,7 @@ export async function submitTeacherVerification(state, verification) {
 
 export async function uploadProfilePhoto(state, file) {
   const userId = currentUserId(state.userId);
-  if (!supabaseReady || !userId || userId.startsWith("demo-")) {
+  if (!hasRemoteUser(userId)) {
     throw new Error("Profil fotoğrafı uzak depolamaya yüklenemedi.");
   }
   const path = `${userId}/profile.webp`;

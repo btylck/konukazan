@@ -2,7 +2,9 @@ import { useClerk, useSession, useUser } from "@clerk/clerk-react";
 import { useEffect, useRef } from "react";
 import { brandConfig } from "../config/brand";
 import { ensureClerkProfile } from "../lib/supabaseDb";
-import { clearClerkAuthSession, setClerkAuthSession } from "../lib/supabaseAuth";
+import { clearClerkAuthSession, setClerkAuthSession, setClerkProfileSession } from "../lib/supabaseAuth";
+
+const CLERK_SUPABASE_JWT_TEMPLATE = import.meta.env.VITE_CLERK_SUPABASE_JWT_TEMPLATE || "";
 
 export function ClerkSessionBridge({ game }) {
   const { signOut } = useClerk();
@@ -24,12 +26,13 @@ export function ClerkSessionBridge({ game }) {
         return;
       }
 
-      const token = await session.getToken();
+      const token = await session.getToken(CLERK_SUPABASE_JWT_TEMPLATE ? { template: CLERK_SUPABASE_JWT_TEMPLATE } : undefined);
       if (!active || !token) return;
       setClerkAuthSession({ user, token });
 
       const profile = await ensureClerkProfile(user).catch(() => null);
       if (!active || !profile) return;
+      setClerkProfileSession(profile);
 
       const currentGame = gameRef.current;
       const firstName = profile.first_name || user.firstName || brandConfig.defaultFirstName;

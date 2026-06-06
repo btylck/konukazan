@@ -235,7 +235,30 @@ export function useGameState() {
     const key = stateStorageKey(state.userId || currentSessionUserId());
     localStorage.setItem(key, JSON.stringify(state));
     if (!state.userId) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    initialStateRef.current = state;
   }, [state]);
+
+  useEffect(() => {
+    if (!state.userId || String(state.userId).startsWith("demo-") || String(state.userId).startsWith("local-")) return undefined;
+    const timer = window.setTimeout(() => {
+      saveProgressSnapshot(initialStateRef.current).catch(() => {});
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [
+    state.userId,
+    state.xp,
+    state.coins,
+    state.hearts,
+    state.streak,
+    state.solvedQuestions,
+    state.correctAnswers,
+    state.totalTests,
+    state.completedTopics,
+    state.completedTasks,
+    state.topicMastery,
+    state.reviewQueue,
+    state.weeklyActivity,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -269,11 +292,18 @@ export function useGameState() {
           });
           storedProfile = await fetchProfile(authUser.id);
         }
+        if (!storedProfile) throw new Error("Supabase profil kaydı bulunamadı.");
         const remoteProfileId = storedProfile?.id || initialState.userId;
-        const profile = await handleDailyActivity({ ...initialState, userId: remoteProfileId });
+        const profile = await handleDailyActivity({ ...initialState, userId: remoteProfileId }).catch((error) => {
+          console.warn("KonuKazan daily activity sync skipped:", error?.message || error);
+          return null;
+        });
         storedProfile = profile || storedProfile;
         const remoteState = { ...initialState, userId: storedProfile?.id || remoteProfileId };
-        const dailyActivity = await fetchDailyActivity(remoteState, 21);
+        const dailyActivity = await fetchDailyActivity(remoteState, 21).catch((error) => {
+          console.warn("KonuKazan daily activity fetch skipped:", error?.message || error);
+          return [];
+        });
         const progressSnapshot = await fetchProgressSnapshot(remoteState).catch(() => null);
         const remoteNotes = await fetchUserNotes(remoteState).catch(() => []);
         const remoteExamResults = await fetchUserExamResults(remoteState).catch(() => []);
@@ -350,13 +380,17 @@ export function useGameState() {
   }, []);
 
   const award = useCallback((xp, coins = Math.max(5, Math.round(xp / 4))) => {
-    update((current) => ({
-      ...current,
-      xp: current.xp + xp,
-      coins: current.coins + coins,
-      dailyCompleted: Math.min(current.dailyGoal, current.dailyCompleted + 1),
-      weeklyActivity: bumpTodayActivity(current.weeklyActivity, 1),
-    }));
+    update((current) => {
+      const next = {
+        ...current,
+        xp: current.xp + xp,
+        coins: current.coins + coins,
+        dailyCompleted: Math.min(current.dailyGoal, current.dailyCompleted + 1),
+        weeklyActivity: bumpTodayActivity(current.weeklyActivity, 1),
+      };
+      saveProgressSnapshot(next).catch(() => {});
+      return next;
+    });
   }, [update]);
 
   const completeDailyQuest = useCallback((quest) => {
