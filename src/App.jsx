@@ -17,6 +17,7 @@ function lazyPage(exportName) {
 }
 
 const CoachPage = lazyPage("CoachPage");
+const AdminPanelPage = lazyPage("AdminPanelPage");
 const Dashboard = lazy(() => import("./pages/dashboard/KonuKazanDashboard").then((module) => ({ default: module.KonuKazanDashboard })));
 const EditorPanelPage = lazyPage("EditorPanelPage");
 const ExamPage = lazyPage("ExamPage");
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="exam" element={<PageShell><ExamPage /></PageShell>} />
           <Route path="exam-results" element={<PageShell><ExamResultsPage /></PageShell>} />
           <Route path="reports" element={<PageShell><ReportsPage /></PageShell>} />
+          <Route path="admin" element={<PageShell><AdminPanelPage /></PageShell>} />
           <Route path="teacher" element={<PageShell><TeacherPanelPage /></PageShell>} />
           <Route path="institution" element={<PageShell><InstitutionPanelPage /></PageShell>} />
           <Route path="editor" element={<PageShell><EditorPanelPage /></PageShell>} />

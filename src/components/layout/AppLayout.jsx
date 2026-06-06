@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from "react";
-import { BarChart3, BookOpen, Bot, Building2, ClipboardCheck, FileCheck2, Home, Moon, NotebookPen, PlaySquare, School, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Building2, ClipboardCheck, FileCheck2, Home, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { brandConfig } from "../../config/brand";
 import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
@@ -28,6 +28,7 @@ const sideTabs = [
   { to: "/app/reports", label: "Raporlar", icon: ClipboardCheck },
   { to: "/app/coach", label: "Derslit", icon: Bot },
   { to: "/app/shop", label: "Mağaza", icon: ShoppingBag },
+  { to: "/app/admin", label: "Admin Paneli", icon: ShieldCheck, roles: ["admin"] },
   { to: "/app/teacher", label: "Öğretmen", icon: School, roles: ["teacher"] },
   { to: "/app/institution", label: "Kurum", icon: Building2, roles: ["institution", "admin"] },
   { to: "/app/editor", label: "Editör", icon: ClipboardCheck, roles: ["admin", "editor"] },

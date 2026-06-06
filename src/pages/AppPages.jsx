@@ -1,6 +1,8 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import {
+  Activity,
+  AlertTriangle,
   Award,
   BarChart3,
   BookOpen,
@@ -11,6 +13,7 @@ import {
   Clock,
   Code,
   Download,
+  FileCheck2,
   FileText,
   Filter,
   Flag,
@@ -39,6 +42,7 @@ import {
   Search,
   Send,
   ShieldCheck,
+  Settings,
   Sparkles,
   ShoppingBag,
   Star,
@@ -47,6 +51,7 @@ import {
   Trophy,
   Underline,
   UserRound,
+  Users,
   Wand2,
   Zap,
 } from "lucide-react";
@@ -4625,6 +4630,215 @@ export function ExamResultsPage() {
   );
 }
 
+export function AdminPanelPage() {
+  const game = useGame();
+  if (game.state.role !== "admin") {
+    return (
+      <section className="page-enter mx-auto max-w-3xl">
+        <div className="premium-card rounded-[2rem] p-6 text-center">
+          <h1 className="text-3xl font-black">Bu alan sadece admin hesapları içindir</h1>
+          <p className="mt-2 font-semibold text-slate-500">Kullanıcı, içerik, sınav ve sistem yönetimi standart hesaplara kapalıdır.</p>
+        </div>
+      </section>
+    );
+  }
+
+  const adminStats = [
+    ["Toplam öğrenci", institutionSummary.students],
+    ["Öğretmen", institutionSummary.teachers],
+    ["Aktif sınıf", institutionSummary.classes],
+    ["Haftalık soru", institutionSummary.weeklySolved],
+    ["İçerik kuyruğu", contentPipeline.length],
+  ];
+  const healthRows = [
+    ["Kimlik doğrulama", "Aktif", "Supabase / Clerk oturumları izleniyor", "good"],
+    ["Profil kayıtları", "Kontrol", "Admin profili ve rol senkronu kritik takipte", "warn"],
+    ["Sınav motoru", "Aktif", "Haftalık LGS denemesi ve sıralama akışı hazır", "good"],
+    ["Geri bildirim", "Açık", "Soru hatası ve destek bildirimleri iş kuyruğuna düşer", "good"],
+  ];
+  const auditRows = [
+    ["Admin rolü doğrulandı", game.state.email || "admin", "Şimdi"],
+    ["İçerik kuyruğu tarandı", "5 kayıt", "Bugün"],
+    ["Haftalık sınav kontrol edildi", "LGS deneme", "Bugün"],
+    ["Kurum raporu üretildi", `${institutionSummary.students} öğrenci`, "Dün"],
+  ];
+
+  return (
+    <section className="page-enter">
+      <PageTitle
+        title="Admin Paneli"
+        subtitle="Kullanıcı rolleri, içerik denetimi, sınav operasyonu, destek ve sistem sağlığı için ana yönetim ekranı."
+        action={<PrimaryButton>Yeni duyuru</PrimaryButton>}
+      />
+
+      <div className="grid gap-4 md:grid-cols-5">
+        {adminStats.map(([label, value]) => <MetricCard key={label} label={label} value={value} />)}
+      </div>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-5">
+          <div className="premium-card rounded-[2rem] p-5">
+            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+              <div>
+                <h2 className="text-2xl font-black">Kullanıcı ve rol yönetimi</h2>
+                <p className="font-semibold text-slate-500">Admin, editör, kurum ve öğretmen yetkileri tek merkezden izlenir.</p>
+              </div>
+              <button type="button" className="button-pop rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white">Rol ata</button>
+            </div>
+            <div className="mt-5 grid gap-3 lg:grid-cols-3">
+              {platformRoles.map((role) => (
+                <div key={role.id} className="rounded-3xl border border-white/70 bg-white/75 p-4 shadow-inner">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-700"><Users size={20} /></div>
+                    <div>
+                      <p className="font-black text-slate-950">{role.name}</p>
+                      <p className="text-xs font-bold text-slate-500">{role.id}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {role.permissions.map((permission) => <span key={permission} className="status-pill text-blue-700">{permission}</span>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <AdminFeatureCard
+              icon={ClipboardList}
+              title="İçerik denetimi"
+              subtitle="Taslak, kontrol bekleyen, yayındaki ve hatalı bildirilen içerikler."
+              action="Kuyruğu aç"
+            >
+              <div className="mt-4 space-y-3">
+                {contentPipeline.slice(0, 4).map((item) => (
+                  <div key={item.id} className="rounded-2xl bg-white/75 p-3 shadow-inner">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="min-w-0 truncate font-black text-slate-900">{item.title}</p>
+                      <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">%{item.quality}</span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-slate-500">{item.type} · {item.status}</p>
+                  </div>
+                ))}
+              </div>
+            </AdminFeatureCard>
+
+            <AdminFeatureCard
+              icon={FileCheck2}
+              title="Sınav operasyonu"
+              subtitle="Haftalık LGS denemeleri, soru kilidi, sıralama ve sonuç akışı."
+              action="Sınav ayarla"
+            >
+              <div className="mt-4 space-y-3">
+                {trialHistory.map((trial) => (
+                  <div key={trial.name} className="rounded-2xl bg-white/75 p-3 shadow-inner">
+                    <div className="flex justify-between gap-3 font-black text-slate-950">
+                      <span>{trial.name}</span>
+                      <span>{trial.net} net</span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-slate-500">Sınıf ort. {trial.classAverage} · Sıra {trial.countryRank}</p>
+                  </div>
+                ))}
+              </div>
+            </AdminFeatureCard>
+          </div>
+
+          <div className="premium-card rounded-[2rem] p-5">
+            <h2 className="text-2xl font-black">Öğrenci ve sınıf görünümü</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-left">
+                <thead className="text-sm font-black text-slate-500">
+                  <tr><th>Ad</th><th>Sınıf</th><th>XP</th><th>Doğruluk</th><th>Zayıf konu</th><th>Ödev</th><th>Durum</th></tr>
+                </thead>
+                <tbody>
+                  {mockStudents.map((student) => (
+                    <tr key={student.id} className="bg-white/75 font-bold shadow-inner">
+                      <td className="rounded-l-2xl p-4 font-black">{student.name}</td>
+                      <td className="p-4">{student.grade}</td>
+                      <td className="p-4">{student.xp}</td>
+                      <td className="p-4">%{student.accuracy}</td>
+                      <td className="p-4 text-orange-600">{student.weakTopic}</td>
+                      <td className="p-4">%{student.homework}</td>
+                      <td className="rounded-r-2xl p-4"><span className="status-pill text-green-700">Aktif</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <aside className="space-y-5">
+          <div className="game-hero rounded-[2rem] p-5 text-white">
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/16"><ShieldCheck size={24} /></div>
+              <div>
+                <p className="text-sm font-black text-white/72">Admin oturumu</p>
+                <h2 className="text-xl font-black">{studentDisplayName(game.state)}</h2>
+              </div>
+            </div>
+            <div className="relative z-10 mt-5 grid gap-2">
+              {[
+                ["Profil", game.state.profileCompleted ? "Tamamlandı" : "Eksik"],
+                ["Rol", game.state.role],
+                ["E-posta", game.state.email || "Tanımsız"],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-2xl bg-white/12 p-3">
+                  <p className="text-xs font-bold text-white/62">{label}</p>
+                  <p className="mt-1 break-words font-black">{value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <AdminFeatureCard icon={Activity} title="Sistem sağlığı" subtitle="Temel servislerin operasyon durumu." action="Logları aç">
+            <div className="mt-4 space-y-3">
+              {healthRows.map(([label, status, detail, tone]) => <AdminHealthRow key={label} label={label} status={status} detail={detail} tone={tone} />)}
+            </div>
+          </AdminFeatureCard>
+
+          <AdminFeatureCard icon={AlertTriangle} title="Destek ve güvenlik" subtitle="Hata bildirimi, uygunsuz içerik ve hesap inceleme kuyruğu." action="Talepleri aç">
+            <div className="mt-4 grid gap-3">
+              {[
+                ["Soru hatası", "7 açık bildirim"],
+                ["Hesap inceleme", "2 bekleyen kayıt"],
+                ["Öğretmen onayı", "4 başvuru"],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-2xl bg-white/75 p-3 shadow-inner">
+                  <p className="font-black text-slate-900">{label}</p>
+                  <p className="text-sm font-bold text-slate-500">{value}</p>
+                </div>
+              ))}
+            </div>
+          </AdminFeatureCard>
+
+          <AdminFeatureCard icon={Settings} title="Hızlı işlemler" subtitle="En sık kullanılan yönetim aksiyonları." action="Ayarlar">
+            <div className="mt-4 grid gap-2">
+              {["Admin duyurusu yayınla", "Yeni deneme taslağı aç", "Editör daveti gönder", "Bakım modu mesajı hazırla"].map((item) => (
+                <button key={item} type="button" className="button-pop rounded-2xl border border-white/70 bg-white/75 px-4 py-3 text-left text-sm font-black text-slate-700 shadow-inner hover:bg-blue-600 hover:text-white">
+                  {item}
+                </button>
+              ))}
+            </div>
+          </AdminFeatureCard>
+
+          <div className="premium-card rounded-[2rem] p-5">
+            <h3 className="text-xl font-black">Son admin kayıtları</h3>
+            <div className="mt-4 space-y-3">
+              {auditRows.map(([event, actor, time]) => (
+                <div key={`${event}-${time}`} className="rounded-2xl bg-white/75 p-3 shadow-inner">
+                  <p className="font-black text-slate-900">{event}</p>
+                  <p className="mt-1 text-sm font-bold text-slate-500">{actor} · {time}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 export function TeacherPanelPage() {
   const game = useGame();
   const [form, setForm] = useState({
@@ -4890,6 +5104,41 @@ export function EditorPanelPage() {
         </div>
       </div>
     </section>
+  );
+}
+
+function AdminFeatureCard({ icon: Icon, title, subtitle, action, children }) {
+  return (
+    <div className="premium-card rounded-[2rem] p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 gap-3">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-700">
+            <Icon size={22} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xl font-black text-slate-950">{title}</h2>
+            <p className="mt-1 text-sm font-bold leading-6 text-slate-500">{subtitle}</p>
+          </div>
+        </div>
+        <button type="button" className="button-pop shrink-0 rounded-2xl border border-white/70 bg-white/75 px-3 py-2 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-600 hover:text-white">
+          {action}
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function AdminHealthRow({ label, status, detail, tone }) {
+  const good = tone === "good";
+  return (
+    <div className="rounded-2xl bg-white/75 p-3 shadow-inner">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-black text-slate-900">{label}</p>
+        <span className={`rounded-full px-3 py-1 text-xs font-black ${good ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>{status}</span>
+      </div>
+      <p className="mt-1 text-sm font-bold text-slate-500">{detail}</p>
+    </div>
   );
 }
 
