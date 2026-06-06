@@ -1,0 +1,276 @@
+﻿import { useEffect, useState } from "react";
+import { BarChart3, BookOpen, Bot, Building2, ClipboardCheck, FileCheck2, Home, Moon, NotebookPen, PlaySquare, School, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { brandConfig } from "../../config/brand";
+import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
+import { updateProfileFields } from "../../lib/supabaseDb";
+import { studentDisplayName } from "../../utils/displayName";
+import { normalizeUsername, validateSafeName, validateUsername } from "../../utils/profileValidation";
+import { CoinCounter, HeartCounter } from "../ui/Counters";
+import { Logo } from "../ui/Logo";
+import { ProfilePhoto } from "../ui/ProfilePhoto";
+
+const mainTabs = [
+  { to: "/app/dashboard", label: "Ana Sayfa", icon: Home },
+  { to: "/app/path", label: "Ders Yolu", icon: BookOpen },
+  { to: "/app/exams", label: "Sınavlar", icon: FileCheck2 },
+  { to: "/app/tests", label: "Testler", icon: Target },
+  { to: "/app/videos", label: "Videolar", icon: PlaySquare },
+  { to: "/app/notes", label: "Notlar", icon: NotebookPen },
+  { to: "/app/league", label: "Lig", icon: Trophy },
+];
+
+const sideTabs = [
+  ...mainTabs,
+  { to: "/app/profile", label: "Profil", icon: User },
+  { to: "/app/wrongs", label: "Yanlışlarım", icon: BarChart3 },
+  { to: "/app/stats", label: "İstatistik", icon: BarChart3 },
+  { to: "/app/reports", label: "Raporlar", icon: ClipboardCheck },
+  { to: "/app/coach", label: "Derslit", icon: Bot },
+  { to: "/app/shop", label: "Mağaza", icon: ShoppingBag },
+  { to: "/app/teacher", label: "Öğretmen", icon: School, roles: ["teacher"] },
+  { to: "/app/institution", label: "Kurum", icon: Building2, roles: ["institution", "admin"] },
+  { to: "/app/editor", label: "Editör", icon: ClipboardCheck, roles: ["admin", "editor"] },
+];
+
+function navClass({ isActive }) {
+  return `kk-sidebar-link button-pop relative isolate flex min-h-10 items-center gap-2.5 overflow-hidden rounded-[1rem] px-3 py-2.5 text-[0.92rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/45 ${
+    isActive
+      ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-500/25"
+      : "text-slate-600 hover:bg-white/10 hover:text-blue-700"
+  }`;
+}
+
+export function AppLayout({ game }) {
+  const location = useLocation();
+  const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(game.state.role));
+  const dark = game.state.selectedTheme === "gece";
+  const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("theme-night-root", dark);
+    document.body.classList.toggle("theme-night", dark);
+    document.body.classList.toggle("theme-light", !dark);
+    return () => {
+      document.documentElement.classList.remove("theme-night-root");
+      document.body.classList.remove("theme-night", "theme-light");
+    };
+  }, [dark]);
+
+  return (
+    <div className={`${genderClass} ${dark ? "theme-night bg-[#050816] text-slate-50" : "theme-light bg-slate-50 text-slate-950"} min-h-screen overflow-x-hidden pb-20 lg:pb-0`}>
+      <aside className={`fixed left-0 top-0 z-20 hidden h-screen w-56 flex-col border-r p-3 shadow-2xl backdrop-blur-2xl lg:flex xl:w-60 ${dark ? "border-white/10 bg-slate-950/72 shadow-blue-950/35" : "border-white/70 bg-white/72 shadow-blue-950/10"}`}>
+        <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-white/60 bg-white/82 px-3 py-3 shadow-lg shadow-blue-500/8 backdrop-blur-xl">
+          <Logo />
+        </div>
+        <nav className="kk-sidebar-nav mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[1.45rem] border border-white/10 bg-white/6 p-2 backdrop-blur-xl">
+          {visibleSideTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <NavLink key={tab.to} to={tab.to} className={navClass}>
+                <Icon className="shrink-0" size={18} /> <span className="min-w-0 truncate">{tab.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+        <div className="relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] bg-gradient-to-br from-slate-950 via-blue-900 to-violet-800 p-3.5 text-white shadow-2xl shadow-blue-950/25">
+          <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-cyan-400/20 blur-2xl" />
+          <div className="relative flex items-center justify-between">
+            <div>
+              <p className="text-xs font-bold text-slate-300">Bugünkü seri</p>
+              <p className="text-base font-black">🔥 {game.state.streak || 0} günlük seri</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main className="app-stage mx-auto max-w-[1460px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-60 lg:pr-4 lg:pt-6 xl:pl-64">
+        <div className="mx-auto max-w-[1280px]">
+          <TopHeader game={game} desktop />
+          {game.backendError ? (
+            <div className="mb-4 rounded-3xl border border-rose-400/30 bg-rose-500/12 p-4 text-sm font-black text-rose-100 shadow-lg shadow-rose-950/20">
+              Bazı çevrim içi veriler şu an yenilenemedi. Yerel ilerlemen korunuyor.
+            </div>
+          ) : null}
+          <Outlet context={game} />
+          <footer className={`mt-8 pb-6 text-center text-xs font-semibold ${dark ? "text-slate-400" : "text-slate-500"}`}>
+            © 2026 KonuKazan.com. Tüm hakları saklıdır.
+          </footer>
+        </div>
+      </main>
+
+      <nav className={`fixed bottom-3 left-3 right-3 z-30 grid grid-cols-7 rounded-[1.6rem] border px-2 py-2 shadow-2xl backdrop-blur-2xl lg:hidden ${dark ? "border-white/10 bg-slate-950/76 shadow-blue-950/30" : "border-white/80 bg-white/76 shadow-blue-950/15"}`}>
+        {mainTabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = location.pathname.startsWith(tab.to);
+          return (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              className={`rounded-2xl py-2 text-center text-[10px] font-black transition ${
+                active ? "bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-lg shadow-blue-500/25" : dark ? "text-slate-400" : "text-slate-600"
+              }`}
+            >
+              <Icon className="mx-auto mb-1" size={21} />
+              {tab.label}
+            </NavLink>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+function TopHeader({ game, desktop = false }) {
+  const dark = game.state.selectedTheme === "gece";
+  const greetingName = studentDisplayName(game.state);
+  function toggleTheme() {
+    game.saveProfile({ selectedTheme: dark ? "gunduz" : "gece", theme: dark ? "light" : "dark" });
+  }
+
+  return (
+    <header className={`relative z-30 mb-6 flex items-center justify-between gap-3 ${desktop ? "" : "lg:hidden"}`}>
+      <div className="flex items-center gap-3">
+        <ProfileMenu game={game} />
+        <div className={`kk-header-copy ${desktop ? "hidden lg:block" : ""}`}>
+          <p className={dark ? "text-sm font-black text-cyan-200" : "text-sm font-black text-blue-600"}>{brandConfig.appName}</p>
+          <p className={dark ? "text-xl font-black text-white" : "text-xl font-black text-slate-950"}>
+            Merhaba {greetingName} 👋
+          </p>
+          <p className={dark ? "text-sm font-bold text-slate-300" : "text-sm font-bold text-slate-500"}>Bugünkü rotan hazır.</p>
+        </div>
+        <div className={desktop ? "lg:hidden" : ""}><Logo compact /></div>
+      </div>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={toggleTheme} aria-label="Tema değiştir" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg ${dark ? "border-white/10 bg-white/8 text-yellow-200 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+          {dark ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
+        <div className={`hidden rounded-2xl border px-4 py-3 text-sm font-black shadow-lg sm:block ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+          🔥 {game.state.streak || 0} günlük seri
+        </div>
+        <HeartCounter count={game.state.hearts} />
+        <CoinCounter count={game.state.coins} />
+      </div>
+    </header>
+  );
+}
+
+function ProfileMenu({ game }) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [form, setForm] = useState({
+    firstName: game.state.firstName || brandConfig.defaultFirstName,
+    lastName: game.state.lastName || brandConfig.defaultLastName,
+    username: game.state.username || "",
+  });
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    setMessage("");
+    const username = normalizeUsername(form.username);
+    const validation =
+      validateSafeName(form.firstName, "Ad") ||
+      validateSafeName(form.lastName, "İsim") ||
+      validateUsername(username);
+    if (validation) {
+      setMessage(validation);
+      return;
+    }
+    setSaving(true);
+    try {
+      if (!game.state.userId?.startsWith("demo-") && !game.state.userId?.startsWith("local-") && game.state.userId) {
+        await updateProfileFields(game.state, {
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          username,
+        });
+      }
+      const displayName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
+      updateLocalUserMetadata(game.state.userId, {
+        firstName: form.firstName.trim(),
+        first_name: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        last_name: form.lastName.trim(),
+        name: displayName,
+        full_name: displayName,
+        displayName,
+        display_name: displayName,
+        username,
+      });
+      game.saveProfile({
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        username,
+        name: displayName,
+        displayName,
+        profileLink: `@${username}`,
+        selectedTheme: game.state.selectedTheme,
+      });
+      setMessage("Profil güncellendi.");
+    } catch (error) {
+      const text = String(error?.message || "");
+      setMessage(text.includes("duplicate") || text.includes("profiles_username_key") ? "Bu kullanıcı adı alınmış. Lütfen farklı bir ad seç." : text || "Profil güncellenemedi.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function logout() {
+    await clearAuthSession();
+    setOpen(false);
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <div className="relative">
+      <ProfilePhoto
+        game={game}
+        size="sm"
+        className="kk-profile-trigger border-cyan-200/70"
+        onClick={() => setOpen((value) => !value)}
+        ariaLabel="Profil menüsünü aç"
+      />
+      {open ? (
+        <div className="absolute left-0 top-16 w-[min(92vw,380px)] rounded-[1.8rem] border border-white/10 bg-slate-950/92 p-5 text-white shadow-2xl shadow-blue-950/45 backdrop-blur-2xl">
+          <div className="flex items-center gap-3">
+            <ProfilePhoto game={game} size="md" editable className="border-cyan-200/70" />
+            <div>
+              <p className="text-lg font-black">{studentDisplayName(game.state)}</p>
+              <p className="text-sm font-bold text-slate-400">{game.state.email || "E-posta bekleniyor"}</p>
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black">
+            <Info label="Günlük seri" value={`🔥 ${game.state.streak || 0}`} />
+            <Info label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
+            <Info label="Son aktif gün" value={game.state.lastActiveDate || "Bugün"} />
+            <Info label="Tema" value={game.state.selectedTheme === "gece" ? "Karanlık" : "Beyaz"} />
+          </div>
+          <form onSubmit={saveProfile} className="mt-4 space-y-2">
+            <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border border-white/10 bg-white/8 p-3 font-bold text-white outline-blue-400" placeholder="Ad" />
+            <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border border-white/10 bg-white/8 p-3 font-bold text-white outline-blue-400" placeholder="İsim" />
+            <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border border-white/10 bg-white/8 p-3 font-bold text-white outline-blue-400" placeholder="Kullanıcı adı" />
+            {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-400/15 text-emerald-200" : "bg-rose-500/15 text-rose-200"}`}>{message}</p> : null}
+            <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-400 px-4 py-3 font-black text-white shadow-xl shadow-blue-950/25">
+              {saving ? "Kaydediliyor..." : "Profili Kaydet"}
+            </button>
+            <button type="button" onClick={logout} className="button-pop w-full rounded-2xl border border-white/10 bg-white/8 px-4 py-3 font-black text-rose-100 hover:bg-rose-500/20">
+              Çıkış yap
+            </button>
+          </form>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Info({ label, value }) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/8 p-3">
+      <p className="text-[11px] text-slate-400">{label}</p>
+      <p className="mt-1 text-white">{value}</p>
+    </div>
+  );
+}
+

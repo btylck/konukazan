@@ -1,0 +1,4931 @@
+﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import {
+  Award,
+  BarChart3,
+  BookOpen,
+  Bot,
+  Brain,
+  Check,
+  ClipboardList,
+  Clock,
+  Code,
+  Download,
+  FileText,
+  Filter,
+  Flag,
+  Flame,
+  Gift,
+  Lightbulb,
+  Lock,
+  LogOut,
+  Mail,
+  Medal,
+  MessageCircle,
+  Bold,
+  Heading1,
+  Heading2,
+  Image,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  NotebookPen,
+  Plus,
+  Play,
+  Printer,
+  Quote,
+  Save as SaveIcon,
+  Search,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  ShoppingBag,
+  Star,
+  Target,
+  Trash2,
+  Trophy,
+  Underline,
+  UserRound,
+  Wand2,
+  Zap,
+} from "lucide-react";
+import { subjects } from "../data/subjects";
+import { topics, getTopic } from "../data/topics";
+import { lessons, topicTasks } from "../data/lessons";
+import { topicContents } from "../data/topicContents";
+import { courseReviewHierarchy, courseReviewStats, getCourseReviewTopicContent } from "../data/courseReviews";
+import { allQuestions, selectQuestions } from "../data/questions";
+import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsSessions } from "../data/exams";
+import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
+import { clearAuthSession } from "../lib/supabaseAuth";
+import { fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
+import { badges } from "../data/badges";
+import { leagueUsers } from "../data/league";
+import { shopItems } from "../data/shop";
+import { durationFilters, lessonVideos, videoChannels, videoTypes } from "../data/videos";
+import { contentPipeline, contentStatuses, institutionSummary, mockAssignments, mockClasses, mockStudents, platformRoles, trialHistory, trustCards } from "../data/platform";
+import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
+import { CoinCounter, HeartCounter } from "../components/ui/Counters";
+import { Modal } from "../components/ui/Modal";
+import { DefaultProfileIcon, ProfilePhoto } from "../components/ui/ProfilePhoto";
+import { brandConfig } from "../config/brand";
+import {
+  analyzeDerslitMessage,
+  buildDerslitBackendPayload,
+  datasetFallbackMessage,
+  formatDerslitCounter,
+  getDerslitInputStats,
+  getDerslitSuggestions,
+  requestDerslitBackendAnswer,
+  validateDerslitInput,
+} from "../config/derslit";
+import { KonuKazanDashboard } from "./dashboard/KonuKazanDashboard";
+import { isTopicUnlocked, previousTopicName, topicProgress } from "../utils/progress";
+import { normalizeUsername, usernameErrorFromBackend, validateSafeName, validateUsername } from "../utils/profileValidation";
+import { studentDisplayName } from "../utils/displayName";
+import {
+  analyzeUserWeakness,
+  buildCoachContext,
+  buildDailyLearningRoute,
+  buildWrongReviewPlan,
+  calculateReadinessScore,
+  getAdaptiveFocus as engineAdaptiveFocus,
+  selectNextBestQuestions,
+} from "../engine/learningEngine";
+import { buildExamLeaderboard, calculateExamResult } from "../engine/examEngine";
+
+function useGame() {
+  return useOutletContext();
+}
+
+function lessonNameForTopic(topicId, fallbackLesson) {
+  const topic = topics.find((item) => item.id === topicId);
+  const subject = topic ? subjects.find((item) => item.id === topic.subjectId) : null;
+  return subject?.name || fallbackLesson;
+}
+
+function formatTimer(totalSeconds) {
+  const safeSeconds = Math.max(0, Number(totalSeconds) || 0);
+  const minutes = Math.floor(safeSeconds / 60);
+  const seconds = safeSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function subjectOf(topic) {
+  return subjects.find((subject) => subject.id === topic.subjectId) || subjects[0];
+}
+
+function dailyQuestsFor(game) {
+  const focus = getAdaptiveFocus(game);
+  const focusSubject = subjectOf(focus.topic);
+  const sameSubjectTopics = topics.filter((topic) => topic.subjectId === focus.topic.subjectId && topic.id !== focus.topic.id);
+  const practiceTopic = sameSubjectTopics.find((topic) => topicProgress(game.state, topic.id) < 80) || focus.topic;
+  const reviewTopic = sameSubjectTopics.find((topic) => topic.id !== practiceTopic.id && topicProgress(game.state, topic.id) < 80) || focus.topic;
+  return [
+    { id: "adaptive-focus", title: `${focus.topic.name} güçlendirme`, topicId: focus.topic.id, icon: BookOpen, xp: 25, coins: 8, minutes: 5, difficulty: focus.difficulty, progress: focus.mastery },
+    { id: "focus-practice", title: `${focusSubject.name}: ${practiceTopic.name}`, topicId: practiceTopic.id, icon: Target, xp: 30, coins: 10, minutes: 7, difficulty: focus.difficulty, progress: topicProgress(game.state, practiceTopic.id) },
+    { id: "focus-review", title: `Tekrar: ${reviewTopic.name}`, topicId: reviewTopic.id, icon: Zap, xp: 15, coins: 6, minutes: 3, difficulty: "Kolay", progress: topicProgress(game.state, reviewTopic.id) },
+    { id: "bonus-yanlis-duzelt", title: "Bonus: Yanlışlarını düzelt", topicId: focus.topic.id, icon: BarChart3, xp: 40, coins: 15, minutes: 6, difficulty: "Bonus", progress: game.state.wrongs.length ? 10 : 100 },
+  ];
+}
+
+function getAdaptiveFocus(game) {
+  return engineAdaptiveFocus(game.state);
+}
+
+function normalizeVideoMeta(video) {
+  const clean = (value = "") => String(value)
+    .toLocaleLowerCase("tr-TR")
+    .replaceAll("ı", "i")
+    .replaceAll("ğ", "g")
+    .replaceAll("ü", "u")
+    .replaceAll("ş", "s")
+    .replaceAll("ö", "o")
+    .replaceAll("ç", "c")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const declaredSubject = subjects.find((subject) => clean(subject.name) === clean(video.subject) || clean(subject.short) === clean(video.subject));
+  const topicFromId = topics.find((item) => item.id === video.topicId);
+  const idMatchesDeclaredSubject = topicFromId && (!declaredSubject || topicFromId.subjectId === declaredSubject.id);
+  const titleText = clean([video.title, video.topic].join(" "));
+  const topicFromTitle = topics
+    .filter((item) => !declaredSubject || item.subjectId === declaredSubject.id)
+    .find((item) => clean(item.name).split(" ").filter((part) => part.length > 2).every((part) => titleText.includes(part)));
+  const topic = topicFromTitle || (idMatchesDeclaredSubject ? topicFromId : null);
+  const subject = topic ? subjectOf(topic) : declaredSubject;
+  const topicName = topic?.name || video.topic;
+  const subjectName = subject?.name || video.subject;
+  const tags = Array.from(new Set([subjectName, topicName, video.type, video.difficulty, "LGS"].filter(Boolean)));
+  return {
+    ...video,
+    topicId: topic?.id || video.topicId,
+    subject: subjectName,
+    topic: topicName,
+    tags,
+    description: video.description?.includes("LGS Tekrar")
+      ? `${video.channel} kanalından ${topicName} için seçilmiş gerçek YouTube ders videosu.`
+      : video.description,
+  };
+}
+
+function examWeakTopics(result) {
+  return Object.entries(result.topicScores || {})
+    .map(([topic, score]) => {
+      const wrongCount = Math.max(0, score.total - score.correct);
+      return {
+        topic: score.topic || topic,
+        topicId: score.topicId,
+        lesson: score.lesson,
+        grade: score.grade,
+        correct: score.correct,
+        total: score.total,
+        wrong: wrongCount,
+        rate: score.total ? score.correct / score.total : 0,
+      };
+    })
+    .sort((a, b) => b.wrong - a.wrong || a.rate - b.rate)
+    .slice(0, 3);
+}
+
+function quizWeakTopics(result) {
+  return (result.topicResults || [])
+    .map((score) => {
+      const wrong = Math.max(0, (score.total || 0) - (score.correct || 0));
+      const percent = score.total ? Math.round((score.correct / score.total) * 100) : 0;
+      return {
+        ...score,
+        wrong,
+        percent,
+        priority: wrong >= 2 || percent < 60 ? "Yüksek" : wrong ? "Orta" : "Düşük",
+        recommendation: wrong
+          ? `${score.topic} konusunda ${wrong} hata var. Önce kısa anlatım, sonra 5 benzer soru çöz.`
+          : `${score.topic} iyi gidiyor. Bu konuyu korumak için yarın 3 soru yeterli.`,
+      };
+    })
+    .sort((a, b) => b.wrong - a.wrong || a.percent - b.percent)
+    .slice(0, 3);
+}
+
+function PageTitle({ title, subtitle, action }) {
+  return (
+    <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <h1 className="text-4xl font-black tracking-normal text-slate-950 md:text-5xl">{title}</h1>
+        <p className="mt-2 max-w-2xl font-semibold text-slate-500">{subtitle}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function Dashboard() {
+  return <KonuKazanDashboard />;
+}
+
+export function WeeklyCalendar() {
+  const days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+  return (
+    <div className="level-map-panel rounded-[2rem] p-5">
+      <h2 className="text-2xl font-black">Haftalık seri</h2>
+      <div className="mt-4 grid grid-cols-7 gap-2">
+        {days.map((day, index) => (
+          <div key={day} className={`grid min-h-20 place-items-center rounded-2xl font-black ${index < 4 ? "bg-green-100 text-green-700" : index === 4 ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20 pulse-glow" : "bg-slate-100 text-slate-400"}`}>
+            <span>{day}</span>
+            {index < 5 ? <Check size={18} /> : <Flame size={16} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function LessonPathPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState("all");
+  const [locked, setLocked] = useState(null);
+  const visibleSubjects = filter === "all" ? subjects : subjects.filter((subject) => subject.id === filter);
+  const focusedSubject = getFocusedSubject(game.state, filter);
+  const focusedStats = getSubjectIslandStats(game.state, focusedSubject);
+
+  function openTopic(topic) {
+    if (!isTopicUnlocked(game.state, topic)) {
+      setLocked(topic);
+      return;
+    }
+    navigate("/app/topic/" + topic.id);
+  }
+
+  return (
+    <section className="page-enter learning-path-page mx-auto max-w-[1240px] pb-8">
+      <LearningPathHeader focusedSubject={focusedSubject} focusedStats={focusedStats} filter={filter} onFilter={setFilter} />
+      <LearningPathLayout side={<LearningSidebarPanel subject={focusedSubject} stats={focusedStats} onTopic={() => focusedStats.nextTopic && openTopic(focusedStats.nextTopic)} />}>
+        {visibleSubjects.map((subject, index) => (
+          <div key={subject.id}>
+            <SubjectIslandCard subject={subject} state={game.state} onTopic={openTopic} />
+            {index < visibleSubjects.length - 1 ? <IslandTransitionCard subject={subject} nextSubject={visibleSubjects[index + 1]} /> : null}
+          </div>
+        ))}
+      </LearningPathLayout>
+      <CourseReviewDirectory subjects={visibleSubjects} onTopic={openTopic} />
+      {locked ? (
+        <Modal title="Konu kilitli" onCancel={() => setLocked(null)} confirmText="Tamam">
+          Bu konuyu açmak için önce <b>{previousTopicName(locked, topics)}</b> görevini tamamla.
+        </Modal>
+      ) : null}
+    </section>
+  );
+}
+
+function CourseReviewDirectory({ subjects: visibleSubjects, onTopic }) {
+  const visibleSubjectIds = new Set(visibleSubjects.map((subject) => subject.id));
+  const lessonsToShow = courseReviewHierarchy.filter((lesson) => visibleSubjectIds.has(lesson.subjectId));
+
+  return (
+    <section className="mt-8 rounded-[2rem] border border-white/75 bg-white/72 p-5 shadow-xl shadow-blue-950/5 backdrop-blur">
+      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+        <div>
+          <p className="text-sm font-black text-blue-600">Konu tekrarı / anlatım içerikleri</p>
+          <h2 className="mt-1 text-3xl font-black text-slate-950">Ders · Ünite · Konu düzeni</h2>
+          <p className="mt-2 max-w-3xl font-semibold leading-7 text-slate-600">
+            {courseReviewStats.totalReviews} konu tekrarı JSON içeriğinden gelir. Bunlar test soru havuzu değildir; anlatım ve hızlı tekrar kartlarıdır.
+          </p>
+        </div>
+        <span className="rounded-2xl bg-blue-50 px-4 py-3 text-sm font-black text-blue-700">{courseReviewStats.examFocus} · {courseReviewStats.grade}. sınıf</span>
+      </div>
+
+      <div className="mt-5 grid gap-4">
+        {lessonsToShow.map((lesson) => (
+          <div key={lesson.lesson} className="rounded-[1.5rem] border border-slate-100 bg-white/78 p-4 shadow-sm">
+            <h3 className="text-xl font-black text-slate-950">{lesson.lesson}</h3>
+            <div className="mt-4 grid gap-3 lg:grid-cols-2">
+              {lesson.units.map((unit) => (
+                <div key={`${lesson.lesson}-${unit.unit}`} className="rounded-3xl bg-slate-50/80 p-4">
+                  <p className="text-sm font-black text-slate-500">Ünite</p>
+                  <h4 className="mt-1 font-black text-slate-900">{unit.unit}</h4>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {unit.topics.map((review) => (
+                      <button
+                        key={review.id}
+                        type="button"
+                        onClick={() => review.appTopic && onTopic(review.appTopic)}
+                        disabled={!review.appTopic}
+                        className="button-pop rounded-full bg-white px-3 py-2 text-sm font-black text-slate-700 shadow-sm ring-1 ring-slate-100 disabled:cursor-not-allowed disabled:opacity-55"
+                      >
+                        {review.topic}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function getFocusedSubject(state, filter) {
+  if (filter !== "all") return subjects.find((subject) => subject.id === filter) || subjects[0];
+  return subjects.find((subject) => getSubjectIslandStats(state, subject).nextTopic) || subjects[0];
+}
+
+function getSubjectIslandStats(state, subject) {
+  const subjectTopics = topics.filter((topic) => topic.subjectId === subject.id);
+  const completed = subjectTopics.filter((topic) => state.completedTopics.includes(topic.id));
+  const unlocked = subjectTopics.filter((topic) => isTopicUnlocked(state, topic));
+  const nextTopic = subjectTopics.find((topic) => isTopicUnlocked(state, topic) && !state.completedTopics.includes(topic.id));
+  const totalXp = subjectTopics.reduce((sum, topic) => sum + topic.xp, 0);
+  const progress = subjectTopics.length ? Math.round((completed.length / subjectTopics.length) * 100) : 0;
+  return {
+    topics: subjectTopics,
+    completedCount: completed.length,
+    unlockedCount: unlocked.length,
+    nextTopic,
+    remainingCount: Math.max(subjectTopics.length - completed.length, 0),
+    totalXp,
+    progress,
+    rewardCount: Math.floor(subjectTopics.length / 3),
+    finalReady: completed.length === subjectTopics.length,
+  };
+}
+
+function LearningPathHeader({ focusedSubject, focusedStats, filter, onFilter }) {
+  const FocusIcon = focusedSubject.icon;
+  return (
+    <header className="kk-path-header">
+      <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-4 py-2 text-sm font-black text-blue-700 shadow-sm ring-1 ring-white/70 backdrop-blur">
+            <MapBadgeIcon subject={focusedSubject} /> Öğrenme Haritası
+          </div>
+          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-950 md:text-5xl">Ders Yolu artık konu adaları.</h1>
+          <p className="mt-3 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
+            Sıradaki konuyu gör, sandıkları topla ve her adayı final göreviyle tamamla.
+          </p>
+        </div>
+        <div className="rounded-[1.7rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-2xl shadow-blue-500/20">
+          <div className="flex items-center gap-3">
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/18"><FocusIcon size={28} /></div>
+            <div>
+              <p className="text-sm font-black text-white/75">Şu anki ada</p>
+              <h2 className="text-2xl font-black">{focusedSubject.name}</h2>
+            </div>
+          </div>
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/22">
+            <div className="h-full rounded-full bg-white shadow-lg transition-all duration-500" style={{ width: focusedStats.progress + "%" }} />
+          </div>
+          <p className="mt-2 text-sm font-black text-white/78">{focusedStats.completedCount}/{focusedStats.topics.length} konu · %{focusedStats.progress}</p>
+        </div>
+      </div>
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
+        {[{ id: "all", name: "Tümü" }, ...subjects].map((item) => (
+          <button key={item.id} onClick={() => onFilter(item.id)} className={"kk-path-filter " + (filter === item.id ? "is-active" : "")}>{item.name}</button>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+function LearningPathLayout({ children, side }) {
+  return (
+    <div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
+      <main className="min-w-0 space-y-7">{children}</main>
+      <aside className="min-w-0 xl:sticky xl:top-6">{side}</aside>
+    </div>
+  );
+}
+
+function SubjectIslandCard({ subject, state, onTopic }) {
+  const stats = getSubjectIslandStats(state, subject);
+  const Icon = subject.icon;
+  return (
+    <section className="kk-island-card">
+      <div className={"kk-island-hero bg-gradient-to-br " + subject.color}>
+        <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_260px] lg:items-center">
+          <div>
+            <div className="flex items-center gap-3">
+              <div className="grid h-16 w-16 place-items-center rounded-[1.35rem] bg-white/20 text-white shadow-lg shadow-blue-950/10"><Icon size={34} /></div>
+              <div>
+                <p className="text-sm font-black uppercase tracking-[0.16em] text-white/70">Konu Adası</p>
+                <h2 className="text-3xl font-black text-white md:text-4xl">{subject.name} Adası</h2>
+              </div>
+            </div>
+            <p className="mt-4 max-w-2xl font-bold leading-7 text-white/82">
+              {stats.topics.length} konu, {stats.rewardCount} bonus sandık ve final görevi. Her durak yeni bir kazanım açar.
+            </p>
+          </div>
+          <IslandProgressCard stats={stats} />
+        </div>
+      </div>
+      <PathRoute subject={subject} stats={stats} state={state} onTopic={onTopic} />
+    </section>
+  );
+}
+
+function IslandProgressCard({ stats }) {
+  return (
+    <div className="rounded-[1.6rem] bg-white/18 p-4 text-white shadow-inner backdrop-blur">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-black text-white/70">Ada ilerlemesi</p>
+          <p className="text-4xl font-black">%{stats.progress}</p>
+        </div>
+        <Award size={34} className="text-yellow-200" />
+      </div>
+      <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/24">
+        <div className="h-full rounded-full bg-white shadow-lg" style={{ width: stats.progress + "%" }} />
+      </div>
+      <p className="mt-3 text-sm font-black text-white/78">{stats.completedCount}/{stats.topics.length} tamamlandı · +{stats.totalXp} XP</p>
+    </div>
+  );
+}
+
+function PathRoute({ subject, stats, state, onTopic }) {
+  return (
+    <div className="kk-path-route">
+      <div className="kk-route-line" />
+      {stats.topics.map((topic, index) => (
+        <div key={topic.id} className="contents">
+          <TopicNodeCard topic={topic} index={index} state={state} onClick={() => onTopic(topic)} />
+          {(index + 1) % 3 === 0 ? <RewardNode subject={subject} index={index} unlocked={index < stats.unlockedCount} /> : null}
+        </div>
+      ))}
+      <FinalBossNode subject={subject} stats={stats} />
+    </div>
+  );
+}
+
+function TopicNodeCard({ topic, index, state, onClick }) {
+  const unlocked = isTopicUnlocked(state, topic);
+  const done = state.completedTopics.includes(topic.id);
+  const active = unlocked && !done;
+  const progress = topicProgress(state, topic.id);
+  const sideClass = index % 2 === 0 ? "is-left" : "is-right";
+  const status = done ? "completed" : active ? "active" : "locked";
+  return (
+    <button type="button" onClick={onClick} className={"kk-topic-node " + sideClass + " " + status}>
+      <div className="kk-topic-orb">
+        {done ? <Check size={24} /> : unlocked ? <Star size={23} /> : <Lock size={22} />}
+      </div>
+      <div className="min-w-0 flex-1 text-left">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="kk-node-status">{done ? "Tamamlandı" : active ? "Şu an buradasın" : "Kilitli"}</span>
+          <span className="kk-node-xp">+{topic.xp} XP</span>
+        </div>
+        <h3 className="mt-2 text-xl font-black text-slate-950">{topic.name}</h3>
+        <p className="mt-1 text-sm font-bold text-slate-500">{topic.minutes} dk · {topic.difficulty} · {topicTasks.length} görev</p>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200/80">
+          <div className="h-full rounded-full bg-gradient-to-r from-blue-600 via-cyan-400 to-violet-500 transition-all duration-500" style={{ width: progress + "%" }} />
+        </div>
+        {active ? <p className="mt-3 text-sm font-black text-blue-700">Devam et →</p> : null}
+        {!unlocked ? <p className="mt-3 text-sm font-bold text-slate-500">Önce önceki konuyu tamamla.</p> : null}
+      </div>
+    </button>
+  );
+}
+
+function RewardNode({ subject, index, unlocked }) {
+  return (
+    <div className="kk-reward-node">
+      <div className={"kk-reward-card " + (unlocked ? "is-open" : "")}>
+        <div className="coin-spin grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-yellow-200 to-orange-400 text-yellow-900 shadow-lg shadow-orange-300/30"><Gift size={24} /></div>
+        <div>
+          <p className="text-sm font-black text-amber-700">Bonus Sandık</p>
+          <h3 className="font-black text-slate-950">{index + 1}. durak ödülü</h3>
+          <p className="text-sm font-bold text-slate-500">{unlocked ? "Açılmaya hazır" : subject.short + " yolunda ilerle"}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FinalBossNode({ subject, stats }) {
+  return (
+    <div className="kk-final-node">
+      <div className={"kk-final-card " + (stats.finalReady ? "is-ready" : "")}>
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-xl shadow-violet-400/25"><Trophy size={26} /></div>
+        <div>
+          <p className="text-sm font-black text-violet-700">Final Görevi</p>
+          <h3 className="text-xl font-black text-slate-950">{subject.name} Adası finali</h3>
+          <p className="text-sm font-bold text-slate-500">{stats.finalReady ? "Final sandığı açıldı." : stats.remainingCount + " konu sonra final açılır."}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LearningSidebarPanel({ subject, stats, onTopic }) {
+  const Icon = subject.icon;
+  const finalSteps = Math.max(stats.remainingCount, 0);
+  return (
+    <div className="kk-learning-panel">
+      <div className={"rounded-[1.7rem] bg-gradient-to-br " + subject.color + " p-5 text-white shadow-xl shadow-blue-500/20"}>
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><Icon size={26} /></div>
+          <div>
+            <p className="text-sm font-black text-white/72">Seçili ada</p>
+            <h2 className="text-2xl font-black">{subject.name}</h2>
+          </div>
+        </div>
+        <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/22">
+          <div className="h-full rounded-full bg-white" style={{ width: stats.progress + "%" }} />
+        </div>
+        <p className="mt-2 text-sm font-black text-white/78">{stats.completedCount}/{stats.topics.length} konu tamamlandı</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <PathStatCard label="Kalan konu" value={stats.remainingCount} />
+        <PathStatCard label="Toplam XP" value={stats.totalXp} />
+        <PathStatCard label="Sandık" value={stats.rewardCount} />
+        <PathStatCard label="Finale" value={finalSteps} />
+      </div>
+
+      <div className="kk-ai-map-card">
+        <div className="flex items-center gap-2 font-black text-slate-950"><Bot size={20} className="text-violet-600" /> Derslit önerisi</div>
+        <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">
+          {stats.nextTopic ? "Bugün önce " + stats.nextTopic.name + " konusuna gir, sonra 5 soruluk mini testle pekiştir." : "Bu ada tamamlanmış. Final tekrarını çözerek bilgiyi taze tut."}
+        </p>
+        <PrimaryButton disabled={!stats.nextTopic} onClick={onTopic} className="mt-4 w-full">Sıradaki adıma git</PrimaryButton>
+      </div>
+
+      <div className="kk-map-tip-card">
+        <MessageCircle size={22} className="text-cyan-600" />
+        <p className="font-black text-slate-950">Her gün küçük bir kazanım</p>
+        <p className="text-sm font-semibold leading-6 text-slate-500">Bir konu anlatımı + bir mini test, adayı ilerletmek için yeterli.</p>
+      </div>
+    </div>
+  );
+}
+
+function PathStatCard({ label, value }) {
+  return (
+    <div className="rounded-[1.35rem] bg-white/76 p-4 shadow-sm ring-1 ring-white/70 backdrop-blur">
+      <p className="text-2xl font-black text-slate-950">{value}</p>
+      <p className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
+    </div>
+  );
+}
+
+function IslandTransitionCard({ subject, nextSubject }) {
+  return (
+    <div className="kk-island-transition">
+      <Medal size={24} className="text-blue-600" />
+      <p><strong>{subject.short} yolundan sonra</strong> yeni ada açılır: {nextSubject.name}</p>
+    </div>
+  );
+}
+
+function MapBadgeIcon({ subject }) {
+  const Icon = subject.icon;
+  return <Icon size={16} />;
+}
+export function TopicDetailPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const topic = getTopic(id);
+  const subject = subjectOf(topic);
+  const progress = topicProgress(game.state, topic.id);
+
+  return (
+    <section className="page-enter">
+      <div className={`rounded-[2rem] bg-gradient-to-br ${subject.color} p-6 text-white shadow-2xl shadow-blue-500/20`}>
+        <p className="font-bold text-white/80">{subject.name} · 8. sınıf</p>
+        <h1 className="mt-2 text-4xl font-black">{topic.name}</h1>
+        <p className="mt-3 max-w-2xl font-semibold text-white/85">Kısa anlatım, örnekler ve seviye seviye testlerle konuyu tamamla.</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-4">
+          {[`%${progress} tamamlandı`, `+${topic.xp} XP`, `${topic.minutes} dakika`, topic.difficulty].map((item) => <div key={item} className="rounded-2xl bg-white/18 p-3 font-black">{item}</div>)}
+        </div>
+        <PrimaryButton onClick={() => navigate(`/app/lesson/${topic.id}/mini-anlatim`)} className="mt-6 bg-white text-blue-700 shadow-none">Derse Başla</PrimaryButton>
+      </div>
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        {topicTasks.map((task, index) => {
+          const done = game.state.completedTasks.includes(`${topic.id}:${task.id}`);
+          const previousDone = index === 0 || game.state.completedTasks.includes(`${topic.id}:${topicTasks[index - 1].id}`);
+          return <TaskCard key={task.id} task={task} done={done} open={previousDone} onClick={() => previousDone && navigate(index < 2 ? `/app/lesson/${topic.id}/${task.id}` : `/app/quiz/${topic.id}`)} />;
+        })}
+      </div>
+    </section>
+  );
+}
+
+function TaskCard({ task, done, open, onClick }) {
+  return (
+    <button onClick={onClick} className={`button-pop rounded-3xl border p-5 text-left shadow-sm ${done ? "border-green-100 bg-gradient-to-br from-green-50 to-emerald-100 text-green-900" : open ? "premium-card" : "border-slate-200 bg-white/45 text-slate-400 backdrop-blur"}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-black">{task.title}</h3>
+          <p className="mt-1 text-sm font-bold text-slate-500">{task.description}</p>
+          <p className="mt-2 text-sm font-black">{task.minutes} dk · +{task.xp} XP</p>
+        </div>
+        <span className={`rounded-2xl px-3 py-2 text-sm font-black ${done ? "bg-green-600 text-white" : open ? "bg-blue-100 text-blue-700" : "bg-slate-200 text-slate-500"}`}>{done ? "tamamlandı" : open ? "açık" : "kilitli"}</span>
+      </div>
+    </button>
+  );
+}
+
+export function LessonPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { topicId, lessonId } = useParams();
+  const topic = getTopic(topicId);
+  const subject = subjectOf(topic);
+  const content = getCourseReviewTopicContent(topic) || topicContents[topic.id] || Object.values(topicContents).find((item) => item.topic === topic.name);
+  const deck = lessons[topicId] || lessons["fiilde-cati"];
+  const [index, setIndex] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const card = deck.cards[index];
+  const progress = Math.round(((index + 1) / deck.cards.length) * 100);
+  const isQuestion = card.type === "question";
+  const correct = answer && answer === card.correctAnswer;
+  const wrong = answer && answer !== card.correctAnswer;
+
+  function next() {
+    if (index === deck.cards.length - 1 || card.type === "startQuiz") {
+      game.completeTask(topicId, lessonId || "mini-anlatim");
+      game.award(20, 6);
+      navigate(`/app/quiz/${topicId}`);
+      return;
+    }
+    setAnswer("");
+    setIndex(index + 1);
+  }
+
+  return (
+    <section className="page-enter mx-auto max-w-3xl rounded-[2.25rem] bg-white/35 p-3 backdrop-blur">
+      <div className="flex items-center justify-between">
+        <Link to={`/app/topic/${topicId}`} className="font-black text-slate-500">Konuya dön</Link>
+        <div className="flex gap-2"><HeartCounter count={game.state.hearts} /><span className="rounded-2xl bg-blue-50 px-3 py-2 font-black text-blue-700">+20 XP</span></div>
+      </div>
+      <div className="mt-5 h-4 overflow-hidden rounded-full bg-slate-200">
+        <div className="h-full rounded-full bg-gradient-to-r from-green-400 to-cyan-400" style={{ width: `${progress}%` }} />
+      </div>
+      {content ? <LessonContentBrief content={content} topic={topic} /> : null}
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <button type="button" onClick={() => navigate(`/app/quiz/${topicId}?count=5`)} className="button-pop rounded-2xl border border-white/70 bg-white/82 px-4 py-3 text-sm font-black text-blue-700 shadow-sm backdrop-blur hover:bg-blue-600 hover:text-white">
+          Mini teste geç
+        </button>
+        <button type="button" onClick={() => navigate(`/app/coach?topic=${encodeURIComponent(topic.name)}`)} className="button-pop rounded-2xl border border-white/70 bg-white/82 px-4 py-3 text-sm font-black text-violet-700 shadow-sm backdrop-blur hover:bg-violet-600 hover:text-white">
+          Derslit ile anlat
+        </button>
+        <button type="button" onClick={() => navigate(`/app/quiz/${topicId}?count=5&mode=weakness`)} className="button-pop rounded-2xl border border-white/70 bg-white/82 px-4 py-3 text-sm font-black text-rose-700 shadow-sm backdrop-blur hover:bg-rose-600 hover:text-white">
+          Yanlış avı çöz
+        </button>
+      </div>
+      <div className={`premium-card mt-5 rounded-[2.35rem] p-8 shadow-2xl ${correct ? "bounce-good confetti-burst" : wrong ? "shake-bad" : ""}`}>
+        <p className="text-sm font-black text-blue-600">{topic.name} · Kart {index + 1}/{deck.cards.length}</p>
+        <h1 className="mt-3 text-3xl font-black">{card.title}</h1>
+        <p className="mt-4 text-lg font-semibold leading-8 text-slate-700">{card.text}</p>
+        {card.example ? <div className="mt-5 rounded-3xl bg-gradient-to-br from-blue-50 to-cyan-50 p-5 font-black text-slate-800 shadow-inner">{card.example}</div> : null}
+        {card.note ? <p className="mt-4 font-semibold text-slate-500">{card.note}</p> : null}
+        {isQuestion ? (
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {card.options.map((option) => (
+              <button key={option} disabled={Boolean(answer)} onClick={() => setAnswer(option)} className={`button-pop rounded-2xl border-2 p-4 font-black ${answer && option === card.correctAnswer ? "border-green-300 bg-gradient-to-r from-green-500 to-emerald-400 text-white shadow-lg shadow-green-300/30" : answer === option ? "border-rose-300 bg-rose-50 text-rose-700" : "border-white/80 bg-white/75 hover:border-blue-300 hover:bg-blue-50"}`}>
+                {option}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {answer ? <p className={`mt-4 rounded-2xl p-4 font-bold ${correct ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{correct ? "Harika!" : card.explanation}</p> : null}
+      </div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
+        <PrimaryButton onClick={next} disabled={isQuestion && !answer} className="w-full">{card.type === "startQuiz" ? "Mini Test Başlat" : "Devam"}</PrimaryButton>
+        <GhostButton onClick={() => setFeedbackOpen(true)} className="w-full sm:w-auto">Konu anlatımını bildir</GhostButton>
+      </div>
+      {feedbackOpen ? (
+        <FeedbackModal
+          content={{
+            id: `lesson-${topic.id}`,
+            kind: "lesson",
+            lesson: subject.name,
+            topic: topic.name,
+            topicId: topic.id,
+            summary: content?.miniSummary || content?.definition || deck.cards[0]?.text || "",
+            keyPoints: content?.keyRules || content?.stepByStepMethod || [],
+            example: content?.examples?.[0]?.caseText || deck.cards.find((item) => item.example)?.example || "",
+            lgsTip: content?.lgsTips?.[0] || "",
+            commonMistake: content?.commonMistakes?.[0] || "",
+            quickCheck: content?.quickCheckQuestions?.[0]?.question || "",
+          }}
+          test={{ testType: "lesson", currentQuestionIndex: index, totalQuestions: deck.cards.length }}
+          game={game}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+export function QuizPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { quizId } = useParams();
+  const [searchParams] = useSearchParams();
+  const [quizSeed] = useState(() => Date.now());
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState("");
+  const [answered, setAnswered] = useState({});
+  const [stats, setStats] = useState({ correct: 0, wrong: 0, xp: 0 });
+  const [feedbackQuestion, setFeedbackQuestion] = useState(null);
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  const timeoutHandledRef = useRef(false);
+  const selection = useMemo(() => {
+    const common = {
+      lesson: searchParams.get("lesson") || undefined,
+      topicId: quizId || searchParams.get("topic") || undefined,
+      difficulty: searchParams.get("difficulty") || undefined,
+      count: searchParams.get("count") || (quizId === "mixed" ? 20 : 5),
+      seed: `${quizId}-${searchParams.toString()}-${quizSeed}`,
+    };
+    if (searchParams.get("mode") === "weakness") {
+      return selectQuestions(selectNextBestQuestions(game.state, common));
+    }
+    return selectQuestions({
+      grade: game.state.grade,
+      ...common,
+      excludeIds: game.state.solvedQuestionIds || [],
+    });
+  }, [game.state, quizId, searchParams, quizSeed]);
+  const quizQuestions = selection.questions;
+  const notEnough = !selection.hasEnough;
+  const question = quizQuestions[index];
+  const totalSeconds = quizQuestions.length ? quizQuestions.length * 3 * 60 : null;
+  const timeLeft = totalSeconds === null ? null : Math.max(0, totalSeconds - Math.floor((now - startedAt) / 1000));
+
+  useEffect(() => {
+    if (!question || totalSeconds === null || timeLeft <= 0) return undefined;
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [question, totalSeconds, timeLeft]);
+
+  useEffect(() => {
+    if (!question || timeLeft !== 0 || timeoutHandledRef.current) return;
+    timeoutHandledRef.current = true;
+    finishQuizNow(true);
+    // finishQuizNow intentionally reads the current quiz snapshot when the timer reaches zero.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [question, timeLeft]);
+
+  if (!question) {
+    return (
+      <section className="page-enter mx-auto max-w-2xl">
+        <div className="premium-card rounded-[2rem] p-6 text-center">
+          <h1 className="text-3xl font-black">Bu filtreyle soru bulunamadı</h1>
+          <p className="mt-2 font-semibold text-slate-500">Ders, konu veya zorluk filtresini değiştirerek tekrar dene.</p>
+          <PrimaryButton onClick={() => navigate("/app/tests")} className="mt-5">Testlere Dön</PrimaryButton>
+        </div>
+      </section>
+    );
+  }
+  const isCorrect = selected && selected === question.correctAnswer;
+  const isWrong = selected && selected !== question.correctAnswer;
+
+  function choose(option) {
+    if (selected) return;
+    setSelected(option);
+    setAnswered((current) => ({ ...current, [question.id]: option }));
+    if (option === question.correctAnswer) {
+      setStats((current) => ({ ...current, correct: current.correct + 1, xp: current.xp + question.xpReward }));
+    } else {
+      setStats((current) => ({ ...current, wrong: current.wrong + 1 }));
+      game.loseHeart();
+      game.addWrong(question, option);
+    }
+  }
+
+  function finishQuizNow(timedOut = false) {
+    const dailyQuestId = searchParams.get("dailyQuest");
+    const dailyQuest = dailyQuestId ? dailyQuestsFor(game).find((quest) => quest.id === dailyQuestId) : null;
+    const reviewWrongId = searchParams.get("reviewWrong");
+    const finalAnswered = { ...answered };
+    if (question && selected) finalAnswered[question.id] = selected;
+    const finalCorrect = quizQuestions.filter((item) => finalAnswered[item.id] === item.correctAnswer).length;
+    const finalWrong = quizQuestions.filter((item) => finalAnswered[item.id] && finalAnswered[item.id] !== item.correctAnswer).length;
+    const topicResults = Object.values(quizQuestions.reduce((map, item) => {
+      const current = map[item.topicId] || { topicId: item.topicId, topic: item.topic, lesson: item.lesson, grade: item.grade, total: 0, correct: 0 };
+      map[item.topicId] = {
+        ...current,
+        total: current.total + 1,
+        correct: current.correct + (finalAnswered[item.id] === item.correctAnswer ? 1 : 0),
+      };
+      return map;
+    }, {}));
+    const result = {
+      topicId: quizId,
+      total: quizQuestions.length,
+      correct: finalCorrect,
+      wrong: finalWrong,
+      xp: stats.xp,
+      coins: Math.max(10, Math.round(stats.xp / 3)),
+      percent: Math.round((finalCorrect / quizQuestions.length) * 100),
+      questionIds: quizQuestions.map((item) => item.id),
+      topicResults,
+      timedOut,
+    };
+    game.finishQuiz(result);
+    if (reviewWrongId && result.percent >= 60) game.markWrongFixed(reviewWrongId);
+    if (dailyQuest && !timedOut) game.completeDailyQuest(dailyQuest);
+    game.completeTask(quizId, "kolay-test");
+    navigate("/app/results");
+  }
+
+  function next() {
+    if (index === quizQuestions.length - 1) {
+      finishQuizNow(false);
+      return;
+    }
+    setSelected("");
+    setIndex(index + 1);
+  }
+
+  return (
+    <TestLayout
+      side={
+        <TestSummaryPanel
+          current={index + 1}
+          total={quizQuestions.length}
+          correct={stats.correct}
+          wrong={stats.wrong}
+          hearts={game.state.hearts}
+          coins={game.state.coins}
+          xpReward={question.xpReward}
+          question={question}
+          timeLeft={timeLeft}
+        />
+      }
+    >
+      <TestTopbar question={question} game={game} timeLeft={timeLeft} />
+      <QuestionProgress current={index + 1} total={quizQuestions.length} timeLeft={timeLeft} />
+      {notEnough ? (
+        <div className="kk-test-warning">
+          Bu filtrede {selection.available} soru var. Test, bulunan sorularla başlatıldı.
+        </div>
+      ) : null}
+      <QuestionMetaCard question={question} />
+      <QuestionCard
+        question={question}
+        selected={selected}
+        isCorrect={isCorrect}
+        isWrong={isWrong}
+        onChoose={choose}
+        onFeedback={() => setFeedbackQuestion(question)}
+      />
+      <ExplanationPanel question={question} selected={selected} isCorrect={Boolean(isCorrect)} />
+      <QuestionActions
+        selected={selected}
+        isLast={index === quizQuestions.length - 1}
+        onRepeat={() => navigate("/app/lesson/" + question.topicId + "/mini-anlatim")}
+        onNext={next}
+      />
+      {game.state.hearts <= 0 ? <Modal title="Kalplerin bitti" confirmText="Mağazaya git" onConfirm={() => navigate("/app/shop")}>Biraz bekle veya coin ile ek kalp al.</Modal> : null}
+      {feedbackQuestion ? (
+        <FeedbackModal
+          question={feedbackQuestion}
+          test={{ testType: searchParams.get("type") || quizId || "quiz", currentQuestionIndex: index, totalQuestions: quizQuestions.length }}
+          game={game}
+          onClose={() => setFeedbackQuestion(null)}
+        />
+      ) : null}
+    </TestLayout>
+  );
+}
+
+function TestLayout({ children, side }) {
+  return (
+    <section className="page-enter kk-test-shell mx-auto grid max-w-[1220px] gap-6 pb-8 xl:grid-cols-[minmax(0,900px)_280px] xl:items-start">
+      <div className="min-w-0 space-y-5">{children}</div>
+      <aside className="min-w-0 xl:sticky xl:top-6">{side}</aside>
+    </section>
+  );
+}
+
+function TestTopbar({ question, game, timeLeft }) {
+  return (
+    <div className="kk-test-topbar">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 via-cyan-400 to-violet-600 text-white shadow-lg shadow-blue-500/20">
+          <BookOpen size={22} />
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-blue-600">KonuKazan Test</p>
+          <h1 className="truncate text-xl font-black text-slate-950">{question.topic} Testi</h1>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="kk-mini-chip"><Target size={16} /> {formatTimer(timeLeft)}</span>
+        <span className="kk-mini-chip"><Flame size={16} /> {game.state.streak} seri</span>
+        <HeartCounter count={game.state.hearts} />
+        <CoinCounter count={game.state.coins} />
+      </div>
+    </div>
+  );
+}
+
+function QuestionProgress({ current, total, timeLeft }) {
+  const percent = Math.round((current / total) * 100);
+  const remaining = Math.max(total - current, 0);
+  return (
+    <div className="kk-progress-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-black text-slate-700">Soru {current} / {total}</p>
+        <p className="text-sm font-black text-slate-500">%{percent} tamamlandı · {remaining} soru kaldı · Süre {formatTimer(timeLeft)}</p>
+      </div>
+      <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-200/80 shadow-inner">
+        <div className="h-full rounded-full bg-gradient-to-r from-blue-600 via-cyan-400 to-violet-500 shadow-lg shadow-cyan-300/40 transition-all duration-500" style={{ width: percent + "%" }} />
+      </div>
+    </div>
+  );
+}
+
+function QuestionMetaCard({ question }) {
+  const items = [
+    ["Kazanım", question.lesson + " · " + question.topic],
+    ["Zorluk", question.difficulty],
+    ["Ort. süre", (question.averageSolveTimeSec || 90) + " sn"],
+    ["İçerik", (question.editorStatus || "Onaylandı") + " · " + (question.contentStatus || "Yayında")],
+  ];
+  return (
+    <div className="kk-meta-card">
+      <div className="flex items-center gap-2 font-black text-slate-700">
+        <Target size={18} className="text-blue-600" />
+        Kazanım Bilgisi
+      </div>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(([label, value]) => (
+          <div key={label} className="kk-meta-pill">
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function QuestionCard({ question, selected, isCorrect, isWrong, onChoose, onFeedback }) {
+  const stateClass = isCorrect ? " bounce-good confetti-burst" : isWrong ? " shake-bad" : "";
+  return (
+    <div className={"kk-question-card" + stateClass}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="inline-flex rounded-full bg-blue-50 px-4 py-2 text-sm font-black text-blue-700 ring-1 ring-blue-100">
+          {question.grade} · {question.lesson} · {question.topic} · {question.difficulty}
+        </div>
+        <button type="button" onClick={onFeedback} className="button-pop inline-flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-black text-amber-700 shadow-sm hover:bg-amber-100">
+          <Flag size={16} /> Geri Bildirim
+        </button>
+      </div>
+      <h2 className="mt-5 max-w-3xl text-[clamp(1.25rem,2.6vw,1.8rem)] font-extrabold leading-[1.3] text-slate-950">
+        {question.questionText}
+      </h2>
+      <div className="mt-7 grid gap-3">
+        {question.options.map((option, optionIndex) => (
+          <AnswerOption
+            key={option}
+            option={option}
+            optionIndex={optionIndex}
+            selected={selected}
+            correctAnswer={question.correctAnswer}
+            onChoose={onChoose}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AnswerOption({ option, optionIndex, selected, correctAnswer, onChoose }) {
+  const isAnswered = Boolean(selected);
+  const isCorrectOption = isAnswered && option === correctAnswer;
+  const isSelectedWrong = isAnswered && selected === option && option !== correctAnswer;
+  const letter = String.fromCharCode(65 + optionIndex);
+  const stateClass = isCorrectOption ? "is-correct" : isSelectedWrong ? "is-wrong" : selected === option ? "is-selected" : "";
+
+  return (
+    <button
+      type="button"
+      disabled={isAnswered}
+      onClick={() => onChoose(option)}
+      className={"kk-answer-option " + stateClass}
+    >
+      <span className="kk-answer-letter">{letter}</span>
+      <span className="min-w-0 flex-1">{option}</span>
+      {isCorrectOption ? <span className="kk-answer-state"><Check size={16} /> Doğru cevap</span> : null}
+      {isSelectedWrong ? <span className="kk-answer-state wrong">× Seçimin</span> : null}
+    </button>
+  );
+}
+
+function QuestionActions({ selected, isLast, onRepeat, onNext }) {
+  return (
+    <div className="kk-action-bar">
+      <div className="flex flex-wrap gap-2">
+        <GhostButton onClick={onRepeat}>Konuyu tekrar et</GhostButton>
+        <GhostButton>İpucu al</GhostButton>
+      </div>
+      <PrimaryButton disabled={!selected} onClick={selected ? onNext : undefined} className={!selected ? "opacity-55" : ""}>
+        {selected ? (isLast ? "Sonuçları gör" : "Sonraki soru") : "Kontrol et"}
+      </PrimaryButton>
+    </div>
+  );
+}
+
+function ExplanationPanel({ question, selected, isCorrect }) {
+  if (!selected) return null;
+  const wrongReason = !isCorrect && question.wrongOptionAnalysis?.[selected];
+  return (
+    <div className={"kk-explanation-panel " + (isCorrect ? "is-correct" : "is-wrong")}>
+      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/70 text-blue-700 shadow-sm">
+        <Bot size={22} />
+      </div>
+      <div>
+        <h3 className="text-xl font-black">{isCorrect ? "Doğru cevap" : "Çözüm"}</h3>
+        <p className="mt-1 font-semibold leading-7">
+          {isCorrect ? <>+{question.xpReward} XP kazandın. {question.explanation}</> : <>{question.explanation} Bunu yanlışlar listesine ekledik.</>}
+        </p>
+        {question.examTip ? <p className="mt-3 rounded-2xl bg-white/55 p-3 text-sm font-bold"><strong>Sınav ipucu:</strong> {question.examTip}</p> : null}
+        {wrongReason ? <p className="mt-2 rounded-2xl bg-white/55 p-3 text-sm font-bold"><strong>Yanlış şık analizi:</strong> {wrongReason}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+function TestSummaryPanel({ current, total, correct, wrong, hearts, coins, xpReward, question, timeLeft }) {
+  const remaining = Math.max(total - current, 0);
+  const summary = [
+    ["Doğru", correct, "text-green-600"],
+    ["Yanlış", wrong, "text-rose-600"],
+    ["Kalan", remaining, "text-blue-600"],
+  ];
+  return (
+    <div className="kk-test-summary">
+      <div className="rounded-[1.6rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-xl shadow-blue-500/20">
+        <p className="text-sm font-black text-white/75">Test özeti</p>
+        <h2 className="mt-1 text-2xl font-black">{current}/{total}. soru</h2>
+        <p className="mt-2 text-sm font-semibold text-white/80">{question.lesson} · {question.topic}</p>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {summary.map(([label, value, color]) => (
+          <div key={label} className="rounded-3xl bg-white/72 p-3 text-center shadow-sm ring-1 ring-white/70">
+            <p className={"text-2xl font-black " + color}>{value}</p>
+            <p className="text-xs font-black text-slate-500">{label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-3xl bg-white/72 p-4 shadow-sm ring-1 ring-white/70">
+        <p className="text-sm font-black text-slate-500">Kaynaklar</p>
+        <div className="mt-3 grid gap-2">
+          <div className="flex items-center justify-between font-black text-slate-700"><span>Kalp</span><span className="text-rose-600">{hearts}</span></div>
+          <div className="flex items-center justify-between font-black text-slate-700"><span>Coin</span><span className="text-amber-600">{coins}</span></div>
+          <div className="flex items-center justify-between font-black text-slate-700"><span>Sayaç</span><span className="text-violet-600">{formatTimer(timeLeft)}</span></div>
+          <div className="flex items-center justify-between font-black text-slate-700"><span>Bu soru</span><span className="text-blue-600">+{xpReward} XP</span></div>
+        </div>
+      </div>
+      <div className="rounded-3xl bg-white/72 p-4 shadow-sm ring-1 ring-white/70">
+        <div className="flex items-center gap-2 font-black text-slate-800"><Zap size={18} className="text-violet-600" /> Mini koç</div>
+        <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">Önce soru kökünü oku. Sonra seçenekleri tek tek ele. Emin değilsen konuyu tekrar et.</p>
+      </div>
+    </div>
+  );
+}
+
+function FeedbackModal({ question, content, test, game, onClose }) {
+  const [type, setType] = useState(question ? "wrong_answer" : "technical");
+  const [message, setMessage] = useState("");
+  const [userSuggestion, setUserSuggestion] = useState("");
+  const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
+  const dark = game.state.selectedTheme === "gece";
+
+  async function submit(event) {
+    event.preventDefault();
+    setStatus("");
+    setSending(true);
+    try {
+      const payload = buildFeedbackPayload({
+        type,
+        message,
+        userSuggestion,
+        question,
+        content,
+        test,
+        user: game.state,
+        theme: game.state.selectedTheme,
+      });
+      const result = await sendFeedback(payload);
+      setStatus(result?.local ? "Geri bildirimin bu cihazda kaydedildi. İnceleme kuyruğuna alındı." : "Geri bildirimin gönderildi. Teşekkürler, en kısa sürede inceleyeceğiz.");
+      window.setTimeout(onClose, 900);
+    } catch (error) {
+      setStatus(error.message || "Geri bildirim gönderilemedi. Lütfen daha sonra tekrar dene.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[120] grid place-items-end bg-slate-950/50 p-4 backdrop-blur-sm md:place-items-center">
+      <form onSubmit={submit} className={`w-full max-w-2xl rounded-[2rem] border p-5 shadow-2xl ${dark ? "border-white/10 bg-slate-950 text-slate-50 shadow-blue-950/45" : "border-white/80 bg-white text-slate-950 shadow-slate-950/20"}`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-black">{content ? "Bu konu anlatımıyla ilgili geri bildirim gönder" : "Bu soruyla ilgili geri bildirim gönder"}</h2>
+            <p className={`mt-1 text-sm font-bold ${dark ? "text-slate-300" : "text-slate-500"}`}>
+              Yanlış cevap, yetersiz açıklama, yazım hatası veya konu anlatımı hatası gördüysen bize bildir.
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className={`grid h-10 w-10 place-items-center rounded-2xl font-black ${dark ? "bg-white/10 text-white" : "bg-slate-100 text-slate-600"}`}>×</button>
+        </div>
+
+        {question ? (
+          <div className={`mt-4 rounded-3xl p-4 text-sm font-bold ${dark ? "bg-white/8 text-slate-200" : "bg-blue-50 text-slate-700"}`}>
+            <span className="font-black text-blue-600">{question.lesson} · {question.topic}</span>
+            <p className="mt-1 line-clamp-2">{question.questionText}</p>
+          </div>
+        ) : null}
+
+        {content ? (
+          <div className={`mt-4 rounded-3xl p-4 text-sm font-bold ${dark ? "bg-white/8 text-slate-200" : "bg-blue-50 text-slate-700"}`}>
+            <span className="font-black text-blue-600">{content.lesson} · {content.topic}</span>
+            <p className="mt-1 line-clamp-2">{content.summary || content.definition || "Konu anlatımı"}</p>
+          </div>
+        ) : null}
+
+        <div className="mt-4 grid gap-3">
+          <label className="grid gap-2 text-sm font-black">
+            Sorun türü
+            <select value={type} onChange={(event) => setType(event.target.value)} className={`rounded-2xl border p-3 font-bold outline-blue-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}>
+              {feedbackTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-2 text-sm font-black">
+            Mesaj
+            <textarea
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              maxLength={1200}
+              rows={5}
+              className={`resize-none rounded-2xl border p-4 font-semibold outline-blue-400 placeholder:text-slate-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}
+              placeholder="Bu soruda neyin hatalı olduğunu yaz..."
+            />
+          </label>
+          <label className="grid gap-2 text-sm font-black">
+            Kendi cevabım / düşüncem
+            <textarea
+              value={userSuggestion}
+              onChange={(event) => setUserSuggestion(event.target.value)}
+              maxLength={500}
+              rows={3}
+              className={`resize-none rounded-2xl border p-4 font-semibold outline-blue-400 placeholder:text-slate-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}
+              placeholder="Doğru cevap şu olmalı bence..."
+            />
+          </label>
+        </div>
+
+        {status ? <div className={`mt-4 rounded-2xl p-3 text-sm font-black ${status.includes("gönderildi") ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{status}</div> : null}
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <GhostButton type="button" onClick={onClose}>Vazgeç</GhostButton>
+          <PrimaryButton type="submit" disabled={sending}>{sending ? "Gönderiliyor..." : "Geri bildirimi gönder"}</PrimaryButton>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function ResultsPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const result = game.state.lastResult || { total: 5, correct: 0, wrong: 0, xp: 0, coins: 0, percent: 0 };
+  const weakTopics = quizWeakTopics(result);
+  const mainWeakTopic = weakTopics.find((item) => item.wrong > 0) || weakTopics[0];
+  return (
+    <section className="page-enter mx-auto grid min-h-[80vh] max-w-5xl gap-5 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      <div className="confetti-burst game-hero w-full rounded-[2.35rem] p-8 text-center text-white">
+        <div className="pulse-glow mx-auto grid h-20 w-20 place-items-center rounded-[1.6rem] bg-yellow-100 text-yellow-600"><Trophy size={42} fill="currentColor" /></div>
+        <h1 className="mt-5 text-4xl font-black">Görev tamamlandı!</h1>
+        <p className="mt-2 font-bold text-white/78">{result.correct}/{result.total} doğru · +{result.xp} XP · {result.coins} coin</p>
+        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[`${result.xp} XP`, `${result.correct} doğru`, `${result.wrong} yanlış`, `%${result.percent} başarı`].map((item) => <div key={item} className="glass-panel rounded-3xl p-4 font-black">{item}</div>)}
+        </div>
+        <div className="mt-6 rounded-3xl bg-white/18 p-4 font-black text-white">Serin {game.state.streak} güne çıktı!</div>
+        {result.percent === 100 ? <div className="mt-3 rounded-3xl bg-yellow-300/90 p-4 font-black text-yellow-950">Yeni rozet: Hatasız Test</div> : null}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <PrimaryButton onClick={() => navigate("/app/dashboard")}>Devam et</PrimaryButton>
+          <GhostButton onClick={() => navigate("/app/wrongs")}>Yanlışları çöz</GhostButton>
+          <GhostButton onClick={() => navigate(`/app/topic/${result.topicId || "fiilde-cati"}`)}>Konuya dön</GhostButton>
+          <GhostButton onClick={() => navigate(`/app/quiz/${result.topicId || "fiilde-cati"}`)}>Yeni test başlat</GhostButton>
+        </div>
+        <button type="button" onClick={() => setFeedbackOpen(true)} className="button-pop mt-4 inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/12 px-5 py-3 font-black text-white backdrop-blur hover:bg-white/20">
+          <Flag size={17} /> Testle ilgili geri bildirim gönder
+        </button>
+      </div>
+      <aside className="space-y-4">
+        <div className="premium-card rounded-[2rem] p-5">
+          <div className="flex items-center gap-2 font-black text-slate-950"><Target size={20} className="text-blue-600" /> Keskin analiz</div>
+          {mainWeakTopic ? (
+            <>
+              <h2 className="mt-3 text-2xl font-black text-slate-950">{mainWeakTopic.topic}</h2>
+              <p className="mt-2 font-bold leading-6 text-slate-500">{mainWeakTopic.recommendation}</p>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-2xl bg-blue-50 p-3 font-black text-blue-700">%{mainWeakTopic.percent}</div>
+                <div className="rounded-2xl bg-rose-50 p-3 font-black text-rose-700">{mainWeakTopic.wrong} hata</div>
+                <div className="rounded-2xl bg-violet-50 p-3 font-black text-violet-700">{mainWeakTopic.priority}</div>
+              </div>
+              <PrimaryButton onClick={() => navigate(`/app/quiz/${mainWeakTopic.topicId}?difficulty=all&count=5`)} className="mt-4 w-full">5 benzer soru çöz</PrimaryButton>
+              <GhostButton onClick={() => navigate("/app/coach")} className="mt-2 w-full">Derslit ile analiz et</GhostButton>
+            </>
+          ) : (
+            <p className="mt-3 font-bold text-slate-500">Bu test için yeterli konu verisi yok. Yeni test çözdükçe analiz keskinleşir.</p>
+          )}
+        </div>
+        <div className="premium-card rounded-[2rem] p-5">
+          <div className="flex items-center gap-2 font-black text-slate-950"><Lightbulb size={20} className="text-amber-500" /> 3 günlük rota</div>
+          <div className="mt-4 space-y-3">
+            {[
+              ["Bugün", mainWeakTopic ? `${mainWeakTopic.topic} kısa anlatım + 5 soru` : "Bir hızlı test çöz"],
+              ["Yarın", "Yanlış şık açıklamalarını oku ve benzer soru çöz"],
+              ["3. gün", "Boss test ile konuyu kapat"],
+            ].map(([day, task]) => (
+              <div key={day} className="rounded-2xl bg-white/70 p-3 shadow-inner">
+                <p className="text-xs font-black uppercase tracking-[0.1em] text-blue-600">{day}</p>
+                <p className="mt-1 font-bold text-slate-700">{task}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+      {feedbackOpen ? (
+        <FeedbackModal
+          question={null}
+          test={{ testType: "results", currentQuestionIndex: 0, totalQuestions: result.total || 0 }}
+          game={game}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+export function LegacyTestsPage() {
+  const navigate = useNavigate();
+  const [lesson, setLesson] = useState("turkce");
+  const cards = [
+    ["5 soruluk hızlı test", "fiilde-cati", "Hemen başla, XP kazan."],
+    ["10 soruluk normal test", "sozcukte-anlam", "Daha geniş tekrar yap."],
+    ["20 soruluk deneme", "mixed", "Karışık test modu."],
+    ["Zor seviye test", "anlatim-bozuklugu", "Seçici sorular."],
+    ["Yanlış tekrar testi", "fiilde-cati", "Yanlışlarını temizle."],
+    ["LGS deneme modu", "exam", "Süreli veya süresiz LGS pratiği."],
+  ];
+  return (
+    <section className="page-enter">
+      <PageTitle title="Testler" subtitle="Ders, konu, zorluk ve soru sayısına göre çalışma başlat." />
+      <div className="grid gap-3 md:grid-cols-4">
+        <select value={lesson} onChange={(event) => setLesson(event.target.value)} className="rounded-2xl border-2 border-slate-100 bg-white p-4 font-black">
+          {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+        </select>
+        {["Konu", "Zorluk", "Soru sayısı"].map((filter) => <select key={filter} className="rounded-2xl border-2 border-slate-100 bg-white p-4 font-black"><option>{filter}</option></select>)}
+      </div>
+      <label className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-4 font-black shadow-sm">
+        <input type="checkbox" className="h-5 w-5" /> Sadece yanlış yaptıklarım
+      </label>
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
+        {cards.map(([title, quizId, detail]) => (
+          <button key={title} onClick={() => navigate(quizId === "exam" ? "/app/exam" : `/app/quiz/${quizId}`)} className="button-pop rounded-3xl bg-white p-5 text-left shadow-sm">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-100 text-blue-700"><Target /></div>
+            <h3 className="mt-5 text-xl font-black">{title}</h3>
+            <p className="mt-2 font-bold text-slate-500">{detail}</p>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function TestsPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [lesson, setLesson] = useState("Türkçe");
+  const [topic, setTopic] = useState("all");
+  const [difficulty, setDifficulty] = useState("all");
+  const [count, setCount] = useState("10");
+  const selectedSubject = subjects.find((subject) => subject.name === lesson) || subjects[0];
+  const filteredTopics = selectedSubject ? topics.filter((item) => item.subjectId === selectedSubject.id) : topics;
+  const selectedTopic = topic === "all" ? null : filteredTopics.find((item) => item.id === topic);
+  const learningRoute = buildDailyLearningRoute(game.state);
+  const weakTopic = buildWrongReviewPlan(game.state)[0];
+  const weakTopicData = weakTopic ? topics.find((item) => item.id === weakTopic.topicId) : null;
+  const weakTopicInSelectedLesson = weakTopicData && filteredTopics.some((item) => item.id === weakTopicData.id);
+  const routeTopicInSelectedLesson = filteredTopics.some((item) => item.id === learningRoute.focusTopic.id);
+  const recommendedTopic = selectedTopic || (weakTopicInSelectedLesson ? weakTopicData : routeTopicInSelectedLesson ? learningRoute.focusTopic : filteredTopics[0]) || topics[0];
+  const recommendedSubject = subjects.find((subject) => subject.name === recommendedTopic.lesson || subject.id === recommendedTopic.subjectId) || selectedSubject;
+  const cards = [
+    { title: "Hızlı Test", quizId: recommendedTopic.id, detail: "Serini koru, 5 yeni nesil soru çöz.", count: "5", difficulty: "all", minutes: 4, xp: 40, tag: "Günlük", icon: Zap, tone: "blue" },
+    { title: "Konu Güçlendirme", quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçtiğin kazanımı odaklı çalış.", count: "10", difficulty: difficulty, minutes: 9, xp: 85, tag: "MEB tarzı", icon: Target, tone: "cyan" },
+    { title: "Yanlış Avı", quizId: weakTopic?.topicId || recommendedTopic.id, detail: "Yanlış yaptığın konuya benzer sorular.", count: "10", difficulty: weakTopic?.difficulty || "all", minutes: 8, xp: 90, tag: "Akıllı tekrar", icon: BarChart3, tone: "green" },
+    { title: "Boss Test", quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçilen konuya göre zorlayıcı final testi.", count: "10", difficulty: "Zor", minutes: 12, xp: 130, tag: "Zor", icon: Trophy, tone: "purple" },
+    { title: "20 Soruluk Deneme", quizId: "mixed", detail: "Karışık kazanım kontrolü.", count: "20", difficulty: "all", minutes: 18, xp: 160, tag: "Karma", icon: Award, tone: "orange" },
+    { title: "LGS Modu", quizId: "exam", detail: "Süreli deneme ve net analizi.", count: "20", difficulty: "all", minutes: 25, xp: 200, tag: "Deneme", icon: Medal, tone: "indigo" },
+  ];
+
+  function goToQuiz(quizId, quizCount = count, quizDifficulty = difficulty) {
+    if (quizId === "exam") {
+      navigate("/app/exam");
+      return;
+    }
+    const quizLesson = quizId === "all" || quizId === "mixed" ? lesson : lessonNameForTopic(quizId, lesson);
+    const params = new URLSearchParams({
+      lesson: quizLesson,
+      topic: quizId,
+      difficulty: quizDifficulty,
+      count: quizCount,
+    });
+    navigate("/app/quiz/" + (quizId === "all" ? "mixed" : quizId) + "?" + params.toString());
+  }
+
+  return (
+    <section className="page-enter kk-tests-page mx-auto max-w-[1240px] pb-8">
+      <TestsHero
+        subject={recommendedSubject}
+        topic={recommendedTopic}
+        weakTopic={weakTopic || { topic: learningRoute.focusTopic.name, count: 0, cta: learningRoute.reason }}
+        onStart={() => goToQuiz(recommendedTopic.id, "10", weakTopic?.difficulty || "all")}
+        onExam={() => navigate("/app/exam")}
+      />
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px] xl:items-start">
+        <main className="min-w-0 space-y-6">
+          <TestFilterConsole
+            lesson={lesson}
+            topic={topic}
+            difficulty={difficulty}
+            count={count}
+            filteredTopics={filteredTopics}
+            onLesson={(value) => { setLesson(value); setTopic("all"); }}
+            onTopic={setTopic}
+            onDifficulty={setDifficulty}
+            onCount={setCount}
+            onStart={() => goToQuiz(topic)}
+          />
+
+          <section>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">Test Merkezi</p>
+                <h2 className="text-3xl font-black text-slate-950">Bugün çözebileceğin görevler</h2>
+              </div>
+              <span className="rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">MEB tarzı özgün sorular</span>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {cards.map((card) => (
+                <PremiumTestCard key={card.title} card={card} onStart={() => goToQuiz(card.quizId, card.count, card.difficulty)} />
+              ))}
+            </div>
+          </section>
+
+          <TestRecommendationStrip
+            weakTopic={weakTopic}
+            recommendedTopic={recommendedTopic}
+            onWrong={() => goToQuiz(weakTopic?.topicId || recommendedTopic.id, "10", weakTopic?.difficulty || "all")}
+            onNew={() => goToQuiz(recommendedTopic.id, "20", "all")}
+          />
+        </main>
+
+        <TestsSidePanel
+          game={game}
+          subject={selectedSubject}
+          topic={selectedTopic || recommendedTopic}
+          onQuick={() => goToQuiz(recommendedTopic.id, "5", "all")}
+          onBoss={() => goToQuiz(recommendedTopic.id, "10", "Zor")}
+        />
+      </div>
+    </section>
+  );
+}
+
+function TestsHero({ subject, topic, weakTopic, onStart, onExam }) {
+  const Icon = subject.icon;
+  return (
+    <div className="kk-tests-hero">
+      <div className="relative z-10 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-center">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-4 py-2 text-sm font-black text-white shadow-sm ring-1 ring-white/20 backdrop-blur">
+            <Flame size={17} /> Bugünün önerilen testi
+          </div>
+          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-tight text-white md:text-5xl">Test çözmeyi görev merkezine çevirdik.</h1>
+          <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-white/78">
+            KonuKazan, seviyene göre test önerir: kısa görev, yanlış avı, boss test ve LGS deneme tek merkezde.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <PrimaryButton onClick={onStart} className="bg-white text-blue-700 hover:bg-white">Önerilen testi başlat</PrimaryButton>
+            <GhostButton onClick={onExam} className="border-white/25 bg-white/14 text-white hover:bg-white/20">LGS moduna geç</GhostButton>
+          </div>
+        </div>
+        <div className="kk-featured-test-card">
+          <div className="flex items-center justify-between gap-3">
+            <div className={"grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br " + subject.color + " text-white shadow-xl shadow-blue-500/20"}><Icon size={28} /></div>
+            <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-black text-green-700">AI önerili</span>
+          </div>
+          <h2 className="mt-5 text-2xl font-black text-slate-950">{weakTopic ? weakTopic.topic : topic.name}</h2>
+          <p className="mt-2 font-semibold leading-7 text-slate-600">{weakTopic ? "Yanlışlarından çıkan en güçlü tekrar önerisi." : "Bugün için dengeli kazanım testi."}</p>
+          <div className="mt-5 grid grid-cols-4 gap-2">
+            {["10 soru", "9 dk", weakTopic?.difficulty || topic.difficulty, "+90 XP"].map((item) => <div key={item} className="rounded-2xl bg-slate-50 p-3 text-center text-sm font-black text-slate-700 ring-1 ring-slate-100">{item}</div>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TestFilterConsole({ lesson, topic, difficulty, count, filteredTopics, onLesson, onTopic, onDifficulty, onCount, onStart }) {
+  return (
+    <section className="kk-filter-console">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-black uppercase tracking-[0.14em] text-cyan-600">Akıllı filtre</p>
+          <h2 className="text-2xl font-black text-slate-950">Kendi testini oluştur</h2>
+        </div>
+        <PrimaryButton onClick={onStart}>Filtrelerle başlat</PrimaryButton>
+      </div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <PremiumSelect label="Ders" value={lesson} onChange={onLesson}>{subjects.map((subject) => <option key={subject.id} value={subject.name}>{subject.name}</option>)}</PremiumSelect>
+        <PremiumSelect label="Konu" value={topic} onChange={onTopic}><option value="all">Tüm konular</option>{filteredTopics.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</PremiumSelect>
+        <PremiumSelect label="Zorluk" value={difficulty} onChange={onDifficulty}><option value="all">Tüm zorluklar</option><option>Kolay</option><option>Orta</option><option>Zor</option></PremiumSelect>
+        <PremiumSelect label="Soru" value={count} onChange={onCount}>{["5", "10", "20", "40"].map((item) => <option key={item} value={item}>{item} soru</option>)}</PremiumSelect>
+      </div>
+    </section>
+  );
+}
+
+function PremiumSelect({ label, value, onChange, children }) {
+  return (
+    <label className="kk-premium-select">
+      <span>{label}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)}>{children}</select>
+    </label>
+  );
+}
+
+function PremiumTestCard({ card, onStart }) {
+  const Icon = card.icon;
+  return (
+    <button type="button" onClick={onStart} className={"kk-premium-test-card tone-" + card.tone}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="kk-test-icon"><Icon size={25} /></div>
+        <span className="kk-test-tag">{card.tag}</span>
+      </div>
+      <h3 className="mt-5 text-2xl font-black text-slate-950">{card.title}</h3>
+      <p className="mt-2 min-h-12 font-semibold leading-6 text-slate-600">{card.detail}</p>
+      <div className="mt-5 grid grid-cols-4 gap-2">
+        <MiniMetric value={card.count + " soru"} />
+        <MiniMetric value={card.minutes + " dk"} />
+        <MiniMetric value={card.difficulty === "all" ? "Karma" : card.difficulty} />
+        <MiniMetric value={"+" + card.xp + " XP"} />
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <span className="text-sm font-black text-slate-500">Yeni nesil · kazanım odaklı</span>
+        <span className="kk-card-cta">Başla →</span>
+      </div>
+    </button>
+  );
+}
+
+function MiniMetric({ value }) {
+  return <div className="rounded-2xl bg-white/72 px-2 py-2 text-center text-xs font-black text-slate-700 shadow-sm ring-1 ring-white/70">{value}</div>;
+}
+
+function TestRecommendationStrip({ weakTopic, recommendedTopic, onWrong, onNew }) {
+  return (
+    <section className="grid gap-4 lg:grid-cols-2">
+      <div className="kk-reco-card gradient">
+        <div className="relative z-10">
+          <BarChart3 size={28} />
+          <h3 className="mt-4 text-2xl font-black">Yanlış tekrar alanı</h3>
+          <p className="mt-2 font-semibold text-white/78">{weakTopic ? weakTopic.topic + " konusunda benzer sorular hazır." : "Yanlış yaptıkça burası kişisel tekrar planına dönüşür."}</p>
+          <PrimaryButton onClick={onWrong} className="mt-5 bg-white text-blue-700 hover:bg-white">Yanlış avını başlat</PrimaryButton>
+        </div>
+      </div>
+      <div className="kk-reco-card light">
+        <Gift className="text-amber-500" size={30} />
+        <h3 className="mt-4 text-2xl font-black text-slate-950">Bonus XP testi</h3>
+        <p className="mt-2 font-semibold leading-7 text-slate-600">{recommendedTopic.name} konusundan 20 soruluk görev. Bitirince günlük hedefe güçlü katkı verir.</p>
+        <PrimaryButton onClick={onNew} className="mt-5">Bonus testi başlat</PrimaryButton>
+      </div>
+    </section>
+  );
+}
+
+function TestsSidePanel({ game, subject, topic, onQuick, onBoss }) {
+  const Icon = subject.icon;
+  return (
+    <aside className="kk-tests-side-panel">
+      <div className={"rounded-[1.7rem] bg-gradient-to-br " + subject.color + " p-5 text-white shadow-xl shadow-blue-500/20"}>
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><Icon size={26} /></div>
+          <div>
+            <p className="text-sm font-black text-white/72">Odak ders</p>
+            <h2 className="text-2xl font-black">{subject.name}</h2>
+          </div>
+        </div>
+        <p className="mt-4 text-sm font-bold leading-6 text-white/78">Sıradaki öneri: {topic.name}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <PathStatCard label="Çözülen" value={game.state.solvedQuestions || 0} />
+        <PathStatCard label="Doğruluk" value={(game.state.solvedQuestions ? Math.round((game.state.correctAnswers / game.state.solvedQuestions) * 100) : 100) + "%"} />
+        <PathStatCard label="Hedef" value={topic.name} />
+        <PathStatCard label="Seviye" value={topic.difficulty} />
+      </div>
+      <div className="kk-ai-map-card">
+        <div className="flex items-center gap-2 font-black text-slate-950"><Bot size={20} className="text-violet-600" /> AI test önerisi</div>
+        <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">Önce 5 soruluk hızlı testle ısın, sonra boss testte zor seviyeyi dene.</p>
+        <div className="mt-4 grid gap-2">
+          <PrimaryButton onClick={onQuick} className="w-full">Hızlı test</PrimaryButton>
+          <GhostButton onClick={onBoss} className="w-full">Boss test</GhostButton>
+        </div>
+      </div>
+      <div className="kk-map-tip-card">
+        <Trophy size={22} className="text-amber-500" />
+        <p className="font-black text-slate-950">Serini bozma</p>
+        <p className="text-sm font-semibold leading-6 text-slate-500">Bugün bir test çözmek günlük hedefi ve lig temposunu korur.</p>
+      </div>
+    </aside>
+  );
+}
+export function VideosPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [subject, setSubject] = useState("all");
+  const [grade, setGrade] = useState(game.state.grade || "8. sınıf");
+  const [channel, setChannel] = useState("all");
+  const [duration, setDuration] = useState("all");
+  const [type, setType] = useState("all");
+  const [activeVideo, setActiveVideo] = useState(null);
+  const weakTopic = buildWrongReviewPlan(game.state)[0];
+  const videos = useMemo(() => lessonVideos.map(normalizeVideoMeta), []);
+  const aiVideo = videos.find((video) => weakTopic && video.topicId === weakTopic.topicId) || videos.find((video) => video.recommended) || videos[0];
+
+  const filtered = videos.filter((video) => {
+    const text = [video.title, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
+    const q = query.trim().toLocaleLowerCase("tr");
+    const durationFilter = durationFilters.find((item) => item.id === duration);
+    return (!q || text.includes(q)) &&
+      (subject === "all" || video.subject === subject) &&
+      (grade === "all" || video.grade === grade) &&
+      (channel === "all" || video.channel === channel) &&
+      (type === "all" || video.type === type) &&
+      (!durationFilter || durationFilter.id === "all" || (video.durationMin >= durationFilter.min && video.durationMin <= durationFilter.max));
+  });
+
+  function completeVideo(video) {
+    game.award(8, 2);
+    setActiveVideo(null);
+    navigate("/app/quiz/" + video.topicId + "?count=5&difficulty=all");
+  }
+
+  return (
+    <section className="page-enter kk-videos-page mx-auto max-w-[1240px] pb-8">
+      <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => setActiveVideo(aiVideo)} />
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
+        <main className="min-w-0 space-y-6">
+          <VideoSearchPanel
+            query={query}
+            onQuery={setQuery}
+            subject={subject}
+            onSubject={setSubject}
+            grade={grade}
+            onGrade={setGrade}
+            channel={channel}
+            onChannel={setChannel}
+            duration={duration}
+            onDuration={setDuration}
+            type={type}
+            onType={setType}
+          />
+          <section>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">Video akışı</p>
+                <h2 className="text-3xl font-black text-slate-950">Ders anlatım videoları</h2>
+              </div>
+              <span className="rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((video) => <VideoCard key={video.id} video={video} onPlay={() => setActiveVideo(video)} />)}
+            </div>
+            {!filtered.length ? (
+              <div className="kk-video-empty">
+                <Search size={34} />
+                <h3>Bu filtreyle video bulunamadı</h3>
+                <p>Konu, kanal veya süre filtresini değiştirerek tekrar dene.</p>
+              </div>
+            ) : null}
+          </section>
+        </main>
+        <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => setActiveVideo(aiVideo)} />
+      </div>
+      {activeVideo ? <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} onComplete={() => completeVideo(activeVideo)} /> : null}
+    </section>
+  );
+}
+
+function VideoHero({ video, weakTopic, onPlay }) {
+  return (
+    <div className="kk-videos-hero">
+      <div className="relative z-10 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-center">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-4 py-2 text-sm font-black text-white shadow-sm ring-1 ring-white/20 backdrop-blur">
+            <Play size={17} fill="currentColor" /> Ders Video Merkezi
+          </div>
+          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-tight text-white md:text-5xl">Konu anlatımı, testten önce doğru yerde.</h1>
+          <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-white/78">
+            Kaliteli öğretmen kanallarından konu anlatımı, kısa tekrar ve soru çözümü videolarını tek akışta keşfet.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <PrimaryButton onClick={onPlay} className="bg-white text-blue-700 hover:bg-white">Önerilen videoyu izle</PrimaryButton>
+            <GhostButton onClick={() => document.getElementById("video-search")?.focus()} className="border-white/25 bg-white/14 text-white hover:bg-white/20">Video ara</GhostButton>
+          </div>
+        </div>
+        <FeaturedVideoCard video={video} weakTopic={weakTopic} onPlay={onPlay} />
+      </div>
+    </div>
+  );
+}
+
+function FeaturedVideoCard({ video, weakTopic, onPlay }) {
+  return (
+    <button type="button" onClick={onPlay} className="kk-featured-video-card">
+      <div className="kk-video-thumb">
+        <VideoThumbnail video={video} />
+        <span>{video.durationMin} dk</span>
+        <div className="kk-play-orb"><Play size={20} fill="currentColor" /></div>
+      </div>
+      <p className="mt-4 text-sm font-black text-blue-600">Derslit öneriyor</p>
+      <h2 className="mt-1 text-2xl font-black text-slate-950">{video.title}</h2>
+      <p className="mt-2 font-semibold leading-7 text-slate-600">{weakTopic ? weakTopic.topic + " konusunda zorlandığın için bu video önerildi." : video.description}</p>
+    </button>
+  );
+}
+
+function VideoSearchPanel({ query, onQuery, subject, onSubject, grade, onGrade, channel, onChannel, duration, onDuration, type, onType }) {
+  return (
+    <section className="kk-video-search-panel">
+      <div className="kk-video-searchbar">
+        <Search size={22} className="text-blue-600" />
+        <input id="video-search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Konu, ders, kanal veya sınıf ara..." />
+        <button type="button">Ara</button>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-5">
+        <PremiumSelect label="Ders" value={subject} onChange={onSubject}><option value="all">Tüm dersler</option>{subjects.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}</PremiumSelect>
+        <PremiumSelect label="Sınıf" value={grade} onChange={onGrade}>{["all", "5. sınıf", "6. sınıf", "7. sınıf", "8. sınıf"].map((item) => <option key={item} value={item}>{item === "all" ? "Tüm sınıflar" : item}</option>)}</PremiumSelect>
+        <PremiumSelect label="Kanal" value={channel} onChange={onChannel}><option value="all">Tüm kanallar</option>{videoChannels.map((item) => <option key={item}>{item}</option>)}</PremiumSelect>
+        <PremiumSelect label="Süre" value={duration} onChange={onDuration}>{durationFilters.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</PremiumSelect>
+        <PremiumSelect label="Tip" value={type} onChange={onType}><option value="all">Tüm tipler</option>{videoTypes.map((item) => <option key={item}>{item}</option>)}</PremiumSelect>
+      </div>
+    </section>
+  );
+}
+
+function VideoCard({ video, onPlay }) {
+  return (
+    <button type="button" onClick={onPlay} className="kk-video-card">
+      <div className="kk-video-thumb">
+        <VideoThumbnail video={video} />
+        <span>{video.durationMin} dk</span>
+        <div className="kk-play-orb small"><Play size={15} fill="currentColor" /></div>
+      </div>
+      <div className="mt-4 flex items-start gap-3">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-sm font-black text-white shadow-lg shadow-blue-500/20">{video.channel.slice(0, 2)}</div>
+        <div className="min-w-0 text-left">
+          <h3 className="line-clamp-2 text-lg font-black leading-6 text-slate-950">{video.title}</h3>
+          <p className="mt-1 text-sm font-bold text-slate-500">{video.channel} · {video.subject}</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[video.topic, video.grade, video.type, video.difficulty].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
+      </div>
+    </button>
+  );
+}
+
+function VideoThumbnail({ video }) {
+  const [broken, setBroken] = useState(false);
+  if (broken || !video.thumbnailUrl) {
+    return (
+      <div className="grid h-full w-full place-items-center bg-gradient-to-br from-slate-950 via-blue-700 to-cyan-500 text-white">
+        <Play size={34} fill="currentColor" />
+      </div>
+    );
+  }
+  return <img src={video.thumbnailUrl} alt={video.title} onError={() => setBroken(true)} />;
+}
+
+function VideoSidePanel({ video, weakTopic, onPlay }) {
+  return (
+    <aside className="kk-video-side-panel">
+      <div className="rounded-[1.7rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-xl shadow-blue-500/20">
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><Bot size={25} /></div>
+          <div>
+            <p className="text-sm font-black text-white/72">Derslit önerisi</p>
+            <h2 className="text-xl font-black">Video + mini test</h2>
+          </div>
+        </div>
+        <p className="mt-4 text-sm font-bold leading-6 text-white/78">{weakTopic ? weakTopic.topic + " testinde zorlandın. Önce bu videoyu izle, sonra 5 soruluk mini test çöz." : "Bugünkü hedef için kısa bir konu videosu yeterli."}</p>
+        <PrimaryButton onClick={onPlay} className="mt-4 w-full bg-white text-blue-700 hover:bg-white">Öneriyi izle</PrimaryButton>
+      </div>
+      <PathStatCard label="Kanal" value={video.channel} />
+      <PathStatCard label="Süre" value={video.durationMin + " dk"} />
+      <div className="kk-map-tip-card">
+        <BookOpen size={22} className="text-cyan-600" />
+        <p className="font-black text-slate-950">Kaynak bilgisi</p>
+        <p className="text-sm font-semibold leading-6 text-slate-500">Videolar ilgili YouTube kanalına aittir. KonuKazan sadece embed ve öneri akışı sunar.</p>
+      </div>
+    </aside>
+  );
+}
+
+function VideoModal({ video, onClose, onComplete }) {
+  return (
+    <Modal title={video.title} cancelText="Kapat" confirmText="Tamamladım ve mini test çöz" onCancel={onClose} onConfirm={onComplete}>
+      <div className="space-y-4">
+        <div className="aspect-video overflow-hidden rounded-3xl bg-slate-950">
+          <iframe title={video.title} src={video.embedUrl} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+        </div>
+        <div>
+          <p className="font-black text-slate-950">{video.channel} · {video.subject} · {video.topic}</p>
+          <p className="mt-2 font-semibold leading-7 text-slate-600">{video.description}</p>
+          <div className="mt-3 flex flex-wrap gap-2">{video.tags.map((tag) => <span key={tag} className="kk-video-badge">{tag}</span>)}</div>
+          <a href={video.youtubeUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex font-black text-blue-700">YouTube’da aç →</a>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export function WrongsPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [lesson, setLesson] = useState("all");
+  const [difficulty, setDifficulty] = useState("all");
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const [ai, setAi] = useState(null);
+  const visible = game.state.wrongs.filter((wrong) =>
+    (!wrong.grade || wrong.grade === game.state.grade) &&
+    (lesson === "all" || wrong.lesson === lesson) &&
+    (difficulty === "all" || wrong.difficulty === difficulty) &&
+    (!onlyOpen || !wrong.fixed)
+  );
+  const grouped = visible.reduce((groups, wrong) => {
+    const key = `${wrong.lesson} · ${wrong.topic}`;
+    return { ...groups, [key]: [...(groups[key] || []), wrong] };
+  }, {});
+  const weakPlan = buildWrongReviewPlan({ ...game.state, wrongs: visible });
+  const primaryPlan = visible.length ? weakPlan[0] : null;
+  const planDays = primaryPlan ? [
+    { label: "1. gün", title: primaryPlan.topic, detail: "Kısa konu tekrarı + yanlış şık analizi" },
+    { label: "2. gün", title: primaryPlan.topic, detail: "Aynı kazanımdan 5 benzer soru" },
+    { label: "3. gün", title: primaryPlan.topic, detail: "Mini final + Derslit açıklaması" },
+  ] : [];
+  return (
+    <section className="page-enter">
+      <PageTitle title="Yanlışlarım" subtitle={visible.length ? "Yanlışlar burada güçlenme fırsatına dönüşür." : "Henüz yanlışın yok. Harika gidiyorsun!"} />
+      <div className="premium-card grid gap-3 rounded-[2rem] p-4 md:grid-cols-3">
+        <select value={lesson} onChange={(event) => setLesson(event.target.value)} className="rounded-2xl border border-white/70 bg-white/75 p-4 font-black outline-blue-400">
+          {["all", ...subjects.map((subject) => subject.name)].map((item) => <option key={item} value={item}>{item === "all" ? "Tüm dersler" : item}</option>)}
+        </select>
+        <select value={difficulty} onChange={(event) => setDifficulty(event.target.value)} className="rounded-2xl border border-white/70 bg-white/75 p-4 font-black outline-blue-400">
+          {["all", "Kolay", "Orta", "Zor"].map((item) => <option key={item} value={item}>{item === "all" ? "Tüm zorluklar" : item}</option>)}
+        </select>
+        <label className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/75 p-4 font-black"><input checked={onlyOpen} onChange={(event) => setOnlyOpen(event.target.checked)} type="checkbox" className="h-5 w-5 accent-blue-600" /> Sadece çözülmemişler</label>
+      </div>
+      {primaryPlan ? (
+        <div className="mt-6 hero-shine overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-xl shadow-blue-500/20">
+          <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_300px] lg:items-center">
+            <div>
+              <p className="font-black text-blue-100">Yanlışını çöpe atmıyoruz</p>
+              <h2 className="mt-1 text-3xl font-black">Sana özel 3 günlük tekrar planı</h2>
+              <p className="mt-2 font-semibold text-white/80">
+                En çok zorlandığın konu {primaryPlan.topic}. Bugün kısa anlatım, yarın benzer soru, üçüncü gün mini final.
+              </p>
+            </div>
+            <PrimaryButton onClick={() => navigate(`/app/quiz/${primaryPlan.topicId}?difficulty=${primaryPlan.difficulty}&count=10`)} className="bg-white text-blue-700 hover:bg-white">
+              Plana başla
+            </PrimaryButton>
+          </div>
+          <div className="relative z-10 mt-5 grid gap-3 md:grid-cols-3">
+            {planDays.map((item) => (
+              <div key={item.label} className="rounded-3xl bg-white/16 p-4 backdrop-blur">
+                <p className="text-sm font-black text-blue-100">{item.label}</p>
+                <h3 className="mt-1 text-xl font-black">{item.title}</h3>
+                <p className="mt-1 text-sm font-bold text-white/75">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      <div className="mt-6 space-y-5">
+        {Object.entries(grouped).map(([groupName, wrongs]) => (
+          <section key={groupName} className="level-map-panel rounded-[2rem] p-4">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-2xl font-black">{groupName}</h2>
+                <p className="font-bold text-slate-500">{wrongs.length} yanlış · konuya özel tekrar modu</p>
+              </div>
+              <PrimaryButton onClick={() => navigate(`/app/quiz/${wrongs[0].topicId}?difficulty=${wrongs[0].difficulty}&count=5`)}>Benzer soru çöz</PrimaryButton>
+            </div>
+            <div className="mt-4 space-y-4">
+              {wrongs.map((wrong) => (
+                <div key={wrong.id} className={`interactive-card premium-card rounded-[2rem] p-5 ${wrong.fixed ? "opacity-70" : ""}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-black">{wrong.question}</p>
+                    {wrong.fixed ? <span className="status-pill bg-green-100 text-sm text-green-700">düzeltildi</span> : null}
+                  </div>
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    <div className="rounded-2xl border border-rose-100 bg-rose-50 p-4 font-bold text-rose-700 shadow-inner">Benim cevabım: {wrong.yourAnswer}</div>
+                    <div className="rounded-2xl border border-green-100 bg-green-50 p-4 font-bold text-green-700 shadow-inner">Doğru cevap: {wrong.correctAnswer}</div>
+                  </div>
+                  <p className="mt-4 font-semibold text-slate-600">{wrong.explanation}</p>
+                  <p className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-sm font-black text-slate-500">{wrong.topic} · {wrong.difficulty}</p>
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                    <PrimaryButton onClick={() => navigate(`/app/quiz/${wrong.topicId}?difficulty=${wrong.difficulty}&count=5&mode=weakness&reviewWrong=${wrong.id}`)}>Tekrar çöz</PrimaryButton>
+                    <GhostButton onClick={() => navigate(`/app/quiz/${wrong.topicId}?difficulty=${wrong.difficulty}&count=5&mode=weakness`)}>Benzer soru çöz</GhostButton>
+                    <GhostButton onClick={() => setAi(wrong)}>Derslit açıkla</GhostButton>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      {ai ? (
+        <Modal
+          title="Derslit açıklıyor"
+          cancelText="Kapat"
+          confirmText="Benzer soru çöz"
+          onCancel={() => setAi(null)}
+          onConfirm={() => {
+            const target = ai;
+            setAi(null);
+            navigate(`/app/quiz/${target.topicId}?difficulty=${target.difficulty}&count=5&mode=weakness&reviewWrong=${target.id}`);
+          }}
+        >
+          <div className="space-y-3">
+            <p><strong>Neden yanlış oldu?</strong> Sen "{ai.yourAnswer}" seçtin; doğru cevap "{ai.correctAnswer}".</p>
+            <p>{ai.explanation}</p>
+            {ai.learningOutcome ? <p><strong>Kazanım:</strong> {ai.learningOutcome}</p> : null}
+            {ai.wrongOptionAnalysis?.[ai.yourAnswer] ? <p><strong>Yanlış şık analizi:</strong> {ai.wrongOptionAnalysis[ai.yourAnswer]}</p> : null}
+            {ai.examTip ? <p><strong>Sınav ipucu:</strong> {ai.examTip}</p> : null}
+            <p><strong>8. sınıf ipucu:</strong> Önce soru kökünü oku, sonra seçenekleri tek tek ele. Doğru cevabı bulduğunda diğer seçeneklerin neden elendiğini de kendine söyle.</p>
+          </div>
+        </Modal>
+      ) : null}
+    </section>
+  );
+}
+
+const initialCoachMessage = {
+  from: "ai",
+  title: "Bugün nereden başlayalım?",
+  sections: [
+    { label: "Hazır durum", body: "Takıldığın konuyu anlatabilir, son yanlışını analiz edebilir veya seviyene göre mini soru sorabilirim." },
+  ],
+};
+
+export function CoachPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [messages, setMessages] = useState([initialCoachMessage]);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [inputNotice, setInputNotice] = useState("");
+  const chatRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const coachContext = buildCoachContext(game.state);
+  const weakPlan = buildWrongReviewPlan(game.state);
+  const lastWrong = (game.state.wrongs || []).find((wrong) => !wrong.fixed);
+  const focus = coachContext.focus;
+  const focusTopic = lastWrong?.topicId ? getTopic(lastWrong.topicId) : focus.topic;
+  const focusSubject = subjectOf(focusTopic);
+  const focusTopicId = focusTopic.id;
+  const focusTopicName = focusTopic.name;
+  const focusSubjectName = focusSubject.name;
+  const topicContent = getCourseReviewTopicContent(focusTopic) || topicContents[focusTopic.id] || Object.values(topicContents).find((item) => item.topic === focusTopic.name);
+  const questionsForTopic = allQuestions.filter((question) => question.topicId === focusTopicId || question.topic === focusTopicName);
+  const topicQuestions = questionsForTopic.length ? questionsForTopic : allQuestions.filter((question) => question.lesson === focusSubjectName).slice(0, 12);
+  const mastery = game.state.topicMastery?.[`${game.state.grade}:${focusTopic.id}`]?.mastery ?? topicProgress(game.state, focusTopic.id);
+  const recommendedQuestion = topicQuestions.find((question) => ["LGS", "lgs", "Zor", "hard"].includes(question.difficulty)) || topicQuestions[0];
+  const openWrongs = (game.state.wrongs || []).filter((wrong) => !wrong.fixed);
+  const inputValidation = validateDerslitInput(input);
+  const inputStats = getDerslitInputStats(input);
+  const counterText = formatDerslitCounter(inputStats);
+  const quick = getDerslitSuggestions({ lesson: focusSubjectName, topic: focusTopicName, page: "Derslit" }).slice(0, 8);
+  const actionCards = [
+    { title: "Konuyu anlat", detail: "Kısa tanım, örnek ve LGS ipucuyla açıklarım.", icon: BookOpen, prompt: `${focusTopic.name} konusunu anlat` },
+    { title: "Yanlışımı açıkla", detail: "Son hatanı kazanım bazlı adım adım incelerim.", icon: BarChart3, prompt: "Yanlışımı açıkla" },
+    { title: "Bana soru sor", detail: "Seviyene göre mini kontrol sorusu başlatırım.", icon: Target, prompt: `${focusTopic.name} bana soru sor` },
+    { title: "3 günlük plan yap", detail: "Eksiklerine göre uygulanabilir çalışma planı çıkarırım.", icon: ClipboardList, prompt: "3 günlük plan yap" },
+    { title: "LGS tarzı zor soru sor", detail: "Yeni nesil mantıkla zorlayıcı soru seçerim.", icon: Zap, prompt: `${focusTopic.name} LGS tarzı zor soru sor` },
+    { title: "Daha basit anlat", detail: "Konuyu günlük örneklerle sadeleştiririm.", icon: Lightbulb, prompt: `${focusTopic.name} daha basit anlat` },
+  ];
+
+  useEffect(() => {
+    if (messages.length > 1 || typing) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [messages.length, typing]);
+
+  function normalizeText(value) {
+    return String(value || "").toLocaleLowerCase("tr");
+  }
+
+  function resolveTopicFromText(text) {
+    const lower = normalizeText(text);
+    return topics.find((topic) => lower.includes(normalizeText(topic.name))) || focusTopic;
+  }
+
+  function topicFromAnalysis(analysis, text) {
+    if (analysis.topic) {
+      const matched = topics.find((topic) => normalizeText(topic.name) === normalizeText(analysis.topic));
+      if (matched) return matched;
+    }
+    return resolveTopicFromText(text);
+  }
+
+  function topicData(topic) {
+    return getCourseReviewTopicContent(topic) || topicContents[topic.id] || Object.values(topicContents).find((item) => item.topic === topic.name) || topicContent;
+  }
+
+  function sectionsForTopic(topic, mode) {
+    const content = topicData(topic);
+    const example = content?.examples?.[0];
+    const quickQuestion = content?.quickCheckQuestions?.[0];
+    if (mode === "simple") {
+      return [
+        { label: "Çok kısa anlatım", body: content?.definition || `${topic.name} konusunu önce temel kural, sonra örnek ve mini soru ile çalışmalısın.` },
+        { label: "Günlük örnek", body: example ? `${example.caseText} ${example.explanation}` : "Önce verilen bilgiyi işaretle, sonra kuralı uygula." },
+        { label: "Kontrol", body: quickQuestion?.question || "Bu konunun temel kuralını kendi cümlenle söyleyebilir misin?" },
+      ];
+    }
+    if (mode === "summary") {
+      return [
+        { label: "Mini özet", body: content?.miniSummary || `${topic.name} için tanımı bil, örnek üzerinde uygula, sonra benzer soruyla kontrol et.` },
+        { label: "LGS ipucu", body: content?.lgsTips?.[0] || "LGS sorusunda önce soru kökünün ne istediğini netleştir, sonra seçenekleri kanıtla ele." },
+      ];
+    }
+    return [
+      { label: "Kısa tanım", body: content?.definition || `${topic.name}, seçilen kazanımı gerçek soru üzerinde uygulama becerisidir.` },
+      { label: "Nasıl çalışılır?", body: (content?.stepByStepMethod || content?.keyRules || []).slice(0, 3).join(" ") || "Önce kuralı belirle, sonra verilen bilgide kanıt ara, en son seçenekleri ele." },
+      { label: "Örnek", body: example ? `${example.caseText} ${example.explanation}` : "Bir örnek üzerinde doğru cevabı değil, neden doğru olduğunu da açıklamalısın." },
+      { label: "LGS ipucu", body: content?.lgsTips?.[0] || "Doğru seçenek kadar çeldiricilerin neden yanlış olduğunu da kontrol et." },
+      { label: "Mini soru", body: quickQuestion?.question || "Bu konuda en çok hangi kuralı karıştırıyorsun?" },
+    ];
+  }
+
+  function questionSections(topic, hard = false) {
+    const candidates = allQuestions.filter((question) => question.topicId === topic.id || question.topic === topic.name);
+    const picked = (hard ? candidates.find((question) => ["LGS", "lgs", "Zor", "hard"].includes(question.difficulty)) : candidates[0]) || recommendedQuestion;
+    if (!picked) return [{ label: "Mini soru", body: `${topic.name} için önce kısa anlatımı açalım; sonra mini test başlatabilirim.` }];
+    const options = Array.isArray(picked.options)
+      ? picked.options.map((option, index) => `${String.fromCharCode(65 + index)}) ${option}`).join("\n")
+      : Object.entries(picked.options || {}).map(([key, value]) => `${key}) ${value}`).join("\n");
+    return [
+      { label: hard ? "LGS tarzı soru" : "Mini soru", body: picked.questionText },
+      { label: "Seçenekler", body: options },
+      { label: "Nasıl ilerle?", body: "Cevabı hemen söylememi istemiyorsan önce kendi seçeneğini yaz. Ben önce ipucu verip sonra çözümü açarım." },
+    ];
+  }
+
+  function wrongSections() {
+    if (!lastWrong) {
+      return [
+        { label: "Açık yanlış yok", body: "Şu an çözülmemiş yanlış görünmüyor. İstersen zayıf konundan mini soru sorayım." },
+        { label: "Öneri", body: `${focusTopic.name} konusundan 5 soruluk hızlı test çözerek yeni analiz oluşturabiliriz.` },
+      ];
+    }
+    return [
+      { label: "Hata noktası", body: `${lastWrong.lesson || focusSubject.name} dersinde ${lastWrong.topic || focusTopic.name} konusunda hata yaptın.` },
+      { label: "Senin cevabın", body: `"${lastWrong.yourAnswer}" seçtin. Doğru cevap: "${lastWrong.correctAnswer}".` },
+      { label: "Neden?", body: lastWrong.explanation || "Bu hata genelde soru kökünün istediği kazanım ile seçeneğin verdiği bilgiyi eşleştirmemekten olur." },
+      ...(lastWrong.learningOutcome ? [{ label: "Kazanım", body: lastWrong.learningOutcome }] : []),
+      ...(lastWrong.wrongOptionAnalysis?.[lastWrong.yourAnswer] ? [{ label: "Yanlış şık analizi", body: lastWrong.wrongOptionAnalysis[lastWrong.yourAnswer] }] : []),
+      ...(lastWrong.examTip ? [{ label: "Sınav ipucu", body: lastWrong.examTip }] : []),
+      { label: "Benzer mini soru", body: questionSections(focusTopic, false)[0]?.body || "Aynı kazanımdan bir soru daha çöz." },
+    ];
+  }
+
+function planSections() {
+    const first = weakPlan[0]?.topic || focusTopic.name;
+    const second = weakPlan[1]?.topic || topicQuestions[1]?.topic || "yanlış analizi";
+    return [
+      { label: "1. gün - Kısa tekrar", body: `${first}: 6 dakika konu özeti, ardından 5 orta seviye soru.` },
+      { label: "2. gün - Yanlış avı", body: `${first} ve ${second}: yanlış seçeneklerin neden elendiğini yazarak 10 soru.` },
+      { label: "3. gün - LGS modu", body: `${first}: 15 dakikalık boss test. Hedef: en az %75 doğruluk.` },
+      { label: "Kural", body: "Plan kısa kalmalı. Her gün biten tek küçük hedef, uzun ama dağınık çalışmadan daha iyi sonuç verir." },
+    ];
+  }
+
+  function replyFor(text) {
+    const analysis = analyzeDerslitMessage(text, {
+      lesson: focusSubjectName,
+      topic: focusTopicName,
+      currentPage: "derslit",
+      lastWrongQuestion: lastWrong || null,
+    });
+    const topic = topicFromAnalysis(analysis, text);
+    if (analysis.intent === "greeting") {
+      return {
+        from: "ai",
+        title: "Derslit",
+        text: "Merhaba! Hangi dersten çalışmak istersin? Konu anlatabilir, soru çözebilir veya mini test hazırlayabilirim.",
+      };
+    }
+    if (analysis.needsClarification) return { from: "ai", title: "Derslit yönlendirmesi", text: analysis.clarifyingResponse };
+    if (analysis.intent === "explain_mistake") return { from: "ai", title: "Yanlış analizi", sections: wrongSections() };
+    if (analysis.intent === "study_plan") return { from: "ai", title: "3 günlük çalışma planı", sections: planSections() };
+    if (["ask_quiz", "lgs_question", "harder", "solve_question"].includes(analysis.intent)) {
+      return {
+        from: "ai",
+        title: ["lgs_question", "harder"].includes(analysis.intent) ? "LGS tarzı soru" : "Mini kontrol sorusu",
+        sections: questionSections(topic, ["lgs_question", "harder"].includes(analysis.intent)),
+      };
+    }
+    if (analysis.intent === "simplify") return { from: "ai", title: `${topic.name} daha basit anlatım`, sections: sectionsForTopic(topic, "simple") };
+    if (analysis.intent === "summarize") return { from: "ai", title: `${topic.name} kısa özet`, sections: sectionsForTopic(topic, "summary") };
+    if (analysis.intent === "table") {
+      return {
+        from: "ai",
+        title: `${topic.name} tabloyla anlatım`,
+        sections: [
+          { label: "Kural", body: sectionsForTopic(topic, "explain")[0]?.body || "Önce temel kuralı belirle." },
+          { label: "Örnek", body: sectionsForTopic(topic, "explain")[2]?.body || "Örnek üzerinde kuralı uygula." },
+          { label: "Sınavda dikkat", body: sectionsForTopic(topic, "summary")[1]?.body || "Soru kökünü dikkatli oku." },
+        ],
+      };
+    }
+    if (analysis.intent === "flashcard") {
+      return {
+        from: "ai",
+        title: `${topic.name} tekrar kartları`,
+        sections: [
+          { label: "Kart 1", body: `Soru: ${topic.name} konusunun temel kuralı nedir?\nCevap: ${sectionsForTopic(topic, "explain")[0]?.body || "Kuralı örnek üzerinde uygulamaktır."}` },
+          { label: "Kart 2", body: `Soru: LGS'de ilk neye dikkat etmelisin?\nCevap: ${sectionsForTopic(topic, "summary")[1]?.body || "Soru kökünün istediği bilgiye."}` },
+        ],
+      };
+    }
+    if (normalizeText(text).includes("örnek")) {
+      const content = topicData(topic);
+      const examples = (content?.examples || []).slice(0, 3).map((item, index) => ({ label: `${index + 1}. örnek`, body: `${item.caseText} ${item.explanation}` }));
+      return { from: "ai", title: `${topic.name} örnekleri`, sections: examples.length ? examples : sectionsForTopic(topic, "simple") };
+    }
+    return { from: "ai", title: `${topic.name} konu koçu`, sections: sectionsForTopic(topic, "explain") };
+  }
+
+  function actionsForMessage(message) {
+    const targetTopic = focusTopic.id;
+    const title = String(message?.title || "");
+    if (title.includes("Yanlış")) {
+      return [
+        { label: "Yanlışlara git", action: () => navigate("/app/wrongs") },
+        { label: "Benzer 5 soru", action: () => navigate(`/app/quiz/${targetTopic}?count=5&mode=weakness`) },
+      ];
+    }
+    if (title.includes("plan") || title.includes("Plan")) {
+      return [
+        { label: "Bugünkü teste başla", action: () => navigate(coachContext.route.nextAction) },
+        { label: "İstatistiklere bak", action: () => navigate("/app/stats") },
+      ];
+    }
+    if (title.includes("özet") || title.includes("Özet") || title.includes("anlat") || title.includes("koçu")) {
+      return [
+        { label: "Not defterine git", action: () => navigate(`/app/notes?topic=${encodeURIComponent(focusTopicName)}`) },
+        { label: "5 soru çöz", action: () => navigate(`/app/quiz/${targetTopic}?count=5&mode=learned`) },
+      ];
+    }
+    return [
+      { label: "Konuya git", action: () => navigate(`/app/lesson/${targetTopic}/mini-anlatim`) },
+      { label: "Mini test", action: () => navigate(`/app/quiz/${targetTopic}?count=5`) },
+    ];
+  }
+
+  function scrollCoachToBottom() {
+    window.setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
+  }
+
+  function resetCoachChat() {
+    setMessages([initialCoachMessage]);
+    setInput("");
+    setInputNotice("");
+  }
+
+  async function copyLastCoachAnswer() {
+    const lastAnswer = [...messages].reverse().find((message) => message.from === "ai");
+    const text = [
+      lastAnswer?.title,
+      lastAnswer?.text,
+      ...(lastAnswer?.sections || []).map((section) => `${section.label}: ${section.body}`),
+    ].filter(Boolean).join("\n\n");
+    if (!text) {
+      setInputNotice("Kopyalanacak Derslit cevabı yok.");
+      return;
+    }
+    try {
+      await navigator.clipboard?.writeText(text);
+      setInputNotice("Son Derslit cevabı kopyalandı.");
+    } catch {
+      setInputNotice("Tarayıcı kopyalamaya izin vermedi. Cevabı seçerek kopyalayabilirsin.");
+    }
+  }
+
+  async function send(text = input) {
+    const validation = validateDerslitInput(text);
+    if (!validation.ok) {
+      setInputNotice(validation.message);
+      return;
+    }
+    setInputNotice(validation.message || "");
+    const backendContext = {
+      grade: game.state.grade,
+      lesson: focusSubjectName,
+      topic: focusTopicName,
+      currentPage: "derslit",
+      userLevel: game.state.level,
+      lastWrongQuestion: lastWrong || null,
+      previousContextSummary: messages
+        .slice(-6)
+        .map((message) => `${message.from === "me" ? "Öğrenci" : "Derslit"}: ${message.text || message.title || ""}`)
+        .filter(Boolean)
+        .join("\n"),
+    };
+    const backendPayload = await buildDerslitBackendPayload({
+      message: text,
+      context: backendContext,
+    });
+    setMessages((current) => [...current, { from: "me", text }]);
+    setInput("");
+    setTyping(true);
+    scrollCoachToBottom();
+
+    try {
+      const backendAnswer = await requestDerslitBackendAnswer({
+        message: text,
+        context: backendContext,
+        mode: backendPayload.mode,
+        payload: backendPayload,
+      });
+      setMessages((current) => [
+        ...current,
+        {
+          from: "ai",
+          title: backendAnswer.title || "Derslit cevabı",
+          text: backendAnswer.answer || backendAnswer.text,
+          sections: backendAnswer.sections,
+          datasetMatch: backendAnswer.matchedExample,
+        },
+      ]);
+    } catch {
+      const fallbackMessage = await datasetFallbackMessage(text, backendContext);
+      setMessages((current) => [...current, fallbackMessage || replyFor(text)]);
+    } finally {
+      setTyping(false);
+      scrollCoachToBottom();
+    }
+  }
+
+  return (
+    <section className="page-enter space-y-5">
+      <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-700 p-6 text-white shadow-2xl shadow-blue-500/20 md:p-7">
+        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/18 blur-3xl" />
+        <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_18rem] lg:items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
+              <Sparkles size={16} /> Kişisel ders koçun
+            </div>
+            <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">Derslit</h1>
+            <p className="mt-3 max-w-2xl font-bold leading-7 text-white/82">Takıldığın konuyu anlatır, yanlışını açıklar, sana soru sorar ve kısa çalışma planı çıkarır.</p>
+            <div className="mt-5 rounded-3xl border border-white/16 bg-white/14 p-4 font-bold backdrop-blur">
+              {coachContext.message} Hazırlık puanın %{coachContext.readinessScore}. Bugün önce kısa tekrar, sonra kişisel mini test mantıklı.
+            </div>
+          </div>
+          <div className="rounded-[1.8rem] border border-white/16 bg-slate-950/22 p-4 text-center shadow-inner backdrop-blur">
+            <div className="mx-auto grid h-20 w-20 place-items-center rounded-[1.4rem] bg-white shadow-xl">
+              <img src={brandConfig.profileImage} alt="Derslit" className="h-full w-full rounded-[1.4rem] object-cover" />
+            </div>
+            <p className="mt-3 text-sm font-black text-white/70">Önerilen aksiyon</p>
+            <p className="mt-1 text-xl font-black">{openWrongs.length ? "Yanlış analizi" : "Mini soru"}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {actionCards.map(({ title, detail, icon: Icon, prompt }) => (
+              <button key={title} type="button" onClick={() => send(prompt)} className="interactive-card premium-card rounded-[1.6rem] p-4 text-left">
+                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-lg shadow-blue-400/20"><Icon size={19} /></div>
+                <h3 className="mt-3 font-black text-slate-950">{title}</h3>
+                <p className="mt-1 text-sm font-bold leading-5 text-slate-500">{detail}</p>
+              </button>
+            ))}
+          </div>
+
+          <div ref={chatRef} className="chat-panel premium-card scroll-mt-6 overflow-hidden rounded-[2.25rem] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-black text-slate-950">Derslit sohbeti</h2>
+                <p className="text-sm font-bold text-slate-500">{focusSubjectName} · {focusTopicName}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={copyLastCoachAnswer} className="button-pop rounded-2xl border border-white/70 bg-white/80 px-3 py-2 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-600 hover:text-white">Kopyala</button>
+                <button type="button" onClick={resetCoachChat} className="button-pop rounded-2xl border border-white/70 bg-white/80 px-3 py-2 text-xs font-black text-violet-700 shadow-sm hover:bg-violet-600 hover:text-white">Yeni sohbet</button>
+                <button type="button" onClick={resetCoachChat} className="button-pop rounded-2xl border border-white/70 bg-white/80 px-3 py-2 text-xs font-black text-rose-700 shadow-sm hover:bg-rose-600 hover:text-white">Temizle</button>
+              </div>
+            </div>
+            <div className="min-h-[520px] space-y-4 overflow-y-auto rounded-3xl bg-gradient-to-br from-slate-50 via-blue-50/60 to-violet-50 p-4">
+              {messages.map((message, index) => <CoachMessage key={`${message.from}-${index}`} message={message} actions={message.from === "ai" ? actionsForMessage(message) : []} />)}
+              {typing ? (
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white shadow-lg"><Bot size={18} /></div>
+                  <div className="typing-dots rounded-3xl bg-white p-4 font-black text-slate-500 shadow-sm">AI yazıyor</div>
+                </div>
+              ) : null}
+              <div ref={messagesEndRef} className="h-1" />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 pb-1">
+              {quick.map((item) => <button key={item} onClick={() => send(item)} className="button-pop rounded-full border border-white/70 bg-white/72 px-4 py-2 text-sm font-black text-violet-700 shadow-sm shadow-violet-200/40 backdrop-blur hover:bg-violet-600 hover:text-white">{item}</button>)}
+            </div>
+            <div className="mt-4 space-y-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <textarea
+                  value={input}
+                  onChange={(event) => {
+                    setInput(event.target.value);
+                    const validation = validateDerslitInput(event.target.value);
+                    setInputNotice(validation.severity === "warning" || !validation.ok ? validation.message : "");
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      send();
+                    }
+                  }}
+                  className={`glass-card min-h-14 min-w-0 flex-1 resize-none rounded-2xl p-4 font-bold outline-blue-400 ${
+                    inputNotice ? "ring-2 ring-amber-300/70" : ""
+                  }`}
+                  placeholder="Dersle ilgili sorunu, metnini veya çözmek istediğin soruyu yaz..."
+                />
+                <PrimaryButton onClick={() => send()} icon={Send}>Gönder</PrimaryButton>
+              </div>
+              <div className="flex flex-col gap-1 px-1 text-xs font-black text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:text-slate-300">
+                <span>{counterText}</span>
+                <span className="text-blue-700 dark:text-cyan-200">Uzun metinleri parça parça yazarsan Derslit daha net cevap verir.</span>
+              </div>
+              {inputNotice ? (
+                <p className={`rounded-2xl px-4 py-3 text-sm font-black ${
+                  inputValidation.ok ? "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-100" : "bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-100"
+                }`}>
+                  {inputNotice}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        <aside className="space-y-4 2xl:sticky 2xl:top-6 2xl:self-start">
+          <CoachSideCard title="Öğrenci durumu" icon={Brain}>
+            <div className="grid grid-cols-2 gap-2">
+              <CoachMetric label="Seviye" value={game.state.level || Math.max(1, Math.floor((game.state.xp || 0) / 250) + 1)} />
+              <CoachMetric label="Seri" value={`${game.state.streak || 0} gün`} />
+              <CoachMetric label="Hazırlık" value={`%${coachContext.readinessScore}`} />
+              <CoachMetric label="Açık yanlış" value={openWrongs.length} />
+            </div>
+          </CoachSideCard>
+          <CoachSideCard title="Zayıf konu" icon={Target}>
+            <h3 className="text-xl font-black text-slate-950">{focusTopic.name}</h3>
+            <p className="mt-1 text-sm font-bold text-slate-500">{focusSubject.name} · ustalık %{mastery}</p>
+            <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style={{ width: `${mastery}%` }} /></div>
+            <div className="mt-3 grid gap-2">
+              <button onClick={() => navigate(`/app/lesson/${focusTopic.id}/mini-anlatim`)} className="button-pop rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-400 px-4 py-3 font-black text-white">Konu anlatımı</button>
+              <button onClick={() => navigate(`/app/quiz/${focusTopic.id}?count=5`)} className="button-pop rounded-2xl border border-white/70 bg-white/75 px-4 py-3 font-black text-blue-700 shadow-sm">Hızlı test</button>
+            </div>
+          </CoachSideCard>
+          <CoachSideCard title="Son yanlış" icon={MessageCircle}>
+            {lastWrong ? (
+              <>
+                <p className="font-black text-slate-950">{lastWrong.topic}</p>
+                <p className="mt-1 text-sm font-bold text-slate-500">Cevabın: {lastWrong.yourAnswer}</p>
+                <button onClick={() => send("Yanlışımı açıkla")} className="button-pop mt-3 w-full rounded-2xl border border-white/70 bg-white/75 px-4 py-3 font-black text-violet-700 shadow-sm">Derslit ile açıkla</button>
+              </>
+            ) : (
+              <p className="font-bold leading-6 text-slate-500">Açık yanlış yok. Yeni analiz için mini test çözebilirsin.</p>
+            )}
+          </CoachSideCard>
+          <CoachSideCard title="Önerilen aksiyon" icon={Lightbulb}>
+            <p className="font-bold leading-6 text-slate-500">{openWrongs.length ? "Son yanlışını incele, sonra aynı konudan 5 benzer soru çöz." : `${focusTopic.name} için kısa tekrar + 5 soruluk test önerilir.`}</p>
+            <button onClick={() => send(openWrongs.length ? "Yanlışımı açıkla" : "Bana soru sor")} className="button-pop mt-3 w-full rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-3 font-black text-white shadow-lg shadow-violet-400/20">Koçla başla</button>
+          </CoachSideCard>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function CoachMessage({ message, actions = [] }) {
+  const isUser = message.from === "me";
+  return (
+    <div className={`flex gap-3 ${isUser ? "justify-end" : ""}`}>
+      {!isUser ? <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white shadow-lg"><Bot size={18} /></div> : null}
+      <div className={`max-w-[88%] rounded-3xl p-4 shadow-sm ${isUser ? "bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-blue-500/20" : "bg-white text-slate-700"}`}>
+        {message.title ? <h3 className={`font-black ${isUser ? "text-white" : "text-slate-950"}`}>{message.title}</h3> : null}
+        {message.text ? <p className="mt-1 whitespace-pre-line font-semibold leading-7">{message.text}</p> : null}
+        {message.sections?.length ? (
+          <div className="mt-3 space-y-2">
+            {message.sections.map((section) => (
+              <div key={section.label} className={`rounded-2xl p-3 ${isUser ? "bg-white/12" : "bg-slate-50"}`}>
+                <p className={`text-xs font-black uppercase tracking-[0.1em] ${isUser ? "text-white/72" : "text-blue-700"}`}>{section.label}</p>
+                <p className="mt-1 whitespace-pre-line text-sm font-bold leading-6">{section.body}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {!isUser && actions.length ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {actions.map((item) => (
+              <button key={item.label} type="button" onClick={item.action} className="button-pop rounded-2xl bg-slate-950 px-3 py-2 text-xs font-black text-white shadow-lg shadow-slate-300/30">
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function CoachSideCard({ title, icon: Icon, children }) {
+  return (
+    <div className="premium-card rounded-[1.7rem] p-4">
+      <div className="mb-3 flex items-center gap-2 font-black text-slate-950"><Icon size={19} className="text-blue-600" /> {title}</div>
+      {children}
+    </div>
+  );
+}
+
+function CoachMetric({ label, value }) {
+  return (
+    <div className="rounded-2xl border border-white/70 bg-white/70 p-3 shadow-inner backdrop-blur">
+      <p className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
+      <p className="mt-1 text-lg font-black text-slate-950">{value}</p>
+    </div>
+  );
+}
+
+const noteTypes = [
+  { id: "summary", label: "Konu özeti" },
+  { id: "formula", label: "Formül notu" },
+  { id: "mistake", label: "Yanlış notu" },
+  { id: "exam_tip", label: "Sınav taktiği" },
+  { id: "quick_review", label: "Kısa tekrar" },
+];
+
+const noteTags = ["LGS", "zor", "tekrar", "önemli", "yanlışım", "formül"];
+
+const noteTemplates = {
+  summary: "Tanım:\n\nKural:\n\nÖrnek:\n\nLGS ipucu:\n\nMini özet:",
+  mistake: "Soru konusu:\n\nBenim hatam:\n\nDoğru kural:\n\nBenzer soruda dikkat edeceğim şey:\n\nKısa örnek:",
+  formula: "Konu:\n\nFormül / kural:\n\nNerede kullanılır?\n\nÖrnek:\n\nDikkat:",
+  exam_tip: "Soru tipi:\n\nİlk bakılacak yer:\n\nEleme taktiği:\n\nYaygın tuzak:\n\nKısa ipucu:",
+  quick_review: "3 maddelik tekrar:\n1.\n2.\n3.\n\nKendime kontrol sorusu:",
+};
+
+function emptyNote(overrides = {}) {
+  const firstSubject = subjects[0];
+  const firstTopic = topics.find((topic) => topic.subjectId === firstSubject.id);
+  return {
+    id: "",
+    title: "",
+    lesson: firstSubject.name,
+    topic: firstTopic?.name || "",
+    type: "summary",
+    content: "",
+    tags: [],
+    isFavorite: false,
+    createdAt: "",
+    updatedAt: "",
+    ...overrides,
+  };
+}
+
+function notePreview(note) {
+  const text = String(note.content || "").replace(/\s+/g, " ").trim();
+  return text || "Henüz içerik yazılmadı.";
+}
+
+function relativeTime(value) {
+  if (!value) return "az önce";
+  const diff = Date.now() - new Date(value).getTime();
+  if (Number.isNaN(diff) || diff < 60_000) return "az önce";
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 60) return `${minutes} dk önce`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} saat önce`;
+  return `${Math.floor(hours / 24)} gün önce`;
+}
+
+function formatProfileDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  const year = date.getFullYear();
+  if (Number.isNaN(date.getTime()) || year < 2020) return "";
+  return new Intl.DateTimeFormat("tr-TR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+}
+
+function escapeHtml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function noteTextToHtml(value = "") {
+  return escapeHtml(value)
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br />");
+}
+
+export function SummariesPage() {
+  const game = useGame();
+  const [searchParams] = useSearchParams();
+  const topicParam = searchParams.get("topic");
+  const topicFromParam = topics.find((topic) => topic.name === topicParam || topic.id === topicParam);
+  const initialNote = topicFromParam
+    ? emptyNote({
+        title: `${topicFromParam.name} notu`,
+        lesson: subjectOf(topicFromParam).name,
+        topic: topicFromParam.name,
+        type: "summary",
+        tags: ["derslit", "tekrar"],
+      })
+    : null;
+  const [search, setSearch] = useState("");
+  const [lessonFilter, setLessonFilter] = useState("Tümü");
+  const [topicFilter, setTopicFilter] = useState("Tümü");
+  const [typeFilter, setTypeFilter] = useState("Tümü");
+  const [selectedId, setSelectedId] = useState(topicFromParam ? "" : game.state.notes?.[0]?.id || "");
+  const [draft, setDraft] = useState(() => initialNote || (game.state.notes?.[0] ? { ...game.state.notes[0] } : null));
+  const [saveStatus, setSaveStatus] = useState("Kaydedildi");
+  const [aiSuggestion, setAiSuggestion] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const notes = useMemo(() => game.state.notes || [], [game.state.notes]);
+  const [renderedAt] = useState(() => Date.now());
+  const { saveNote } = game;
+  const selectedSubject = subjects.find((subject) => subject.name === draft?.lesson) || subjects[0];
+  const availableTopics = topics.filter((topic) => topic.subjectId === selectedSubject.id);
+  const favoriteCount = notes.filter((note) => note.isFavorite).length;
+  const weekAgo = renderedAt - 7 * 24 * 60 * 60 * 1000;
+  const weeklyCount = notes.filter((note) => new Date(note.createdAt || note.updatedAt || 0).getTime() >= weekAgo).length;
+  const lessonCounts = notes.reduce((acc, note) => ({ ...acc, [note.lesson]: (acc[note.lesson] || 0) + 1 }), {});
+  const topLesson = Object.entries(lessonCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Henüz yok";
+  const topicFilterOptions = topics
+    .filter((topic) => lessonFilter === "Tümü" || subjectOf(topic).name === lessonFilter)
+    .map((topic) => topic.name);
+  const filteredNotes = notes.filter((note) => {
+    const text = `${note.title} ${note.lesson} ${note.topic} ${note.content} ${(note.tags || []).join(" ")}`.toLocaleLowerCase("tr");
+    const queryMatch = !search.trim() || text.includes(search.toLocaleLowerCase("tr"));
+    const lessonMatch = lessonFilter === "Tümü" || note.lesson === lessonFilter;
+    const topicMatch = topicFilter === "Tümü" || note.topic === topicFilter;
+    const typeMatch = typeFilter === "Tümü" || note.type === typeFilter;
+    return queryMatch && lessonMatch && topicMatch && typeMatch;
+  });
+
+  useEffect(() => {
+    if (!draft) return undefined;
+    const timer = window.setTimeout(() => {
+      const saved = saveNote(draft);
+      if (!selectedId) setSelectedId(saved.id);
+      setDraft((current) => (current && !current.id ? { ...current, id: saved.id, createdAt: saved.createdAt, updatedAt: saved.updatedAt } : current));
+      setSaveStatus("Kaydedildi");
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [draft, saveNote, selectedId]);
+
+  function createNote(type = "summary") {
+    const next = emptyNote({
+      type,
+      title: "",
+      content: "",
+      tags: type === "mistake" ? ["yanlışım", "tekrar"] : ["tekrar"],
+    });
+    setSelectedId("");
+    setDraft(next);
+    setAiSuggestion(null);
+  }
+
+  function selectNote(note) {
+    setSelectedId(note.id);
+    setDraft({ ...note });
+    setAiSuggestion(null);
+  }
+
+  function updateDraft(patch) {
+    setSaveStatus("Kaydediliyor...");
+    setDraft((current) => {
+      const base = current || emptyNote();
+      const next = { ...base, ...patch };
+      if (patch.lesson && patch.lesson !== base.lesson) {
+        const subject = subjects.find((item) => item.name === patch.lesson);
+        const firstTopic = topics.find((topic) => topic.subjectId === subject?.id);
+        next.topic = firstTopic?.name || "";
+      }
+      return next;
+    });
+  }
+
+  function toggleTag(tag) {
+    const current = draft?.tags || [];
+    updateDraft({ tags: current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag] });
+  }
+
+  function applyTemplate(type) {
+    updateDraft({
+      type,
+      content: draft?.content ? `${draft.content}\n\n${noteTemplates[type]}` : noteTemplates[type],
+    });
+  }
+
+  function deleteNote() {
+    if (!deleteTarget) return;
+    game.deleteNote(deleteTarget.id);
+    if (selectedId === deleteTarget.id) {
+      const next = notes.find((note) => note.id !== deleteTarget.id);
+      setSelectedId(next?.id || "");
+      setDraft(next ? { ...next } : null);
+    }
+    setDeleteTarget(null);
+  }
+
+  function buildAiSuggestion(kind) {
+    const note = draft || emptyNote();
+    const topic = topics.find((item) => item.name === note.topic);
+    const content = topic ? getCourseReviewTopicContent(topic) || topicContents[topic.id] : null;
+    const lastWrong = (game.state.wrongs || []).find((wrong) => !wrong.fixed);
+    const baseTopic = note.topic || lastWrong?.topic || "seçili konu";
+    const titleMap = {
+      tidy: "Düzenlenmiş not önerisi",
+      short: "Kısa özet önerisi",
+      tips: "LGS ipuçları",
+      quiz: "Mini test",
+      flashcard: "Flashcard seti",
+      simple: "Daha basit anlatım",
+      mistake: "Yanlış notu taslağı",
+    };
+    const bodyMap = {
+      tidy: `Başlık: ${note.title || baseTopic}\n\nAna fikir:\n${content?.definition || note.content || `${baseTopic} için temel kuralı netleştir.`}\n\nDüzenli not:\n- Tanımı bir cümleyle yaz.\n- Kuralı örnek üzerinde göster.\n- LGS'de hangi tuzağa dikkat edeceğini ekle.`,
+      short: `${baseTopic} kısa özeti:\n${content?.miniSummary || "Önce kavramı tanı, sonra örnekte uygula, en son benzer soruyla kontrol et."}`,
+      tips: `LGS ipuçları:\n${(content?.lgsTips || ["Soru kökünü önce oku.", "Verilen bilgide kanıt ara.", "Çeldiricileri neden elediğini kendine söyle."]).slice(0, 4).map((item) => `- ${item}`).join("\n")}`,
+      quiz: `Mini test:\n1. ${content?.quickCheckQuestions?.[0]?.question || `${baseTopic} konusunun temel kuralı nedir?`}\n2. Bu konuda en çok hangi hata yapılır?\n3. Kendi örneğini yaz ve doğru kuralı uygula.`,
+      flashcard: `Flashcardlar:\nS: ${baseTopic} nedir?\nC: ${content?.definition || "Konuya ait temel kavram ve kuraldır."}\n\nS: LGS'de ilk neye bakılır?\nC: Soru kökünün istediği kazanıma ve verilen kanıta.`,
+      simple: `${baseTopic} daha basit anlatım:\nBu konuyu önce günlük bir örnek gibi düşün. Kuralı ezberlemek yerine verilen örnekte ne değişiyor, ne sabit kalıyor onu bul. Sonra aynı mantığı seçeneklere uygula.`,
+      mistake: `Yanlış notu:\nSoru konusu: ${lastWrong?.topic || baseTopic}\nBenim hatam: ${lastWrong ? `"${lastWrong.yourAnswer}" seçtim.` : "Henüz seçili yanlış yok."}\nDoğru kural: ${lastWrong?.explanation || content?.definition || "Kuralı örnek üzerinde tekrar et."}\nBenzer soruda dikkat: Önce kazanımı belirle, sonra seçenekleri eleyerek ilerle.`,
+    };
+    setAiSuggestion({ title: titleMap[kind], content: bodyMap[kind] });
+  }
+
+  function appendSuggestion() {
+    if (!aiSuggestion) return;
+    updateDraft({ content: `${draft?.content || ""}\n\n${aiSuggestion.title}\n${aiSuggestion.content}`.trim() });
+    setAiSuggestion(null);
+  }
+
+  function insertSnippet(snippet) {
+    updateDraft({ content: `${draft?.content || ""}\n\n${snippet}`.trim() });
+  }
+
+  function saveNow() {
+    if (!draft) return;
+    const saved = saveNote(draft);
+    setSelectedId(saved.id);
+    setDraft({ ...saved });
+    setSaveStatus("Kaydedildi");
+  }
+
+  function printDraft() {
+    if (!draft) return;
+    const printWindow = window.open("", "_blank", "noopener,noreferrer,width=980,height=720");
+    if (!printWindow) return;
+    const title = draft.title || "KonuKazan Notu";
+    printWindow.document.write(`<!doctype html>
+      <html lang="tr">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(title)}</title>
+          <style>
+            @page { margin: 18mm; }
+            body { font-family: Inter, Arial, sans-serif; color: #0f172a; line-height: 1.65; }
+            .meta { color: #64748b; font-size: 12px; font-weight: 700; margin-bottom: 24px; }
+            h1 { font-size: 30px; margin: 0 0 8px; }
+            article { font-size: 15px; white-space: normal; }
+          </style>
+        </head>
+        <body>
+          <h1>${escapeHtml(title)}</h1>
+          <div class="meta">${escapeHtml(draft.lesson)} · ${escapeHtml(draft.topic)} · KonuKazan</div>
+          <article>${noteTextToHtml(draft.content || "")}</article>
+          <script>window.onload = () => { window.print(); window.setTimeout(() => window.close(), 300); };</script>
+        </body>
+      </html>`);
+    printWindow.document.close();
+  }
+
+  function saveSuggestionAsNote() {
+    if (!aiSuggestion) return;
+    const note = draft || emptyNote();
+    const saved = saveNote({
+      ...note,
+      id: "",
+      title: aiSuggestion.title,
+      content: aiSuggestion.content,
+      tags: Array.from(new Set([...(note.tags || []), "derslit"])),
+      isFavorite: false,
+    });
+    setSelectedId(saved.id);
+    setDraft({ ...saved });
+    setAiSuggestion(null);
+    setSaveStatus("Kaydedildi");
+  }
+
+  return (
+    <section className="kk-notes-page page-enter space-y-4">
+      <div className="kk-notes-hero premium-card">
+        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700 ring-1 ring-blue-100">
+              <NotebookPen size={15} /> Öğrenci defteri
+            </div>
+            <h1 className="mt-3 text-3xl font-black leading-tight text-slate-950 md:text-4xl">Notlar</h1>
+            <p className="mt-2 max-w-3xl font-bold leading-6 text-slate-500">Kendi notlarını oluştur, düzenle, kaydet ve tekrar için tek yerde sakla.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 lg:justify-end">
+            <SummaryHeroMetric label="Toplam" value={notes.length} />
+            <SummaryHeroMetric label="Bu hafta" value={weeklyCount} />
+            <SummaryHeroMetric label="Favori" value={favoriteCount} />
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <PrimaryButton icon={Plus} onClick={() => createNote("summary")}>Yeni not oluştur</PrimaryButton>
+          <GhostButton icon={Wand2} onClick={() => { if (!draft) createNote("summary"); buildAiSuggestion("tidy"); }}>Derslit notumu toparlasın</GhostButton>
+          {notes[0] ? <GhostButton icon={FileText} onClick={() => selectNote(notes[0])}>Son notu aç</GhostButton> : null}
+        </div>
+      </div>
+
+      <div className="kk-notes-layout">
+        <aside className="kk-notes-left space-y-3 xl:sticky xl:top-5 xl:self-start">
+          <div className="kk-notes-panel-card">
+            <div className="flex items-center gap-2 rounded-2xl border border-white/70 bg-white/72 px-3 py-3 shadow-inner backdrop-blur">
+              <Search size={18} className="text-blue-600" />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none placeholder:text-slate-400" placeholder="Not, konu veya ders ara..." />
+            </div>
+            <div className="mt-3 grid gap-2">
+              <SummarySelect value={lessonFilter} onChange={(value) => { setLessonFilter(value); setTopicFilter("Tümü"); }} options={["Tümü", ...subjects.map((subject) => subject.name)]} />
+              <SummarySelect value={topicFilter} onChange={setTopicFilter} options={["Tümü", ...topicFilterOptions]} />
+              <SummarySelect value={typeFilter} onChange={setTypeFilter} options={["Tümü", ...noteTypes.map((type) => type.id)]} labels={Object.fromEntries(noteTypes.map((type) => [type.id, type.label]))} />
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {filteredNotes.length ? filteredNotes.map((note) => (
+              <button key={note.id} type="button" onClick={() => selectNote(note)} className={`kk-note-list-card interactive-card w-full text-left transition ${selectedId === note.id ? "is-active" : ""}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="line-clamp-1 font-black text-slate-950">{note.title || "Başlıksız Not"}</h3>
+                  <Star size={18} className={note.isFavorite ? "fill-yellow-400 text-yellow-500" : "text-slate-300"} />
+                </div>
+                <p className="mt-1 text-xs font-black text-blue-600">{note.lesson} · {note.topic}</p>
+                <p className="mt-2 line-clamp-2 text-sm font-semibold leading-5 text-slate-500">{notePreview(note)}</p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {(note.tags || []).slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-black text-slate-500">#{tag}</span>)}
+                </div>
+                <p className="mt-3 text-xs font-bold text-slate-400">Son düzenleme: {relativeTime(note.updatedAt)}</p>
+              </button>
+            )) : (
+              <div className="kk-notes-panel-card text-center">
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white"><NotebookPen /></div>
+                <h3 className="mt-3 font-black text-slate-950">Henüz notun yok</h3>
+                <p className="mt-1 text-sm font-bold leading-5 text-slate-500">İlk notunu oluştur ve konuları kendi cümlelerinle düzenle.</p>
+                <PrimaryButton className="mt-4" onClick={() => createNote("summary")}>İlk notunu oluştur</PrimaryButton>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <main className="kk-notes-main kk-summary-editor-shell rounded-[2rem] bg-transparent p-0">
+          {draft ? (
+            <div className="kk-doc-editor">
+              <div className="kk-doc-toolbar">
+                <div className="kk-doc-toolbar-row">
+                  <EditorIconButton label="Başlık 1" onClick={() => insertSnippet("# Başlık")}><Heading1 size={18} /></EditorIconButton>
+                  <EditorIconButton label="Başlık 2" onClick={() => insertSnippet("## Alt başlık")}><Heading2 size={17} /></EditorIconButton>
+                  <EditorIconButton label="Küçük başlık" onClick={() => insertSnippet("Ara başlık: ")}><span className="text-[11px] font-black">Aa</span></EditorIconButton>
+                  <ToolbarDivider />
+                  <EditorIconButton label="Kalın" onClick={() => insertSnippet("**Önemli:** ")}><Bold size={17} /></EditorIconButton>
+                  <EditorIconButton label="İtalik" onClick={() => insertSnippet("_Vurgu:_ ")}><Italic size={17} /></EditorIconButton>
+                  <EditorIconButton label="Altı çizili" onClick={() => insertSnippet("__Altı çizili not__")}><Underline size={17} /></EditorIconButton>
+                  <ToolbarDivider />
+                  <EditorIconButton label="Görsel notu" onClick={() => insertSnippet("Görsel: ")}><Image size={17} /></EditorIconButton>
+                  <EditorIconButton label="Bağlantı" onClick={() => insertSnippet("Bağlantı: ")}><LinkIcon size={17} /></EditorIconButton>
+                  <EditorIconButton label="Kod" onClick={() => insertSnippet("Kod / formül:\n")}><Code size={17} /></EditorIconButton>
+                  <ToolbarDivider />
+                  <EditorIconButton label="Madde" onClick={() => insertSnippet("- ")}><List size={17} /></EditorIconButton>
+                  <EditorIconButton label="Numaralı liste" onClick={() => insertSnippet("1. ")}><ListOrdered size={17} /></EditorIconButton>
+                  <EditorIconButton label="Alıntı" onClick={() => insertSnippet("> Not: ")}><Quote size={17} /></EditorIconButton>
+                </div>
+                <div className="kk-doc-toolbar-row">
+                  <InlineEditorSelect value={draft.lesson} onChange={(value) => updateDraft({ lesson: value })} options={subjects.map((subject) => subject.name)} />
+                  <InlineEditorSelect value={draft.topic} onChange={(value) => updateDraft({ topic: value })} options={availableTopics.map((topic) => topic.name)} />
+                  <InlineEditorSelect value={draft.type} onChange={(value) => updateDraft({ type: value })} options={noteTypes.map((type) => type.id)} labels={Object.fromEntries(noteTypes.map((type) => [type.id, type.label]))} />
+                  <ToolbarDivider />
+                  <EditorIconButton label="Favori" disabled={!draft.id} onClick={() => { game.toggleNoteFavorite(draft.id); updateDraft({ isFavorite: !draft.isFavorite }); }}><Star size={17} className={draft.isFavorite ? "fill-yellow-400 text-yellow-500" : ""} /></EditorIconButton>
+                  <EditorIconButton label="Sil" onClick={() => setDeleteTarget(draft)}><Trash2 size={17} /></EditorIconButton>
+                  <ToolbarDivider />
+                  <button type="button" onClick={saveNow} className="kk-doc-action primary"><SaveIcon size={15} /> Kaydet</button>
+                  <button type="button" onClick={() => createNote("summary")} className="kk-doc-action"><FileText size={15} /> Yeni</button>
+                  <button type="button" onClick={printDraft} className="kk-doc-action"><Printer size={15} /> Çıktı Al</button>
+                  <button type="button" onClick={() => insertSnippet(noteTemplates[draft.type] || noteTemplates.summary)} className="kk-doc-action"><Download size={15} /> Şablon</button>
+                  <span className="kk-doc-save-state">{saveStatus} · {relativeTime(draft.updatedAt)}</span>
+                </div>
+              </div>
+
+              <div className="kk-doc-meta-strip">
+                {noteTags.map((tag) => (
+                  <button key={tag} type="button" onClick={() => toggleTag(tag)} className={`kk-doc-tag ${draft.tags?.includes(tag) ? "is-active" : ""}`}>#{tag}</button>
+                ))}
+              </div>
+
+              <div className="kk-summary-writing-surface kk-doc-page">
+                <input value={draft.title} onChange={(event) => updateDraft({ title: event.target.value })} className="kk-doc-title-input" placeholder="Not başlığını yaz" />
+                <textarea
+                  value={draft.content}
+                  onChange={(event) => updateDraft({ content: event.target.value })}
+                  className="kk-summary-textarea w-full resize-y border-0 bg-transparent font-semibold text-slate-800 outline-none placeholder:text-slate-400"
+                  placeholder="Buraya kendi notunu yaz..."
+                />
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                  <span className="text-sm font-black text-slate-500">Şablondan başla:</span>
+                  {noteTypes.slice(0, 4).map((type) => (
+                    <button key={type.id} type="button" onClick={() => applyTemplate(type.id)} className="button-pop rounded-full border border-slate-100 bg-slate-50 px-3 py-2 text-xs font-black text-slate-600 hover:text-blue-700">
+                      {type.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="kk-notes-empty-state grid place-items-center text-center">
+              <div>
+                <div className="mx-auto grid h-20 w-20 place-items-center rounded-[1.5rem] bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-xl shadow-blue-300/30"><NotebookPen size={34} /></div>
+                <h2 className="mt-5 text-3xl font-black text-slate-950">Henüz notun yok. İlk notunu oluştur.</h2>
+                <p className="mx-auto mt-2 max-w-md font-bold leading-7 text-slate-500">Notlarını ders, konu, etiket ve favorilerle düzenli tut. Yazdıkların otomatik kaydedilir.</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <PrimaryButton icon={Plus} onClick={() => createNote("summary")}>Konu notu</PrimaryButton>
+                  <GhostButton onClick={() => createNote("mistake")}>Yanlış notu</GhostButton>
+                  <GhostButton onClick={() => createNote("formula")}>Formül notu</GhostButton>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+
+        <aside className="kk-notes-right space-y-3 2xl:sticky 2xl:top-5 2xl:self-start">
+          <SummaryPanelCard title="Derslit Not Yardımcısı" icon={Wand2}>
+            <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
+              {[
+                ["tidy", "Notumu toparla"],
+                ["short", "Kısa özet çıkar"],
+                ["flashcard", "Flashcard yap"],
+                ["quiz", "Mini test oluştur"],
+                ["simple", "Daha basit anlat"],
+              ].map(([kind, label]) => (
+                <button key={kind} type="button" onClick={() => buildAiSuggestion(kind)} className="kk-notes-assist-button button-pop">{label}</button>
+              ))}
+            </div>
+          </SummaryPanelCard>
+
+          {aiSuggestion ? (
+            <SummaryPanelCard title={aiSuggestion.title} icon={Sparkles}>
+              <p className="whitespace-pre-line text-sm font-bold leading-6 text-slate-600">{aiSuggestion.content}</p>
+              <div className="mt-3 grid gap-2">
+                <PrimaryButton className="w-full" onClick={appendSuggestion}>Mevcut nota ekle</PrimaryButton>
+                <GhostButton className="w-full" onClick={saveSuggestionAsNote}>Yeni not olarak kaydet</GhostButton>
+              </div>
+            </SummaryPanelCard>
+          ) : null}
+
+          <SummaryPanelCard title="Not istatistikleri" icon={BarChart3}>
+            <div className="grid grid-cols-2 gap-2">
+              <CoachMetric label="Toplam" value={notes.length} />
+              <CoachMetric label="Favori" value={favoriteCount} />
+              <CoachMetric label="Bu hafta" value={weeklyCount} />
+              <CoachMetric label="En çok" value={topLesson} />
+            </div>
+          </SummaryPanelCard>
+
+          <SummaryPanelCard title="Bugünkü öneri" icon={Lightbulb}>
+            <p className="font-bold leading-6 text-slate-500">{game.state.wrongs?.length ? `${game.state.wrongs[0].topic} konusunda yanlışın var. Bu konu için kısa bir yanlış notu oluştur.` : "Bugün çalıştığın konudan 5 maddelik kısa tekrar notu çıkar."}</p>
+          </SummaryPanelCard>
+
+          <SummaryPanelCard title="Hızlı şablonlar" icon={Filter}>
+            <div className="kk-template-chip-grid">
+              {noteTypes.map((type) => <button key={type.id} type="button" onClick={() => createNote(type.id)} className="kk-template-chip button-pop">{type.label}</button>)}
+            </div>
+          </SummaryPanelCard>
+        </aside>
+      </div>
+
+      {deleteTarget ? (
+        <Modal title="Not silinsin mi?" cancelText="Vazgeç" confirmText="Sil" onCancel={() => setDeleteTarget(null)} onConfirm={deleteNote}>
+          “{deleteTarget.title || "Başlıksız Not"}” silinecek. Bu işlem geri alınamaz.
+        </Modal>
+      ) : null}
+    </section>
+  );
+}
+
+function SummaryHeroMetric({ label, value }) {
+  return (
+    <div className="rounded-2xl border border-white/70 bg-white/72 px-4 py-3 shadow-inner backdrop-blur">
+      <p className="text-[11px] font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
+      <p className="mt-0.5 text-xl font-black text-slate-950">{value}</p>
+    </div>
+  );
+}
+
+function LessonContentBrief({ content, topic }) {
+  const keyPoints = content.keyPoints || content.keyRules || [];
+  const exampleText = content.exampleBox || content.examples?.[0]?.caseText || "";
+  const quickCheck = content.quickCheck || content.quickCheckQuestions?.[0];
+
+  return (
+    <section className="mt-6 rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-cyan-50 p-5 shadow-inner">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div>
+          <p className="text-sm font-black text-blue-600">{content.lesson || "8. sınıf"} · {content.unit || "Konu tekrarı"}</p>
+          <h2 className="mt-1 text-2xl font-black text-slate-950">{content.topic || topic.name}</h2>
+          <p className="mt-2 font-semibold leading-7 text-slate-600">{content.summary || content.definition || content.intro}</p>
+        </div>
+        <Link to={`/app/quiz/${topic.id}?count=5&mode=learned`} className="button-pop shrink-0 rounded-2xl bg-blue-600 px-4 py-3 text-center font-black text-white shadow-lg shadow-blue-500/20">
+          5 soru çöz
+        </Link>
+      </div>
+
+      {keyPoints.length ? (
+        <div className="mt-4 rounded-2xl bg-white/80 p-4 shadow-sm">
+          <p className="text-sm font-black text-slate-500">Madde madde özet</p>
+          <ul className="mt-3 grid gap-2">
+            {keyPoints.map((point) => (
+              <li key={point} className="flex gap-2 text-sm font-bold leading-6 text-slate-700">
+                <Check size={17} className="mt-1 shrink-0 text-green-600" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        {exampleText ? (
+          <div className="rounded-2xl bg-white/82 p-4 shadow-sm">
+            <p className="text-sm font-black text-blue-600">Örnek kutusu</p>
+            <p className="mt-2 font-black leading-7 text-slate-900">{exampleText}</p>
+          </div>
+        ) : null}
+        {content.lgsTip || content.lgsTips?.[0] ? (
+          <div className="rounded-2xl bg-yellow-50 p-4 shadow-sm">
+            <p className="text-sm font-black text-yellow-700">LGS ipucu</p>
+            <p className="mt-2 text-sm font-black leading-6 text-yellow-800">{content.lgsTip || content.lgsTips[0]}</p>
+          </div>
+        ) : null}
+        {content.commonMistake || content.commonMistakes?.[0] ? (
+          <div className="rounded-2xl bg-rose-50 p-4 shadow-sm">
+            <p className="text-sm font-black text-rose-700">Yaygın hata</p>
+            <p className="mt-2 text-sm font-black leading-6 text-rose-800">{content.commonMistake || content.commonMistakes[0]}</p>
+          </div>
+        ) : null}
+        {quickCheck ? (
+          <div className="rounded-2xl bg-emerald-50 p-4 shadow-sm">
+            <p className="text-sm font-black text-emerald-700">Mini kontrol sorusu</p>
+            <p className="mt-2 text-sm font-black leading-6 text-emerald-900">{quickCheck.question}</p>
+            {quickCheck.answer ? <p className="mt-2 text-xs font-bold leading-5 text-emerald-700">Cevap: {quickCheck.answer}</p> : null}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function SummarySelect({ value, onChange, options, labels = {} }) {
+  return (
+    <select value={value} onChange={(event) => onChange(event.target.value)} className="rounded-2xl border border-white/70 bg-white/72 px-3 py-3 text-sm font-black text-slate-700 shadow-inner outline-blue-400 backdrop-blur">
+      {options.map((option) => <option key={option} value={option}>{labels[option] || option}</option>)}
+    </select>
+  );
+}
+
+function InlineEditorSelect({ value, onChange, options, labels = {} }) {
+  return (
+    <select value={value} onChange={(event) => onChange(event.target.value)} className="max-w-full rounded-full border border-slate-100 bg-slate-50 px-3 py-2 text-xs font-black text-slate-600 shadow-sm outline-blue-400">
+      {options.map((option) => <option key={option} value={option}>{labels[option] || option}</option>)}
+    </select>
+  );
+}
+
+function EditorIconButton({ children, label, onClick, disabled = false }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} title={label} aria-label={label} className="kk-doc-icon-button" >
+      {children}
+    </button>
+  );
+}
+
+function ToolbarDivider() {
+  return <span className="kk-doc-toolbar-divider" aria-hidden="true" />;
+}
+
+function SummaryPanelCard({ title, icon: Icon, children }) {
+  return (
+    <div className="kk-notes-panel-card">
+      <div className="kk-notes-panel-title"><Icon size={18} className="text-blue-600" /> {title}</div>
+      {children}
+    </div>
+  );
+}
+
+export function ShopPage() {
+  const game = useGame();
+  const [selected, setSelected] = useState(null);
+  const [notice, setNotice] = useState(null);
+  function buy() {
+    const result = game.purchase(selected);
+    setSelected(null);
+    setNotice(result.reason);
+  }
+  return (
+    <section className="page-enter">
+      <PageTitle title="Mağaza" subtitle="Coinlerini güçlendirme, kalp ve profil eşyalarına harca." action={<div className="premium-card rounded-3xl p-3"><CoinCounter count={game.state.coins} /></div>} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {shopItems.map((item) => {
+          const repeatable = item.id === "heart-pack";
+          const bought = !repeatable && game.state.purchasedItems.includes(item.id);
+          return (
+            <div key={item.id} className="interactive-card shop-card overflow-hidden rounded-3xl p-5">
+              <div className={`coin-spin grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br ${item.color} text-white shadow-xl`}><ShoppingBag /></div>
+              <h3 className="mt-5 text-xl font-black">{item.name}</h3>
+              <p className="mt-1 min-h-10 font-bold text-slate-500">{item.description}</p>
+              <button disabled={bought} onClick={() => setSelected(item)} className={`button-pop mt-5 w-full rounded-2xl px-4 py-3 font-black shadow-lg ${bought ? "bg-green-100 text-green-700 shadow-green-300/20" : "gradient-reward text-amber-950 shadow-amber-300/25"}`}>{bought ? "Alındı" : `${item.price} coin`}</button>
+            </div>
+          );
+        })}
+      </div>
+      {selected ? (
+        <Modal title={`${selected.name} satın alınsın mı?`} cancelText="Vazgeç" confirmText="Satın Al" onCancel={() => setSelected(null)} onConfirm={buy}>
+          {selected.price} coin harcanacak. {selected.description}
+        </Modal>
+      ) : null}
+      {notice ? <Modal title={notice} onCancel={() => setNotice(null)} confirmText="Tamam">{notice === "Yetersiz coin" ? "Bu ürün için yeterli coinin yok. Bir test çözerek coin kazanabilirsin." : "Mağaza işlemi tamamlandı."}</Modal> : null}
+    </section>
+  );
+}
+
+export function LeaguePage() {
+  const game = useGame();
+  const currentPlayerId = "current-user";
+  const baseBoard = leagueUsers.filter((player) => player.id !== currentPlayerId);
+  const username = (game.state.username || game.state.profileLink || "sen").replace("@", "");
+  const board = [
+    ...baseBoard,
+    {
+      id: currentPlayerId,
+      name: game.state.name || "KonuKazan Öğrencisi",
+      username,
+      xp: game.state.xp,
+      avatar: game.state.avatar,
+      avatarUrl: game.state.profileImage,
+      streak: game.state.streak || 0,
+      level: game.levelInfo.level,
+      badge: "Sen",
+    },
+  ].sort((a, b) => b.xp - a.xp).map((player, index) => ({ ...player, rank: index + 1 }));
+  return (
+    <section className="page-enter">
+      <PageTitle title="Bronz Lig" subtitle="Haftalık XP topla, ilk 10'a gir ve Gümüş Lig'e yüksel." />
+      <div className="grid gap-4 md:grid-cols-3">
+        {board.slice(0, 3).map((player, index) => (
+          <div key={player.id || player.name} className={`button-pop podium-card rounded-[2rem] p-5 text-center shadow-2xl ${player.id === currentPlayerId ? "ring-4 ring-blue-300" : ""} ${index === 0 ? "gold pulse-glow text-white md:-mt-5 md:scale-105" : index === 1 ? "silver" : "bronze"}`}>
+            <Medal className="coin-spin mx-auto" size={38} />
+            <LeagueAvatar player={player} className="mx-auto mt-4 h-16 w-16 text-2xl" />
+            <h3 className="mt-3 truncate text-xl font-black">{player.rank}. {player.username || player.name}</h3>
+            <p className="font-bold opacity-75">{player.xp} XP · {player.streak || 0} seri</p>
+            <p className="mt-1 text-xs font-black uppercase tracking-wide opacity-70">Seviye {player.level || 1} · {player.badge || "Bronz"}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-3">
+          {board.slice(3).map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.id === currentPlayerId} />)}
+        </div>
+        <div className="space-y-4">
+          <div className="hero-shine rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-500 p-5 text-white shadow-xl shadow-blue-400/25">
+            <h3 className="text-xl font-black">Haftalık süre</h3>
+            <p className="mt-2 text-3xl font-black">2 gün 14 saat</p>
+          </div>
+          <div className="rounded-3xl bg-gradient-to-br from-green-50 to-emerald-100 p-5 text-green-800 shadow-lg shadow-green-300/20">
+            <h3 className="text-xl font-black">Yükselme hedefi</h3>
+            <p className="mt-2 font-bold">İlk 10'a girersen Gümüş Lig'e çıkarsın.</p>
+            <div className="mt-4 h-3 rounded-full bg-green-100"><div className="h-full w-3/4 rounded-full bg-green-500" /></div>
+          </div>
+          <div className="wiggle-hover rounded-3xl bg-gradient-to-br from-amber-100 to-orange-200 p-5 text-amber-900 shadow-lg shadow-amber-300/20"><Gift className="coin-spin" /><h3 className="mt-3 text-xl font-black">Hafta ödülü</h3><p className="font-bold">250 coin + özel çerçeve</p></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LeaderboardCard({ player, current }) {
+  return (
+    <div className={`button-pop flex items-center gap-4 rounded-3xl p-4 shadow-sm ${current ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/20" : "premium-card"}`}>
+      <LeagueAvatar player={player} className="h-12 w-12 text-lg" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-black">{player.rank}. {player.username || player.name}</p>
+        <p className={`truncate text-sm font-bold ${current ? "text-blue-100" : "text-slate-500 dark:text-slate-300"}`}>
+          {player.name} · Seviye {player.level || 1} · {player.streak || 0} seri
+        </p>
+      </div>
+      <div className="text-right">
+        <p className="font-black">{player.xp} XP</p>
+        <p className={`text-xs font-black ${current ? "text-blue-100" : "text-blue-600 dark:text-blue-300"}`}>{player.badge || "Bronz"}</p>
+      </div>
+    </div>
+  );
+}
+
+function LeagueAvatar({ player, className = "" }) {
+  const [broken, setBroken] = useState(false);
+  const rawAvatarUrl = String(player.avatarUrl || "").trim();
+  const isOldBrandAvatar =
+    rawAvatarUrl.includes("/images/konukazan-profile") ||
+    rawAvatarUrl.includes("/icons/png/app/main-icon") ||
+    rawAvatarUrl.includes("/icons/svg/konukazan-") ||
+    rawAvatarUrl.includes("gravatar.com/avatar") ||
+    rawAvatarUrl.includes("ui-avatars.com");
+  const avatarUrl = rawAvatarUrl && !isOldBrandAvatar ? rawAvatarUrl : "";
+  if (avatarUrl && !broken) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={`${player.username || player.name} profil fotoğrafı`}
+        className={`shrink-0 rounded-full border-4 border-white object-cover shadow-lg shadow-blue-950/15 ring-2 ring-blue-200/70 ${className}`}
+        onError={() => setBroken(true)}
+      />
+    );
+  }
+  return (
+    <div className={`grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 ring-1 ring-blue-100/80 ${className}`}>
+      <DefaultProfileIcon />
+    </div>
+  );
+}
+
+export function ProfilePage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [edit, setEdit] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [form, setForm] = useState({
+    displayName: game.state.name || "",
+    username: (game.state.username || game.state.profileLink || "").replace("@", ""),
+    bio: game.state.bio || "",
+    theme: game.state.selectedTheme === "gunduz" ? "light" : "dark",
+  });
+  const totalWrong = Math.max(0, (game.state.solvedQuestions || 0) - (game.state.correctAnswers || 0));
+  const providerLabel = game.state.authProvider === "google" ? "Google" : game.state.authProvider === "email" ? "Email" : game.state.email?.includes("@") ? "Email" : "Yerel";
+  const profileName = studentDisplayName(game.state);
+  const weakTopic = analyzeUserWeakness(game.state).find((item) => item.mastery < 80)?.topic || "Henüz belirgin zayıf konu yok";
+  const masteryItems = Object.values(game.state.topicMastery || {}).filter((item) => item.grade === game.state.grade);
+  const bestLesson = masteryItems.length
+    ? masteryItems.sort((a, b) => (b.mastery || 0) - (a.mastery || 0))[0]?.lesson || "Başlangıç"
+    : game.state.solvedQuestions ? "Karma çalışma" : "Henüz veri yok";
+  const createdDate = formatProfileDate(game.state.createdAt);
+  const examStats = game.state.examStats || {};
+  const unlocked = (badge) => badge.id === "xp-1000" ? game.state.xp >= 1000 : badge.id === "streak-7" ? game.state.streak >= 7 : badge.id === "first-quest" ? game.state.dailyCompleted > 0 : badge.id === "turkce-starter";
+
+  async function saveProfileChanges() {
+    setMessage("");
+    const username = normalizeUsername(form.username);
+    const displayName = form.displayName.trim();
+    const validation =
+      validateSafeName(displayName, "Görünen ad") ||
+      validateUsername(username);
+    if (validation) {
+      setMessage(validation);
+      return;
+    }
+    setSaving(true);
+    try {
+      if (game.state.userId?.startsWith("demo-") || game.state.userId?.startsWith("local-") || !game.state.userId) {
+        game.update({
+          name: displayName,
+          username,
+          profileLink: `@${username}`,
+          bio: form.bio,
+          selectedTheme: form.theme === "light" ? "gunduz" : "gece",
+          theme: form.theme,
+        });
+      } else {
+        const result = await updateProfileFields(game.state, {
+          displayName,
+          username,
+          bio: form.bio,
+          theme: form.theme,
+        });
+        const updated = result.data?.[0] || {};
+        game.update({
+          name: updated.display_name || updated.name || displayName,
+          username: updated.username || username,
+          profileLink: updated.profile_link || `@${username}`,
+          bio: updated.bio || form.bio,
+          selectedTheme: updated.theme === "light" ? "gunduz" : "gece",
+          theme: updated.theme || form.theme,
+        });
+      }
+      setMessage("Profil güncellendi.");
+      setEdit(false);
+    } catch (error) {
+      setMessage(usernameErrorFromBackend(error?.data) || String(error?.message || "Profil güncellenemedi."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function logout() {
+    await clearAuthSession();
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <section className="page-enter space-y-5">
+      <div className="premium-card overflow-hidden rounded-[2.4rem] p-0">
+        <div className="hero-shine relative min-h-48 bg-gradient-to-br from-slate-950 via-blue-700 to-violet-700 p-5 text-white md:p-8">
+          <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-cyan-300/25 blur-3xl" />
+          <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="flex items-end gap-4">
+              <ProfilePhoto game={game} size="lg" editable className="border-cyan-100" />
+              <div className="pb-2">
+                <p className="inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-xs font-black text-cyan-100 backdrop-blur">Gerçek kullanıcı profili</p>
+                <h1 className="mt-3 text-4xl font-black leading-tight md:text-5xl">{profileName}</h1>
+                <p className="mt-1 font-black text-white/78">{game.state.profileLink || `@${game.state.username || "ogrenci"}`}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <GhostButton onClick={() => setEdit(true)} className="bg-white text-blue-700 hover:bg-white">Profili düzenle</GhostButton>
+              <button onClick={logout} className="button-pop inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/18 bg-white/12 px-5 font-black text-white backdrop-blur hover:bg-white/20">
+                <LogOut size={18} /> Çıkış yap
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="grid gap-5 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <div>
+            <p className="max-w-3xl text-lg font-bold leading-8 text-slate-600">{game.state.bio || "Profil açıklaması henüz eklenmedi."}</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <ProfileInfo icon={Mail} label="E-posta" value={game.state.email || "Yerel kullanıcı"} truncate />
+              <ProfileInfo icon={ShieldCheck} label="Giriş yöntemi" value={providerLabel} />
+              <ProfileInfo icon={UserRound} label="Hesap tarihi" value={createdDate || "İlk girişte oluşturulur"} hint={!createdDate ? "Örnek: 01/01/2026" : "İlk girişte oluşturuldu"} />
+              <ProfileInfo icon={Flame} label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
+            </div>
+          </div>
+          <div className="rounded-[2rem] border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
+            <p className="font-black text-slate-500">Hesap özeti</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {[
+                ["XP", game.state.xp],
+                ["Coin", game.state.coins],
+                ["Kalp", game.state.hearts],
+                ["Seri", `${game.state.streak || 0} gün`],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-3xl bg-white/75 p-4 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-950">{value}</p>
+                  <p className="text-xs font-black text-slate-400">{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-6">
+        {[
+          ["Çözülen test", game.state.totalTests || 0],
+          ["Çözülen soru", game.state.solvedQuestions || 0],
+          ["Doğru", game.state.correctAnswers || 0],
+          ["Yanlış", totalWrong],
+          ["Doğru oranı", `%${game.accuracy}`],
+          ["Tamamlanan konu", game.state.completedTopics.length],
+        ].map(([label, value]) => (
+          <div key={label} className="button-pop premium-card rounded-3xl p-5">
+            <p className="font-bold text-slate-500">{label}</p>
+            <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="premium-card rounded-[2rem] p-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-2xl font-black text-slate-950">Deneme profili</h2>
+            <p className="mt-1 font-bold text-slate-500">Haftalık LGS denemelerinden gelen kişisel özet.</p>
+          </div>
+          <GhostButton onClick={() => navigate("/app/exams")}>Sınavlara git</GhostButton>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-5">
+          <ReportMetric label="En yüksek puan" value={examStats.bestScore || "-"} />
+          <ReportMetric label="Son puan" value={examStats.lastScore || "-"} />
+          <ReportMetric label="Ortalama puan" value={examStats.averageScore || "-"} />
+          <ReportMetric label="En iyi sıra" value={examStats.bestRank || "Geçici"} />
+          <ReportMetric label="Çözülen deneme" value={examStats.completedCount || 0} />
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black">Rozet vitrini</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{badges.map((badge) => <BadgeCard key={badge.id} badge={badge} unlocked={unlocked(badge)} />)}</div>
+        </div>
+        <div className="space-y-4">
+          <div className="rounded-3xl bg-gradient-to-br from-green-50 to-emerald-100 p-5 shadow-lg shadow-green-300/20"><p className="font-bold text-green-700">En güçlü ders</p><p className="mt-2 text-2xl font-black">{bestLesson}</p></div>
+          <div className="rounded-3xl bg-gradient-to-br from-orange-50 to-amber-100 p-5 shadow-lg shadow-orange-300/20"><p className="font-bold text-orange-700">Zayıf konu</p><p className="mt-2 text-2xl font-black">{weakTopic}</p></div>
+          <div className="premium-card rounded-3xl p-5">
+            <h3 className="text-xl font-black">Haftalık performans</h3>
+            <div className="mt-4 flex h-36 items-end gap-2">
+              {(game.state.weeklyActivity || [0, 0, 0, 0, 0, 0, 0]).map((value, index) => {
+                const max = Math.max(1, ...(game.state.weeklyActivity || [0]));
+                return (
+                  <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                    <div className="w-full rounded-t-2xl bg-gradient-to-t from-blue-600 to-cyan-300 shadow-sm shadow-blue-300/25" style={{ height: `${Math.max(12, (value / max) * 86)}%` }} />
+                    <span className="text-[10px] font-black text-slate-500"> {["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"][index]}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {edit ? (
+        <Modal title="Profili düzenle" cancelText="Vazgeç" confirmText={saving ? "Kaydediliyor..." : "Kaydet"} onCancel={() => setEdit(false)} onConfirm={saveProfileChanges}>
+          <div className="space-y-3">
+            <ProfilePhoto game={game} size="md" editable />
+            <input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Görünen ad" />
+            <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="kullanici_adi" />
+            <select value={form.theme} onChange={(event) => setForm({ ...form, theme: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400">
+              <option value="dark">Karanlık tema</option>
+              <option value="light">Açık tema</option>
+            </select>
+            <textarea value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} className="min-h-28 w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Kısa profil açıklaması" />
+            <p className="text-sm font-bold text-slate-500">E-posta auth sistemi üzerinden yönetilir, buradan değiştirilemez.</p>
+            {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{message}</p> : null}
+          </div>
+        </Modal>
+      ) : null}
+    </section>
+  );
+}
+
+function ProfileInfo({ icon: Icon, label, value, hint = "", truncate = false }) {
+  return (
+    <div className="min-w-0 rounded-3xl border border-white/70 bg-white/70 p-4 shadow-sm backdrop-blur">
+      <Icon className="text-blue-600" size={20} />
+      <p className="mt-3 text-xs font-black uppercase tracking-wide text-slate-400">{label}</p>
+      <p title={String(value)} className={`mt-1 font-black text-slate-950 ${truncate ? "truncate whitespace-nowrap" : "break-words"}`}>{value}</p>
+      {hint ? <p className="mt-1 text-xs font-bold text-slate-400">{hint}</p> : null}
+    </div>
+  );
+}
+
+export function StatsPage() {
+  const game = useGame();
+  const lessonCounts = subjects.map((subject) => {
+    const count = allQuestions.filter((question) => question.grade === game.state.grade && question.lesson === subject.name).length;
+    const wrongCount = game.state.wrongs.filter((wrong) => wrong.lesson === subject.name && !wrong.fixed).length;
+    const masteryItems = Object.values(game.state.topicMastery || {}).filter((item) => item.grade === game.state.grade && item.lesson === subject.name);
+    const answered = masteryItems.reduce((sum, item) => sum + (item.answered || 0), 0);
+    const correct = masteryItems.reduce((sum, item) => sum + (item.correct || 0), 0);
+    const success = answered ? Math.round((correct / answered) * 100) : Math.max(0, 100 - wrongCount * 12);
+    return { ...subject, count, wrongCount, answered, success };
+  });
+  const bestLesson = lessonCounts.reduce((best, item) => (item.success > best.success ? item : best), lessonCounts[0]);
+  const weakTopic = analyzeUserWeakness(game.state).find((item) => item.mastery < 80)?.topic || "Henüz belirgin zayıf konu yok";
+  const masteryCards = Object.values(game.state.topicMastery || {})
+    .filter((item) => item.grade === game.state.grade)
+    .sort((a, b) => a.mastery - b.mastery)
+    .slice(0, 6);
+  const weeklyActivity = game.state.weeklyActivity || [0, 0, 0, 0, 0, 0, 0];
+  const weeklyMax = Math.max(1, ...weeklyActivity);
+  const weeklyLabels = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+  const weeklyTotal = weeklyActivity.reduce((sum, value) => sum + value, 0);
+  const examResults = game.state.examResults || [];
+  const latestExamScore = Number(examResults[0]?.scoreEstimated || game.state.examStats?.lastScore || 0);
+  const examReadiness = latestExamScore ? Math.round((latestExamScore / 500) * 100) : 0;
+  const combinedReadiness = Math.round((calculateReadinessScore(game.state) * 0.72) + (examReadiness * 0.28));
+  return (
+    <section className="page-enter">
+      <PageTitle title="İstatistik" subtitle="Haftalık gelişimini, doğru oranını ve soru bankası durumunu tek ekranda takip et." />
+      <div className="grid gap-4 md:grid-cols-4">
+        {[
+          ["Çözülen soru", game.state.solvedQuestions],
+          ["Doğru oranı", `%${game.accuracy}`],
+          ["En iyi ders", bestLesson.name],
+          ["LGS hazır olma", `%${combinedReadiness}`],
+        ].map(([label, value]) => (
+          <div key={label} className="premium-card rounded-3xl p-5">
+            <p className="font-bold text-slate-500">{label}</p>
+            <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 premium-card rounded-[2rem] p-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-2xl font-black">Deneme performansı</h2>
+            <p className="mt-1 font-semibold text-slate-500">LGS hazır olma yüzdesine son deneme puanı da dahil edilir.</p>
+          </div>
+          <span className="status-pill text-blue-700">Deneme katkısı %{examReadiness}</span>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-5">
+          {(examResults.length ? examResults.slice(0, 5).reverse() : [{ examTitle: "Henüz deneme yok", scoreEstimated: 0, totalNet: 0 }]).map((item, index) => {
+            const score = Number(item.scoreEstimated || 0);
+            const height = Math.max(8, Math.round((score / 500) * 100));
+            return (
+              <div key={`${item.examId || index}-stats`} className="rounded-3xl border border-white/70 bg-white/70 p-4 shadow-inner">
+                <div className="flex h-36 items-end rounded-2xl bg-slate-100 p-2">
+                  <div className="w-full rounded-2xl bg-gradient-to-t from-blue-700 via-cyan-500 to-emerald-300" style={{ height: `${height}%` }} />
+                </div>
+                <p className="mt-3 font-black text-slate-950">{score || "-"}</p>
+                <p className="text-sm font-bold text-slate-500">{item.totalNet || 0} net</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="mt-5 premium-card rounded-[2rem] p-5">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-2xl font-black">Konu ustalık haritası</h2>
+            <p className="mt-1 font-semibold text-slate-500">KonuKazan seni burada geçirecek: hangi konunun düştüğünü anında yakalayıp tekrar planına alıyoruz.</p>
+          </div>
+          <span className="status-pill text-blue-700">{game.state.grade}</span>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {(masteryCards.length ? masteryCards : [{ topic: "İlk testi çöz", lesson: "Başlangıç", mastery: 0, answered: 0 }]).map((item) => (
+            <div key={`${item.lesson}-${item.topic}`} className="rounded-3xl border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
+              <div className="flex justify-between gap-3">
+                <div>
+                  <p className="text-sm font-black text-slate-400">{item.lesson}</p>
+                  <h3 className="font-black text-slate-950">{item.topic}</h3>
+                </div>
+                <p className="text-xl font-black text-blue-600">%{item.mastery}</p>
+              </div>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-gradient-to-r from-orange-400 via-cyan-400 to-green-400" style={{ width: `${item.mastery}%` }} />
+              </div>
+              <p className="mt-2 text-xs font-bold text-slate-500">{item.answered || 0} soru verisine göre</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="level-map-panel rounded-[2rem] p-5">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+            <div>
+              <h2 className="text-2xl font-black">Haftalık gelişim</h2>
+              <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-300">Günlere göre tamamlanan görev tablosu.</p>
+            </div>
+            <span className="w-fit rounded-full bg-blue-50 px-4 py-2 text-sm font-black text-blue-700 ring-1 ring-blue-100 dark:bg-blue-500/15 dark:text-blue-200 dark:ring-blue-400/20">
+              Toplam {weeklyTotal} görev
+            </span>
+          </div>
+          <div className="mt-5 rounded-[1.5rem] border border-white/70 bg-white/60 p-4 shadow-inner shadow-slate-200/50 backdrop-blur dark:border-white/10 dark:bg-slate-950/35 dark:shadow-none">
+            <div className="relative h-56 overflow-hidden rounded-2xl bg-gradient-to-b from-slate-50 to-white px-3 pb-8 pt-8 ring-1 ring-slate-100 dark:from-slate-900/70 dark:to-slate-950/70 dark:ring-white/10">
+              <div className="pointer-events-none absolute inset-x-3 top-8 bottom-8 grid grid-rows-4">
+                {[0, 1, 2, 3].map((line) => (
+                  <div key={line} className="border-t border-slate-200/80 dark:border-white/10" />
+                ))}
+              </div>
+              <div className="relative z-10 flex h-full items-end gap-3">
+                {weeklyActivity.map((value, index) => {
+                  const percent = Math.round((value / weeklyMax) * 100);
+                  const height = value > 0 ? Math.max(18, percent) : 6;
+                  return (
+                    <div key={weeklyLabels[index]} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                      <span className="rounded-full bg-white/90 px-2 py-1 text-[11px] font-black text-slate-700 shadow-sm ring-1 ring-slate-100 dark:bg-slate-800 dark:text-slate-100 dark:ring-white/10">
+                        {value}
+                      </span>
+                      <div className="flex h-[150px] w-full items-end">
+                        <div
+                          className={`w-full rounded-t-2xl transition-all duration-500 ${
+                            value > 0
+                              ? "bg-gradient-to-t from-blue-600 via-cyan-500 to-cyan-300 shadow-lg shadow-blue-300/25"
+                              : "bg-slate-200 dark:bg-slate-700"
+                          }`}
+                          style={{ height: `${height}%` }}
+                          aria-label={`${weeklyLabels[index]} ${value} görev`}
+                        />
+                      </div>
+                      <span className="text-xs font-black text-slate-600 dark:text-slate-300">{weeklyLabels[index]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-100 bg-white/75 dark:border-white/10 dark:bg-slate-950/35">
+              <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-white/10">
+                {weeklyActivity.map((value, index) => (
+                  <div key={`${weeklyLabels[index]}-table`} className="px-2 py-3 text-center">
+                    <p className="text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">{weeklyLabels[index]}</p>
+                    <p className="mt-1 text-sm font-black text-slate-950 dark:text-slate-100">{value} görev</p>
+                    <p className="mt-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">%{Math.round((value / weeklyMax) * 100)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <div className="game-hero rounded-[2rem] p-5 text-white">
+            <h3 className="relative z-10 text-xl font-black">KonuKazan koçu</h3>
+            <p className="relative z-10 mt-2 font-bold text-white/80">{game.state.mascotMessage}</p>
+          </div>
+          <div className="premium-card rounded-[2rem] p-5">
+            <h3 className="text-xl font-black">En zayıf konu</h3>
+            <p className="mt-2 text-2xl font-black text-orange-600">{weakTopic}</p>
+            <p className="mt-2 font-semibold text-slate-500">Bu konu için benzer soru çözerek hızlı toparlama yapabilirsin.</p>
+          </div>
+        </div>
+      </div>
+      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        {lessonCounts.map((lesson) => (
+          <div key={lesson.id} className="test-card rounded-3xl p-5">
+            <h3 className="text-xl font-black">{lesson.name}</h3>
+            <p className="mt-2 font-bold text-slate-500">{lesson.answered} çözülen · %{lesson.success} başarı · {lesson.wrongCount} açık yanlış</p>
+            <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-full rounded-full bg-gradient-to-r from-green-400 to-cyan-400" style={{ width: `${lesson.success}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ReportsPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const readiness = calculateReadinessScore(game.state);
+  const reportDate = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date());
+  const reportStudentName = studentDisplayName(game.state);
+  const route = buildDailyLearningRoute(game.state);
+  const weakTopics = analyzeUserWeakness(game.state).filter((item) => item.mastery < 80 || item.success < 80).slice(0, 5);
+  const strongTopics = Object.values(game.state.topicMastery || {})
+    .filter((item) => item.grade === game.state.grade && item.mastery >= 80)
+    .sort((a, b) => b.mastery - a.mastery)
+    .slice(0, 4);
+  const lessonReports = subjects.map((subject) => {
+    const masteryItems = Object.values(game.state.topicMastery || {}).filter((item) => item.grade === game.state.grade && item.lesson === subject.name);
+    const answered = masteryItems.reduce((sum, item) => sum + (item.answered || 0), 0);
+    const correct = masteryItems.reduce((sum, item) => sum + (item.correct || 0), 0);
+    const wrongCount = (game.state.wrongs || []).filter((wrong) => wrong.lesson === subject.name && !wrong.fixed).length;
+    const success = answered ? Math.round((correct / answered) * 100) : Math.max(0, 100 - wrongCount * 12);
+    const maxNet = ["Türkçe", "Matematik", "Fen Bilimleri"].includes(subject.name) ? 20 : 10;
+    const estimatedNet = Number(Math.max(0, Math.min(maxNet, (success / 100) * maxNet - wrongCount * 0.25)).toFixed(1));
+    return { ...subject, answered, correct, wrongCount, success, estimatedNet, maxNet };
+  });
+  const totalEstimatedNet = Number(lessonReports.reduce((sum, item) => sum + item.estimatedNet, 0).toFixed(1));
+  const openWrongs = (game.state.wrongs || []).filter((wrong) => !wrong.fixed).length;
+  const weeklyActivity = game.state.weeklyActivity || [0, 0, 0, 0, 0, 0, 0];
+  const weeklyTotal = weeklyActivity.reduce((sum, value) => sum + value, 0);
+  const examTrend = (game.state.examResults?.length ? game.state.examResults : trialHistory).slice(-5);
+  const latestWeeklyExam = game.state.examResults?.[0] || game.state.lastExamResult;
+  const examStats = game.state.examStats || {};
+  const highestNet = Math.max(1, ...examTrend.map((item) => Number(item.net || item.score || 0)));
+  const focusTopicName = route.focusTopic?.name || weakTopics[0]?.topic || "Kişisel tekrar";
+  const focusTopicId = route.focusTopic?.id || weakTopics[0]?.topicId || topics[0].id;
+  const reportActions = [
+    { label: "Konu anlatımına git", action: () => navigate(route.nextAction || "/app/path") },
+    { label: "Derslit'e sor", action: () => navigate(`/app/coach?topic=${encodeURIComponent(focusTopicName)}`) },
+    { label: "Yanlış avı çöz", action: () => navigate("/app/wrongs") },
+  ];
+
+  return (
+    <section className="page-enter kk-report-print-root space-y-5">
+      <PageTitle title="Raporlar" subtitle="Hazırlık durumunu, deneme eğilimini ve tekrar planını tek raporda gör." />
+      <div className="kk-print-report-heading hidden rounded-3xl border border-slate-200 bg-white p-5">
+        <p className="text-sm font-black uppercase tracking-wide text-blue-700">KonuKazan Öğrenci Raporu</p>
+        <h1 className="mt-2 text-3xl font-black text-slate-950">{reportStudentName}</h1>
+        <p className="mt-1 font-bold text-slate-600">{reportDate} · {game.state.grade || "8. sınıf"} · Hazırlık %{readiness}</p>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-slate-950 via-blue-900 to-cyan-600 p-6 text-white shadow-2xl shadow-blue-950/20">
+          <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-cyan-300/18 blur-3xl" />
+          <div className="relative z-10 grid gap-6 md:grid-cols-[1fr_13rem] md:items-center">
+            <div>
+              <p className="inline-flex rounded-full border border-white/18 bg-white/12 px-4 py-2 text-sm font-black">Canlı çalışma raporu</p>
+              <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">%{readiness} hazırlık</h1>
+              <p className="mt-3 max-w-2xl font-bold leading-7 text-white/80">Bugünkü hedef: {focusTopicName}. Önce kısa tekrar, sonra kişisel test ve açık yanlış kapatma.</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {reportActions.map((item) => (
+                  <button key={item.label} type="button" onClick={item.action} className="button-pop rounded-2xl bg-white px-4 py-3 text-sm font-black text-blue-700 shadow-lg shadow-blue-950/15">
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mx-auto grid h-48 w-48 place-items-center rounded-full bg-white/12 p-3 shadow-inner backdrop-blur">
+              <div className="grid h-full w-full place-items-center rounded-full" style={{ background: `conic-gradient(#22d3ee ${readiness * 3.6}deg, rgba(255,255,255,0.18) 0deg)` }}>
+                <div className="grid h-32 w-32 place-items-center rounded-full bg-slate-950/88 text-center shadow-2xl">
+                  <div>
+                    <p className="text-4xl font-black">%{readiness}</p>
+                    <p className="text-xs font-black uppercase tracking-wide text-cyan-100/70">hazır</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-xl font-black text-slate-950">Rapor özeti</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <ReportMetric label="Tahmini net" value={totalEstimatedNet} />
+            <ReportMetric label="Doğru oranı" value={`%${game.accuracy}`} />
+            <ReportMetric label="Haftalık görev" value={weeklyTotal} />
+            <ReportMetric label="Açık yanlış" value={openWrongs} />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={() => window.print()} className="button-pop inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/78 px-4 py-3 text-sm font-black text-blue-700 shadow-sm hover:bg-blue-600 hover:text-white">
+              <Printer size={16} /> Çıktı al
+            </button>
+            <button type="button" onClick={() => window.print()} className="button-pop inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/78 px-4 py-3 text-sm font-black text-violet-700 shadow-sm hover:bg-violet-600 hover:text-white">
+              <Download size={16} /> PDF hazırla
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="premium-card rounded-[2rem] p-5">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-2xl font-black text-slate-950">Deneme Sınavları</h2>
+            <p className="mt-1 font-bold text-slate-500">Haftalık LGS denemeleri rapora otomatik işlenir.</p>
+          </div>
+          <button type="button" onClick={() => navigate("/app/exams")} className="button-pop rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-400/20">Sınavlara git</button>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-4">
+          <ReportMetric label="Son deneme puanı" value={latestWeeklyExam?.scoreEstimated || examStats.lastScore || "-"} />
+          <ReportMetric label="Son sıralama" value={latestWeeklyExam?.rankFinal || "Geçici"} />
+          <ReportMetric label="Ortalama puan" value={examStats.averageScore || "-"} />
+          <ReportMetric label="Çözülen deneme" value={examStats.completedCount || 0} />
+        </div>
+        {latestWeeklyExam?.byLesson?.length ? (
+          <div className="mt-4 overflow-hidden rounded-3xl border border-white/70 bg-white/70">
+            <div className="grid gap-2 p-3 md:grid-cols-3">
+              {latestWeeklyExam.byLesson.map((lesson) => (
+                <div key={`weekly-${lesson.lesson}`} className="rounded-2xl bg-slate-50 p-3">
+                  <p className="font-black text-slate-950">{lesson.label || lesson.lesson}</p>
+                  <p className="mt-1 text-sm font-bold text-slate-500">{lesson.correct}D · {lesson.wrong}Y · {lesson.blank}B · {lesson.net} net</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="level-map-panel rounded-[2rem] p-5">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-2xl font-black">Deneme ve net gelişimi</h2>
+              <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-300">Son denemeler raporda çizgi/bar görünümüyle izlenir.</p>
+            </div>
+            <span className="w-fit rounded-full bg-blue-50 px-4 py-2 text-sm font-black text-blue-700 ring-1 ring-blue-100 dark:bg-blue-500/15 dark:text-blue-100 dark:ring-blue-400/20">
+              En yüksek {highestNet} net
+            </span>
+          </div>
+          <div className="mt-5 grid min-h-[220px] items-end gap-3 sm:grid-cols-5">
+            {examTrend.map((item, index) => {
+              const net = Number(item.net || item.score || 0);
+              const height = Math.max(10, Math.round((net / highestNet) * 100));
+              return (
+                <div key={`${item.date || item.label}-${index}`} className="flex h-full min-h-[210px] flex-col justify-end rounded-3xl border border-white/70 bg-white/64 p-3 shadow-inner backdrop-blur dark:border-white/10 dark:bg-slate-950/35">
+                  <p className="mb-2 text-center text-sm font-black text-slate-950 dark:text-slate-100">{net}</p>
+                  <div className="flex h-36 items-end rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+                    <div className="w-full rounded-2xl bg-gradient-to-t from-blue-700 via-cyan-500 to-emerald-300 shadow-lg shadow-cyan-300/20" style={{ height: `${height}%` }} />
+                  </div>
+                  <p className="mt-2 truncate text-center text-xs font-black text-slate-500 dark:text-slate-300">{item.date || item.label || `${index + 1}. deneme`}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black text-slate-950">Derslit yorumu</h2>
+          <p className="mt-2 font-bold leading-7 text-slate-500">Hazırlık puanın %{readiness}. Açık yanlış sayısı {openWrongs}. Bugün {focusTopicName} çalışılırsa rapor dengesi daha hızlı toparlanır.</p>
+          <div className="mt-4 rounded-3xl bg-gradient-to-br from-blue-50 to-cyan-50 p-4">
+            <p className="font-black text-slate-950">3 günlük tekrar</p>
+            <ol className="mt-3 space-y-2 text-sm font-bold text-slate-600">
+              <li>1. gün: {focusTopicName} kısa anlatım + 5 orta soru.</li>
+              <li>2. gün: Yanlış şık nedenlerini yazarak 10 soru.</li>
+              <li>3. gün: LGS tarzı 15 dakikalık karma test.</li>
+            </ol>
+            <button type="button" onClick={() => navigate(`/app/quiz/${focusTopicId}?difficulty=Zor&count=5`)} className="button-pop mt-4 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-400/20">Plan testine başla</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black text-slate-950">Ders bazlı net tahmini</h2>
+          <div className="mt-4 space-y-3">
+            {lessonReports.map((lesson) => (
+              <div key={lesson.id} className="rounded-3xl border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-black text-slate-950">{lesson.name}</p>
+                    <p className="text-sm font-bold text-slate-500">{lesson.answered} cevap · {lesson.wrongCount} açık yanlış</p>
+                  </div>
+                  <p className="text-xl font-black text-blue-600">{lesson.estimatedNet}/{lesson.maxNet} net</p>
+                </div>
+                <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style={{ width: `${lesson.success}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-5">
+          <ReportTopicList title="Öncelikli zayıf kazanımlar" items={weakTopics} empty="Şu an %80 altı açık kazanım görünmüyor. Karma testle yeni ölçüm alabilirsin." tone="weak" />
+          <ReportTopicList title="Güçlü kazanımlar" items={strongTopics} empty="Güçlü konu listesi için birkaç test sonucu daha gerekiyor." tone="strong" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ReportMetric({ label, value }) {
+  return (
+    <div className="rounded-3xl border border-white/70 bg-white/72 p-4 shadow-inner backdrop-blur">
+      <p className="text-xs font-black uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="mt-1 text-2xl font-black text-slate-950">{value}</p>
+    </div>
+  );
+}
+
+function ReportTopicList({ title, items, empty, tone }) {
+  const strong = tone === "strong";
+  return (
+    <div className="premium-card rounded-[2rem] p-5">
+      <h2 className="text-2xl font-black text-slate-950">{title}</h2>
+      <div className="mt-4 space-y-3">
+        {items.length ? items.map((item, index) => (
+          <div key={`${item.lesson}-${item.topic}-${index}`} className="rounded-3xl border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-black text-slate-400">{item.lesson}</p>
+                <p className="font-black text-slate-950">{item.topic}</p>
+              </div>
+              <span className={`rounded-2xl px-3 py-2 text-sm font-black ${strong ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"}`}>
+                %{item.mastery ?? item.success ?? 0}
+              </span>
+            </div>
+          </div>
+        )) : (
+          <p className="rounded-3xl bg-slate-50 p-4 font-bold text-slate-500">{empty}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BadgeCard({ badge, unlocked }) {
+  return (
+    <div className={`interactive-card rounded-3xl p-4 ${unlocked ? `${badge.color} soft-glow` : "border border-white/70 bg-white/55 text-slate-400 shadow-inner backdrop-blur"}`}>
+      <Award />
+      <h3 className="mt-4 font-black">{badge.name}</h3>
+      <p className="mt-1 text-sm font-bold opacity-80">{badge.detail}</p>
+      {!unlocked ? <p className="mt-2 text-xs font-black">Kilitli · {badge.requirement}</p> : null}
+    </div>
+  );
+}
+
+function examStorageKey(userId, examId, sessionType = "full") {
+  return `konukazan-weekly-exam:${userId || "demo"}:${examId}:${sessionType}`;
+}
+
+function formatExamDate(value) {
+  return new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+function formatLongDuration(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  const days = Math.floor(safe / 86400);
+  const hours = Math.floor((safe % 86400) / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  if (days) return `${days} gün ${hours} saat kaldı`;
+  if (hours) return `${hours} saat ${minutes} dk kaldı`;
+  return `${minutes} dk kaldı`;
+}
+
+function weeklyExamStatus(exam, attempt) {
+  const now = Date.now();
+  if (attempt?.status === "submitted") return "Tamamlandı";
+  if (attempt?.status === "started") return "Başlandı";
+  if (now > new Date(exam.endAt).getTime()) return "Süresi bitti";
+  return "Açık";
+}
+
+export function ExamsPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [clock, setClock] = useState(() => Date.now());
+  const activeExam = getActiveWeeklyExam();
+  const attempt = game.state.weeklyExamAttempts?.[activeExam.id];
+  const pastExams = getPastWeeklyExams(4);
+  const remaining = Math.max(0, Math.floor((new Date(activeExam.endAt).getTime() - clock) / 1000));
+  const status = weeklyExamStatus(activeExam, attempt);
+  const lastResult = game.state.examResults?.[0] || attempt;
+  const leaderboard = buildExamLeaderboard(lastResult, game.state);
+  const currentRank = leaderboard.find((item) => item.isCurrentUser);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <section className="page-enter space-y-5">
+      <div className="relative overflow-hidden rounded-[2.4rem] bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-700 p-6 text-white shadow-2xl shadow-blue-950/25">
+        <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-cyan-300/15 blur-3xl" />
+        <div className="relative z-10 grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-center">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/12 px-4 py-2 text-sm font-black"><ClipboardList size={17} /> KonuKazan LGS Denemesi</p>
+            <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">Haftalık LGS Denemeleri</h1>
+            <p className="mt-3 max-w-2xl font-bold leading-7 text-white/78">Her hafta MEB tarzı deneme çöz, sonucunu gör, sıralamada yerini al.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="rounded-2xl bg-emerald-400/18 px-4 py-3 font-black text-emerald-100">{formatLongDuration(remaining)}</span>
+              <span className="rounded-2xl bg-white/12 px-4 py-3 font-black">{activeExam.totalQuestions} soru · 155 dakika</span>
+            </div>
+          </div>
+          <div className="rounded-[2rem] border border-white/15 bg-white/10 p-5 backdrop-blur-xl">
+            <p className="text-sm font-black text-cyan-100/80">Aktif sınav</p>
+            <h2 className="mt-2 text-2xl font-black">{activeExam.title}</h2>
+            <p className="mt-2 text-sm font-bold text-white/72">{formatExamDate(activeExam.startAt)} - {formatExamDate(activeExam.endAt)}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <ExamMini label="Katılımcı" value={activeExam.participantCount} />
+              <ExamMini label="Durum" value={status} />
+            </div>
+            <PrimaryButton onClick={() => navigate(attempt?.status === "submitted" ? `/app/exam/${activeExam.id}/result` : `/app/exam/${activeExam.id}`)} className="mt-5 w-full">
+              {attempt?.status === "submitted" ? "Sonucu gör" : attempt?.status === "started" ? "Devam et" : "Başla"}
+            </PrimaryButton>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        {[
+          ["Bu haftanın denemesi", activeExam.title, "Tam LGS denemesi ve resmi haftalık sıralama."],
+          ["Geçmiş denemeler", `${pastExams.length} kayıt`, "Kapalı sınavları sonuç ve rapor olarak incele."],
+          ["Sıralama", currentRank ? `${currentRank.rank}. sıra` : "Henüz yok", "Puan, net ve süreye göre haftalık liste."],
+          ["Raporlarım", lastResult ? `${lastResult.scoreEstimated || 0} puan` : "Sonuç yok", "Deneme netleri raporlara işlenir."],
+          ["Sınav kuralları", "1 resmi katılım", "Teslimden sonra cevap değişmez."],
+        ].map(([title, value, detail]) => (
+          <div key={title} className="premium-card rounded-[2rem] p-5">
+            <p className="text-sm font-black text-blue-600">{title}</p>
+            <h3 className="mt-2 text-2xl font-black text-slate-950">{value}</h3>
+            <p className="mt-2 text-sm font-bold leading-6 text-slate-500">{detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="premium-card rounded-[2rem] p-5">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-2xl font-black text-slate-950">Geçmiş denemeler</h2>
+              <p className="mt-1 font-bold text-slate-500">Sınav kapanınca final sıralama netleşir.</p>
+            </div>
+            <GhostButton onClick={() => navigate(`/app/exam/${activeExam.id}/leaderboard`)}>Sıralamayı gör</GhostButton>
+          </div>
+          <div className="mt-4 grid gap-3">
+            {pastExams.map((exam) => (
+              <div key={exam.id} className="rounded-3xl border border-white/70 bg-white/72 p-4 shadow-inner backdrop-blur">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-black text-slate-950">{exam.title}</p>
+                    <p className="text-sm font-bold text-slate-500">{formatExamDate(exam.startAt)} - {formatExamDate(exam.endAt)}</p>
+                  </div>
+                  <span className="rounded-2xl bg-slate-100 px-3 py-2 text-sm font-black text-slate-700">Kapandı</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black text-slate-950">Senin sıran</h2>
+          <p className="mt-2 font-bold leading-7 text-slate-500">
+            {currentRank ? `${studentDisplayName(game.state)}, bu hafta ${currentRank.score} puanla ${currentRank.rank}. sıradasın.` : "Bu haftaki resmi sıralama için tam denemeyi teslim et."}
+          </p>
+          <div className="mt-4 space-y-2">
+            {leaderboard.slice(0, 5).map((row) => <LeaderboardRow key={row.username} row={row} compact />)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ExamMini({ label, value }) {
+  return (
+    <div className="rounded-2xl bg-white/12 p-3">
+      <p className="text-xs font-black text-white/60">{label}</p>
+      <p className="mt-1 font-black text-white">{value}</p>
+    </div>
+  );
+}
+
+export function WeeklyExamPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { examId } = useParams();
+  const [sessionType, setSessionType] = useState("full");
+  const exam = useMemo(() => ({ ...getActiveWeeklyExam(), id: examId || getActiveWeeklyExam().id }), [examId]);
+  const existingResult = game.state.weeklyExamAttempts?.[exam.id];
+  const storageKey = examStorageKey(game.state.userId || game.state.username, exam.id, sessionType);
+  const [session, setSession] = useState(() => {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [lockedQuestionIds, setLockedQuestionIds] = useState([]);
+  const questions = useMemo(() => buildWeeklyExamQuestions(exam.id, session?.sessionType || sessionType, game.state.grade, lockedQuestionIds), [exam.id, game.state.grade, lockedQuestionIds, session?.sessionType, sessionType]);
+  const activeSessionType = session?.sessionType || sessionType;
+  const duration = lgsSessions[activeSessionType]?.durationSeconds || lgsSessions.full.durationSeconds;
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState(session?.answers || {});
+  const [marked, setMarked] = useState(session?.marked || {});
+  const [now, setNow] = useState(Date.now());
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [feedbackQuestion, setFeedbackQuestion] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const startedAt = session?.startedAt;
+  const elapsed = startedAt ? Math.floor((now - new Date(startedAt).getTime()) / 1000) : 0;
+  const remaining = Math.max(0, duration - elapsed);
+  const currentQuestion = questions[currentIndex] || questions[0];
+  const closed = Date.now() > new Date(exam.endAt).getTime();
+
+  useEffect(() => {
+    let active = true;
+    fetchOfficialExamDefinition(exam.id)
+      .then((definition) => {
+        if (active && definition?.questionIds?.length) setLockedQuestionIds(definition.questionIds);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [exam.id]);
+
+  useEffect(() => {
+    let active = true;
+    fetchOfficialExamResult(game.state, { exam, questions })
+      .then((response) => {
+        if (!active) return;
+        if (response?.result) {
+          game.mergeExamResult?.({ ...response.result, remoteSaved: true });
+          navigate(`/app/exam/${exam.id}/result`, { replace: true });
+          return;
+        }
+        if (response?.attempt?.status === "started" && !session) {
+          const next = {
+            id: response.attempt.id,
+            attemptId: response.attempt.id,
+            examId: exam.id,
+            sessionType: response.attempt.session_type || "full",
+            status: "started",
+            startedAt: response.attempt.started_at,
+            answers: {},
+            marked: {},
+            remote: true,
+          };
+          setSessionType(next.sessionType);
+          setSession(next);
+          setAnswers({});
+          setMarked({});
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exam.id, game.state.userId]);
+
+  useEffect(() => {
+    if (!session || existingResult?.status === "submitted") return undefined;
+    const payload = { ...session, answers, marked, updatedAt: new Date().toISOString() };
+    localStorage.setItem(storageKey, JSON.stringify(payload));
+    return undefined;
+  }, [answers, marked, session, storageKey, existingResult]);
+
+  useEffect(() => {
+    if (!session || existingResult?.status === "submitted") return undefined;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [session, existingResult]);
+
+  useEffect(() => {
+    if (session && remaining <= 0 && existingResult?.status !== "submitted") submitExam("Süre doldu. Sınavın otomatik teslim edildi.");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining, session, existingResult]);
+
+  async function start() {
+    if (closed) {
+      setNotice("Bu haftalık sınav kapandı. Yeni katılım yapılamaz.");
+      return;
+    }
+    if (existingResult?.status === "submitted") {
+      navigate(`/app/exam/${exam.id}/result`);
+      return;
+    }
+    setStarting(true);
+    let remote;
+    try {
+      remote = await startOfficialExamAttempt(game.state, { exam, sessionType, questions });
+    } catch {
+      setStarting(false);
+      setNotice("Sınav başlatılamadı. Birazdan tekrar dene.");
+      return;
+    }
+    if (remote?.alreadySubmitted) {
+      const saved = await fetchOfficialExamResult(game.state, { exam, questions }).catch(() => null);
+      if (saved?.result) game.mergeExamResult?.({ ...saved.result, remoteSaved: true });
+      navigate(`/app/exam/${exam.id}/result`);
+      return;
+    }
+    const remoteAttempt = remote?.attempt;
+    const next = {
+      id: remoteAttempt?.id || `session-${exam.id}-${Date.now()}`,
+      attemptId: remoteAttempt?.id || null,
+      examId: exam.id,
+      sessionType: remoteAttempt?.session_type || sessionType,
+      status: "started",
+      startedAt: remoteAttempt?.started_at || new Date().toISOString(),
+      answers: {},
+      marked: {},
+      remote: Boolean(remoteAttempt),
+    };
+    setSession(next);
+    setAnswers({});
+    setMarked({});
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    setStarting(false);
+  }
+
+  async function submitExam(message = "") {
+    if (!session || existingResult?.status === "submitted" || submitting) return;
+    setSubmitting(true);
+    const submittedAt = new Date().toISOString();
+    const result = calculateExamResult({
+      exam,
+      questions,
+      answers,
+      marked,
+      startedAt: session.startedAt,
+      submittedAt,
+      sessionType: activeSessionType,
+      user: game.state,
+    });
+    const saved = await submitOfficialExamAttempt(game.state, { exam, result: { ...result, attemptId: session.attemptId }, questions }).catch(() => null);
+    if (saved?.ok && saved.result) {
+      game.finishExam({ ...saved.result, remoteSaved: true });
+      localStorage.removeItem(storageKey);
+      if (message) sessionStorage.setItem(`exam-notice:${exam.id}`, message);
+      navigate(`/app/exam/${exam.id}/result`);
+      return;
+    }
+    if (session.remote) {
+      setSubmitting(false);
+      setConfirmSubmit(false);
+      setNotice("Sonuç kaydedilemedi. Bağlantıyı kontrol edip tekrar teslim etmeyi dene.");
+      return;
+    }
+    game.finishExam(result);
+    localStorage.removeItem(storageKey);
+    if (message) sessionStorage.setItem(`exam-notice:${exam.id}`, message);
+    navigate(`/app/exam/${exam.id}/result`);
+  }
+
+  if (existingResult?.status === "submitted") return <NavigateToExamResult examId={exam.id} />;
+
+  if (!session) {
+    return (
+      <section className="page-enter space-y-5">
+        <PageTitle title={exam.title} subtitle="Sınava başladığında süre başlar. Teslimden sonra cevaplar değiştirilemez." />
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="premium-card rounded-[2rem] p-6">
+            <h2 className="text-2xl font-black text-slate-950">Sınav kuralları</h2>
+            <div className="mt-4 grid gap-3">
+              {["Sınava başladığında süre başlar.", "Süre bitince sınav otomatik teslim edilir.", "Teslimden sonra cevaplar değiştirilemez.", "Haftalık sıralama için yalnızca 1 kez resmi katılım yapabilirsin."].map((item) => (
+                <div key={item} className="rounded-2xl bg-slate-50 p-4 font-bold text-slate-600 ring-1 ring-slate-100"><Check className="mr-2 inline text-emerald-600" size={18} /> {item}</div>
+              ))}
+            </div>
+            {notice ? <p className="mt-4 rounded-2xl bg-rose-50 p-4 font-black text-rose-700">{notice}</p> : null}
+          </div>
+          <div className="premium-card rounded-[2rem] p-5">
+            <h2 className="text-xl font-black text-slate-950">Oturum seç</h2>
+            <div className="mt-4 grid gap-2">
+              {Object.values(lgsSessions).map((item) => (
+                <button key={item.id} type="button" onClick={() => setSessionType(item.id)} className={`rounded-2xl border p-4 text-left font-black ${sessionType === item.id ? "border-blue-300 bg-blue-50 text-blue-700" : "border-white/70 bg-white/70 text-slate-700"}`}>
+                  {item.label}
+                  <span className="block text-sm font-bold opacity-70">{item.totalQuestions} soru · {Math.round(item.durationSeconds / 60)} dakika{item.official ? " · resmi sıralama" : ""}</span>
+                </button>
+              ))}
+            </div>
+            <PrimaryButton onClick={start} disabled={starting} className="mt-5 w-full">{starting ? "Başlatılıyor" : "Sınava başla"}</PrimaryButton>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="page-enter grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="space-y-4">
+        <div className="sticky top-2 z-20 rounded-[1.6rem] border border-white/70 bg-white/88 p-4 shadow-xl shadow-blue-950/10 backdrop-blur dark:border-white/10 dark:bg-slate-950/82">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-black text-blue-600">{exam.title}</p>
+              <h1 className="text-2xl font-black text-slate-950 dark:text-white">{lgsSessions[activeSessionType]?.label}</h1>
+            </div>
+            <div className={`inline-flex items-center gap-2 rounded-2xl px-4 py-3 font-black ${remaining < 600 ? "bg-orange-100 text-orange-700" : "bg-blue-50 text-blue-700"}`}><Clock size={18} /> {formatTimer(remaining)}</div>
+          </div>
+        </div>
+
+        <div className="premium-card rounded-[2rem] p-5">
+          {notice ? <p className="mb-4 rounded-2xl bg-rose-50 p-4 font-black text-rose-700">{notice}</p> : null}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="status-pill text-blue-700">{currentIndex + 1}. soru · {currentQuestion.lesson} · {currentQuestion.topic}</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setFeedbackQuestion(currentQuestion)} className="button-pop rounded-2xl bg-rose-50 px-4 py-2 text-sm font-black text-rose-700">Soruyu bildir</button>
+              <button type="button" onClick={() => setMarked((current) => ({ ...current, [currentQuestion.id]: !current[currentQuestion.id] }))} className="button-pop rounded-2xl bg-amber-50 px-4 py-2 text-sm font-black text-amber-700">
+                {marked[currentQuestion.id] ? "İşareti kaldır" : "İşaretle"}
+              </button>
+            </div>
+          </div>
+          <h2 className="mt-5 whitespace-pre-line text-xl font-black leading-8 text-slate-950 dark:text-white">{currentQuestion.questionText}</h2>
+          <div className="mt-5 grid gap-3">
+            {currentQuestion.options.map((option, optionIndex) => {
+              const selected = answers[currentQuestion.id] === option;
+              return (
+                <button key={option} type="button" onClick={() => setAnswers((current) => ({ ...current, [currentQuestion.id]: option }))} className={`button-pop rounded-2xl border-2 p-4 text-left font-black leading-6 ${selected ? "border-blue-400 bg-blue-50 text-blue-700" : "border-white/80 bg-white/76 text-slate-800 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100"}`}>
+                  <span className="mr-3 inline-grid h-8 w-8 place-items-center rounded-xl bg-slate-100 text-slate-700">{["A", "B", "C", "D"][optionIndex]}</span>{option}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-5 flex flex-wrap justify-between gap-3">
+            <GhostButton onClick={() => setAnswers((current) => ({ ...current, [currentQuestion.id]: "" }))}>Temizle</GhostButton>
+            <div className="flex gap-2">
+              <GhostButton disabled={currentIndex === 0} onClick={() => setCurrentIndex((value) => Math.max(0, value - 1))}>Önceki</GhostButton>
+              <PrimaryButton disabled={currentIndex >= questions.length - 1} onClick={() => setCurrentIndex((value) => Math.min(questions.length - 1, value + 1))}>Sonraki</PrimaryButton>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside className="space-y-4">
+        <div className="premium-card rounded-[2rem] p-4">
+          <h2 className="text-xl font-black text-slate-950">Soru haritası</h2>
+          <div className="mt-4 grid grid-cols-5 gap-2">
+            {questions.map((question, index) => {
+              const answered = Boolean(answers[question.id]);
+              const isMarked = Boolean(marked[question.id]);
+              const active = index === currentIndex;
+              return (
+                <button key={question.id} type="button" onClick={() => setCurrentIndex(index)} className={`h-10 rounded-xl text-sm font-black ${active ? "bg-blue-600 text-white" : isMarked ? "bg-amber-100 text-amber-700" : answered ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black text-slate-600">
+            <span>Cevaplı: {Object.values(answers).filter(Boolean).length}</span>
+            <span>Boş: {questions.length - Object.values(answers).filter(Boolean).length}</span>
+            <span>İşaretli: {Object.values(marked).filter(Boolean).length}</span>
+            <span>Süre: {formatTimer(remaining)}</span>
+          </div>
+        </div>
+        <button type="button" disabled={submitting} onClick={() => setConfirmSubmit(true)} className="button-pop w-full rounded-3xl bg-gradient-to-r from-blue-700 to-cyan-500 px-5 py-4 font-black text-white shadow-xl shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Kaydediliyor" : "Teslim et"}</button>
+      </aside>
+      {confirmSubmit ? (
+        <Modal title="Sınavı teslim et" confirmText={submitting ? "Kaydediliyor" : "Teslim et"} cancelText="Vazgeç" onConfirm={() => submitExam()} onCancel={() => setConfirmSubmit(false)}>
+          <p className="font-bold text-slate-600">Cevaplarını teslim etmek istiyor musun? Teslimden sonra değişiklik yapamazsın.</p>
+        </Modal>
+      ) : null}
+      {feedbackQuestion ? (
+        <FeedbackModal
+          question={feedbackQuestion}
+          test={{ testType: "weekly_lgs_exam", currentQuestionIndex: currentIndex + 1, totalQuestions: questions.length }}
+          game={game}
+          onClose={() => setFeedbackQuestion(null)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function NavigateToExamResult({ examId }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate(`/app/exam/${examId}/result`, { replace: true });
+  }, [examId, navigate]);
+  return null;
+}
+
+export function WeeklyExamResultPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { examId } = useParams();
+  const exam = useMemo(() => ({ ...getActiveWeeklyExam(), id: examId || getActiveWeeklyExam().id }), [examId]);
+  const [lockedQuestionIds, setLockedQuestionIds] = useState([]);
+  const questions = useMemo(() => buildWeeklyExamQuestions(exam.id, "full", game.state.grade, lockedQuestionIds), [exam.id, game.state.grade, lockedQuestionIds]);
+  const [remoteResult, setRemoteResult] = useState(null);
+  const [loadingResult, setLoadingResult] = useState(true);
+  const result = remoteResult || game.state.weeklyExamAttempts?.[examId] || (game.state.lastExamResult?.examId === examId ? game.state.lastExamResult : null);
+  const notice = sessionStorage.getItem(`exam-notice:${examId}`);
+  const leaderboard = buildExamLeaderboard(result, game.state);
+  const currentRank = leaderboard.find((item) => item.isCurrentUser);
+  const printDate = result?.submittedAt || result?.startedAt || new Date(0).toISOString();
+
+  useEffect(() => {
+    let active = true;
+    fetchOfficialExamDefinition(exam.id)
+      .then((definition) => {
+        if (active && definition?.questionIds?.length) setLockedQuestionIds(definition.questionIds);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [exam.id]);
+
+  useEffect(() => {
+    let active = true;
+    fetchOfficialExamResult(game.state, { exam, questions })
+      .then((response) => {
+        if (!active) return;
+        if (response?.result) {
+          const next = { ...response.result, remoteSaved: true };
+          setRemoteResult(next);
+          game.mergeExamResult?.(next);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingResult(false);
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exam.id, game.state.userId, game.state.grade]);
+
+  if (!result) return <section className="page-enter"><PageTitle title={loadingResult ? "Sınav sonucu yükleniyor" : "Sınav sonucu yok"} subtitle={loadingResult ? "Kayıtlı sonucun kontrol ediliyor." : "Bu sınav için kayıtlı sonucun yok. Sınava girerek sonucunu oluşturabilirsin."} /><PrimaryButton onClick={() => navigate("/app/exams")}>Sınavlara dön</PrimaryButton></section>;
+
+  return (
+    <section className="page-enter kk-exam-print-root space-y-5">
+      <PageTitle title="Deneme sonucu" subtitle={result.message || "Bu puan KonuKazan LGS tahmini puanıdır; gerçek MEB sonucu değildir."} />
+      <div className="kk-print-exam-heading hidden rounded-3xl border border-slate-200 bg-white p-5">
+        <p className="text-sm font-black uppercase tracking-wide text-blue-700">KonuKazan LGS Deneme Sonuç Raporu</p>
+        <h1 className="mt-2 text-3xl font-black text-slate-950">{result.examTitle || "Haftalık deneme"}</h1>
+        <p className="mt-1 font-bold text-slate-600">{studentDisplayName(game.state)} · {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" }).format(new Date(printDate))}</p>
+      </div>
+      {notice ? <p className="rounded-3xl bg-orange-50 p-4 font-black text-orange-700">{notice}</p> : null}
+      <div className="kk-print-only hidden rounded-3xl border border-slate-200 bg-white p-5">
+        <div className="grid gap-3 sm:grid-cols-4">
+          <ReportMetric label="Tahmini puan" value={result.scoreEstimated} />
+          <ReportMetric label="Sıralama" value={currentRank ? `${currentRank.rank}/${leaderboard.length}` : "Geçici"} />
+          <ReportMetric label="Toplam net" value={result.totalNet} />
+          <ReportMetric label="Süre" value={formatTimer(result.durationUsed || 0)} />
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <ReportMetric label="Doğru" value={result.correct} />
+          <ReportMetric label="Yanlış" value={result.wrong} />
+          <ReportMetric label="Boş" value={result.blank} />
+        </div>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="relative overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-slate-950 via-blue-900 to-cyan-600 p-6 text-white shadow-2xl shadow-blue-950/25">
+          <p className="text-sm font-black text-cyan-100/80">KonuKazan LGS tahmini puanı</p>
+          <h1 className="mt-2 text-6xl font-black">{result.scoreEstimated}</h1>
+          <p className="mt-2 font-bold text-white/78">Final sıralama sınav kapanınca netleşir.</p>
+          <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <ExamMini label="Net" value={result.totalNet} />
+            <ExamMini label="Doğru" value={result.correct} />
+            <ExamMini label="Yanlış" value={result.wrong} />
+            <ExamMini label="Boş" value={result.blank} />
+          </div>
+        </div>
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black text-slate-950">Sıralama</h2>
+          <p className="mt-2 font-bold text-slate-500">{currentRank ? `${currentRank.rank}. sıra · ${leaderboard.length} kişi içinde` : "Sıralama için sonuç bekleniyor."}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <ReportMetric label="Sözel net" value={result.verbalNet} />
+            <ReportMetric label="Sayısal net" value={result.numericNet} />
+            <ReportMetric label="Güçlü ders" value={result.strongestLesson} />
+            <ReportMetric label="Zayıf ders" value={result.weakestLesson} />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black text-slate-950">Ders ders sonuç</h2>
+          <div className="mt-4 space-y-3">
+            {result.byLesson.map((lesson) => (
+              <div key={lesson.lesson} className="rounded-3xl border border-white/70 bg-white/72 p-4 shadow-inner">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-black text-slate-950">{lesson.label || lesson.lesson}</p>
+                    <p className="text-sm font-bold text-slate-500">{lesson.correct} doğru · {lesson.wrong} yanlış · {lesson.blank} boş</p>
+                  </div>
+                  <p className="text-xl font-black text-blue-600">{lesson.net} net</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black text-slate-950">Derslit önerisi</h2>
+          <p className="mt-2 font-bold leading-7 text-slate-500">En zayıf alanın {result.weakTopic}. 3 gün boyunca kısa tekrar, yanlış açıklaması ve benzer soru çözümü önerilir.</p>
+          <div className="mt-4 grid gap-3">
+            {["1. gün: En zayıf konudan kısa anlatım.", "2. gün: Yanlış seçenek nedenlerini incele.", "3. gün: Aynı konudan mini final çöz."].map((item) => <div key={item} className="rounded-2xl bg-blue-50 p-4 font-black text-blue-700">{item}</div>)}
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <PrimaryButton onClick={() => navigate(`/app/coach?topic=${encodeURIComponent(result.weakTopic)}`)}>Derslit ile analiz et</PrimaryButton>
+            <GhostButton onClick={() => navigate(`/app/exam/${result.examId}/leaderboard`)}>Sıralamayı gör</GhostButton>
+            <GhostButton onClick={() => navigate("/app/wrongs")}>Yanlışlarıma git</GhostButton>
+            <GhostButton onClick={() => window.print()}>PDF/rapor indir</GhostButton>
+          </div>
+        </div>
+      </div>
+      <div className="kk-print-only hidden rounded-3xl border border-slate-200 bg-white p-5">
+        <h2 className="text-2xl font-black text-slate-950">Yanlış yapılan konular</h2>
+        <div className="mt-3 grid gap-2">
+          {(result.wrongQuestions || []).length ? result.wrongQuestions.slice(0, 12).map((wrong) => (
+            <div key={`${wrong.questionId}-${wrong.yourAnswer}`} className="rounded-2xl border border-slate-200 p-3">
+              <p className="font-black text-slate-950">{wrong.lesson} · {wrong.topic}</p>
+              <p className="mt-1 text-sm font-bold text-slate-600">Cevabın: {wrong.yourAnswer || "Boş"} · Doğru cevap: {wrong.correctAnswer}</p>
+            </div>
+          )) : <p className="font-bold text-slate-600">Yanlış soru görünmüyor.</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function WeeklyExamLeaderboardPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { examId } = useParams();
+  const result = game.state.weeklyExamAttempts?.[examId] || game.state.lastExamResult;
+  const [remoteRows, setRemoteRows] = useState([]);
+  const [loadingRows, setLoadingRows] = useState(true);
+  const rows = remoteRows.length ? remoteRows : buildExamLeaderboard(result, game.state);
+  const currentRank = rows.find((item) => item.isCurrentUser);
+  const podium = rows.slice(0, 3);
+
+  useEffect(() => {
+    let active = true;
+    finalizeOfficialExamRankings(examId, game.state)
+      .then((nextRows) => nextRows?.length ? nextRows : fetchOfficialExamLeaderboard(examId, game.state))
+      .then((nextRows) => {
+        if (active) setRemoteRows(nextRows || []);
+      })
+      .catch(() => {
+        if (active) setRemoteRows([]);
+      })
+      .finally(() => {
+        if (active) setLoadingRows(false);
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [examId, game.state.userId]);
+
+  return (
+    <section className="page-enter space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onClick={() => navigate("/app/exams")} className="button-pop inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/82 px-4 py-3 text-sm font-black text-blue-700 shadow-lg shadow-blue-950/10 hover:bg-blue-600 hover:text-white">
+          ← Sınavlara dön
+        </button>
+        {result ? (
+          <button type="button" onClick={() => navigate(`/app/exam/${result.examId}/result`)} className="button-pop rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white shadow-lg shadow-slate-300/30">
+            Sonuca dön
+          </button>
+        ) : null}
+      </div>
+
+      <div>
+        <p className="text-sm font-black text-blue-600">Sınavlar / Haftalık deneme sıralaması</p>
+        <h1 className="mt-2 text-4xl font-black leading-tight text-slate-950 md:text-5xl dark:text-white">Haftalık deneme sıralaması</h1>
+        <p className="mt-2 max-w-3xl font-bold leading-7 text-slate-500 dark:text-slate-300">Puan eşitse toplam net, süre ve yanlış sayısı dikkate alınır. E-posta bilgisi gösterilmez.</p>
+      </div>
+
+      <div className="premium-card rounded-[2rem] p-5">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-2xl font-black text-slate-950">Senin sıran</h2>
+            <p className="mt-2 font-bold text-slate-500">{currentRank ? `${studentDisplayName(game.state)}, ${currentRank.score} puanla ${currentRank.rank}. sıradasın.` : "Bu sınavda henüz resmi sonucun yok."}</p>
+          </div>
+          {currentRank ? (
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <ReportMetric label="Sıra" value={currentRank.rank} />
+              <ReportMetric label="Puan" value={currentRank.score} />
+              <ReportMetric label="Net" value={currentRank.net} />
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {podium.map((row) => (
+          <div key={`podium-${row.username}`} className={`rounded-[2rem] border p-5 shadow-lg ${row.rank === 1 ? "border-amber-200 bg-amber-50/80" : row.isCurrentUser ? "border-blue-200 bg-blue-50/80" : "border-white/70 bg-white/76"}`}>
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-slate-950 text-sm font-black text-white">{row.rank}</span>
+              <span className="block h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
+                <DefaultProfileIcon />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-lg font-black text-slate-950">{row.name}</p>
+                <p className="truncate text-sm font-bold text-slate-500">@{row.username}</p>
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Puan</p><p className="font-black text-blue-600">{row.score}</p></div>
+              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Net</p><p className="font-black text-slate-950">{row.net}</p></div>
+              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Süre</p><p className="font-black text-slate-950">{formatTimer(row.duration)}</p></div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="premium-card rounded-[2rem] p-5">
+        <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-2xl font-black text-slate-950">Tam sıralama</h2>
+            <p className="text-sm font-bold text-slate-500">Avatarlar ve metrikler kompakt tutulur; ana odak liste verisidir.</p>
+          </div>
+          <span className="w-fit rounded-2xl bg-blue-50 px-4 py-2 text-sm font-black text-blue-700">{loadingRows ? "Yükleniyor" : `${rows.length} öğrenci`}</span>
+        </div>
+        <div className="space-y-3">
+          {rows.length ? rows.map((row) => <LeaderboardRow key={row.attemptId || row.username} row={row} />) : <p className="rounded-3xl bg-slate-50 p-4 font-bold text-slate-500">Bu sınav için henüz kayıtlı sıralama yok.</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LeaderboardRow({ row, compact = false }) {
+  return (
+    <div className={`rounded-3xl border p-3 ${row.isCurrentUser ? "border-blue-200 bg-blue-50" : "border-white/70 bg-white/72"}`}>
+      <div className="grid grid-cols-[2.5rem_2.75rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[2.5rem_2.75rem_minmax(0,1fr)_12rem]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-950 text-sm font-black text-white">{row.rank}</span>
+        <span className="block h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
+          <DefaultProfileIcon />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-black text-slate-950">{row.name}</p>
+          <p className="truncate text-sm font-bold text-slate-500">@{row.username}</p>
+        </div>
+        <div className="hidden min-w-[12rem] grid-cols-3 gap-x-3 text-right sm:grid">
+          <p className="font-black text-blue-600">{row.score}</p>
+          {!compact ? <p className="font-black text-slate-700">{row.net}<span className="text-xs font-bold text-slate-500"> net</span></p> : <span />}
+          {!compact ? <p className="text-xs font-bold text-slate-500">{formatTimer(row.duration)}</p> : <span />}
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center sm:hidden">
+        <div className="rounded-2xl bg-white/70 p-2">
+          <p className="text-[10px] font-black text-slate-400">Puan</p>
+          <p className="text-sm font-black text-blue-600">{row.score}</p>
+        </div>
+        {!compact ? (
+          <div className="rounded-2xl bg-white/70 p-2">
+            <p className="text-[10px] font-black text-slate-400">Net</p>
+            <p className="text-sm font-black text-slate-700">{row.net}</p>
+          </div>
+        ) : null}
+        {!compact ? (
+          <div className="rounded-2xl bg-white/70 p-2">
+            <p className="text-[10px] font-black text-slate-400">Süre</p>
+            <p className="text-sm font-black text-slate-700">{formatTimer(row.duration)}</p>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function ExamPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [lesson, setLesson] = useState("Türkçe");
+  const [count, setCount] = useState("10");
+  const [timed, setTimed] = useState("Süreli");
+  const [exam, setExam] = useState(null);
+  const [answers, setAnswers] = useState({});
+
+  function startExam() {
+    const selection = selectQuestions({ grade: game.state.grade, lesson, count, seed: `exam-${lesson}-${count}-${Date.now()}`, excludeIds: game.state.solvedQuestionIds || [] });
+    setAnswers({});
+    setExam({
+      lesson,
+      timed,
+      questions: selection.questions,
+      startedAt: Date.now(),
+      minutes: timed === "Süreli" ? Number(count) : null,
+    });
+  }
+
+  function finishExam() {
+    const questions = exam.questions;
+    const correct = questions.filter((question) => answers[question.id] === question.correctAnswer).length;
+    const blank = questions.filter((question) => !answers[question.id]).length;
+    const wrong = questions.length - correct - blank;
+    const topicScores = questions.reduce((scores, question) => {
+      const current = scores[question.topic] || { topicId: question.topicId, topic: question.topic, lesson: question.lesson, grade: question.grade, correct: 0, total: 0 };
+      return {
+        ...scores,
+        [question.topic]: {
+          topicId: question.topicId,
+          topic: question.topic,
+          lesson: question.lesson,
+          grade: question.grade,
+          correct: current.correct + (answers[question.id] === question.correctAnswer ? 1 : 0),
+          total: current.total + 1,
+        },
+      };
+    }, {});
+    const weak = examWeakTopics({ topicScores })[0];
+    const weakTopic = weak?.topic || questions[0]?.topic || "Tekrar";
+    const result = {
+      lesson: exam.lesson,
+      total: questions.length,
+      correct,
+      wrong,
+      blank,
+      net: Number((correct - wrong / 3).toFixed(2)),
+      weakTopic,
+      weakTopicId: weak?.topicId || questions[0]?.topicId,
+      topicScores,
+      topicResults: Object.values(topicScores),
+      timed: exam.timed,
+      questionIds: questions.map((question) => question.id),
+    };
+    game.finishExam(result);
+    navigate("/app/exam-results");
+  }
+
+  return (
+    <section className="page-enter">
+      <PageTitle title="LGS Deneme Modu" subtitle="Ders seç, soru sayısını ayarla ve süreli denemeye başla." />
+      {!exam ? (
+      <div className="premium-card rounded-[2rem] p-6">
+        <div className="grid gap-3 md:grid-cols-3">
+          <select value={lesson} onChange={(event) => setLesson(event.target.value)} className="glass-card rounded-2xl p-4 font-black"><option>Türkçe</option><option>Matematik</option><option>Fen Bilimleri</option><option>İnkılap Tarihi</option><option>İngilizce</option></select>
+          <select value={count} onChange={(event) => setCount(event.target.value)} className="glass-card rounded-2xl p-4 font-black"><option value="10">10 soru</option><option value="20">20 soru</option><option value="40">40 soru</option></select>
+          <select value={timed} onChange={(event) => setTimed(event.target.value)} className="glass-card rounded-2xl p-4 font-black"><option>Süreli</option><option>Süresiz</option></select>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <div className="rounded-3xl bg-blue-50 p-4 font-black text-blue-700">Net hesabı: doğru - yanlış/3</div>
+          <div className="rounded-3xl bg-green-50 p-4 font-black text-green-700">Boş bırakma destekli</div>
+          <div className="rounded-3xl bg-orange-50 p-4 font-black text-orange-700">Zayıf konu önerisi</div>
+        </div>
+        <PrimaryButton onClick={startExam} className="mt-6">Başlat</PrimaryButton>
+      </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="game-hero rounded-[2rem] p-5 text-white">
+            <div className="relative z-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-3xl font-black">{exam.lesson} denemesi</h2>
+                <p className="font-bold text-white/78">{exam.questions.length} soru · {exam.timed} · İşaretlenen: {Object.keys(answers).length}</p>
+              </div>
+              <div className="rounded-2xl bg-white/18 px-4 py-3 font-black">{exam.minutes ? `${exam.minutes}:00 hedef süre` : "Süresiz odak"}</div>
+            </div>
+          </div>
+          {exam.questions.map((question, questionIndex) => (
+            <div key={question.id} className="premium-card rounded-[2rem] p-5">
+              <p className="status-pill text-sm text-blue-700">{questionIndex + 1}. soru · {question.grade} · {question.topic} · {question.difficulty}</p>
+              <h3 className="mt-4 text-xl font-black">{question.questionText}</h3>
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                {question.options.map((option) => (
+                  <button key={option} onClick={() => setAnswers((current) => ({ ...current, [question.id]: option }))} className={`button-pop rounded-2xl border-2 p-4 text-left font-black ${answers[question.id] === option ? "border-blue-400 bg-blue-50 text-blue-700" : "border-white/80 bg-white/72"}`}>{option}</button>
+                ))}
+              </div>
+              <button onClick={() => setAnswers((current) => ({ ...current, [question.id]: "" }))} className="mt-3 text-sm font-black text-slate-500">Boş bırak</button>
+            </div>
+          ))}
+          <PrimaryButton onClick={finishExam} className="w-full">Denemeyi Bitir</PrimaryButton>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ExamResultsPage() {
+  const game = useGame();
+  const result = game.state.lastExamResult || {
+    net: 0,
+    correct: 0,
+    wrong: 0,
+    blank: 0,
+    total: 0,
+    weakTopic: "Henüz deneme yok",
+    topicScores: {},
+  };
+  const weakTopics = examWeakTopics(result);
+  const primaryWeak = weakTopics[0]?.topic || result.weakTopic;
+  const secondaryWeak = weakTopics[1]?.topic;
+  const sharpMessage = secondaryWeak
+    ? `${result.lesson || "Denemede"} ${primaryWeak} ve ${secondaryWeak} seni düşürüyor. Önümüzdeki 3 gün bunları çalış.`
+    : `${primaryWeak} seni düşürüyor. Önümüzdeki 3 gün bu konuya kısa tekrar ayır.`;
+  return (
+    <section className="page-enter">
+      <PageTitle title="Deneme sonucu" subtitle="Netini gör, zayıf konuları yakala ve önerilen plana geç." />
+      <div className="premium-card rounded-[2rem] p-6">
+        <div className="grid gap-3 md:grid-cols-4">
+          {[`Net: ${result.net}`, `Doğru: ${result.correct}`, `Yanlış: ${result.wrong}`, `Boş: ${result.blank}`].map((item) => <div key={item} className="rounded-3xl bg-gradient-to-br from-blue-50 to-cyan-50 p-5 font-black text-blue-700 shadow-inner">{item}</div>)}
+        </div>
+        <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
+          <div className="rounded-3xl bg-slate-50 p-5">
+            <h2 className="text-2xl font-black">Önerilen çalışma planı</h2>
+            <p className="mt-2 font-semibold text-slate-600">{sharpMessage}</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              {[
+                ["1. gün", primaryWeak, "Kısa anlatım + 5 kolay soru"],
+                ["2. gün", primaryWeak, "10 orta soru + yanlış açıklaması"],
+                ["3. gün", secondaryWeak || primaryWeak, "20 soruluk mini final"],
+              ].map(([day, topic, task]) => (
+                <div key={`${day}-${topic}`} className="rounded-2xl bg-white p-4 shadow-inner">
+                  <p className="text-sm font-black text-blue-600">{day}</p>
+                  <p className="font-black text-slate-900">{topic}</p>
+                  <p className="mt-1 text-sm font-bold text-slate-500">{task}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-3xl bg-gradient-to-br from-orange-100 to-amber-200 p-5 text-amber-900">
+            <h3 className="text-xl font-black">En zayıf konu</h3>
+            <p className="mt-2 text-2xl font-black">{result.weakTopic}</p>
+          </div>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
+          {Object.entries(result.topicScores).map(([topic, score]) => (
+            <div key={topic} className="rounded-2xl bg-white/75 p-4 font-bold shadow-inner">
+              <div className="flex justify-between"><span>{topic}</span><span>{score.correct}/{score.total}</span></div>
+              <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style={{ width: `${(score.correct / score.total) * 100}%` }} /></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TeacherPanelPage() {
+  const game = useGame();
+  const [form, setForm] = useState({
+    schoolName: game.state.teacherVerification?.schoolName || "",
+    branch: game.state.teacherVerification?.branch || "",
+    documentType: game.state.teacherVerification?.documentType || "MEBBİS ekran görüntüsü",
+    documentNote: game.state.teacherVerification?.documentNote || "",
+  });
+  const verification = game.state.teacherVerification || { status: "none" };
+
+  if (game.state.role !== "teacher") {
+    return (
+      <section className="page-enter mx-auto max-w-3xl">
+        <div className="premium-card rounded-[2rem] p-6 text-center">
+          <h1 className="text-3xl font-black">Bu alan öğretmen hesapları içindir</h1>
+          <p className="mt-2 font-semibold text-slate-500">Öğrenci hesaplarında öğretmen paneli görünmez ve kullanılamaz.</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (verification.status !== "approved") {
+    function submitVerification(event) {
+      event.preventDefault();
+      game.saveProfile({
+        teacherVerification: {
+          ...form,
+          status: "pending",
+          submittedAt: Date.now(),
+        },
+      });
+    }
+
+    return (
+      <section className="page-enter">
+        <PageTitle title="Öğretmen doğrulama" subtitle="Okul paneli ve sınıf yönetimi için öğretmen hesabının onaylanması gerekir." />
+        <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+          <form onSubmit={submitVerification} className="premium-card rounded-[2rem] p-6">
+            <div className="rounded-3xl bg-blue-50 p-4 font-bold text-blue-700">
+              Derslig benzeri mantık: öğretmen üyelikleri onaylı/onaysız ayrılır. Onay için okul/branş bilgisi ve öğretmenliği gösteren belge gerekir.
+            </div>
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              <input value={form.schoolName} onChange={(event) => setForm({ ...form, schoolName: event.target.value })} className="rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Okul / kurum adı" />
+              <input value={form.branch} onChange={(event) => setForm({ ...form, branch: event.target.value })} className="rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Branş" />
+              <select value={form.documentType} onChange={(event) => setForm({ ...form, documentType: event.target.value })} className="rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400 md:col-span-2">
+                {["MEBBİS ekran görüntüsü", "Mezuniyet belgesi", "MEB personel kartı", "Kurum görev yazısı"].map((item) => <option key={item}>{item}</option>)}
+              </select>
+              <textarea value={form.documentNote} onChange={(event) => setForm({ ...form, documentNote: event.target.value })} className="min-h-28 rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400 md:col-span-2" placeholder="Belge notu / açıklama" />
+              <label className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 font-bold text-slate-500 md:col-span-2">
+                Belge yükleme alanı hazırlandı. Gerçek depolama bağlanınca dosya güvenli arşive gönderilecek.
+                <input type="file" className="mt-3 block w-full text-sm" disabled />
+              </label>
+            </div>
+            <PrimaryButton type="submit" className="mt-5 w-full">Doğrulama başvurusu gönder</PrimaryButton>
+            {verification.status === "pending" ? <p className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm font-black text-amber-700">Başvurun kontrol bekliyor. Onay gelmeden sınıf/ödev/okul paneli açılmaz.</p> : null}
+            <GhostButton onClick={() => game.saveProfile({ teacherVerification: { ...form, status: "approved", submittedAt: verification.submittedAt || Date.now(), approvedAt: Date.now() } })} className="mt-3 w-full">
+              Ön izleme için onayla
+            </GhostButton>
+          </form>
+          <div className="space-y-4">
+            {[
+              ["Onaylı öğretmen", "Sınıf oluşturma, öğrenci ekleme ve ödev atama araçlarına erişir."],
+              ["Onaysız öğretmen", "İçerikleri inceleyebilir ama okul paneli ve öğrenci verilerine erişemez."],
+              ["Gerekli belgeler", "MEBBİS ekran görüntüsü, mezuniyet belgesi, MEB personel kartı veya kurum görev yazısı."],
+              ["Güven kuralı", "Öğrenci verisi sadece doğrulanmış öğretmen ve yetkili kurum hesaplarına açılır."],
+            ].map(([title, detail]) => (
+              <div key={title} className="premium-card rounded-3xl p-5">
+                <h3 className="font-black">{title}</h3>
+                <p className="mt-1 text-sm font-bold text-slate-500">{detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="page-enter">
+      <PageTitle title="Öğretmen Paneli" subtitle="Sınıf oluşturma, ödev verme, test atama ve öğrenci ilerleme takibi için yönetim alanı." />
+      <div className="grid gap-4 md:grid-cols-4">
+        {[
+          ["Aktif sınıf", mockClasses.length],
+          ["Öğrenci", mockClasses.reduce((sum, item) => sum + item.students, 0)],
+          ["Ödev tamamlama", `%${Math.round(mockClasses.reduce((sum, item) => sum + item.homeworkCompletion, 0) / mockClasses.length)}`],
+          ["Sınıf başarı ort.", `%${Math.round(mockClasses.reduce((sum, item) => sum + item.averageAccuracy, 0) / mockClasses.length)}`],
+        ].map(([label, value]) => <MetricCard key={label} label={label} value={value} />)}
+      </div>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-4">
+          {mockClasses.map((classroom) => (
+            <div key={classroom.id} className="premium-card rounded-[2rem] p-5">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-2xl font-black">{classroom.name}</h2>
+                  <p className="font-bold text-slate-500">{classroom.teacher} · {classroom.students} öğrenci</p>
+                </div>
+                <PrimaryButton>Test ata</PrimaryButton>
+              </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                <MetricCard label="Başarı" value={`%${classroom.averageAccuracy}`} compact />
+                <MetricCard label="Ödev" value={`%${classroom.homeworkCompletion}`} compact />
+                <MetricCard label="Zayıf konular" value={classroom.weakTopics.length} compact />
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {classroom.weakTopics.map((topic) => <span key={topic} className="status-pill text-orange-700">{topic}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-4">
+          <div className="game-hero rounded-[2rem] p-5 text-white">
+            <h3 className="relative z-10 text-xl font-black">Yeni ödev oluştur</h3>
+            <p className="relative z-10 mt-2 font-bold text-white/80">Ders, konu, zorluk ve bitiş tarihini seçerek sınıfa net bir çalışma görevi gönder.</p>
+            <PrimaryButton className="relative z-10 mt-4 bg-white text-blue-700 hover:bg-white">Ödev taslağı oluştur</PrimaryButton>
+          </div>
+          {mockAssignments.map((assignment) => (
+            <div key={assignment.id} className="premium-card rounded-3xl p-4">
+              <h3 className="font-black">{assignment.title}</h3>
+              <p className="mt-1 text-sm font-bold text-slate-500">{assignment.className} · {assignment.questions} soru · {assignment.due}</p>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style={{ width: `${assignment.completion}%` }} />
+              </div>
+              <p className="mt-2 text-sm font-black text-blue-600">%{assignment.completion} tamamlandı</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <StudentTable />
+    </section>
+  );
+}
+
+export function InstitutionPanelPage() {
+  const game = useGame();
+  if (!["institution", "admin"].includes(game.state.role)) {
+    return (
+      <section className="page-enter mx-auto max-w-3xl">
+        <div className="premium-card rounded-[2rem] p-6 text-center">
+          <h1 className="text-3xl font-black">Bu alan kurum hesapları içindir</h1>
+          <p className="mt-2 font-semibold text-slate-500">Öğrenci ve standart öğretmen hesapları kurum paneline erişemez.</p>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="page-enter">
+      <PageTitle title="Kurum Paneli" subtitle="Öğretmen, sınıf, öğrenci ve genel başarı raporları için temel kurum mimarisi." />
+      <div className="grid gap-4 md:grid-cols-5">
+        {[
+          ["Öğretmen", institutionSummary.teachers],
+          ["Sınıf", institutionSummary.classes],
+          ["Öğrenci", institutionSummary.students],
+          ["Ortalama net", institutionSummary.averageNet],
+          ["Haftalık soru", institutionSummary.weeklySolved],
+        ].map(([label, value]) => <MetricCard key={label} label={label} value={value} />)}
+      </div>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="premium-card rounded-[2rem] p-5">
+          <h2 className="text-2xl font-black">Genel başarı raporu</h2>
+          <div className="mt-5 space-y-3">
+            {mockClasses.map((classroom) => (
+              <div key={classroom.id} className="rounded-3xl bg-white/75 p-4 shadow-inner">
+                <div className="flex justify-between gap-3">
+                  <div>
+                    <h3 className="font-black">{classroom.name}</h3>
+                    <p className="text-sm font-bold text-slate-500">{classroom.students} öğrenci · {classroom.teacher}</p>
+                  </div>
+                  <p className="font-black text-blue-600">%{classroom.averageAccuracy}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-4">
+          {trustCards.map(([title, detail]) => (
+            <div key={title} className="premium-card rounded-3xl p-5">
+              <h3 className="font-black">{title}</h3>
+              <p className="mt-1 text-sm font-bold text-slate-500">{detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function EditorPanelPage() {
+  const game = useGame();
+  if (!["admin", "editor"].includes(game.state.role)) {
+    return (
+      <section className="page-enter mx-auto max-w-3xl">
+        <div className="premium-card rounded-[2rem] p-6 text-center">
+          <h1 className="text-3xl font-black">Bu alan editör hesapları içindir</h1>
+          <p className="mt-2 font-semibold text-slate-500">Soru onaylama ve içerik yayına alma işlemleri sadece yetkili editör/admin rolünde açılır.</p>
+        </div>
+      </section>
+    );
+  }
+  const statusColors = {
+    Taslak: "bg-slate-100 text-slate-600",
+    "Kontrol bekliyor": "bg-amber-100 text-amber-700",
+    "Onaylandı": "bg-green-100 text-green-700",
+    "Yayında": "bg-blue-100 text-blue-700",
+    "Hatalı bildirildi": "bg-rose-100 text-rose-700",
+  };
+  return (
+    <section className="page-enter">
+      <PageTitle title="Editör Paneli" subtitle="Soru ekleme, düzenleme, onaylama ve kalite kontrol süreci için mock içerik yönetimi." />
+      <div className="grid gap-4 md:grid-cols-5">
+        {contentStatuses.map((status) => (
+          <MetricCard key={status} label={status} value={contentPipeline.filter((item) => item.status === status).length} />
+        ))}
+      </div>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="premium-card rounded-[2rem] p-5">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-2xl font-black">İçerik üretim kuyruğu</h2>
+              <p className="font-semibold text-slate-500">Her içerik taslak, kontrol, onay ve yayın durumlarıyla takip edilir.</p>
+            </div>
+            <PrimaryButton>Yeni soru ekle</PrimaryButton>
+          </div>
+          <div className="mt-5 space-y-3">
+            {contentPipeline.map((item) => (
+              <div key={item.id} className="rounded-3xl border border-white/70 bg-white/75 p-4 shadow-inner">
+                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                  <div>
+                    <h3 className="font-black">{item.title}</h3>
+                    <p className="text-sm font-bold text-slate-500">{item.type} · {item.editor}</p>
+                  </div>
+                  <span className={`rounded-full px-3 py-2 text-sm font-black ${statusColors[item.status]}`}>{item.status}</span>
+                </div>
+                <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-gradient-to-r from-orange-400 to-green-400" style={{ width: `${item.quality}%` }} />
+                </div>
+                <p className="mt-2 text-sm font-black text-slate-500">Kalite puanı %{item.quality}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-4">
+          <div className="game-hero rounded-[2rem] p-5 text-white">
+            <h3 className="relative z-10 text-xl font-black">Kalite kontrol kuralları</h3>
+            <ul className="relative z-10 mt-3 space-y-2 text-sm font-bold text-white/80">
+              <li>Kazanım net mi?</li>
+              <li>Doğru cevap tartışmasız mı?</li>
+              <li>Çeldiriciler ölçme amacına uygun mu?</li>
+              <li>Çözüm 8. sınıf dilinde mi?</li>
+            </ul>
+          </div>
+          <div className="premium-card rounded-[2rem] p-5">
+            <h3 className="text-xl font-black">Rol bazlı yetki</h3>
+            <div className="mt-3 space-y-3">
+              {platformRoles.map((role) => (
+                <div key={role.id} className="rounded-2xl bg-white/70 p-3 shadow-inner">
+                  <p className="font-black">{role.name}</p>
+                  <p className="text-xs font-bold text-slate-500">{role.permissions.join(" · ")}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MetricCard({ label, value, compact = false }) {
+  return (
+    <div className={`premium-card rounded-3xl ${compact ? "p-4" : "p-5"}`}>
+      <p className="font-bold text-slate-500">{label}</p>
+      <p className={`${compact ? "text-xl" : "text-2xl"} mt-2 font-black text-slate-950`}>{value}</p>
+    </div>
+  );
+}
+
+function StudentTable() {
+  return (
+    <div className="mt-5 premium-card rounded-[2rem] p-5">
+      <h2 className="text-2xl font-black">Öğrenci bazlı analiz</h2>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[720px] border-separate border-spacing-y-2 text-left">
+          <thead className="text-sm font-black text-slate-500">
+            <tr><th>Öğrenci</th><th>Sınıf</th><th>XP</th><th>Doğru oranı</th><th>Çözülen</th><th>Zayıf konu</th><th>Ödev</th></tr>
+          </thead>
+          <tbody>
+            {mockStudents.map((student) => (
+              <tr key={student.id} className="rounded-3xl bg-white/75 font-bold shadow-inner">
+                <td className="rounded-l-2xl p-4 font-black">{student.name}</td>
+                <td className="p-4">{student.grade}</td>
+                <td className="p-4">{student.xp}</td>
+                <td className="p-4">%{student.accuracy}</td>
+                <td className="p-4">{student.solved}</td>
+                <td className="p-4 text-orange-600">{student.weakTopic}</td>
+                <td className="rounded-r-2xl p-4">%{student.homework}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

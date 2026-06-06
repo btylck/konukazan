@@ -1,0 +1,106 @@
+{
+  "brand": {
+    "name": "KonuKazan",
+    "tagline": "Konuları öğren, başarıyı kazan"
+  },
+  "primary": {
+    "neon-blue": "#0066FF",
+    "cyan": "#00D4FF",
+    "violet": "#8B5CF6",
+    "magenta": "#FF0099"
+  },
+  "accent": {
+    "gold": "#FFD700",
+    "success-yellow": "#FFC700"
+  },
+  "neutral": {
+    "white": "#FFFFFF",
+    "dark-bg": "#0F1419",
+    "dark-text": "#1A1F26",
+    "light-gray": "#F5F5F5",
+    "medium-gray": "#888888"
+  },
+  "gradients": {
+    "neon-main": {
+      "type": "linear",
+      "angle": "45deg",
+      "stops": [
+        { "color": "#0066FF", "position": "0%" },
+        { "color": "#00D4FF", "position": "50%" },
+        { "color": "#8B5CF6", "position": "100%" }
+      ],
+      "css": "linear-gradient(45deg, #0066FF, #00D4FF, #8B5CF6)"
+    },
+    "glow-radial": {
+      "type": "radial",
+      "stops": [
+        { "color": "#00D4FF", "alpha": 0.3, "position": "0%" },
+        { "color": "#8B5CF6", "alpha": 0, "position": "100%" }
+      ],
+      "css": "radial-gradient(circle, rgba(0, 212, 255, 0.3), rgba(139, 92, 246, 0))"
+    }
+  },
+  "design": {
+    "border-radius": {
+      "app-icon": "16%-20%",
+      "button": "8px",
+      "card": "12px",
+      "modal": "16px"
+    },
+    "shadows": {
+      "glow-neon": "0 0 20px rgba(0, 212, 255, 0.4)",
+      "glow-subtle": "0 0 10px rgba(0, 102, 255, 0.2)",
+      "elevation-1": "0 2px 4px rgba(0, 0, 0, 0.1)",
+      "elevation-2": "0 4px 12px rgba(0, 0, 0, 0.15)"
+    },
+    "stroke-width": {
+      "thin": "1px",
+      "regular": "2px",
+      "medium": "3px",
+      "thick": "4px"
+    }
+  },
+  "typography": {
+    "font-family": {
+      "primary": "'Inter', 'Manrope', 'Plus Jakarta Sans', sans-serif",
+      "mono": "'Fira Code', 'Courier New', monospace"
+    },
+    "weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "sizes": {
+      "h1": "48px",
+      "h2": "36px",
+      "h3": "28px",
+      "h4": "24px",
+      "body": "16px",
+      "small": "14px",
+      "caption": "12px"
+    }
+  },
+  "semantic": {
+    "success": "#FFD700",
+    "warning": "#FF9800",
+    "error": "#FF5252",
+    "info": "#00D4FF",
+    "pending": "#8B5CF6"
+  },
+  "dark-mode": {
+    "bg-primary": "#0F1419",
+    "bg-secondary": "#1A1F26",
+    "text-primary": "#FFFFFF",
+    "text-secondary": "#B0B0B0",
+    "border": "rgba(255, 255, 255, 0.1)"
+  },
+  "light-mode": {
+    "bg-primary": "#FFFFFF",
+    "bg-secondary": "#F5F5F5",
+    "text-primary": "#1A1F26",
+    "text-secondary": "#666666",
+    "border": "rgba(0, 0, 0, 0.1)"
+  }
+}

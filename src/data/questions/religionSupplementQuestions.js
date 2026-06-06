@@ -1,0 +1,46 @@
+import { makeQuestion } from "./helpers.js";
+
+const rows = [
+  ["din8_sup_001", "Kader İnancı", "kader-inanci", "Bir öğrencinin sınavdan önce düzenli çalışıp sonucu Allah'a bırakması hangi kavramla en iyi açıklanır?", ["Tevekkül", "İsraf", "Haset", "Riya"], "Tevekkül", "Tevekkül, gerekli çabayı gösterdikten sonra sonucu Allah'a bırakmaktır."],
+  ["din8_sup_002", "Kader İnancı", "kader-inanci", "Aşağıdakilerden hangisi insanın cüzi iradesiyle ilgilidir?", ["Dürüst davranmayı seçmesi", "Doğduğu zaman", "Göz rengi", "Anne babası"], "Dürüst davranmayı seçmesi", "İnsan davranış seçimlerinden sorumludur; bu cüzi iradeyle ilgilidir."],
+  ["din8_sup_003", "Kader İnancı", "kader-inanci", "Hasta olan bir kişinin doktora gidip tedavi olması kader inancı açısından nasıl değerlendirilir?", ["Tedbir almak", "Sorumluluktan kaçmak", "İsraf etmek", "Kaderi reddetmek"], "Tedbir almak", "Tedavi olmak kader inancına aykırı değildir, tedbir almaktır."],
+  ["din8_sup_004", "Kader İnancı", "kader-inanci", "Kuraklık riskine karşı suyu dikkatli kullanmak hangi anlayışa uygundur?", ["Sorumluluk ve tedbir", "Savurganlık", "Kıskançlık", "Gösteriş"], "Sorumluluk ve tedbir", "İnsan imkânları bilinçli kullanmakla sorumludur."],
+  ["din8_sup_005", "Kader İnancı", "kader-inanci", "Aşağıdakilerden hangisi kader inancının doğru sonucudur?", ["İnsan çaba göstermeli ve sorumluluk almalıdır.", "İnsan hiçbir şey yapmamalıdır.", "Başarısızlık başkasına yüklenmelidir.", "Çalışmak gereksizdir."], "İnsan çaba göstermeli ve sorumluluk almalıdır.", "Kader inancı insanı tembelliğe değil sorumluluğa yöneltir."],
+  ["din8_sup_006", "Zekât ve Sadaka", "zekat-ve-sadaka", "Zekât ibadetinin toplumsal faydalarından biri aşağıdakilerden hangisidir?", ["Yardımlaşmayı güçlendirmesi", "Bencilliği artırması", "İsrafı yayması", "Kibir oluşturması"], "Yardımlaşmayı güçlendirmesi", "Zekât toplumda dayanışmayı ve paylaşmayı artırır."],
+  ["din8_sup_007", "Zekât ve Sadaka", "zekat-ve-sadaka", "Bir kişinin yoldaki zararlı bir taşı kenara alması hangi sadaka türüne örnektir?", ["Sadaka-i cariye değil, iyilik davranışı olarak sadaka", "Zekât", "Fitre", "Hac"], "Sadaka-i cariye değil, iyilik davranışı olarak sadaka", "İnsanlara fayda sağlayan iyi davranışlar sadaka kapsamında değerlendirilir."],
+  ["din8_sup_008", "Zekât ve Sadaka", "zekat-ve-sadaka", "Aşağıdakilerden hangisi infak kavramını en doğru açıklar?", ["Allah rızası için paylaşmak", "Malı sadece biriktirmek", "Gösteriş için vermek", "İhtiyaç sahibini küçümsemek"], "Allah rızası için paylaşmak", "İnfak, Allah rızası gözetilerek yapılan paylaşmadır."],
+  ["din8_sup_009", "Zekât ve Sadaka", "zekat-ve-sadaka", "Zekât ile sadaka arasındaki temel fark nedir?", ["Zekâtın belirli şartlara bağlı farz olması", "Sadakanın sadece zenginlere verilmesi", "Zekâtın gizli yapılmaması", "Sadakanın paylaşma içermemesi"], "Zekâtın belirli şartlara bağlı farz olması", "Zekât belirli şartları taşıyan Müslümanlara farzdır; sadaka daha geniştir."],
+  ["din8_sup_010", "Zekât ve Sadaka", "zekat-ve-sadaka", "Aşağıdaki davranışlardan hangisi paylaşma bilincine en uygundur?", ["İhtiyaç sahibine incitmeden yardım etmek", "Yardımı gösterişe dönüştürmek", "Verdiğini sürekli hatırlatmak", "Yalnızca çıkar için yardım etmek"], "İhtiyaç sahibine incitmeden yardım etmek", "Yardım ederken kişinin onurunu korumak ahlaki bir sorumluluktur."],
+  ["din8_sup_011", "Din ve Hayat", "din-ve-hayat", "Dinin bireysel hayata katkılarından biri aşağıdakilerden hangisidir?", ["İnsana anlam ve sorumluluk bilinci kazandırması", "Doğruluğu önemsizleştirmesi", "Bencilliği artırması", "Toplumsal güveni azaltması"], "İnsana anlam ve sorumluluk bilinci kazandırması", "Din, insanın hayatını anlamlandırmasına ve sorumluluk bilinci geliştirmesine katkı sağlar."],
+  ["din8_sup_012", "Din ve Hayat", "din-ve-hayat", "Aşağıdakilerden hangisi dinin korunmasını istediği temel değerlerden biridir?", ["Can", "Gösteriş", "Kibir", "İsraf"], "Can", "Din can, akıl, nesil, mal ve dini korumayı temel değerler arasında görür."],
+  ["din8_sup_013", "Din ve Hayat", "din-ve-hayat", "İslam'ın aklı korumaya önem vermesi hangi davranışı destekler?", ["Zararlı alışkanlıklardan uzak durmayı", "Bilgisizce hüküm vermeyi", "Düşünmeden hareket etmeyi", "Sorumluluktan kaçmayı"], "Zararlı alışkanlıklardan uzak durmayı", "Aklı korumak, insanın sağlıklı karar verebilmesi için önemlidir."],
+  ["din8_sup_014", "Din ve Hayat", "din-ve-hayat", "Bir toplumda güven duygusunun artması en çok hangi değerle ilişkilidir?", ["Doğruluk", "Hile", "İsraf", "Kıskançlık"], "Doğruluk", "Doğruluk toplumsal güvenin temelidir."],
+  ["din8_sup_015", "Din ve Hayat", "din-ve-hayat", "Aşağıdakilerden hangisi güzel ahlak örneğidir?", ["Verilen sözü tutmak", "Emanete zarar vermek", "Yalan söylemek", "İnsanları küçümsemek"], "Verilen sözü tutmak", "Sözünde durmak güvenilirlik ve güzel ahlak göstergesidir."],
+  ["din8_sup_016", "Hz. Muhammed'in Örnekliği", "hz-muhammedin-ornek-hayati", "Hz. Muhammed'in 'el-Emin' olarak anılması en çok hangi özelliğini gösterir?", ["Güvenilirliğini", "Zenginliğini", "Yolculuklarını", "Soy bilgisini"], "Güvenilirliğini", "El-Emin, güvenilir kişi anlamına gelir."],
+  ["din8_sup_017", "Hz. Muhammed'in Örnekliği", "hz-muhammedin-ornek-hayati", "Hz. Muhammed'in danışarak karar vermesi hangi kavramla ilgilidir?", ["İstişare", "İsraf", "Haset", "Riya"], "İstişare", "İstişare, karar öncesi görüş alışverişinde bulunmaktır."],
+  ["din8_sup_018", "Hz. Muhammed'in Örnekliği", "hz-muhammedin-ornek-hayati", "Aşağıdakilerden hangisi Hz. Muhammed'in merhamet anlayışına uygundur?", ["Canlılara şefkatli davranmak", "Zayıfları küçümsemek", "Haksızlığı desteklemek", "Kaba söz söylemek"], "Canlılara şefkatli davranmak", "Hz. Muhammed'in örnekliğinde merhamet bütün canlılara yönelik bir değerdir."],
+  ["din8_sup_019", "Hz. Muhammed'in Örnekliği", "hz-muhammedin-ornek-hayati", "Hz. Muhammed'in adaletli davranmasına örnek olan tutum hangisidir?", ["Haklıyı kim olduğuna bakmadan savunmak", "Yakınını her durumda kayırmak", "Güçlüyü daima haklı görmek", "Haksızlığı görmezden gelmek"], "Haklıyı kim olduğuna bakmadan savunmak", "Adalet, kişiye göre değil hakka göre karar vermeyi gerektirir."],
+  ["din8_sup_020", "Hz. Muhammed'in Örnekliği", "hz-muhammedin-ornek-hayati", "Aşağıdakilerden hangisi peygamberimizin sabır örnekliğine uygundur?", ["Zorluklar karşısında doğru yoldan ayrılmamak", "Hemen vazgeçmek", "Öfkeyle karar vermek", "Sorumluluktan kaçmak"], "Zorluklar karşısında doğru yoldan ayrılmamak", "Sabır, zorluklara rağmen doğru davranışı sürdürmektir."],
+  ["din8_sup_021", "Kur'an-ı Kerim ve Özellikleri", "kuran-i-kerim-ve-ozellikleri", "Kur'an-ı Kerim'in temel amacı aşağıdakilerden hangisidir?", ["İnsanlara doğru yolu göstermek", "Sadece tarih bilgisi vermek", "Gösterişi artırmak", "İnsanları ayrıştırmak"], "İnsanlara doğru yolu göstermek", "Kur'an insanlar için rehberdir."],
+  ["din8_sup_022", "Kur'an-ı Kerim ve Özellikleri", "kuran-i-kerim-ve-ozellikleri", "Kur'an'da yer alan kıssaların temel işlevi nedir?", ["Öğüt ve ibret vermek", "Eğlence sağlamak", "Ezberi zorlaştırmak", "Ticaret listesi sunmak"], "Öğüt ve ibret vermek", "Kıssalar, geçmiş olaylardan ders çıkarılmasına yardımcı olur."],
+  ["din8_sup_023", "Kur'an-ı Kerim ve Özellikleri", "kuran-i-kerim-ve-ozellikleri", "Kur'an-ı Kerim'in evrensel olması ne anlama gelir?", ["Mesajlarının bütün insanlara hitap etmesi", "Sadece bir bölgeye ait olması", "Yalnızca geçmiş toplumlara seslenmesi", "Günlük hayatla ilgisiz olması"], "Mesajlarının bütün insanlara hitap etmesi", "Kur'an'ın ilkeleri bütün insanlığa rehberlik eder."],
+  ["din8_sup_024", "Kur'an-ı Kerim ve Özellikleri", "kuran-i-kerim-ve-ozellikleri", "Kur'an okumada anlamı düşünmeye önem verilmesi hangi tutumu gösterir?", ["Bilinçli okuma", "Ezberi küçümseme", "Sorumluluktan kaçma", "Gösteriş yapma"], "Bilinçli okuma", "Kur'an'ı anlamaya çalışmak bilinçli okumanın parçasıdır."],
+  ["din8_sup_025", "Kur'an-ı Kerim ve Özellikleri", "kuran-i-kerim-ve-ozellikleri", "Aşağıdakilerden hangisi Kur'an'ın öğütlediği davranışlardan biridir?", ["Adaletli olmak", "Yalan söylemek", "Emanete ihanet etmek", "İsraf etmek"], "Adaletli olmak", "Kur'an adalet, doğruluk ve iyilik gibi temel değerleri öğütler."],
+];
+
+export const religionSupplementQuestions = rows.map(([id, topic, topicId, questionText, options, correctAnswer, explanation], index) => ({
+  ...makeQuestion({
+    id,
+    lesson: "Din Kültürü",
+    topicId,
+    topic,
+    difficulty: index % 5 === 0 ? "Zor" : index % 2 === 0 ? "Orta" : "Kolay",
+    questionText,
+    options,
+    correctAnswer,
+    explanation,
+  }),
+  sourceType: "original_lgs_style",
+  originalLesson: "Din Kültürü ve Ahlak Bilgisi",
+  examTip: "Önce kavramı belirle, sonra seçenekleri verilen durumla karşılaştır.",
+}));

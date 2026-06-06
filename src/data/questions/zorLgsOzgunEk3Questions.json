@@ -1,0 +1,4137 @@
+{
+  "project": "KonuKazan",
+  "fileType": "question_bank",
+  "version": "3.0.0",
+  "package": "zor_lgs_ozgun_ek_3_100",
+  "language": "tr",
+  "grade": 8,
+  "examFocus": "LGS",
+  "sourceNote": "Bu dosyadaki 100 soru özgün hazırlanmıştır; önceki paketlerle birebir aynı soru metni kullanılmamıştır ve MEB/LGS sorularının birebir kopyası değildir.",
+  "dedupeNote": {
+    "currentFileExactDuplicates": 0,
+    "checkedAgainstPreviousFiles": [
+      "konukazan_8sinif_lgs_zor_ozgun_600_soru.json",
+      "konukazan_8sinif_lgs_zor_ozgun_ek_600_soru_v2.json"
+    ],
+    "exactOverlapWithPreviousPackages": 0
+  },
+  "usageInstructionForCodex": {
+    "mainArray": "questions",
+    "importMode": "append_only",
+    "packageName": "zor_lgs_ozgun_ek_3_100",
+    "important": "Mevcut soru havuzunu silme. Bu dosyayı üçüncü ek paket olarak soru havuzuna ekle. Aynı id veya aynı question metni varsa import etme."
+  },
+  "stats": {
+    "totalQuestions": 100,
+    "perLesson": {
+      "Din Kültürü": 10,
+      "Fen Bilimleri": 20,
+      "Matematik": 20,
+      "T.C. İnkılap Tarihi": 15,
+      "Türkçe": 20,
+      "İngilizce": 15
+    }
+  },
+  "questions": [
+    {
+      "id": "turkce-ek3-001",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Paragrafta Anlam",
+      "question": "“Bir insanın en güçlü yanı, hiç hata yapmaması değil; hatasını fark ettiğinde onu değiştirecek cesareti göstermesidir.” metninin ana düşüncesi hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Başarı yalnızca hatasız insanlara aittir."
+        },
+        {
+          "key": "B",
+          "text": "Cesaret, düşünmeden davranmaktır."
+        },
+        {
+          "key": "C",
+          "text": "İnsan hatasını gizlediğinde gelişir."
+        },
+        {
+          "key": "D",
+          "text": "Hataları fark edip düzeltmek kişisel gelişimin önemli parçasıdır."
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "Hataları fark edip düzeltmek kişisel gelişimin önemli parçasıdır.",
+      "explanation": "Metinde hatasızlık değil, hatayı düzeltme cesareti vurgulanır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "paragrafta-anlam",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-002",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Sözcükte Anlam",
+      "question": "“Bu açıklama, konunun karanlıkta kalan yönlerini aydınlattı.” cümlesinde “aydınlattı” sözcüğü hangi anlamda kullanılmıştır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "gerçek anlam"
+        },
+        {
+          "key": "B",
+          "text": "terim anlam"
+        },
+        {
+          "key": "C",
+          "text": "eş sesli anlam"
+        },
+        {
+          "key": "D",
+          "text": "mecaz anlam"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "mecaz anlam",
+      "explanation": "Sözcük fiziksel ışık verme anlamında değil, anlaşılır kılma anlamında kullanılmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "sozcukte-anlam",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-003",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Cümlede Anlam",
+      "question": "“Sınav sonucunu yükseltmek istiyorsan önce yanlışlarının nedenini bulmalısın.” cümlesinde hangi anlam ilişkisi vardır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "amaç-sonuç"
+        },
+        {
+          "key": "B",
+          "text": "neden-sonuç"
+        },
+        {
+          "key": "C",
+          "text": "koşul-sonuç"
+        },
+        {
+          "key": "D",
+          "text": "karşılaştırma"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "koşul-sonuç",
+      "explanation": "Sonucun gerçekleşmesi bir koşula bağlanmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "cumlede-anlam",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-004",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Fiilimsiler",
+      "question": "“Anlatılanları not alarak konuyu daha iyi kavradı.” cümlesindeki fiilimsi türü hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "sıfat-fiil"
+        },
+        {
+          "key": "B",
+          "text": "çekimli fiil"
+        },
+        {
+          "key": "C",
+          "text": "zarf-fiil"
+        },
+        {
+          "key": "D",
+          "text": "isim-fiil"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "zarf-fiil",
+      "explanation": "‘-arak’ eki fiile zarf görevi kazandırmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "fiilimsiler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-005",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Fiilde Çatı",
+      "question": "“Projeler kurul tarafından değerlendirildi.” cümlesinin yüklemi çatı bakımından nasıldır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "edilgen-geçişli"
+        },
+        {
+          "key": "B",
+          "text": "işteş-geçişsiz"
+        },
+        {
+          "key": "C",
+          "text": "dönüşlü-geçişsiz"
+        },
+        {
+          "key": "D",
+          "text": "etken-geçişli"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "edilgen-geçişli",
+      "explanation": "İşi yapan özne açık değildir; yüklem edilgendir ve nesne alabilen bir fiildir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "fiilde-cati",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-006",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Cümle Türleri",
+      "question": "“Bu yöntem, konuyu anlamak için oldukça etkiliydi.” cümlesi yüklemin türüne göre nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "devrik cümle"
+        },
+        {
+          "key": "B",
+          "text": "fiil cümlesi"
+        },
+        {
+          "key": "C",
+          "text": "eksiltili cümle"
+        },
+        {
+          "key": "D",
+          "text": "isim cümlesi"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "isim cümlesi",
+      "explanation": "Yüklem isim soylu ‘etkiliydi’ sözüdür.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "cumle-turleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-007",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Cümlenin Ögeleri",
+      "question": "“Öğrenciler sabah okul bahçesinde tören için toplandı.” cümlesinde “sabah” hangi ögedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "dolaylı tümleç"
+        },
+        {
+          "key": "B",
+          "text": "zarf tümleci"
+        },
+        {
+          "key": "C",
+          "text": "belirtili nesne"
+        },
+        {
+          "key": "D",
+          "text": "özne"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "zarf tümleci",
+      "explanation": "Yükleme sorulan ‘ne zaman?’ sorusunun cevabıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "cumlenin-ogeleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-008",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Anlatım Bozukluğu",
+      "question": "“Bu konuda sana inanıyor ve destekliyorum.” cümlesindeki anlatım bozukluğu hangi nedenle oluşmuştur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "özne-yüklem uyumsuzluğu"
+        },
+        {
+          "key": "B",
+          "text": "öge eksikliği"
+        },
+        {
+          "key": "C",
+          "text": "gereksiz sözcük"
+        },
+        {
+          "key": "D",
+          "text": "tamlama yanlışlığı"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "öge eksikliği",
+      "explanation": "‘İnanıyor’ yüklemi için ‘sana’, ‘destekliyorum’ için ‘seni’ gerekir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "anlatim-bozuklugu",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-009",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Yazım Kuralları",
+      "question": "Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Okulda toplantı vardı."
+        },
+        {
+          "key": "B",
+          "text": "Herşey planladığımız gibi ilerledi."
+        },
+        {
+          "key": "C",
+          "text": "Ben de notlarımı aldım."
+        },
+        {
+          "key": "D",
+          "text": "Her şey zamanında başladı."
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "Herşey planladığımız gibi ilerledi.",
+      "explanation": "‘Her şey’ ayrı yazılır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "yazim-kurallari",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-010",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Noktalama İşaretleri",
+      "question": "Aşağıdakilerden hangisinde noktalı virgül doğru kullanılmıştır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Annem; bana kitap aldı."
+        },
+        {
+          "key": "B",
+          "text": "Soruyu; dikkatle okumalısın."
+        },
+        {
+          "key": "C",
+          "text": "Bugün; okula erken gittim."
+        },
+        {
+          "key": "D",
+          "text": "Türkçeden 18 net yaptım; matematikten ise hedefime ulaşamadım."
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "Türkçeden 18 net yaptım; matematikten ise hedefime ulaşamadım.",
+      "explanation": "Noktalı virgül, aralarında anlam bağı olan cümleleri ayırmada kullanılabilir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "noktalama-isaretleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-011",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Sözel Mantık",
+      "question": "Bir yarışmada Nisa, Arda’dan önce; Kerem, Nisa’dan sonra; Elif ise Kerem’den önce sahneye çıkmıştır. Buna göre kesin doğru olan hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kerem, Nisa’dan önce çıkmıştır."
+        },
+        {
+          "key": "B",
+          "text": "Nisa, Kerem’den önce sahneye çıkmıştır."
+        },
+        {
+          "key": "C",
+          "text": "Arda ilk sıradadır."
+        },
+        {
+          "key": "D",
+          "text": "Elif, Nisa’dan önce çıkmıştır."
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "Nisa, Kerem’den önce sahneye çıkmıştır.",
+      "explanation": "Verilen koşul doğrudan Nisa < Kerem ilişkisini verir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "sozel-mantik",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-012",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Deyim ve Atasözü",
+      "question": "“İşi yokuşa sürmek” deyiminin anlamı hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "kararını değiştirmek"
+        },
+        {
+          "key": "B",
+          "text": "yardım etmek"
+        },
+        {
+          "key": "C",
+          "text": "bir işi gereksiz yere zorlaştırmak"
+        },
+        {
+          "key": "D",
+          "text": "çok hızlı bitirmek"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "bir işi gereksiz yere zorlaştırmak",
+      "explanation": "Deyim, bir işin zorlaştırılması anlamındadır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "deyim-ve-atasozu",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-013",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Metin Türleri",
+      "question": "Bir yazarın herhangi bir konuda kişisel düşüncelerini kesin yargıya varmadan anlattığı yazı türü hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "makale"
+        },
+        {
+          "key": "B",
+          "text": "deneme"
+        },
+        {
+          "key": "C",
+          "text": "haber yazısı"
+        },
+        {
+          "key": "D",
+          "text": "masal"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "deneme",
+      "explanation": "Deneme, kişisel görüşlerin samimi biçimde anlatıldığı yazı türüdür.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "metin-turleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-014",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Anlatım Biçimleri",
+      "question": "Bir düşünceyi kanıtlar, örnekler ve gerekçelerle savunmaya dayanan anlatım biçimi hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "öyküleme"
+        },
+        {
+          "key": "B",
+          "text": "emredici anlatım"
+        },
+        {
+          "key": "C",
+          "text": "tartışma"
+        },
+        {
+          "key": "D",
+          "text": "betimleme"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "tartışma",
+      "explanation": "Tartışmacı anlatımda bir düşünce savunulur veya karşı çıkılır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "anlatim-bicimleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-015",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Paragrafta Yapı",
+      "question": "Aşağıdaki cümlelerden hangisi bir paragrafın sonuç cümlesi olmaya en uygundur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bazı öğrenciler farklı yöntemler kullanır."
+        },
+        {
+          "key": "B",
+          "text": "Örneğin deneme çözmek bunlardan biridir."
+        },
+        {
+          "key": "C",
+          "text": "Sonuç olarak, düzenli tekrar öğrenmenin kalıcı olmasını sağlar."
+        },
+        {
+          "key": "D",
+          "text": "Öncelikle öğrenmenin ne olduğunu açıklayalım."
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "Sonuç olarak, düzenli tekrar öğrenmenin kalıcı olmasını sağlar.",
+      "explanation": "Sonuç cümlesi toparlayıcı ve genel yargı içermelidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "paragrafta-yapi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-016",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Cümlede Anlam",
+      "question": "“Bu kitabı okudukça yazarın dili daha anlaşılır gelmeye başladı.” cümlesinde hangi anlam vardır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "abartma"
+        },
+        {
+          "key": "B",
+          "text": "aşamalı durum"
+        },
+        {
+          "key": "C",
+          "text": "koşul"
+        },
+        {
+          "key": "D",
+          "text": "tanımlama"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "aşamalı durum",
+      "explanation": "Zaman içinde değişen bir durum anlatılmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "cumlede-anlam",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-017",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Sözcükte Anlam",
+      "question": "“Takımın genç oyuncusu bu sezon parladı.” cümlesinde “parladı” sözcüğü hangi anlamdadır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "terim anlam"
+        },
+        {
+          "key": "B",
+          "text": "mecaz anlam"
+        },
+        {
+          "key": "C",
+          "text": "zıt anlam"
+        },
+        {
+          "key": "D",
+          "text": "gerçek anlam"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "mecaz anlam",
+      "explanation": "Oyuncunun fiziksel ışık saçması değil, başarılı olması anlatılmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "sozcukte-anlam",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-018",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Fiilimsiler",
+      "question": "“Yazılacak konuları defterin ilk sayfasına ekledi.” cümlesindeki fiilimsi türü nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "zarf-fiil"
+        },
+        {
+          "key": "B",
+          "text": "sıfat-fiil"
+        },
+        {
+          "key": "C",
+          "text": "isim-fiil"
+        },
+        {
+          "key": "D",
+          "text": "çekimli fiil"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "sıfat-fiil",
+      "explanation": "‘Yazılacak’ sözcüğü ismi nitelediği için sıfat-fiildir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "fiilimsiler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-019",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Anlatım Bozukluğu",
+      "question": "“Ne sen beni anladın ne de ben seni anlamadım.” cümlesindeki bozukluk hangi nedenle oluşmuştur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "gereksiz sözcük"
+        },
+        {
+          "key": "B",
+          "text": "tamlama yanlışlığı"
+        },
+        {
+          "key": "C",
+          "text": "olumsuzluk yanlışlığı"
+        },
+        {
+          "key": "D",
+          "text": "özne eksikliği"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "olumsuzluk yanlışlığı",
+      "explanation": "‘Ne... ne de’ yapısında yüklem olumlu anlam taşımalıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "anlatim-bozuklugu",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "turkce-ek3-020",
+      "lesson": "Türkçe",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Noktalama İşaretleri",
+      "question": "“Bu sınavda üç şeye dikkat edeceğim: süre, dikkat ve tekrar.” cümlesinde iki noktanın kullanılma nedeni nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "açıklama yapılacak ögelerden önce kullanılması"
+        },
+        {
+          "key": "B",
+          "text": "soru anlamı katması"
+        },
+        {
+          "key": "C",
+          "text": "ara sözü ayırması"
+        },
+        {
+          "key": "D",
+          "text": "alıntı cümleyi bitirmesi"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "açıklama yapılacak ögelerden önce kullanılması",
+      "explanation": "İki nokta açıklama veya sıralamadan önce kullanılmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "turkce",
+        "noktalama-isaretleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-001",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Çarpanlar ve Katlar",
+      "question": "84 ve 126 sayılarının EBOB’u kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "21"
+        },
+        {
+          "key": "B",
+          "text": "42"
+        },
+        {
+          "key": "C",
+          "text": "84"
+        },
+        {
+          "key": "D",
+          "text": "14"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "42",
+      "explanation": "EBOB ortak bölenlerin en büyüğüdür.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "carpanlar-ve-katlar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-002",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Çarpanlar ve Katlar",
+      "question": "18 ve 30 dakikada bir gelen iki otobüs aynı anda geldikten en az kaç dakika sonra tekrar birlikte gelir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "120"
+        },
+        {
+          "key": "B",
+          "text": "60"
+        },
+        {
+          "key": "C",
+          "text": "90"
+        },
+        {
+          "key": "D",
+          "text": "30"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "90",
+      "explanation": "Birlikte tekrar etme sorularında EKOK kullanılır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "carpanlar-ve-katlar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-003",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Üslü İfadeler",
+      "question": "2^5 · 2^3 işleminin sonucu kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "32"
+        },
+        {
+          "key": "B",
+          "text": "256"
+        },
+        {
+          "key": "C",
+          "text": "128"
+        },
+        {
+          "key": "D",
+          "text": "64"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "256",
+      "explanation": "Aynı tabanlı çarpmada üsler toplanır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "uslu-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-004",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Üslü İfadeler",
+      "question": "5^6 : 5^2 işleminin sonucu kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "25"
+        },
+        {
+          "key": "B",
+          "text": "3125"
+        },
+        {
+          "key": "C",
+          "text": "625"
+        },
+        {
+          "key": "D",
+          "text": "125"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "625",
+      "explanation": "Aynı tabanlı bölmede üsler çıkarılır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "uslu-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-005",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kareköklü İfadeler",
+      "question": "√200 ifadesinin en sade hâli hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "2√50"
+        },
+        {
+          "key": "B",
+          "text": "10√2"
+        },
+        {
+          "key": "C",
+          "text": "20√2"
+        },
+        {
+          "key": "D",
+          "text": "5√8"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "10√2",
+      "explanation": "200 = 100·2 olduğundan √200 = 10√2.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "karekoklu-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-006",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kareköklü İfadeler",
+      "question": "3√7 + 5√7 işleminin sonucu hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "8√14"
+        },
+        {
+          "key": "B",
+          "text": "2√7"
+        },
+        {
+          "key": "C",
+          "text": "8√7"
+        },
+        {
+          "key": "D",
+          "text": "15√7"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "8√7",
+      "explanation": "Benzer köklü ifadelerde katsayılar toplanır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "karekoklu-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-007",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Doğrusal Denklemler",
+      "question": "y = 4x - 9 denkleminde x = 6 ise y kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "15"
+        },
+        {
+          "key": "B",
+          "text": "13"
+        },
+        {
+          "key": "C",
+          "text": "24"
+        },
+        {
+          "key": "D",
+          "text": "33"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "15",
+      "explanation": "x yerine 6 yazılır: 4·6-9=15.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "dogrusal-denklemler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-008",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Eşitsizlikler",
+      "question": "3x - 4 ≥ 11 eşitsizliğini sağlayan en küçük tam sayı kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "4"
+        },
+        {
+          "key": "B",
+          "text": "6"
+        },
+        {
+          "key": "C",
+          "text": "7"
+        },
+        {
+          "key": "D",
+          "text": "5"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "5",
+      "explanation": "3x ≥ 15 olduğundan x ≥ 5.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "esitsizlikler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-009",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Dönüşüm Geometrisi",
+      "question": "A(-6, 4) noktasının x eksenine göre yansıması nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "(-6,-4)"
+        },
+        {
+          "key": "B",
+          "text": "(6,-4)"
+        },
+        {
+          "key": "C",
+          "text": "(4,-6)"
+        },
+        {
+          "key": "D",
+          "text": "(6,4)"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "(-6,-4)",
+      "explanation": "x eksenine göre yansıma y koordinatının işaretini değiştirir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "donusum-geometrisi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-010",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Dönüşüm Geometrisi",
+      "question": "B(7, -3) noktasının y eksenine göre yansıması nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "(7,3)"
+        },
+        {
+          "key": "B",
+          "text": "(-3,7)"
+        },
+        {
+          "key": "C",
+          "text": "(-7,-3)"
+        },
+        {
+          "key": "D",
+          "text": "(-7,3)"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "(-7,-3)",
+      "explanation": "y eksenine göre yansıma x koordinatının işaretini değiştirir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "donusum-geometrisi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-011",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Üçgenler",
+      "question": "Dik kenarları 9 cm ve 12 cm olan dik üçgenin hipotenüsü kaç cm’dir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "21"
+        },
+        {
+          "key": "B",
+          "text": "13"
+        },
+        {
+          "key": "C",
+          "text": "15"
+        },
+        {
+          "key": "D",
+          "text": "18"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "15",
+      "explanation": "9²+12²=225, √225=15.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "ucgenler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-012",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Eşlik ve Benzerlik",
+      "question": "Benzer iki şeklin alanları oranı 49 ise uzunlukları oranı kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "7"
+        },
+        {
+          "key": "B",
+          "text": "49"
+        },
+        {
+          "key": "C",
+          "text": "14"
+        },
+        {
+          "key": "D",
+          "text": "21"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "7",
+      "explanation": "Alan oranı uzunluk oranının karesidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "eslik-ve-benzerlik",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-013",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Olasılık",
+      "question": "Bir torbada 4 sarı, 5 yeşil, 3 mavi bilye vardır. Rastgele seçilen bilyenin yeşil olma olasılığı kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "5/7"
+        },
+        {
+          "key": "B",
+          "text": "3/12"
+        },
+        {
+          "key": "C",
+          "text": "5/12"
+        },
+        {
+          "key": "D",
+          "text": "4/12"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "5/12",
+      "explanation": "Tüm durum 12, istenen durum 5’tir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "olasilik",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-014",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Veri Analizi",
+      "question": "8, 10, 15, 17, 20 veri grubunun açıklığı kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "28"
+        },
+        {
+          "key": "B",
+          "text": "12"
+        },
+        {
+          "key": "C",
+          "text": "15"
+        },
+        {
+          "key": "D",
+          "text": "10"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "12",
+      "explanation": "Açıklık en büyük değer ile en küçük değer farkıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "veri-analizi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-015",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Cebirsel İfadeler",
+      "question": "4x + 7x - 3x ifadesinin en sade hâli nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "11x"
+        },
+        {
+          "key": "B",
+          "text": "14x"
+        },
+        {
+          "key": "C",
+          "text": "8x"
+        },
+        {
+          "key": "D",
+          "text": "8x²"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "8x",
+      "explanation": "Benzer terimlerin katsayıları toplanıp çıkarılır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "cebirsel-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-016",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Cebirsel İfadeler",
+      "question": "2(3x + 5) ifadesinin açılmış hâli hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "3x + 10"
+        },
+        {
+          "key": "B",
+          "text": "6x + 10"
+        },
+        {
+          "key": "C",
+          "text": "6x + 5"
+        },
+        {
+          "key": "D",
+          "text": "5x + 7"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "6x + 10",
+      "explanation": "Dağılma özelliği uygulanır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "cebirsel-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-017",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Doğrusal İlişkiler",
+      "question": "Bir takside açılış ücreti 20 TL, kilometre başı ücret 12 TL’dir. x km için ücret denklemi hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "y = 32x"
+        },
+        {
+          "key": "B",
+          "text": "y = 12x + 20"
+        },
+        {
+          "key": "C",
+          "text": "y = 20x + 12"
+        },
+        {
+          "key": "D",
+          "text": "y = 12x - 20"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "y = 12x + 20",
+      "explanation": "Sabit ücret 20, değişken ücret 12x’tir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "dogrusal-iliskiler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-018",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Eşitsizlikler",
+      "question": "5x + 2 < 27 eşitsizliğini sağlayan en büyük tam sayı kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "4"
+        },
+        {
+          "key": "B",
+          "text": "5"
+        },
+        {
+          "key": "C",
+          "text": "6"
+        },
+        {
+          "key": "D",
+          "text": "3"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "4",
+      "explanation": "5x < 25 olduğundan x < 5; en büyük tam sayı 4’tür.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "esitsizlikler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-019",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kareköklü İfadeler",
+      "question": "√45 + √20 işleminin en sade hâli hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "7√5"
+        },
+        {
+          "key": "B",
+          "text": "5√5"
+        },
+        {
+          "key": "C",
+          "text": "3√5"
+        },
+        {
+          "key": "D",
+          "text": "√65"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "5√5",
+      "explanation": "√45=3√5, √20=2√5; toplam 5√5’tir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "karekoklu-ifadeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "matematik-ek3-020",
+      "lesson": "Matematik",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Veri Analizi",
+      "question": "Bir veri grubunun ortalaması 12 ve veri sayısı 5 ise verilerin toplamı kaçtır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "48"
+        },
+        {
+          "key": "B",
+          "text": "72"
+        },
+        {
+          "key": "C",
+          "text": "60"
+        },
+        {
+          "key": "D",
+          "text": "17"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "60",
+      "explanation": "Toplam = ortalama × veri sayısıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "matematik",
+        "veri-analizi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-001",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Mevsimler ve İklim",
+      "question": "Dünya’nın eksen eğikliği olmasaydı aşağıdakilerden hangisi beklenirdi?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gece-gündüz oluşmazdı."
+        },
+        {
+          "key": "B",
+          "text": "Yer çekimi kaybolurdu."
+        },
+        {
+          "key": "C",
+          "text": "Mevsim farklılıkları belirgin şekilde oluşmazdı."
+        },
+        {
+          "key": "D",
+          "text": "Ay’ın evreleri dururdu."
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "Mevsim farklılıkları belirgin şekilde oluşmazdı.",
+      "explanation": "Mevsimlerin temel nedeni eksen eğikliğidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "mevsimler-ve-iklim",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-002",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "İklim ve Hava Olayları",
+      "question": "“Karadeniz kıyılarında her mevsim yağış görülür.” ifadesi neyle ilgilidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "günlük hava olayı"
+        },
+        {
+          "key": "B",
+          "text": "iklim"
+        },
+        {
+          "key": "C",
+          "text": "ani rüzgâr"
+        },
+        {
+          "key": "D",
+          "text": "saatlik sıcaklık"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "iklim",
+      "explanation": "Uzun yılların hava ortalaması iklimdir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "iklim-ve-hava-olaylari",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-003",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "DNA ve Genetik Kod",
+      "question": "DNA’nın görev birimi aşağıdakilerden hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "nükleotit"
+        },
+        {
+          "key": "B",
+          "text": "kromozomun tamamı"
+        },
+        {
+          "key": "C",
+          "text": "sitoplazma"
+        },
+        {
+          "key": "D",
+          "text": "gen"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "gen",
+      "explanation": "Gen, kalıtsal özelliklerin aktarılmasında görevli DNA parçasıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "dna-ve-genetik-kod",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-004",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "DNA ve Genetik Kod",
+      "question": "Bir DNA zincirinde 30 timin varsa karşı zincirde kaç adenin bulunur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "15"
+        },
+        {
+          "key": "B",
+          "text": "60"
+        },
+        {
+          "key": "C",
+          "text": "30"
+        },
+        {
+          "key": "D",
+          "text": "45"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "30",
+      "explanation": "Timin karşısına adenin gelir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "dna-ve-genetik-kod",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-005",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kalıtım",
+      "question": "Melez döl hangi genotiple gösterilebilir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Aa"
+        },
+        {
+          "key": "B",
+          "text": "aa"
+        },
+        {
+          "key": "C",
+          "text": "A"
+        },
+        {
+          "key": "D",
+          "text": "AA"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "Aa",
+      "explanation": "Melez birey bir baskın bir çekinik alel taşır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "kalitim",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-006",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Mutasyon",
+      "question": "Aşağıdakilerden hangisi mutasyona örnek olabilir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Saçın kesilmesi"
+        },
+        {
+          "key": "B",
+          "text": "DNA diziliminde kalıcı değişim oluşması"
+        },
+        {
+          "key": "C",
+          "text": "Güneşte bronzlaşma"
+        },
+        {
+          "key": "D",
+          "text": "Kasların egzersizle gelişmesi"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "DNA diziliminde kalıcı değişim oluşması",
+      "explanation": "Mutasyon genetik materyaldeki kalıcı değişimdir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "mutasyon",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-007",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Adaptasyon",
+      "question": "Çöl tilkilerinin büyük kulaklara sahip olması hangi kavramla açıklanır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "yoğunlaşma"
+        },
+        {
+          "key": "B",
+          "text": "adaptasyon"
+        },
+        {
+          "key": "C",
+          "text": "mayoz"
+        },
+        {
+          "key": "D",
+          "text": "modifikasyon"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "adaptasyon",
+      "explanation": "Bu özellik ısı kaybını kolaylaştıran kalıtsal uyumdur.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "adaptasyon",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-008",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Basınç",
+      "question": "Bir öğrenci kar ayakkabısı giydiğinde kara batması azalır. Bunun nedeni nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Yer çekimi yok olur."
+        },
+        {
+          "key": "B",
+          "text": "Yoğunluğu azalır."
+        },
+        {
+          "key": "C",
+          "text": "Ağırlığı artar."
+        },
+        {
+          "key": "D",
+          "text": "Yüzey alanı arttığı için basınç azalır."
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "Yüzey alanı arttığı için basınç azalır.",
+      "explanation": "Katı basıncı yüzey alanıyla ters orantılıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "basinc",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-009",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Sıvı Basıncı",
+      "question": "Bir dalgıç derine indikçe üzerine etki eden sıvı basıncı nasıl değişir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "artar"
+        },
+        {
+          "key": "B",
+          "text": "sıfır olur"
+        },
+        {
+          "key": "C",
+          "text": "değişmez"
+        },
+        {
+          "key": "D",
+          "text": "azalır"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "artar",
+      "explanation": "Sıvı basıncı derinlikle artar.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "sivi-basinci",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-010",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Periyodik Sistem",
+      "question": "Elementler periyodik tabloda hangi özelliğe göre sıralanır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "artan kütle hacmi"
+        },
+        {
+          "key": "B",
+          "text": "azalan yoğunluk"
+        },
+        {
+          "key": "C",
+          "text": "alfabetik sıra"
+        },
+        {
+          "key": "D",
+          "text": "artan atom numarası"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "artan atom numarası",
+      "explanation": "Modern periyodik tabloda atom numarasına göre sıralama yapılır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "periyodik-sistem",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-011",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kimyasal Tepkimeler",
+      "question": "Mg + O₂ → MgO tepkimesinde ürün hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "MgO"
+        },
+        {
+          "key": "B",
+          "text": "Mg + O₂"
+        },
+        {
+          "key": "C",
+          "text": "Mg"
+        },
+        {
+          "key": "D",
+          "text": "O₂"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "MgO",
+      "explanation": "Okun sağ tarafı ürünleri gösterir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "kimyasal-tepkimeler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-012",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Asitler ve Bazlar",
+      "question": "Limon suyu için aşağıdakilerden hangisi söylenebilir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "asidik özellik gösterir"
+        },
+        {
+          "key": "B",
+          "text": "baziktir"
+        },
+        {
+          "key": "C",
+          "text": "pH değeri 14’tür"
+        },
+        {
+          "key": "D",
+          "text": "nötrdür"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "asidik özellik gösterir",
+      "explanation": "Limon suyu asidik maddelere örnektir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "asitler-ve-bazlar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-013",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Asitler ve Bazlar",
+      "question": "Bazların sulu çözeltileri için hangisi genellikle doğrudur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "pH değeri 7’den küçüktür"
+        },
+        {
+          "key": "B",
+          "text": "pH değeri 7’den büyüktür"
+        },
+        {
+          "key": "C",
+          "text": "mavi turnusolu kırmızı yapar"
+        },
+        {
+          "key": "D",
+          "text": "daima zararsızdır"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "pH değeri 7’den büyüktür",
+      "explanation": "Bazik çözeltilerde pH 7’den büyüktür.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "asitler-ve-bazlar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-014",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Fiziksel Değişim",
+      "question": "Aşağıdakilerden hangisi fiziksel değişimdir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sütün ekşimesi"
+        },
+        {
+          "key": "B",
+          "text": "Kağıdın yırtılması"
+        },
+        {
+          "key": "C",
+          "text": "Odunun yanması"
+        },
+        {
+          "key": "D",
+          "text": "Demirin paslanması"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "Kağıdın yırtılması",
+      "explanation": "Yırtılmada maddenin kimliği değişmez.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "fiziksel-degisim",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-015",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kimyasal Değişim",
+      "question": "Aşağıdakilerden hangisi yeni madde oluşumuna örnektir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Yumurtanın pişmesi"
+        },
+        {
+          "key": "B",
+          "text": "Suyun donması"
+        },
+        {
+          "key": "C",
+          "text": "Buzun erimesi"
+        },
+        {
+          "key": "D",
+          "text": "Camın kırılması"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "Yumurtanın pişmesi",
+      "explanation": "Pişmede kimyasal değişim gerçekleşir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "kimyasal-degisim",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-016",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Basit Makineler",
+      "question": "Eğik düzlemde yol uzadıkça gerekli kuvvet genellikle nasıl değişir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "sıfır olur"
+        },
+        {
+          "key": "B",
+          "text": "artar"
+        },
+        {
+          "key": "C",
+          "text": "azalır"
+        },
+        {
+          "key": "D",
+          "text": "değişmez"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "azalır",
+      "explanation": "Yoldan kayıp arttığında kuvvetten kazanç sağlanabilir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "basit-makineler",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-017",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Makaralar",
+      "question": "Hareketli makara için hangisi söylenebilir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Yolu tamamen ortadan kaldırır."
+        },
+        {
+          "key": "B",
+          "text": "Kuvveti daima iki kat artırır."
+        },
+        {
+          "key": "C",
+          "text": "Kuvvetten kazanç sağlayabilir."
+        },
+        {
+          "key": "D",
+          "text": "İşten kazanç sağlar."
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "Kuvvetten kazanç sağlayabilir.",
+      "explanation": "Hareketli makaralar kuvvetten kazanç sağlayabilir ancak işten kazanç yoktur.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "makaralar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-018",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Enerji Dönüşümleri",
+      "question": "Elektrikli ısıtıcıda elektrik enerjisi en çok hangi enerjiye dönüşür?",
+      "options": [
+        {
+          "key": "A",
+          "text": "nükleer enerji"
+        },
+        {
+          "key": "B",
+          "text": "ısı enerjisi"
+        },
+        {
+          "key": "C",
+          "text": "kimyasal enerji"
+        },
+        {
+          "key": "D",
+          "text": "ışık enerjisi"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "ısı enerjisi",
+      "explanation": "Elektrikli ısıtıcıların temel amacı ısı üretmektir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "enerji-donusumleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-019",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Madde Döngüleri",
+      "question": "Fotosentez sırasında bitkiler atmosferden hangi gazı alır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "oksijen"
+        },
+        {
+          "key": "B",
+          "text": "azot"
+        },
+        {
+          "key": "C",
+          "text": "helyum"
+        },
+        {
+          "key": "D",
+          "text": "karbondioksit"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "karbondioksit",
+      "explanation": "Fotosentezde karbondioksit kullanılır, oksijen açığa çıkabilir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "madde-donguleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-ek3-020",
+      "lesson": "Fen Bilimleri",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Sürdürülebilir Kalkınma",
+      "question": "Geri dönüşümün temel yararlarından biri hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "atık miktarını artırması"
+        },
+        {
+          "key": "B",
+          "text": "enerji kaybını artırması"
+        },
+        {
+          "key": "C",
+          "text": "çevre kirliliğini çoğaltması"
+        },
+        {
+          "key": "D",
+          "text": "doğal kaynak tüketimini azaltması"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "doğal kaynak tüketimini azaltması",
+      "explanation": "Geri dönüşüm kaynakların daha verimli kullanılmasını sağlar.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "fen-bilimleri",
+        "surdurulebilir-kalkinma",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-001",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Bir Kahraman Doğuyor",
+      "question": "Mustafa Kemal’in farklı şehirlerde eğitim görmesi hangi yönden gelişmesine katkı sağlamıştır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "bilimsel düşünceyi reddetmesine"
+        },
+        {
+          "key": "B",
+          "text": "askerlikten uzaklaşmasına"
+        },
+        {
+          "key": "C",
+          "text": "saltanatı savunmasına"
+        },
+        {
+          "key": "D",
+          "text": "farklı fikir ve kültürleri tanımasına"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "farklı fikir ve kültürleri tanımasına",
+      "explanation": "Farklı şehirler onun düşünce dünyasını zenginleştirmiştir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "bir-kahraman-doguyor",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-002",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Milli Uyanış",
+      "question": "Havza Genelgesi’nin yayımlanma amacı aşağıdakilerden hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "saltanatı kaldırmak"
+        },
+        {
+          "key": "B",
+          "text": "cumhuriyeti ilan etmek"
+        },
+        {
+          "key": "C",
+          "text": "Lozan’ı imzalamak"
+        },
+        {
+          "key": "D",
+          "text": "işgallere karşı halkı bilinçlendirmek"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "işgallere karşı halkı bilinçlendirmek",
+      "explanation": "Havza Genelgesi işgallere karşı mitingler yapılmasını istemiştir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "milli-uyanis",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-003",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Milli Uyanış",
+      "question": "Misakımillî kararları hangi düşünceyi ortaya koyar?",
+      "options": [
+        {
+          "key": "A",
+          "text": "manda yönetimini"
+        },
+        {
+          "key": "B",
+          "text": "teslimiyeti"
+        },
+        {
+          "key": "C",
+          "text": "ulusal sınırlar içinde bağımsız yaşama isteğini"
+        },
+        {
+          "key": "D",
+          "text": "sömürgeciliği"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "ulusal sınırlar içinde bağımsız yaşama isteğini",
+      "explanation": "Misakımillî bağımsızlık ve vatan bütünlüğünü vurgular.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "milli-uyanis",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-004",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kurtuluş Savaşı Cepheleri",
+      "question": "Doğu Cephesi’nde Ermenilere karşı kazanılan başarı hangi antlaşmayla sonuçlanmıştır?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mudanya Ateşkesi"
+        },
+        {
+          "key": "B",
+          "text": "Lozan Antlaşması"
+        },
+        {
+          "key": "C",
+          "text": "Ankara Antlaşması"
+        },
+        {
+          "key": "D",
+          "text": "Gümrü Antlaşması"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "Gümrü Antlaşması",
+      "explanation": "Doğu Cephesi Gümrü Antlaşması ile kapanmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "kurtulus-savasi-cepheleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-005",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kurtuluş Savaşı Cepheleri",
+      "question": "Tekâlif-i Milliye Emirleri’nin amacı nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "ordunun ihtiyaçlarını karşılamak"
+        },
+        {
+          "key": "B",
+          "text": "çok partili hayata geçmek"
+        },
+        {
+          "key": "C",
+          "text": "eğitim birliğini sağlamak"
+        },
+        {
+          "key": "D",
+          "text": "boğazları yönetmek"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "ordunun ihtiyaçlarını karşılamak",
+      "explanation": "Emirler Sakarya öncesi ordunun ihtiyaçları için çıkarılmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "kurtulus-savasi-cepheleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-006",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Lozan Barış Antlaşması",
+      "question": "Lozan’da yabancı okulların Türk kanunlarına bağlanması neyi gösterir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "saltanatın sürdüğünü"
+        },
+        {
+          "key": "B",
+          "text": "manda yönetimini"
+        },
+        {
+          "key": "C",
+          "text": "kapitülasyonların genişlediğini"
+        },
+        {
+          "key": "D",
+          "text": "egemenlik haklarının güçlendiğini"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "egemenlik haklarının güçlendiğini",
+      "explanation": "Devletin kendi ülkesindeki eğitim üzerindeki yetkisi egemenlikle ilgilidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "lozan-baris-antlasmasi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-007",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Çağdaş Türkiye Yolunda Adımlar",
+      "question": "Medeni Kanun’un kabulü hangi alanda yenilik getirmiştir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "hukuk ve toplumsal yaşam"
+        },
+        {
+          "key": "B",
+          "text": "askeri savunma"
+        },
+        {
+          "key": "C",
+          "text": "coğrafi keşifler"
+        },
+        {
+          "key": "D",
+          "text": "dış politika"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "hukuk ve toplumsal yaşam",
+      "explanation": "Medeni Kanun hukuk ve aile yaşamında düzenlemeler getirmiştir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "cagdas-turkiye-yolunda-adimlar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-008",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Atatürk İlkeleri",
+      "question": "Din ve devlet işlerinin ayrılması hangi ilkeyle ilgilidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "devletçilik"
+        },
+        {
+          "key": "B",
+          "text": "laiklik"
+        },
+        {
+          "key": "C",
+          "text": "halkçılık"
+        },
+        {
+          "key": "D",
+          "text": "milliyetçilik"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "laiklik",
+      "explanation": "Laiklik din ve devlet işlerinin ayrılmasını ifade eder.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "ataturk-ilkeleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-009",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Atatürk İlkeleri",
+      "question": "Toplumda ayrıcalıkların kaldırılması ve kanun önünde eşitlik hangi ilkeyle ilişkilidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "devletçilik"
+        },
+        {
+          "key": "B",
+          "text": "inkılapçılık"
+        },
+        {
+          "key": "C",
+          "text": "halkçılık"
+        },
+        {
+          "key": "D",
+          "text": "cumhuriyetçilik"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "halkçılık",
+      "explanation": "Halkçılık eşitlik ve ayrıcalıksız toplum anlayışıyla ilgilidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "ataturk-ilkeleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-010",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Demokratikleşme Çabaları",
+      "question": "Terakkiperver Cumhuriyet Fırkası’nın kurulması neyin göstergesidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "işgallerin başladığının"
+        },
+        {
+          "key": "B",
+          "text": "çok partili hayata geçiş isteğinin"
+        },
+        {
+          "key": "C",
+          "text": "kapitülasyonların arttığının"
+        },
+        {
+          "key": "D",
+          "text": "monarşinin geri geldiğinin"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "çok partili hayata geçiş isteğinin",
+      "explanation": "Yeni parti, farklı siyasi görüşlerin temsilini amaçlar.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "demokratiklesme-cabalari",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-011",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Atatürk Dönemi Dış Politika",
+      "question": "Sadabat Paktı hangi amaçla kurulmuştur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "sömürge kurmak"
+        },
+        {
+          "key": "B",
+          "text": "Avrupa’da savaş başlatmak"
+        },
+        {
+          "key": "C",
+          "text": "bölgesel barış ve güvenliği sağlamak"
+        },
+        {
+          "key": "D",
+          "text": "kapitülasyon almak"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "bölgesel barış ve güvenliği sağlamak",
+      "explanation": "Sadabat Paktı bölgesel barış politikasıyla ilgilidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "ataturk-donemi-dis-politika",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-012",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Atatürk Dönemi Dış Politika",
+      "question": "Türkiye’nin Milletler Cemiyeti’ne katılması hangi dış politika anlayışıyla uyumludur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "yalnızlaşma"
+        },
+        {
+          "key": "B",
+          "text": "manda"
+        },
+        {
+          "key": "C",
+          "text": "yayılmacılık"
+        },
+        {
+          "key": "D",
+          "text": "barışçı ve iş birliğine açık politika"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "barışçı ve iş birliğine açık politika",
+      "explanation": "Milletler Cemiyeti uluslararası iş birliği amacı taşır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "ataturk-donemi-dis-politika",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-013",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Atatürk’ün Ölümü ve Sonrası",
+      "question": "II. Dünya Savaşı öncesi Türkiye’nin önceliği ne olmuştur?",
+      "options": [
+        {
+          "key": "A",
+          "text": "savaşı başlatmak"
+        },
+        {
+          "key": "B",
+          "text": "saltanatı geri getirmek"
+        },
+        {
+          "key": "C",
+          "text": "sömürge elde etmek"
+        },
+        {
+          "key": "D",
+          "text": "ülke güvenliğini ve barışı korumak"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "ülke güvenliğini ve barışı korumak",
+      "explanation": "Türkiye savaş tehlikesine karşı denge ve güvenlik politikası izlemiştir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "ataturk-un-olumu-ve-sonrasi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-014",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Milli Mücadele",
+      "question": "TBMM’nin açılması hangi ilkenin güçlendiğini gösterir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "millî egemenlik"
+        },
+        {
+          "key": "B",
+          "text": "saltanat"
+        },
+        {
+          "key": "C",
+          "text": "sömürgecilik"
+        },
+        {
+          "key": "D",
+          "text": "manda"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "millî egemenlik",
+      "explanation": "TBMM, millet iradesinin yönetime yansımasıdır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "milli-mucadele",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ek3-015",
+      "lesson": "T.C. İnkılap Tarihi",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Çağdaş Türkiye Yolunda Adımlar",
+      "question": "Soyadı Kanunu’nun kabulü hangi ihtiyaca yöneliktir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "ordu kurmak"
+        },
+        {
+          "key": "B",
+          "text": "dış borçları artırmak"
+        },
+        {
+          "key": "C",
+          "text": "kapitülasyonları geri getirmek"
+        },
+        {
+          "key": "D",
+          "text": "toplumsal ve resmî işlemlerde düzen sağlamak"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "toplumsal ve resmî işlemlerde düzen sağlamak",
+      "explanation": "Soyadı kullanımı kimlik ve resmî işlemlerde karışıklığı azaltmıştır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "cagdas-turkiye-yolunda-adimlar",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-001",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Friendship",
+      "question": "Your friend says, “Would you like to join our picnic?” You want to accept. What do you say?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sorry, I’m busy."
+        },
+        {
+          "key": "B",
+          "text": "I’d love to. Thanks for inviting me."
+        },
+        {
+          "key": "C",
+          "text": "Maybe another time."
+        },
+        {
+          "key": "D",
+          "text": "I can’t make it."
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "I’d love to. Thanks for inviting me.",
+      "explanation": "This is an accepting response.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "friendship",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-002",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Friendship",
+      "question": "Which word describes a person who always tells the truth?",
+      "options": [
+        {
+          "key": "A",
+          "text": "honest"
+        },
+        {
+          "key": "B",
+          "text": "selfish"
+        },
+        {
+          "key": "C",
+          "text": "lazy"
+        },
+        {
+          "key": "D",
+          "text": "jealous"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "honest",
+      "explanation": "Honest means truthful.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "friendship",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-003",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Teen Life",
+      "question": "Which sentence talks about a frequency?",
+      "options": [
+        {
+          "key": "A",
+          "text": "I play basketball twice a week."
+        },
+        {
+          "key": "B",
+          "text": "I played yesterday."
+        },
+        {
+          "key": "C",
+          "text": "Play basketball now."
+        },
+        {
+          "key": "D",
+          "text": "I am playing now."
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "I play basketball twice a week.",
+      "explanation": "Twice a week states frequency.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "teen-life",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-004",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "In The Kitchen",
+      "question": "Which instruction is suitable for a recipe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fasten your helmet."
+        },
+        {
+          "key": "B",
+          "text": "Bake it for twenty minutes."
+        },
+        {
+          "key": "C",
+          "text": "Book a room."
+        },
+        {
+          "key": "D",
+          "text": "Log in to your account."
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "Bake it for twenty minutes.",
+      "explanation": "Baking is a cooking instruction.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "in-the-kitchen",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-005",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "On The Phone",
+      "question": "What do you say when the line is bad?",
+      "options": [
+        {
+          "key": "A",
+          "text": "I prefer hiking."
+        },
+        {
+          "key": "B",
+          "text": "Could you speak louder, please?"
+        },
+        {
+          "key": "C",
+          "text": "Add some salt."
+        },
+        {
+          "key": "D",
+          "text": "Enjoy your meal."
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "Could you speak louder, please?",
+      "explanation": "This is a phone communication expression.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "on-the-phone",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-006",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "The Internet",
+      "question": "Which one should you avoid online?",
+      "options": [
+        {
+          "key": "A",
+          "text": "logging out on public computers"
+        },
+        {
+          "key": "B",
+          "text": "sharing personal information with strangers"
+        },
+        {
+          "key": "C",
+          "text": "using strong passwords"
+        },
+        {
+          "key": "D",
+          "text": "checking reliable websites"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "sharing personal information with strangers",
+      "explanation": "Sharing personal data with strangers is unsafe.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "the-internet",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-007",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Adventures",
+      "question": "Which sentence is about an adventure sport?",
+      "options": [
+        {
+          "key": "A",
+          "text": "We sent an email."
+        },
+        {
+          "key": "B",
+          "text": "We went rafting on the river."
+        },
+        {
+          "key": "C",
+          "text": "We cleaned the kitchen."
+        },
+        {
+          "key": "D",
+          "text": "We boiled the potatoes."
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "We went rafting on the river.",
+      "explanation": "Rafting is an adventure sport.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "adventures",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-008",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Tourism",
+      "question": "A person who shows tourists around a city is called a _____.",
+      "options": [
+        {
+          "key": "A",
+          "text": "guide"
+        },
+        {
+          "key": "B",
+          "text": "chef"
+        },
+        {
+          "key": "C",
+          "text": "password"
+        },
+        {
+          "key": "D",
+          "text": "scientist"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "guide",
+      "explanation": "A guide helps tourists visit places.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "tourism",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-009",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Chores",
+      "question": "Which chore is done in the kitchen?",
+      "options": [
+        {
+          "key": "A",
+          "text": "washing the dishes"
+        },
+        {
+          "key": "B",
+          "text": "doing an experiment"
+        },
+        {
+          "key": "C",
+          "text": "climbing a mountain"
+        },
+        {
+          "key": "D",
+          "text": "visiting a museum"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "washing the dishes",
+      "explanation": "Washing dishes is a household chore.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "chores",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-010",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Science",
+      "question": "Which sentence is about a scientific result?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The mountain was high."
+        },
+        {
+          "key": "B",
+          "text": "The hotel was comfortable."
+        },
+        {
+          "key": "C",
+          "text": "The experiment showed that heat changes the material."
+        },
+        {
+          "key": "D",
+          "text": "The invitation was fun."
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "The experiment showed that heat changes the material.",
+      "explanation": "The sentence reports an experiment result.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "science",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-011",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Natural Forces",
+      "question": "Which natural disaster includes strong rotating winds?",
+      "options": [
+        {
+          "key": "A",
+          "text": "drought"
+        },
+        {
+          "key": "B",
+          "text": "flood"
+        },
+        {
+          "key": "C",
+          "text": "tornado"
+        },
+        {
+          "key": "D",
+          "text": "landslide"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "tornado",
+      "explanation": "A tornado has rotating strong winds.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "natural-forces",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-012",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "The Internet",
+      "question": "Which question asks for a website address?",
+      "options": [
+        {
+          "key": "A",
+          "text": "What is the URL of the page?"
+        },
+        {
+          "key": "B",
+          "text": "Where did you travel?"
+        },
+        {
+          "key": "C",
+          "text": "How often do you hike?"
+        },
+        {
+          "key": "D",
+          "text": "What is your favorite meal?"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "What is the URL of the page?",
+      "explanation": "URL means website address.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "the-internet",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-013",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Teen Life",
+      "question": "Which sentence expresses a dislike?",
+      "options": [
+        {
+          "key": "A",
+          "text": "I’m fond of reading."
+        },
+        {
+          "key": "B",
+          "text": "I love cycling."
+        },
+        {
+          "key": "C",
+          "text": "I can’t stand loud music."
+        },
+        {
+          "key": "D",
+          "text": "I enjoy chess."
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "I can’t stand loud music.",
+      "explanation": "Can't stand means dislike strongly.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "teen-life",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-014",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Tourism",
+      "question": "Which item can you buy to remember a trip?",
+      "options": [
+        {
+          "key": "A",
+          "text": "garbage"
+        },
+        {
+          "key": "B",
+          "text": "souvenir"
+        },
+        {
+          "key": "C",
+          "text": "helmet"
+        },
+        {
+          "key": "D",
+          "text": "ingredient"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "souvenir",
+      "explanation": "A souvenir is bought as a memory.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "tourism",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "ingilizce-ek3-015",
+      "lesson": "İngilizce",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Chores",
+      "question": "Which sentence makes a request at home?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The password is strong."
+        },
+        {
+          "key": "B",
+          "text": "The storm is dangerous."
+        },
+        {
+          "key": "C",
+          "text": "The museum is old."
+        },
+        {
+          "key": "D",
+          "text": "Can you vacuum the floor, please?"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "Can you vacuum the floor, please?",
+      "explanation": "This is a polite request for a chore.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "ingilizce",
+        "chores",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-001",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kader İnancı",
+      "question": "Allah’ın her şeyi bir ölçü ve düzen içinde yaratması hangi kavramla ilişkilendirilir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "riya"
+        },
+        {
+          "key": "B",
+          "text": "sadaka"
+        },
+        {
+          "key": "C",
+          "text": "kader"
+        },
+        {
+          "key": "D",
+          "text": "israf"
+        }
+      ],
+      "answer": "C",
+      "answerIndex": 2,
+      "correctText": "kader",
+      "explanation": "Kader evrendeki ölçü ve düzenle ilişkilidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "kader-inanci",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-002",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Tevekkül",
+      "question": "Sınava çalışan bir öğrencinin sonucu Allah’a bırakması hangi kavrama örnektir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "kibir"
+        },
+        {
+          "key": "B",
+          "text": "tevekkül"
+        },
+        {
+          "key": "C",
+          "text": "israf"
+        },
+        {
+          "key": "D",
+          "text": "gıybet"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "tevekkül",
+      "explanation": "Tevekkül, gerekli çabadan sonra Allah’a güvenmektir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "tevekkul",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-003",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "İrade ve Sorumluluk",
+      "question": "İnsanın iyi veya kötü davranışı seçebilmesi hangi özelliğiyle ilgilidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "irade sahibi olması"
+        },
+        {
+          "key": "B",
+          "text": "hiç sorumlu olmaması"
+        },
+        {
+          "key": "C",
+          "text": "aklını kullanamaması"
+        },
+        {
+          "key": "D",
+          "text": "rastgele yaşaması"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "irade sahibi olması",
+      "explanation": "İrade, seçim yapabilme gücüdür.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "irade-ve-sorumluluk",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-004",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Zekât ve Sadaka",
+      "question": "Zekât ibadetinin toplumdaki temel etkisi hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "güveni azaltması"
+        },
+        {
+          "key": "B",
+          "text": "yardımlaşmayı ve dayanışmayı artırması"
+        },
+        {
+          "key": "C",
+          "text": "bencilliği artırması"
+        },
+        {
+          "key": "D",
+          "text": "israfı çoğaltması"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "yardımlaşmayı ve dayanışmayı artırması",
+      "explanation": "Zekât ihtiyaç sahiplerine destek olur.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "zek-t-ve-sadaka",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-005",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Sadaka",
+      "question": "Güler yüz göstermek ve güzel söz söylemek hangi ibadet anlayışıyla ilişkilendirilebilir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "oruç bozma"
+        },
+        {
+          "key": "B",
+          "text": "sadaka"
+        },
+        {
+          "key": "C",
+          "text": "kibir"
+        },
+        {
+          "key": "D",
+          "text": "israf"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "sadaka",
+      "explanation": "İslam’da güzel davranışlar da sadaka kapsamında değerlendirilebilir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "sadaka",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-006",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Hz. Muhammed’in Örnekliği",
+      "question": "Hz. Muhammed’in verdiği sözleri tutması hangi özelliğini gösterir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "güvenilirliğini"
+        },
+        {
+          "key": "B",
+          "text": "kararsızlığını"
+        },
+        {
+          "key": "C",
+          "text": "kibirli oluşunu"
+        },
+        {
+          "key": "D",
+          "text": "savurganlığını"
+        }
+      ],
+      "answer": "A",
+      "answerIndex": 0,
+      "correctText": "güvenilirliğini",
+      "explanation": "Sözünde durmak güvenilirliğin göstergesidir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "hz-muhammed-in-ornekligi",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-007",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Kur’an-ı Kerim ve Özellikleri",
+      "question": "Kur’an-ı Kerim’in bölümlerinden her birine ne denir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "tevekkül"
+        },
+        {
+          "key": "B",
+          "text": "sure"
+        },
+        {
+          "key": "C",
+          "text": "zekât"
+        },
+        {
+          "key": "D",
+          "text": "meal"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "sure",
+      "explanation": "Kur’an’ın bölümleri surelerden oluşur.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "kur-an-i-kerim-ve-ozellikleri",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-008",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Din ve Hayat",
+      "question": "Dinin toplumsal hayata katkılarından biri hangisidir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "sorumluluğu kaldırması"
+        },
+        {
+          "key": "B",
+          "text": "ahlaki değerleri güçlendirmesi"
+        },
+        {
+          "key": "C",
+          "text": "adaleti önemsizleştirmesi"
+        },
+        {
+          "key": "D",
+          "text": "yardımlaşmayı engellemesi"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "ahlaki değerleri güçlendirmesi",
+      "explanation": "Din, ahlak ve sorumluluk bilincini destekler.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "din-ve-hayat",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-009",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "Paylaşma ve Yardımlaşma",
+      "question": "İhtiyaç sahiplerini gözetmek hangi değeri güçlendirir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "duyarsızlık"
+        },
+        {
+          "key": "B",
+          "text": "toplumsal dayanışma"
+        },
+        {
+          "key": "C",
+          "text": "savurganlık"
+        },
+        {
+          "key": "D",
+          "text": "bencillik"
+        }
+      ],
+      "answer": "B",
+      "answerIndex": 1,
+      "correctText": "toplumsal dayanışma",
+      "explanation": "Yardımlaşma toplumdaki birlik duygusunu artırır.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "paylasma-ve-yardimlasma",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    },
+    {
+      "id": "din-kulturu-ek3-010",
+      "lesson": "Din Kültürü",
+      "grade": 8,
+      "examFocus": "LGS",
+      "difficulty": "zor",
+      "topic": "İslam’ın Paylaşmaya Verdiği Önem",
+      "question": "Ramazan ayında verilen fitrenin amaçlarından biri nedir?",
+      "options": [
+        {
+          "key": "A",
+          "text": "yardımı azaltmak"
+        },
+        {
+          "key": "B",
+          "text": "gösteriş yapmak"
+        },
+        {
+          "key": "C",
+          "text": "israfı artırmak"
+        },
+        {
+          "key": "D",
+          "text": "ihtiyaç sahiplerine destek olmak"
+        }
+      ],
+      "answer": "D",
+      "answerIndex": 3,
+      "correctText": "ihtiyaç sahiplerine destek olmak",
+      "explanation": "Fitre, yardımlaşmayı güçlendiren mali ibadetlerdendir.",
+      "isOriginal": true,
+      "package": "zor_lgs_ozgun_ek_3_100",
+      "tags": [
+        "din-kulturu",
+        "islam-in-paylasmaya-verdigi-onem",
+        "lgs-tarz",
+        "zor",
+        "ozgun",
+        "ek-paket-3"
+      ]
+    }
+  ]
+}

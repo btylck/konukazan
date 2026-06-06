@@ -1,0 +1,2259 @@
+{
+  "project": "KonuKazan",
+  "fileType": "course_review_content",
+  "version": "1.0.0",
+  "language": "tr",
+  "grade": 8,
+  "examFocus": "LGS",
+  "description": "8. sınıf/LGS için ana derslerin ana konularına konu tekrarı/anlatım içerikleri. Codex bu JSON dosyasını konu tekrarı sayfalarında yayınlayabilir.",
+  "usageInstructionForCodex": {
+    "mainArray": "reviews",
+    "render": "summary açıklama olarak, keyPoints madde listesi olarak, exampleBox örnek kutusu olarak, lgsTip ipucu kartı olarak, commonMistake yaygın hata kutusu olarak, quickCheck mini kontrol sorusu olarak göster.",
+    "doNot": "Bu dosyayı test soru havuzu sanma; bu sadece konu tekrarı/anlatım içeriğidir."
+  },
+  "stats": {
+    "totalReviews": 62,
+    "lessons": [
+      "Din Kültürü",
+      "Fen Bilimleri",
+      "Matematik",
+      "T.C. İnkılap Tarihi",
+      "Türkçe",
+      "İngilizce"
+    ]
+  },
+  "reviews": [
+    {
+      "id": "turkce-sozcukte-anlam",
+      "lesson": "Türkçe",
+      "unit": "Anlam Bilgisi",
+      "topic": "Sözcükte Anlam",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Sözcükte Anlam Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Sözcüklerin cümle içindeki gerçek, mecaz, terim, eş, zıt, somut ve soyut anlamlarını ayırt etmeyi sağlar. Kelime tek başına değil, bağlamıyla değerlendirilir.",
+      "keyPoints": [
+        "Gerçek anlam temel anlamdır.",
+        "Mecaz anlam temel anlamdan uzaklaşır.",
+        "Terim anlam özel alanlarda kullanılır.",
+        "Deyim ve atasözü kalıplaşmış anlam taşır.",
+        "Bağlam anlamı belirler."
+      ],
+      "exampleBox": "“Keskin bıçak” gerçek, “keskin söz” mecaz anlamdır.",
+      "lgsTip": "Önce kelimenin cümlede hangi anlamla kullanıldığına bak.",
+      "commonMistake": "Sözcüğü cümleden koparıp yorumlamak.",
+      "quickCheck": "“Kırık kalp” gerçek mi mecaz mı? Cevap: Mecaz.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "anlam-bilgisi",
+        "sozcukte-anlam",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-cumlede-anlam",
+      "lesson": "Türkçe",
+      "unit": "Anlam Bilgisi",
+      "topic": "Cümlede Anlam",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Cümlede Anlam Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Cümlede verilen yargının neden-sonuç, amaç-sonuç, koşul, karşılaştırma, öznel-nesnel ve çıkarım ilişkilerini bulmayı öğretir.",
+      "keyPoints": [
+        "Neden-sonuç gerçekleşmiş sebebi gösterir.",
+        "Amaç-sonuç hedef bildirir.",
+        "Koşul bir şarta bağlıdır.",
+        "Öznel kişisel, nesnel kanıtlanabilir yargıdır.",
+        "Çıkarım verilen bilgiden sonuç üretmektir."
+      ],
+      "exampleBox": "“Başarmak için çalıştı.” amaç-sonuçtur.",
+      "lgsTip": "“İçin” kelimesinde amaç mı neden mi olduğunu cümlenin anlamından çıkar.",
+      "commonMistake": "Her “için” kelimesini amaç sanmak.",
+      "quickCheck": "“Yağmur yağarsa maç iptal olur.” ilişki nedir? Cevap: Koşul-sonuç.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "anlam-bilgisi",
+        "cumlede-anlam",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-paragrafta-anlam",
+      "lesson": "Türkçe",
+      "unit": "Paragraf",
+      "topic": "Paragrafta Anlam",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Paragrafta Anlam Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Paragrafta konu, ana düşünce, yardımcı düşünce, başlık, akış ve çıkarım bulmayı kapsar. LGS’de soru kökü ve metin birlikte değerlendirilmelidir.",
+      "keyPoints": [
+        "Konu metnin ne anlattığıdır.",
+        "Ana düşünce asıl mesajdır.",
+        "Yardımcı düşünceler ana fikri destekler.",
+        "Başlık kısa ve kapsayıcıdır.",
+        "Akışı bozan cümle konu bütünlüğünü bozar."
+      ],
+      "exampleBox": "Çevre kirliliği metninin ana fikri “çevreyi korumak herkesin görevidir” olabilir.",
+      "lgsTip": "Soru kökünü okumadan seçeneklere geçme.",
+      "commonMistake": "Metinde geçmeyen genel bilgiyi doğru kabul etmek.",
+      "quickCheck": "Ana düşünce ne demektir? Cevap: Yazarın asıl mesajı.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "paragraf",
+        "paragrafta-anlam",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-fiilimsiler",
+      "lesson": "Türkçe",
+      "unit": "Dil Bilgisi",
+      "topic": "Fiilimsiler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Fiilimsiler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Fiil kök veya gövdelerine gelen eklerle oluşan; fiil anlamını koruyup isim, sıfat veya zarf görevinde kullanılan kelimelerdir.",
+      "keyPoints": [
+        "İsim-fiil: -ma, -mak, -ış.",
+        "Sıfat-fiil: -an, -ası, -mez, -ar, -dik, -ecek, -miş.",
+        "Zarf-fiil: -ıp, -arak, -madan, -ınca, -ken.",
+        "Fiilimsiler kip ve kişi eki almaz.",
+        "Bir cümlede birden fazla fiilimsi olabilir."
+      ],
+      "exampleBox": "“Koşarak geldi.” cümlesinde “koşarak” zarf-fiildir.",
+      "lgsTip": "Kalıplaşmış isimlere dikkat et; her ek fiilimsi olmayabilir.",
+      "commonMistake": "Olumsuzluk eki -ma ile isim-fiil eki -ma’yı karıştırmak.",
+      "quickCheck": "“Gelen öğrenci” hangi fiilimsi? Cevap: Sıfat-fiil.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "dil-bilgisi",
+        "fiilimsiler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-cumlenin-ogeleri",
+      "lesson": "Türkçe",
+      "unit": "Dil Bilgisi",
+      "topic": "Cümlenin Ögeleri",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Cümlenin Ögeleri Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Cümlede yüklem, özne, nesne, dolaylı tümleç ve zarf tümlecini bulmayı kapsar. İlk adım her zaman yüklemi bulmaktır.",
+      "keyPoints": [
+        "Yüklem temel yargıdır.",
+        "Özne işi yapan veya durumu yaşayan ögedir.",
+        "Nesne yükleme “neyi/kimi/ne” sorularıyla bulunur.",
+        "Dolaylı tümleç yönelme, bulunma, ayrılma bildirir.",
+        "Zarf tümleci zaman, durum, sebep gibi anlamlar katar."
+      ],
+      "exampleBox": "“Ali kitabı çantaya koydu.” Ali özne, kitabı nesne, çantaya dolaylı tümleçtir.",
+      "lgsTip": "Söz gruplarını parçalama; tamlama birlikte öge olur.",
+      "commonMistake": "Yüklemi bulmadan diğer ögelere geçmek.",
+      "quickCheck": "“Neyi?” sorusu hangi ögeyi buldurur? Cevap: Belirtili nesne.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "dil-bilgisi",
+        "cumlenin-ogeleri",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-fiilde-cati",
+      "lesson": "Türkçe",
+      "unit": "Dil Bilgisi",
+      "topic": "Fiilde Çatı",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Fiilde Çatı Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Fiilin özne ve nesneyle ilişkisini inceler. Öznesine göre etken, edilgen, dönüşlü, işteş; nesnesine göre geçişli ve geçişsiz değerlendirilir.",
+      "keyPoints": [
+        "Etken fiilde işi yapan bellidir.",
+        "Edilgende işi yapan belli değildir.",
+        "Dönüşlüde özne işi kendi üzerinde yapar.",
+        "Geçişli fiil nesne alabilir.",
+        "Geçişsiz fiil nesne alamaz."
+      ],
+      "exampleBox": "“Öğrenci defterini düzenledi.” etken ve geçişlidir.",
+      "lgsTip": "Önce yüklemin fiil olup olmadığını kontrol et.",
+      "commonMistake": "İsim cümlesinde çatı aramak.",
+      "quickCheck": "“Kapı açıldı.” öznesine göre nedir? Cevap: Edilgen.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "dil-bilgisi",
+        "fiilde-cati",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-cumle-turleri",
+      "lesson": "Türkçe",
+      "unit": "Dil Bilgisi",
+      "topic": "Cümle Türleri",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Cümle Türleri Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Cümleler yüklemin türüne, yerine, anlamına ve yapısına göre sınıflandırılır. LGS’de birden fazla özellik birlikte sorulabilir.",
+      "keyPoints": [
+        "Yükleme göre isim/fiil cümlesi vardır.",
+        "Yüklemin yerine göre kurallı/devrik olur.",
+        "Anlamına göre olumlu, olumsuz, soru, emir olabilir.",
+        "Yapısına göre basit, birleşik, sıralı, bağlı olabilir.",
+        "Fiilimsi varsa yapı bakımından dikkat edilir."
+      ],
+      "exampleBox": "“Bugün hava güzel.” isim cümlesidir.",
+      "lgsTip": "Yüklemi doğru bulmadan tür belirleme.",
+      "commonMistake": "Her uzun cümleyi birleşik sanmak.",
+      "quickCheck": "Yüklem sonda ise cümle nasıldır? Cevap: Kurallı.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "dil-bilgisi",
+        "cumle-turleri",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-anlatim-bozuklugu",
+      "lesson": "Türkçe",
+      "unit": "Dil Bilgisi",
+      "topic": "Anlatım Bozukluğu",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Anlatım Bozukluğu Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Cümlenin anlam veya dil bilgisi bakımından hatalı kurulmasıdır. Gereksiz sözcük, mantık hatası, belirsizlik, uyumsuzluk ve öge eksikliği sık çıkar.",
+      "keyPoints": [
+        "Gereksiz sözcük anlam tekrarına yol açar.",
+        "Mantık hatası düşünce sırasını bozar.",
+        "Öge eksikliği bağlı cümlelerde sık görülür.",
+        "Özne-yüklem uyumu kontrol edilir.",
+        "Anlam belirsizliği iki farklı anlam doğurabilir."
+      ],
+      "exampleBox": "“Geri iade etti” gereksiz sözcük içerir.",
+      "lgsTip": "Cümleyi hem anlam hem dil bilgisi yönünden kontrol et.",
+      "commonMistake": "Sadece kulağa göre karar vermek.",
+      "quickCheck": "“Yaklaşık iki saat kadar” bozukluğu nedir? Cevap: Gereksiz sözcük.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "dil-bilgisi",
+        "anlatim-bozuklugu",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-yazim-kurallari",
+      "lesson": "Türkçe",
+      "unit": "Yazım ve Noktalama",
+      "topic": "Yazım Kuralları",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Yazım Kuralları Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Büyük harf, ayrı-bitişik yazım, bağlaç olan de/ki, soru eki mi ve özel adlara gelen eklerin doğru kullanımını kapsar.",
+      "keyPoints": [
+        "Bağlaç olan de/da ayrı yazılır.",
+        "Ek olan -de/-da bitişik yazılır.",
+        "Soru eki mi ayrı yazılır.",
+        "Özel adlar büyük harfle başlar.",
+        "Özel adlara gelen çekim ekleri kesmeyle ayrılır."
+      ],
+      "exampleBox": "“Ben de geliyorum.” ayrı, “evde kaldım” bitişiktir.",
+      "lgsTip": "De/da’yı cümleden çıkarınca anlam bozulmuyorsa ayrı yazılır.",
+      "commonMistake": "Bağlaç de ile hâl eki de’yi karıştırmak.",
+      "quickCheck": "“Sen de gel” nasıl yazılır? Cevap: de ayrı.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "yazim-ve-noktalama",
+        "yazim-kurallari",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-noktalama-isaretleri",
+      "lesson": "Türkçe",
+      "unit": "Yazım ve Noktalama",
+      "topic": "Noktalama İşaretleri",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Noktalama İşaretleri Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Noktalama işaretleri cümlenin anlamını, duraklamasını ve vurgusunu düzenler. Virgül, noktalı virgül, iki nokta, tırnak ve kesme sık sorulur.",
+      "keyPoints": [
+        "Virgül eş görevli sözcükleri ayırır.",
+        "İki nokta açıklama ve örnekten önce gelir.",
+        "Tırnak doğrudan aktarmada kullanılır.",
+        "Kesme özel ad eklerinde kullanılır.",
+        "Noktalı virgül grupları ayırabilir."
+      ],
+      "exampleBox": "“Şunu unutma: düzenli tekrar başarı getirir.” iki nokta kullanılır.",
+      "lgsTip": "İşareti anlam görevine göre seç.",
+      "commonMistake": "Her durakta virgül kullanmak.",
+      "quickCheck": "Doğrudan aktarma hangi işaretle verilir? Cevap: Tırnak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "yazim-ve-noktalama",
+        "noktalama-isaretleri",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "turkce-sozel-mantik",
+      "lesson": "Türkçe",
+      "unit": "Okuma ve Yorum",
+      "topic": "Sözel Mantık",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Sözel Mantık Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Verilen koşullardan hareketle sıralama, eşleştirme, tablo ve çıkarım yapmayı gerektirir. Düzenli tablo kurmak başarıyı artırır.",
+      "keyPoints": [
+        "Kesin bilgiler önce yerleştirilir.",
+        "Olumsuz koşullar eleme sağlar.",
+        "Olası durumlar ayrı ayrı denenir.",
+        "Tablo veya şema kurmak gerekir.",
+        "Soru kökü ne istediğini belirler."
+      ],
+      "exampleBox": "A, B’den önce; C sonuncu değilse ihtimaller tabloyla denenir.",
+      "lgsTip": "Zihinden çözmek yerine koşulları işaretle.",
+      "commonMistake": "Kesin olmayan bilgiyi kesin kabul etmek.",
+      "quickCheck": "Sözel mantıkta ilk adım nedir? Cevap: Koşulları düzenlemek.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "turkce",
+        "okuma-ve-yorum",
+        "sozel-mantik",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-carpanlar-ve-katlar",
+      "lesson": "Matematik",
+      "unit": "Sayılar ve İşlemler",
+      "topic": "Çarpanlar ve Katlar",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Çarpanlar ve Katlar Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "EBOB, EKOK, asal çarpanlar ve ortak bölen/kat problemlerini kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Çarpanlar ve Katlar sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "EBOB paylaştırma, EKOK tekrar problemlerinde sık kullanılır.",
+      "commonMistake": "EBOB ve EKOK’u ters kullanmak.",
+      "quickCheck": "Çarpanlar ve Katlar için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "sayilar-ve-islemler",
+        "carpanlar-ve-katlar",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-uslu-ifadeler",
+      "lesson": "Matematik",
+      "unit": "Sayılar ve İşlemler",
+      "topic": "Üslü İfadeler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Üslü İfadeler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Tekrarlı çarpımı kısa gösterme, işlem kuralları ve bilimsel gösterimi kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Üslü İfadeler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Aynı tabanlı çarpma ve bölmede üs kurallarını dikkatli uygula.",
+      "commonMistake": "Negatif üs ve negatif tabanı karıştırmak.",
+      "quickCheck": "Üslü İfadeler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "sayilar-ve-islemler",
+        "uslu-ifadeler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-karekoklu-ifadeler",
+      "lesson": "Matematik",
+      "unit": "Sayılar ve İşlemler",
+      "topic": "Kareköklü İfadeler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Kareköklü İfadeler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Tam kareler, kök dışına çıkarma, karşılaştırma ve yaklaşık değerleri kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Kareköklü İfadeler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Kök içini tam kare çarpanlara ayır.",
+      "commonMistake": "√a+√b = √(a+b) sanmak.",
+      "quickCheck": "Kareköklü İfadeler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "sayilar-ve-islemler",
+        "karekoklu-ifadeler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-veri-analizi",
+      "lesson": "Matematik",
+      "unit": "Veri ve Olasılık",
+      "topic": "Veri Analizi",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Veri Analizi Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Ortalama, medyan, tepe değer, açıklık, tablo ve grafik yorumlamayı kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Veri Analizi sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Verileri önce sırala, grafik eksenlerini kontrol et.",
+      "commonMistake": "Medyanı sıralama yapmadan bulmak.",
+      "quickCheck": "Veri Analizi için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "veri-ve-olasilik",
+        "veri-analizi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-basit-olaylarin-olasiligi",
+      "lesson": "Matematik",
+      "unit": "Veri ve Olasılık",
+      "topic": "Basit Olayların Olasılığı",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Basit Olayların Olasılığı Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "İstenen durum sayısını tüm durum sayısına bölerek olasılık hesaplamayı kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Basit Olayların Olasılığı sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Tüm çıktı sayısını eksiksiz belirle.",
+      "commonMistake": "İstenen durumla tüm durumu karıştırmak.",
+      "quickCheck": "Basit Olayların Olasılığı için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "veri-ve-olasilik",
+        "basit-olaylarin-olasiligi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-cebirsel-ifadeler-ve-ozdeslikler",
+      "lesson": "Matematik",
+      "unit": "Cebir",
+      "topic": "Cebirsel İfadeler ve Özdeşlikler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Cebirsel İfadeler ve Özdeşlikler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Değişken, katsayı, benzer terim, çarpanlara ayırma ve özdeşlikleri kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Cebirsel İfadeler ve Özdeşlikler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "(a+b)^2, (a-b)^2 ve a^2-b^2 özdeşliklerini iyi bil.",
+      "commonMistake": "(a+b)^2’yi a^2+b^2 sanmak.",
+      "quickCheck": "Cebirsel İfadeler ve Özdeşlikler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "cebir",
+        "cebirsel-ifadeler-ve-ozdeslikler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-dogrusal-denklemler",
+      "lesson": "Matematik",
+      "unit": "Cebir",
+      "topic": "Doğrusal Denklemler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Doğrusal Denklemler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Tablo, grafik, koordinat ve eğim yorumuyla doğrusal ilişki kurmayı kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Doğrusal Denklemler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Eğim = dikey değişim / yatay değişim.",
+      "commonMistake": "x ve y koordinatlarını ters yazmak.",
+      "quickCheck": "Doğrusal Denklemler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "cebir",
+        "dogrusal-denklemler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-esitsizlikler",
+      "lesson": "Matematik",
+      "unit": "Cebir",
+      "topic": "Eşitsizlikler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Eşitsizlikler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Büyüklük-küçüklük ilişkilerini kurma, çözüm kümesi ve sayı doğrusunda gösterimi kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Eşitsizlikler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Negatifle çarpma veya bölmede işaret yön değiştirir.",
+      "commonMistake": "Yön değiştirmeyi unutmak.",
+      "quickCheck": "Eşitsizlikler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "cebir",
+        "esitsizlikler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-ucgenler",
+      "lesson": "Matematik",
+      "unit": "Geometri",
+      "topic": "Üçgenler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Üçgenler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Açı, kenar, üçgen eşitsizliği, özel üçgenler ve Pisagor bağıntısını kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Üçgenler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Dik üçgen varsa hipotenüsü doğru belirle.",
+      "commonMistake": "Hipotenüs yerine kısa kenarı almak.",
+      "quickCheck": "Üçgenler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "geometri",
+        "ucgenler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-eslik-ve-benzerlik",
+      "lesson": "Matematik",
+      "unit": "Geometri",
+      "topic": "Eşlik ve Benzerlik",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Eşlik ve Benzerlik Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Eş şekillerde aynı ölçüler, benzer şekillerde orantılı ölçüler incelenir.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Eşlik ve Benzerlik sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Karşılıklı kenarları doğru eşleştir.",
+      "commonMistake": "Alan oranını uzunluk oranı sanmak.",
+      "quickCheck": "Eşlik ve Benzerlik için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "geometri",
+        "eslik-ve-benzerlik",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-donusum-geometrisi",
+      "lesson": "Matematik",
+      "unit": "Geometri",
+      "topic": "Dönüşüm Geometrisi",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Dönüşüm Geometrisi Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Öteleme, yansıma ve dönme hareketlerinin koordinat düzlemindeki etkisini kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Dönüşüm Geometrisi sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Yansıma eksenine göre hangi koordinatın değiştiğini kontrol et.",
+      "commonMistake": "x ve y eksenine göre yansımayı karıştırmak.",
+      "quickCheck": "Dönüşüm Geometrisi için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "geometri",
+        "donusum-geometrisi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "matematik-geometrik-cisimler",
+      "lesson": "Matematik",
+      "unit": "Geometri",
+      "topic": "Geometrik Cisimler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Geometrik Cisimler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Prizma, silindir, piramit ve koni gibi cisimlerde alan, hacim ve açınım yorumlamayı kapsar.",
+      "keyPoints": [
+        "Tanımı ve sembolleri bil.",
+        "İşlem adımlarını sırayla uygula.",
+        "Problemde verilen anahtar ifadeleri işaretle.",
+        "Birim ve işaret kontrolü yap.",
+        "Sonucu soru köküyle karşılaştır."
+      ],
+      "exampleBox": "Geometrik Cisimler sorularında önce verilenleri düzenle, sonra işlem kur.",
+      "lgsTip": "Hacimde küp birim, alanda kare birim kullan.",
+      "commonMistake": "Yanal alanı toplam alan sanmak.",
+      "quickCheck": "Geometrik Cisimler için ilk kontrol ne olmalı? Cevap: Verilenleri ve isteneni ayırmak.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "matematik",
+        "geometri",
+        "geometrik-cisimler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-mevsimler-ve-iklim",
+      "lesson": "Fen Bilimleri",
+      "unit": "Mevsimler ve İklim",
+      "topic": "Mevsimler ve İklim",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Mevsimler ve İklim Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Mevsimlerin oluşumu, eksen eğikliği, hava olayı ve iklim farkını kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Mevsimler ve İklim konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Mevsimlerin sebebi Dünya’nın Güneş’e uzaklığı değil eksen eğikliğidir.",
+      "commonMistake": "Mevsimleri uzaklıkla açıklamak.",
+      "quickCheck": "Mevsimler ve İklim konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "mevsimler-ve-iklim",
+        "mevsimler-ve-iklim",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-dna-ve-genetik-kod",
+      "lesson": "Fen Bilimleri",
+      "unit": "DNA ve Genetik Kod",
+      "topic": "DNA ve Genetik Kod",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "DNA ve Genetik Kod Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "DNA, gen, kromozom ve nükleotit ilişkisini anlatır.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "DNA ve Genetik Kod konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "A-T ve G-C baz eşleşmesini unutma.",
+      "commonMistake": "Gen ve kromozomu karıştırmak.",
+      "quickCheck": "DNA ve Genetik Kod konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "dna-ve-genetik-kod",
+        "dna-ve-genetik-kod",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-kalitim",
+      "lesson": "Fen Bilimleri",
+      "unit": "DNA ve Genetik Kod",
+      "topic": "Kalıtım",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Kalıtım Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Baskın-çekinik gen, genotip, fenotip ve çaprazlamaları kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Kalıtım konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Soru fenotip mi genotip mi istiyor kontrol et.",
+      "commonMistake": "Aa bireyi saf sanmak.",
+      "quickCheck": "Kalıtım konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "dna-ve-genetik-kod",
+        "kalitim",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-mutasyon-modifikasyon-ve-adaptasyon",
+      "lesson": "Fen Bilimleri",
+      "unit": "DNA ve Genetik Kod",
+      "topic": "Mutasyon, Modifikasyon ve Adaptasyon",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Mutasyon, Modifikasyon ve Adaptasyon Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Canlılardaki kalıtsal ve kalıtsal olmayan değişimleri ayırt etmeyi kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Mutasyon, Modifikasyon ve Adaptasyon konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Kalıtsal mı değil mi sorusunu sor.",
+      "commonMistake": "Bronzlaşmayı mutasyon sanmak.",
+      "quickCheck": "Mutasyon, Modifikasyon ve Adaptasyon konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "dna-ve-genetik-kod",
+        "mutasyon-modifikasyon-ve-adaptasyon",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-basinc",
+      "lesson": "Fen Bilimleri",
+      "unit": "Basınç",
+      "topic": "Basınç",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Basınç Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Katı, sıvı ve gaz basıncını etkileyen değişkenleri kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Basınç konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Katıda yüzey alanı artarsa basınç azalır.",
+      "commonMistake": "Sıvı basıncını kap şekline bağlamak.",
+      "quickCheck": "Basınç konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "basinc",
+        "basinc",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-periyodik-sistem",
+      "lesson": "Fen Bilimleri",
+      "unit": "Madde ve Endüstri",
+      "topic": "Periyodik Sistem",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Periyodik Sistem Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Elementlerin periyot, grup, metal, ametal ve soygaz olarak sınıflandırılmasını kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Periyodik Sistem konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Dikey sütun grup, yatay sıra periyottur.",
+      "commonMistake": "Grup ve periyodu karıştırmak.",
+      "quickCheck": "Periyodik Sistem konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "madde-ve-endustri",
+        "periyodik-sistem",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-fiziksel-ve-kimyasal-degisimler",
+      "lesson": "Fen Bilimleri",
+      "unit": "Madde ve Endüstri",
+      "topic": "Fiziksel ve Kimyasal Değişimler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Fiziksel ve Kimyasal Değişimler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Maddenin kimliği değişmeden veya yeni madde oluşarak değişmesini ayırır.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Fiziksel ve Kimyasal Değişimler konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Yeni madde oluşuyorsa kimyasal değişim düşün.",
+      "commonMistake": "Hâl değişimini kimyasal sanmak.",
+      "quickCheck": "Fiziksel ve Kimyasal Değişimler konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "madde-ve-endustri",
+        "fiziksel-ve-kimyasal-degisimler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-kimyasal-tepkimeler",
+      "lesson": "Fen Bilimleri",
+      "unit": "Madde ve Endüstri",
+      "topic": "Kimyasal Tepkimeler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Kimyasal Tepkimeler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Tepkimelerde kütle, atom türü ve atom sayısının korunmasını kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Kimyasal Tepkimeler konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Denkleştirme katsayılarla yapılır, alt indis değiştirilmez.",
+      "commonMistake": "Alt indis değiştirerek denkleştirmek.",
+      "quickCheck": "Kimyasal Tepkimeler konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "madde-ve-endustri",
+        "kimyasal-tepkimeler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-asitler-ve-bazlar",
+      "lesson": "Fen Bilimleri",
+      "unit": "Madde ve Endüstri",
+      "topic": "Asitler ve Bazlar",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Asitler ve Bazlar Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "pH, turnusol, asit-baz özellikleri ve günlük örnekleri kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Asitler ve Bazlar konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "pH 7 nötr, 7’den küçük asit, büyük bazdır.",
+      "commonMistake": "pH 14’ü güçlü asit sanmak.",
+      "quickCheck": "Asitler ve Bazlar konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "madde-ve-endustri",
+        "asitler-ve-bazlar",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-turkiye-de-kimya-endustrisi",
+      "lesson": "Fen Bilimleri",
+      "unit": "Madde ve Endüstri",
+      "topic": "Türkiye’de Kimya Endüstrisi",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Türkiye’de Kimya Endüstrisi Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Kimya endüstrisinin alanlarını, ürünlerini, ekonomiye ve çevreye etkisini kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Türkiye’de Kimya Endüstrisi konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Ürün-sektör ilişkisi kur.",
+      "commonMistake": "Kimya endüstrisini sadece laboratuvar sanmak.",
+      "quickCheck": "Türkiye’de Kimya Endüstrisi konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "madde-ve-endustri",
+        "turkiye-de-kimya-endustrisi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-basit-makineler",
+      "lesson": "Fen Bilimleri",
+      "unit": "Basit Makineler",
+      "topic": "Basit Makineler",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Basit Makineler Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Kaldıraç, makara, eğik düzlem, çıkrık ve vida gibi araçların iş kolaylığı sağlamasını kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Basit Makineler konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Basit makinelerde işten kazanç yoktur.",
+      "commonMistake": "Sabit makarayı kuvvet kazançlı sanmak.",
+      "quickCheck": "Basit Makineler konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "basit-makineler",
+        "basit-makineler",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-enerji-donusumleri-ve-cevre-bilimi",
+      "lesson": "Fen Bilimleri",
+      "unit": "Enerji Dönüşümleri ve Çevre",
+      "topic": "Enerji Dönüşümleri ve Çevre Bilimi",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Enerji Dönüşümleri ve Çevre Bilimi Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Fotosentez, solunum, besin zinciri, madde döngüsü ve çevre sorunlarını kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Enerji Dönüşümleri ve Çevre Bilimi konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Enerji akışı tek yönlü, madde döngüsü döngüseldir.",
+      "commonMistake": "Enerjinin döngü yaptığını sanmak.",
+      "quickCheck": "Enerji Dönüşümleri ve Çevre Bilimi konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "enerji-donusumleri-ve-cevre",
+        "enerji-donusumleri-ve-cevre-bilimi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "fen-bilimleri-elektrik-yukleri-ve-elektrik-enerjisi",
+      "lesson": "Fen Bilimleri",
+      "unit": "Elektrik Yükleri ve Enerjisi",
+      "topic": "Elektrik Yükleri ve Elektrik Enerjisi",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Elektrik Yükleri ve Elektrik Enerjisi Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Elektriklenme, yüklerin etkileşimi, topraklama ve elektrik enerjisi dönüşümlerini kapsar.",
+      "keyPoints": [
+        "Temel kavramı öğren.",
+        "Değişkenleri ayır.",
+        "Günlük hayat örneğiyle ilişkilendir.",
+        "Grafik/şekil varsa dikkatli oku.",
+        "Neden-sonuç bağlantısı kur."
+      ],
+      "exampleBox": "Elektrik Yükleri ve Elektrik Enerjisi konusu günlük hayat örnekleriyle daha kolay anlaşılır.",
+      "lgsTip": "Aynı yükler iter, zıt yükler çeker.",
+      "commonMistake": "Aynı yüklerin çektiğini sanmak.",
+      "quickCheck": "Elektrik Yükleri ve Elektrik Enerjisi konusunda en önemli soru nedir? Cevap: Hangi değişken sonucu etkiliyor?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "fen-bilimleri",
+        "elektrik-yukleri-ve-enerjisi",
+        "elektrik-yukleri-ve-elektrik-enerjisi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-bir-kahraman-doguyor",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "1. Ünite",
+      "topic": "Bir Kahraman Doğuyor",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Bir Kahraman Doğuyor Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Mustafa Kemal’in çocukluğu, eğitim hayatı, yaşadığı şehirler ve fikir dünyasını kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Bir Kahraman Doğuyor sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Şehirleri Mustafa Kemal’e etkileriyle öğren.",
+      "commonMistake": "Selanik’in önemini sadece doğum yeri sanmak.",
+      "quickCheck": "Bir Kahraman Doğuyor çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "1-unite",
+        "bir-kahraman-doguyor",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-milli-uyanis-bagimsizlik-yolunda-atilan-adimlar",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "2. Ünite",
+      "topic": "Milli Uyanış: Bağımsızlık Yolunda Atılan Adımlar",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Milli Uyanış: Bağımsızlık Yolunda Atılan Adımlar Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Mondros sonrası işgaller, cemiyetler, Kuvâ-yı Millîye ve genelge/kongreleri kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Milli Uyanış: Bağımsızlık Yolunda Atılan Adımlar sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Cemiyetleri amaçlarına göre ayır.",
+      "commonMistake": "Kuvâ-yı Millîye’yi düzenli ordu sanmak.",
+      "quickCheck": "Milli Uyanış: Bağımsızlık Yolunda Atılan Adımlar çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "2-unite",
+        "milli-uyanis-bagimsizlik-yolunda-atilan-adimlar",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-milli-bir-destan-ya-istiklal-ya-olum",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "3. Ünite",
+      "topic": "Milli Bir Destan: Ya İstiklal Ya Ölüm",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Milli Bir Destan: Ya İstiklal Ya Ölüm Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Kurtuluş Savaşı cepheleri, düzenli ordu, Sakarya, Büyük Taarruz, Mudanya ve Lozan’ı kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Milli Bir Destan: Ya İstiklal Ya Ölüm sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Savaşların sonuçlarını siyasi etkileriyle öğren.",
+      "commonMistake": "Mudanya’yı barış antlaşması sanmak.",
+      "quickCheck": "Milli Bir Destan: Ya İstiklal Ya Ölüm çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "3-unite",
+        "milli-bir-destan-ya-istiklal-ya-olum",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-cagdas-turkiye-yolunda-adimlar",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "4. Ünite",
+      "topic": "Çağdaş Türkiye Yolunda Adımlar",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Çağdaş Türkiye Yolunda Adımlar Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Cumhuriyet sonrası inkılapları ve modernleşme adımlarını kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Çağdaş Türkiye Yolunda Adımlar sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "İnkılapları alanı ve amacıyla eşleştir.",
+      "commonMistake": "İnkılapları sadece tarih olarak ezberlemek.",
+      "quickCheck": "Çağdaş Türkiye Yolunda Adımlar çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "4-unite",
+        "cagdas-turkiye-yolunda-adimlar",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-demokratiklesme-cabalari",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "5. Ünite",
+      "topic": "Demokratikleşme Çabaları",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Demokratikleşme Çabaları Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Çok partili hayata geçiş denemeleri ve demokrasi kültürünü kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Demokratikleşme Çabaları sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Partilerin kuruluş amacı ve kapanma nedenini ayır.",
+      "commonMistake": "Tüm partileri aynı amaçla kurulmuş sanmak.",
+      "quickCheck": "Demokratikleşme Çabaları çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "5-unite",
+        "demokratiklesme-cabalari",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ataturkculuk-ve-ataturk-ilkeleri",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "6. Ünite",
+      "topic": "Atatürkçülük ve Atatürk İlkeleri",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Atatürkçülük ve Atatürk İlkeleri Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Cumhuriyetçilik, milliyetçilik, halkçılık, laiklik, devletçilik ve inkılapçılığı kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Atatürkçülük ve Atatürk İlkeleri sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Anahtar kavramdan ilkeyi bul.",
+      "commonMistake": "İlkeleri sadece tanım olarak ezberlemek.",
+      "quickCheck": "Atatürkçülük ve Atatürk İlkeleri çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "6-unite",
+        "ataturkculuk-ve-ataturk-ilkeleri",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ataturk-donemi-turk-dis-politikasi",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "7. Ünite",
+      "topic": "Atatürk Dönemi Türk Dış Politikası",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Atatürk Dönemi Türk Dış Politikası Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Barışçı dış politika, Musul, Hatay, Montrö ve bölgesel paktları kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Atatürk Dönemi Türk Dış Politikası sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Dış politika olaylarını amaç-sonuç ilişkisiyle öğren.",
+      "commonMistake": "Montrö’yü Lozan ile karıştırmak.",
+      "quickCheck": "Atatürk Dönemi Türk Dış Politikası çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "7-unite",
+        "ataturk-donemi-turk-dis-politikasi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "t-c-inkilap-tarihi-ataturk-un-olumu-ve-sonrasi",
+      "lesson": "T.C. İnkılap Tarihi",
+      "unit": "8. Ünite",
+      "topic": "Atatürk’ün Ölümü ve Sonrası",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Atatürk’ün Ölümü ve Sonrası Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Atatürk’ün vefatı, sonrası Türkiye ve II. Dünya Savaşı çevresindeki gelişmeleri kapsar.",
+      "keyPoints": [
+        "Olayın tarihî bağlamını bil.",
+        "Neden-sonuç ilişkisi kur.",
+        "Kişi, yer ve belge adlarını ayır.",
+        "Ulusal egemenlik ve bağımsızlık vurgusunu yakala.",
+        "Sonuçları yorumla."
+      ],
+      "exampleBox": "Atatürk’ün Ölümü ve Sonrası sorularında olayın amacı ve sonucu birlikte düşünülür.",
+      "lgsTip": "Türkiye’nin savaş dışı kalma politikasını yorumla.",
+      "commonMistake": "Türkiye’nin savaşa aktif katıldığını sanmak.",
+      "quickCheck": "Atatürk’ün Ölümü ve Sonrası çalışırken neye bakılır? Cevap: Amaç, neden ve sonuç ilişkisine.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "t-c-inkilap-tarihi",
+        "8-unite",
+        "ataturk-un-olumu-ve-sonrasi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-friendship",
+      "lesson": "İngilizce",
+      "unit": "Unit 1",
+      "topic": "Friendship",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Friendship Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Arkadaşlık, davet etme, kabul etme, reddetme ve kişilik özelliklerini kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Friendship ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Diyalogda teklif ve cevap uyumuna bak.",
+      "commonMistake": "Accept ve refuse ifadelerini karıştırmak.",
+      "quickCheck": "Friendship için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-1",
+        "friendship",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-teen-life",
+      "lesson": "İngilizce",
+      "unit": "Unit 2",
+      "topic": "Teen Life",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Teen Life Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Gençlerin günlük rutinleri, hobileri, alışkanlıkları ve sıklık zarflarını kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Teen Life ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Simple present ve sıklık zarflarını birlikte düşün.",
+      "commonMistake": "He/she/it için -s takısını unutmak.",
+      "quickCheck": "Teen Life için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-2",
+        "teen-life",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-in-the-kitchen",
+      "lesson": "İngilizce",
+      "unit": "Unit 3",
+      "topic": "In The Kitchen",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "In The Kitchen Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Yemek tarifi, malzemeler, pişirme fiilleri ve işlem sırasını kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "In The Kitchen ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "First, then, finally gibi sıra ifadelerini izle.",
+      "commonMistake": "Boil, fry, bake fiillerini karıştırmak.",
+      "quickCheck": "In The Kitchen için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-3",
+        "in-the-kitchen",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-on-the-phone",
+      "lesson": "İngilizce",
+      "unit": "Unit 4",
+      "topic": "On The Phone",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "On The Phone Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Telefon konuşmaları, mesaj bırakma, geri arama ve bekletme ifadelerini kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "On The Phone ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Kimin kimi aradığını ve mesajı takip et.",
+      "commonMistake": "Hang on’u telefonu kapatmak sanmak.",
+      "quickCheck": "On The Phone için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-4",
+        "on-the-phone",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-the-internet",
+      "lesson": "İngilizce",
+      "unit": "Unit 5",
+      "topic": "The Internet",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "The Internet Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "İnternet güvenliği, teknoloji kelimeleri, sosyal medya ve çevrim içi davranışları kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "The Internet ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Should/shouldn’t ile güvenli davranışı bul.",
+      "commonMistake": "Upload ve download’ı karıştırmak.",
+      "quickCheck": "The Internet için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-5",
+        "the-internet",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-adventures",
+      "lesson": "İngilizce",
+      "unit": "Unit 6",
+      "topic": "Adventures",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Adventures Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Macera sporları, risk, güvenlik ekipmanları ve tercih ifadelerini kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Adventures ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Spor, ekipman ve risk kelimelerini eşleştir.",
+      "commonMistake": "Would rather kalıbını zorunluluk sanmak.",
+      "quickCheck": "Adventures için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-6",
+        "adventures",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-tourism",
+      "lesson": "İngilizce",
+      "unit": "Unit 7",
+      "topic": "Tourism",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Tourism Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Turistik yerler, tatil planı, tarihi mekânlar ve seyahat kelimelerini kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Tourism ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Metinde yer, aktivite ve özellikleri ayır.",
+      "commonMistake": "Souvenir’i gezi yeri sanmak.",
+      "quickCheck": "Tourism için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-7",
+        "tourism",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-chores",
+      "lesson": "İngilizce",
+      "unit": "Unit 8",
+      "topic": "Chores",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Chores Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Ev işleri, sorumluluk, görev paylaşımı ve zorunluluk ifadelerini kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Chores ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Must/have to zorunluluk bildirir.",
+      "commonMistake": "Mustn’t ile don’t have to farkını karıştırmak.",
+      "quickCheck": "Chores için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-8",
+        "chores",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-science",
+      "lesson": "İngilizce",
+      "unit": "Unit 9",
+      "topic": "Science",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Science Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Bilim, icatlar, keşifler, deneyler ve bilim insanlarıyla ilgili kelimeleri kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Science ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Invent ve discover ayrımına dikkat et.",
+      "commonMistake": "Scientist ve inventor farkını unutmak.",
+      "quickCheck": "Science için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-9",
+        "science",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "ingilizce-natural-forces",
+      "lesson": "İngilizce",
+      "unit": "Unit 10",
+      "topic": "Natural Forces",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Natural Forces Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Doğal afetler, hava olayları ve güvenlik önerilerini kapsar.",
+      "keyPoints": [
+        "Ana kelimeleri öğren.",
+        "Diyalog bağlamını takip et.",
+        "Olumlu/olumsuz cevaplara dikkat et.",
+        "Kalıp ifadeleri bütün olarak ezberle.",
+        "Soru kökünde istenen bilgiyi işaretle."
+      ],
+      "exampleBox": "Natural Forces ünitesinde kelime + diyalog mantığı birlikte çalışılır.",
+      "lgsTip": "Afet kelimelerini güvenlik önerileriyle eşleştir.",
+      "commonMistake": "Flood ve drought anlamlarını karıştırmak.",
+      "quickCheck": "Natural Forces için ilk ne yapılır? Cevap: Ana kelimeler ve kalıplar öğrenilir.",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "ingilizce",
+        "unit-10",
+        "natural-forces",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-kader-inanci",
+      "lesson": "Din Kültürü",
+      "unit": "1. Ünite",
+      "topic": "Kader İnancı",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Kader İnancı Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Kader, kaza, irade, sorumluluk ve Allah’ın evrendeki ölçüsü konularını kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Kader İnancı konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Kaderi tembellik değil sorumlulukla birlikte düşün.",
+      "commonMistake": "Kaza ve kaderi aynı sanmak.",
+      "quickCheck": "Kader İnancı çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "1-unite",
+        "kader-inanci",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-tevekkul",
+      "lesson": "Din Kültürü",
+      "unit": "1. Ünite",
+      "topic": "Tevekkül",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Tevekkül Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "İnsanın çalışıp tedbir aldıktan sonra sonucu Allah’a bırakmasını anlatır.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Tevekkül konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Tevekkülde önce çaba ve tedbir vardır.",
+      "commonMistake": "Çalışmadan beklemeyi tevekkül sanmak.",
+      "quickCheck": "Tevekkül çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "1-unite",
+        "tevekkul",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-irade-ve-sorumluluk",
+      "lesson": "Din Kültürü",
+      "unit": "1. Ünite",
+      "topic": "İrade ve Sorumluluk",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "İrade ve Sorumluluk Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "İnsanın seçme gücü ve seçimlerinin sonucunu üstlenmesini kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "İrade ve Sorumluluk konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "İrade varsa sorumluluk da vardır.",
+      "commonMistake": "Sorumluluğu sadece ceza olarak görmek.",
+      "quickCheck": "İrade ve Sorumluluk çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "1-unite",
+        "irade-ve-sorumluluk",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-zek-t-ve-sadaka",
+      "lesson": "Din Kültürü",
+      "unit": "2. Ünite",
+      "topic": "Zekât ve Sadaka",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Zekât ve Sadaka Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Zekât, sadaka, fitre, infak ve yardımlaşma ibadetlerini kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Zekât ve Sadaka konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Zekât, sadaka ve fitre ayrımını bil.",
+      "commonMistake": "Sadakayı sadece para vermek sanmak.",
+      "quickCheck": "Zekât ve Sadaka çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "2-unite",
+        "zek-t-ve-sadaka",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-paylasma-ve-yardimlasma",
+      "lesson": "Din Kültürü",
+      "unit": "2. Ünite",
+      "topic": "Paylaşma ve Yardımlaşma",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Paylaşma ve Yardımlaşma Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Toplumda dayanışma, merhamet, infak ve paylaşma bilincini kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Paylaşma ve Yardımlaşma konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Yardımı maddi ve manevi yönleriyle düşün.",
+      "commonMistake": "Yardımlaşmayı sadece zenginlere ait sanmak.",
+      "quickCheck": "Paylaşma ve Yardımlaşma çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "2-unite",
+        "paylasma-ve-yardimlasma",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-din-ve-hayat",
+      "lesson": "Din Kültürü",
+      "unit": "3. Ünite",
+      "topic": "Din ve Hayat",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Din ve Hayat Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Dinin bireysel ve toplumsal hayata etkisini, ahlak ve değerler ilişkisini kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Din ve Hayat konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Dini sadece ibadet değil hayat rehberi olarak düşün.",
+      "commonMistake": "Dini günlük hayattan koparmak.",
+      "quickCheck": "Din ve Hayat çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "3-unite",
+        "din-ve-hayat",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-hz-muhammed-in-ornekligi",
+      "lesson": "Din Kültürü",
+      "unit": "4. Ünite",
+      "topic": "Hz. Muhammed’in Örnekliği",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Hz. Muhammed’in Örnekliği Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Hz. Muhammed’in doğruluk, güvenilirlik, merhamet, sabır, adalet ve istişare yönlerini kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Hz. Muhammed’in Örnekliği konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Olayı hangi ahlaki özellik gösteriyor diye yorumla.",
+      "commonMistake": "Örnekliği sadece ibadetle sınırlamak.",
+      "quickCheck": "Hz. Muhammed’in Örnekliği çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "4-unite",
+        "hz-muhammed-in-ornekligi",
+        "konu-tekrari",
+        "lgs"
+      ]
+    },
+    {
+      "id": "din-kulturu-kur-an-i-kerim-ve-ozellikleri",
+      "lesson": "Din Kültürü",
+      "unit": "5. Ünite",
+      "topic": "Kur’an-ı Kerim ve Özellikleri",
+      "grade": 8,
+      "level": "LGS",
+      "type": "konu_tekrari",
+      "title": "Kur’an-ı Kerim ve Özellikleri Konu Tekrarı",
+      "durationMinutes": 5,
+      "difficulty": "orta",
+      "summary": "Kur’an’ın ayet, sure, meal, vahiy ve rehberlik özelliklerini kapsar.",
+      "keyPoints": [
+        "Temel kavramı bil.",
+        "Günlük hayatla ilişki kur.",
+        "Ahlaki mesajı çıkar.",
+        "Ayet/hadis/verilen sözün ana fikrini bul.",
+        "Sorumluluk ve davranış sonucunu düşün."
+      ],
+      "exampleBox": "Kur’an-ı Kerim ve Özellikleri konusu günlük hayattaki davranışlarla ilişkilendirilerek öğrenilir.",
+      "lgsTip": "Ayet, sure, meal kavramlarını ayır.",
+      "commonMistake": "Meal ile tefsiri karıştırmak.",
+      "quickCheck": "Kur’an-ı Kerim ve Özellikleri çalışırken ana soru nedir? Cevap: Bu kavram davranışlarımızı nasıl etkiler?",
+      "buttons": [
+        "Mini teste geç",
+        "Derslit ile anlat",
+        "Yanlış avı çöz"
+      ],
+      "tags": [
+        "din-kulturu",
+        "5-unite",
+        "kur-an-i-kerim-ve-ozellikleri",
+        "konu-tekrari",
+        "lgs"
+      ]
+    }
+  ]
+}

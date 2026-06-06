@@ -1,0 +1,58 @@
+import { BookOpen, Calculator, FlaskConical, Globe2, Languages, ScrollText } from "lucide-react";
+
+export const subjects = [
+  {
+    id: "turkce",
+    name: "Türkçe",
+    short: "Türkçe",
+    icon: BookOpen,
+    badge: "Aa",
+    color: "from-blue-600 to-cyan-400",
+    soft: "bg-blue-50 text-blue-700",
+  },
+  {
+    id: "matematik",
+    name: "Matematik",
+    short: "Matematik",
+    icon: Calculator,
+    badge: "π",
+    color: "from-violet-600 to-fuchsia-500",
+    soft: "bg-violet-50 text-violet-700",
+  },
+  {
+    id: "fen",
+    name: "Fen Bilimleri",
+    short: "Fen",
+    icon: FlaskConical,
+    badge: "F",
+    color: "from-emerald-500 to-teal-400",
+    soft: "bg-emerald-50 text-emerald-700",
+  },
+  {
+    id: "inkilap",
+    name: "İnkılap Tarihi",
+    short: "İnkılap",
+    icon: Globe2,
+    badge: "T",
+    color: "from-amber-400 to-orange-500",
+    soft: "bg-orange-50 text-orange-700",
+  },
+  {
+    id: "ingilizce",
+    name: "İngilizce",
+    short: "İngilizce",
+    icon: Languages,
+    badge: "Hi",
+    color: "from-indigo-500 to-sky-500",
+    soft: "bg-indigo-50 text-indigo-700",
+  },
+  {
+    id: "din",
+    name: "Din Kültürü",
+    short: "Din",
+    icon: ScrollText,
+    badge: "D",
+    color: "from-rose-500 to-orange-400",
+    soft: "bg-rose-50 text-rose-700",
+  },
+];
