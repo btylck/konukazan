@@ -5,6 +5,12 @@ import { ensureClerkProfile } from "../lib/supabaseDb";
 import { clearClerkAuthSession, setClerkAuthSession, setClerkProfileSession } from "../lib/supabaseAuth";
 
 const CLERK_SUPABASE_JWT_TEMPLATE = import.meta.env.VITE_CLERK_SUPABASE_JWT_TEMPLATE || "";
+const PRIVILEGED_ROLES = new Set(["admin", "editor", "institution", "teacher"]);
+
+function clerkMetadataRole(user) {
+  const role = String(user?.publicMetadata?.role || user?.unsafeMetadata?.role || "").trim().toLowerCase();
+  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
+}
 
 export function ClerkSessionBridge({ game }) {
   const { signOut } = useClerk();
@@ -29,6 +35,12 @@ export function ClerkSessionBridge({ game }) {
       const token = await session.getToken(CLERK_SUPABASE_JWT_TEMPLATE ? { template: CLERK_SUPABASE_JWT_TEMPLATE } : undefined);
       if (!active || !token) return;
       setClerkAuthSession({ user, token });
+      const metadataRole = clerkMetadataRole(user);
+      gameRef.current.update?.({
+        authProvider: "clerk",
+        role: metadataRole,
+        roleVerified: PRIVILEGED_ROLES.has(metadataRole),
+      });
 
       const profile = await ensureClerkProfile(user).catch(() => null);
       if (!active || !profile) return;
@@ -38,6 +50,7 @@ export function ClerkSessionBridge({ game }) {
       const firstName = profile.first_name || user.firstName || brandConfig.defaultFirstName;
       const lastName = profile.last_name || user.lastName || brandConfig.defaultLastName;
       const displayName = profile.display_name || profile.name || user.fullName || `${firstName} ${lastName}`.trim();
+      const effectiveRole = PRIVILEGED_ROLES.has(metadataRole) ? metadataRole : profile.role || metadataRole;
       currentGame.update?.({
         userId: profile.id,
         email: profile.email || user.primaryEmailAddress?.emailAddress || "",
@@ -52,7 +65,8 @@ export function ClerkSessionBridge({ game }) {
         avatarStyle: profile.avatar_url || user.imageUrl ? "photo" : currentGame.state.avatarStyle,
         grade: profile.grade || currentGame.state.grade,
         goal: profile.goal || currentGame.state.goal,
-        role: profile.role || "student",
+        role: effectiveRole,
+        roleVerified: PRIVILEGED_ROLES.has(effectiveRole),
         profileCompleted: Boolean(profile.profile_completed),
         authProvider: "clerk",
         createdAt: profile.created_at || currentGame.state.createdAt,

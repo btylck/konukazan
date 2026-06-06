@@ -44,7 +44,7 @@ export function AppLayout({ game }) {
   const location = useLocation();
   const navigate = useNavigate();
   const privilegedRoleVerified = Boolean(game.state.roleVerified);
-  const effectiveRole = (!privilegedRoleVerified || game.backendError) && game.state.role === "admin" ? "student" : game.state.role;
+  const effectiveRole = !privilegedRoleVerified && game.state.role === "admin" ? "student" : game.state.role;
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
   const dark = game.state.selectedTheme === "gece";
   const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";

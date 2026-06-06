@@ -131,7 +131,7 @@ function RequireProfile({ game, children }) {
 }
 
 function RequireRole({ game, roles, children }) {
-  if (roles.includes("admin") && (game.backendError || !game.state.roleVerified)) return <Navigate to="/app/dashboard" replace />;
+  if (roles.includes("admin") && !game.state.roleVerified) return <Navigate to="/app/dashboard" replace />;
   if (!roles.includes(game.state.role)) return <Navigate to="/app/dashboard" replace />;
   return children;
 }
