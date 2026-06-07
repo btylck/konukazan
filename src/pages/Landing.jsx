@@ -6,12 +6,15 @@ import {
   Bot,
   CheckCircle2,
   Flame,
+  Menu,
   NotebookPen,
   Sparkles,
   Target,
   Trophy,
+  X,
   Zap,
 } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { subjects } from "../data/subjects";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
@@ -56,8 +59,14 @@ const trustBullets = [
 
 export function Landing({ game }) {
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
   const levelInfo = game?.levelInfo || { current: 180, needed: 250, level: 2 };
   const state = game?.state || { streak: 1, hearts: 5, coins: 120, xp: 180 };
+
+  function go(path) {
+    setMenuOpen(false);
+    navigate(path);
+  }
 
   return (
     <main className="theme-light page-enter min-h-dvh overflow-hidden bg-[#f8fbff] text-slate-950">
@@ -67,20 +76,37 @@ export function Landing({ game }) {
         <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-blue-100/80 blur-3xl" />
       </div>
 
-      <nav className="sticky top-0 z-40 border-b border-white/50 bg-white/70 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <GhostButton onClick={() => navigate("/blog")} className="hidden min-h-10 px-4 md:inline-flex">Blog</GhostButton>
+      <nav className="kk-public-header kk-landing-nav sticky top-0 z-40 border-b border-white/50 bg-white/70 backdrop-blur-2xl">
+        <div className="kk-public-header-inner relative mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <div className="kk-public-logo">
+            <Logo />
+          </div>
+          <div className="kk-public-actions flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((value) => !value)}
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              className="kk-public-menu-button button-pop grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white text-blue-700 shadow-sm md:hidden"
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            {menuOpen ? (
+              <div className="kk-public-nav-menu md:hidden">
+                <button type="button" onClick={() => go("/blog")}>Blog</button>
+                <button type="button" onClick={() => go("/login")}>GiriÅŸ Yap</button>
+              </div>
+            ) : null}
+            <GhostButton onClick={() => go("/blog")} className="hidden min-h-10 whitespace-nowrap px-4 md:inline-flex">Blog</GhostButton>
             <GhostButton onClick={() => navigate("/login")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
             <PrimaryButton onClick={() => navigate("/register")} className="min-h-10 px-4">Ücretsiz Başla</PrimaryButton>
           </div>
         </div>
       </nav>
 
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(440px,0.9fr)] lg:pb-20 lg:pt-16">
+      <section className="kk-landing-hero-section mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(440px,0.9fr)] lg:pb-20 lg:pt-16">
         <div>
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-4 py-2 text-sm font-black text-blue-700 shadow-sm shadow-blue-100 backdrop-blur">
+          <div className="kk-landing-kicker mb-5 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-4 py-2 text-sm font-black text-blue-700 shadow-sm shadow-blue-100 backdrop-blur">
             <Sparkles size={16} /> 8. sınıflar için oyunlaştırılmış LGS çalışma platformu
           </div>
           <h1 className="kk-landing-hero-title max-w-3xl text-5xl font-black leading-[1.02] tracking-normal text-slate-950 md:text-7xl">
@@ -90,20 +116,20 @@ export function Landing({ game }) {
           <p className="mt-6 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
             {brandConfig.appName}; 8. sınıf öğrencileri için konu anlatımı, mini testler, yanlış analizi, günlük seri ve XP sistemiyle çalışan oyunlaştırılmış öğrenme platformudur.
           </p>
-          <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          <div className="kk-trust-grid mt-6 grid gap-2 sm:grid-cols-2">
             {trustBullets.map((item) => (
               <div key={item} className="flex items-center gap-2 rounded-2xl bg-white/75 px-3 py-2 text-sm font-black text-slate-700 shadow-sm ring-1 ring-white/80">
                 <CheckCircle2 size={17} className="text-cyan-600" /> {item}
               </div>
             ))}
           </div>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="kk-landing-actions mt-8 flex flex-col gap-3 sm:flex-row">
             <PrimaryButton onClick={() => navigate("/register")} icon={ArrowRight}>Ücretsiz Başla</PrimaryButton>
             <GhostButton onClick={() => navigate("/login")}>Giriş Yap</GhostButton>
             <button
               type="button"
               onClick={() => navigate("/register")}
-              className="button-pop inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl border border-white/80 bg-white px-5 py-3 font-black text-slate-800 shadow-sm shadow-blue-100 transition hover:-translate-y-0.5 hover:shadow-lg"
+              className="kk-google-button button-pop inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl border border-white/80 bg-white px-5 py-3 font-black text-slate-800 shadow-sm shadow-blue-100 transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-blue-500 via-red-400 to-yellow-400 text-xs font-black text-white">G</span>
               Google ile Devam Et

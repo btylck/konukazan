@@ -212,8 +212,8 @@ export function Auth({ game }) {
           </div>
         </div>
 
-        <form onSubmit={submit} className="min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
-          <div className="flex items-center justify-between gap-3">
+        <form onSubmit={submit} className="kk-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
+          <div className="kk-auth-card-header flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className={`rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black shadow-sm transition hover:-translate-y-0.5 ${female ? "text-pink-600 hover:border-pink-100" : "text-blue-600 hover:border-blue-100"}`}>
               Blog
@@ -356,8 +356,8 @@ function ClerkAuthPage({ game, mode }) {
           </div>
         </div>
 
-        <div className="min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
-          <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="kk-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
+          <div className="kk-auth-card-header mb-6 flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-blue-600 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-100">
               Blog

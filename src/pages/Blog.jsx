@@ -1,4 +1,5 @@
-import { ArrowRight, Mail, Megaphone, Newspaper, Sparkles } from "lucide-react";
+import { ArrowRight, Mail, Megaphone, Menu, Newspaper, Sparkles, X } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/ui/Logo";
 import { blogCategories, blogPosts } from "../data/blogPosts";
@@ -7,15 +8,33 @@ const contactMail = "konukazan@gmail.com";
 const mailtoHref = `mailto:${contactMail}?subject=KonuKazan%20Blog%20%C4%B0leti%C5%9Fim`;
 
 export function Blog() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const featured = blogPosts.find((post) => post.featured) || blogPosts[0];
   const regularPosts = blogPosts.filter((post) => post.id !== featured.id);
 
   return (
     <main className="kk-blog-page min-h-dvh overflow-x-hidden">
-      <nav className="kk-blog-nav">
+      <nav className="kk-blog-nav kk-public-header">
         <div className="kk-blog-nav-inner">
-          <Logo />
-          <div className="flex items-center gap-2">
+          <div className="kk-public-logo">
+            <Logo />
+          </div>
+          <div className="kk-public-actions flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((value) => !value)}
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              className="kk-public-menu-button button-pop grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white text-blue-700 shadow-sm md:hidden"
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            {menuOpen ? (
+              <div className="kk-public-nav-menu md:hidden">
+                <Link to="/" onClick={() => setMenuOpen(false)}>Ana Sayfa</Link>
+                <Link to="/login" onClick={() => setMenuOpen(false)}>GiriÅŸ Yap</Link>
+              </div>
+            ) : null}
             <Link to="/login" className="kk-blog-nav-link">Giriş Yap</Link>
             <Link to="/register" className="kk-blog-nav-cta">Ücretsiz Başla</Link>
           </div>
