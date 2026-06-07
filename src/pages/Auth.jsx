@@ -189,8 +189,8 @@ export function Auth({ game }) {
   }
 
   return (
-    <main className={`${female ? "gender-female" : "gender-male"} grid min-h-dvh place-items-center bg-gradient-to-br from-sky-50 via-white to-violet-50 px-5 py-10 text-slate-950`}>
-      <section className="grid w-full max-w-5xl gap-5 lg:grid-cols-[1fr_430px] lg:items-center">
+    <main className={`${female ? "gender-female" : "gender-male"} grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 px-4 py-10 text-slate-950`}>
+      <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
         <div className={`hidden rounded-[2.4rem] bg-gradient-to-br ${female ? "from-pink-500 via-fuchsia-500 to-violet-700" : "from-blue-600 via-cyan-500 to-violet-700"} p-8 text-white shadow-2xl shadow-blue-950/20 lg:block`}>
           <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
             Yerel KonuKazan hesabı
@@ -212,7 +212,7 @@ export function Auth({ game }) {
           </div>
         </div>
 
-        <form onSubmit={submit} className="w-full rounded-[2rem] border border-white/80 bg-white/92 p-6 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl">
+        <form onSubmit={submit} className="min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className={`rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black shadow-sm transition hover:-translate-y-0.5 ${female ? "text-pink-600 hover:border-pink-100" : "text-blue-600 hover:border-blue-100"}`}>
@@ -333,8 +333,8 @@ function ClerkAuthPage({ game, mode }) {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-gradient-to-br from-sky-50 via-white to-violet-50 px-5 py-10 text-slate-950">
-      <section className="grid w-full max-w-5xl gap-5 lg:grid-cols-[1fr_430px] lg:items-center">
+    <main className="grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 px-4 py-10 text-slate-950">
+      <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
         <div className="hidden rounded-[2.4rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-700 p-8 text-white shadow-2xl shadow-blue-950/20 lg:block">
           <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
             Clerk ile güvenli giriş
@@ -356,7 +356,7 @@ function ClerkAuthPage({ game, mode }) {
           </div>
         </div>
 
-        <div className="w-full rounded-[2rem] border border-white/80 bg-white/92 p-6 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl">
+        <div className="min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
           <div className="mb-6 flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-blue-600 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-100">
