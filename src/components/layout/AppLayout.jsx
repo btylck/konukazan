@@ -111,7 +111,7 @@ export function AppLayout({ game }) {
         </div>
       </main>
 
-      <nav className={`fixed bottom-3 left-3 right-3 z-30 grid grid-cols-7 rounded-[1.6rem] border px-2 py-2 shadow-2xl backdrop-blur-2xl lg:hidden ${dark ? "border-white/10 bg-slate-950/76 shadow-blue-950/30" : "border-white/80 bg-white/76 shadow-blue-950/15"}`}>
+      <nav className={`kk-bottom-nav fixed bottom-3 left-3 right-3 z-30 grid grid-cols-7 rounded-[1.6rem] border px-2 py-2 shadow-2xl backdrop-blur-2xl lg:hidden ${dark ? "border-white/10 bg-slate-950/76 shadow-blue-950/30" : "border-white/80 bg-white/76 shadow-blue-950/15"}`}>
         {mainTabs.map((tab) => {
           const Icon = tab.icon;
           const active = location.pathname.startsWith(tab.to);
