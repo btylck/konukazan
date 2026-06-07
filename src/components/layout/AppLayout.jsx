@@ -90,7 +90,7 @@ export function AppLayout({ game }) {
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[1.1rem] border border-rose-300/20 bg-rose-500/12 px-3 py-2.5 text-sm font-black text-rose-100 hover:bg-rose-500/22">
+        <button type="button" onClick={logout} className={`button-pop mt-2 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[1.1rem] border px-3 py-2.5 text-sm font-black hover:bg-rose-500/22 ${dark ? "border-rose-300/20 bg-rose-500/12 text-rose-100" : "border-rose-200 bg-rose-50 text-rose-700 shadow-sm shadow-rose-100/70"}`}>
           <LogOut size={17} />
           Çıkış yap
         </button>
@@ -100,7 +100,7 @@ export function AppLayout({ game }) {
         <div className="mx-auto max-w-[1280px]">
           <TopHeader game={game} desktop />
           {game.backendError ? (
-            <div className="mb-4 rounded-3xl border border-rose-400/30 bg-rose-500/12 p-4 text-sm font-black text-rose-100 shadow-lg shadow-rose-950/20">
+            <div className={`mb-4 rounded-3xl border p-4 text-sm font-black shadow-lg ${dark ? "border-rose-400/30 bg-rose-500/12 text-rose-100 shadow-rose-950/20" : "border-rose-200 bg-rose-50 text-rose-800 shadow-rose-200/45"}`}>
               Bazı çevrim içi veriler şu an yenilenemedi. Yerel ilerlemen korunuyor.
             </div>
           ) : null}
