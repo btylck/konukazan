@@ -99,11 +99,6 @@ export function AppLayout({ game }) {
       <main className="app-stage mx-auto max-w-[1460px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-60 lg:pr-4 lg:pt-6 xl:pl-64">
         <div className="mx-auto max-w-[1280px]">
           <TopHeader game={game} desktop />
-          {game.backendError ? (
-            <div className={`mb-4 rounded-3xl border p-4 text-sm font-black shadow-lg ${dark ? "border-rose-400/30 bg-rose-500/12 text-rose-100 shadow-rose-950/20" : "border-rose-200 bg-rose-50 text-rose-800 shadow-rose-200/45"}`}>
-              Bazı çevrim içi veriler şu an yenilenemedi. Yerel ilerlemen korunuyor.
-            </div>
-          ) : null}
           <Outlet context={game} />
           <footer className={`mt-8 pb-6 text-center text-xs font-semibold ${dark ? "text-slate-400" : "text-slate-500"}`}>
             © 2026 KonuKazan.com. Tüm hakları saklıdır.
