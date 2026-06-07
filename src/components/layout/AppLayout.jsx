@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from "react";
-import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
+import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Menu, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -49,6 +49,7 @@ export function AppLayout({ game }) {
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
   const dark = game.state.selectedTheme === "gece";
   const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function logout() {
     await clearAuthSession();
@@ -98,13 +99,47 @@ export function AppLayout({ game }) {
 
       <main className="app-stage mx-auto max-w-[1460px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-60 lg:pr-4 lg:pt-6 xl:pl-64">
         <div className="mx-auto max-w-[1280px]">
-          <TopHeader game={game} desktop />
+          <TopHeader game={game} desktop onMenuClick={() => setMobileMenuOpen(true)} />
           <Outlet context={game} />
           <footer className={`mt-8 pb-6 text-center text-xs font-semibold ${dark ? "text-slate-400" : "text-slate-500"}`}>
             © 2026 KonuKazan.com. Tüm hakları saklıdır.
           </footer>
         </div>
       </main>
+
+      {mobileMenuOpen ? (
+        <div className="kk-mobile-nav-layer lg:hidden">
+          <button type="button" aria-label="Menüyü kapat" className="kk-mobile-nav-backdrop" onClick={() => setMobileMenuOpen(false)} />
+          <section className={`kk-mobile-nav-panel ${dark ? "is-dark" : "is-light"}`}>
+            <div className="kk-mobile-nav-head">
+              <Logo />
+              <button type="button" aria-label="Menüyü kapat" onClick={() => setMobileMenuOpen(false)} className="kk-mobile-nav-close button-pop">
+                <X size={20} />
+              </button>
+            </div>
+            <nav className="kk-mobile-nav-list">
+              {visibleSideTabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <NavLink
+                    key={tab.to}
+                    to={tab.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) => `kk-mobile-nav-link ${isActive ? "is-active" : ""}`}
+                  >
+                    <Icon size={18} />
+                    <span>{tab.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+            <button type="button" onClick={logout} className="kk-mobile-nav-logout button-pop">
+              <LogOut size={17} />
+              Çıkış yap
+            </button>
+          </section>
+        </div>
+      ) : null}
 
       <nav className={`kk-bottom-nav fixed bottom-3 left-3 right-3 z-30 grid grid-cols-7 rounded-[1.6rem] border px-2 py-2 shadow-2xl backdrop-blur-2xl lg:hidden ${dark ? "border-white/10 bg-slate-950/76 shadow-blue-950/30" : "border-white/80 bg-white/76 shadow-blue-950/15"}`}>
         {mainTabs.map((tab) => {
@@ -128,7 +163,7 @@ export function AppLayout({ game }) {
   );
 }
 
-function TopHeader({ game, desktop = false }) {
+function TopHeader({ game, desktop = false, onMenuClick }) {
   const navigate = useNavigate();
   const dark = game.state.selectedTheme === "gece";
   const greetingName = studentDisplayName(game.state);
@@ -155,6 +190,9 @@ function TopHeader({ game, desktop = false }) {
         <div className={desktop ? "lg:hidden" : ""}><Logo compact /></div>
       </div>
       <div className="flex items-center gap-2">
+        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg lg:hidden ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+          <Menu size={20} />
+        </button>
         <button type="button" onClick={toggleTheme} aria-label="Tema değiştir" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg ${dark ? "border-white/10 bg-white/8 text-yellow-200 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
