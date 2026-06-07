@@ -1,3 +1,4 @@
+import { clerkUserEmail, normalizeRoleForBtylck } from "../config/adminAccess";
 import { brandConfig } from "../config/brand";
 import { getAccessToken, getStoredSession, isClerkSession, SUPABASE_ANON_KEY, SUPABASE_URL, supabaseReady } from "./supabaseAuth";
 
@@ -71,11 +72,14 @@ function currentClerkUserId() {
 }
 
 function clerkUserFromSdk(user) {
-  const email = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || user?.email || "";
+  const email = clerkUserEmail(user);
   const firstName = user?.firstName || "";
   const lastName = user?.lastName || "";
   const fullName = user?.fullName || `${firstName} ${lastName}`.trim() || email.split("@")[0] || brandConfig.defaultStudentName;
-  const role = safeRole(user?.publicMetadata?.role || user?.unsafeMetadata?.role);
+  const role = normalizeRoleForBtylck(user?.publicMetadata?.role || user?.unsafeMetadata?.role, {
+    email,
+    username: user?.username,
+  });
   return {
     id: user?.id,
     email,
@@ -86,11 +90,6 @@ function clerkUserFromSdk(user) {
     avatarUrl: user?.imageUrl || "",
     role,
   };
-}
-
-function safeRole(value) {
-  const role = String(value || "").trim().toLowerCase();
-  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
 }
 
 function encodeValue(value) {

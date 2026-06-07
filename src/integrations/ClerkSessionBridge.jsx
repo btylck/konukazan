@@ -1,15 +1,18 @@
 import { useClerk, useSession, useUser } from "@clerk/clerk-react";
 import { useEffect, useRef } from "react";
+import { clerkUserIsBtylckAdmin, normalizeRoleForBtylck } from "../config/adminAccess";
 import { brandConfig } from "../config/brand";
 import { ensureClerkProfile } from "../lib/supabaseDb";
 import { clearClerkAuthSession, setClerkAuthSession, setClerkProfileSession } from "../lib/supabaseAuth";
 
 const CLERK_SUPABASE_JWT_TEMPLATE = import.meta.env.VITE_CLERK_SUPABASE_JWT_TEMPLATE || "";
-const PRIVILEGED_ROLES = new Set(["admin", "editor", "institution", "teacher"]);
+const PRIVILEGED_ROLES = new Set(["admin", "teacher"]);
 
 function clerkMetadataRole(user) {
-  const role = String(user?.publicMetadata?.role || user?.unsafeMetadata?.role || "").trim().toLowerCase();
-  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
+  return normalizeRoleForBtylck(user?.publicMetadata?.role || user?.unsafeMetadata?.role, {
+    email: user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || user?.email || "",
+    username: user?.username,
+  });
 }
 
 export function ClerkSessionBridge({ game }) {
@@ -50,7 +53,8 @@ export function ClerkSessionBridge({ game }) {
       const firstName = profile.first_name || user.firstName || brandConfig.defaultFirstName;
       const lastName = profile.last_name || user.lastName || brandConfig.defaultLastName;
       const displayName = profile.display_name || profile.name || user.fullName || `${firstName} ${lastName}`.trim();
-      const effectiveRole = PRIVILEGED_ROLES.has(metadataRole) ? metadataRole : profile.role || metadataRole;
+      const profileRole = profile.role ? normalizeRoleForBtylck(profile.role, { email: profile.email, username: profile.username }) : "";
+      const effectiveRole = clerkUserIsBtylckAdmin(user) ? "admin" : profileRole || metadataRole;
       currentGame.update?.({
         userId: profile.id,
         email: profile.email || user.primaryEmailAddress?.emailAddress || "",

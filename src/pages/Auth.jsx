@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { PrimaryButton } from "../components/ui/Buttons";
 import { Logo } from "../components/ui/Logo";
+import { normalizeRoleForBtylck } from "../config/adminAccess";
 import { brandConfig } from "../config/brand";
 import {
   getAuthUser,
@@ -30,11 +31,6 @@ const genderOptions = [
     className: "from-pink-500 to-fuchsia-500",
   },
 ];
-
-function safeRole(value) {
-  const role = String(value || "").trim().toLowerCase();
-  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
-}
 
 function profileError(error) {
   const message = String(error?.message || "");
@@ -125,7 +121,7 @@ export function Auth({ game }) {
       name: metadata.name || metadata.full_name || payload.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName,
       grade: metadata.grade || payload.grade || form.grade,
       goal: metadata.goal || payload.goal || form.goal,
-      role: user?.id === "demo-admin" ? "admin" : safeRole(metadata.role || payload.role),
+      role: user?.id === "demo-admin" && import.meta.env.DEV ? "admin" : normalizeRoleForBtylck(metadata.role || payload.role, { email: user?.email || payload.email, username }),
       email: user?.email || payload.email,
       profileImage: game.state.profileImage || "",
       avatarStyle: game.state.profileImage ? "photo" : "default",

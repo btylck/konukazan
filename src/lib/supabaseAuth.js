@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { clerkUserEmail, normalizeRoleForBtylck } from "../config/adminAccess";
 import { demoAdminUser, isDemoAdminCredentials } from "../config/demoAdmin";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -14,11 +15,6 @@ const LOCAL_AUTH_ONLY = import.meta.env.VITE_LOCAL_AUTH_ONLY === "true";
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 let clerkSessionCache = null;
-
-function safeRole(value) {
-  const role = String(value || "").trim().toLowerCase();
-  return ["student", "teacher", "parent", "institution", "editor", "admin"].includes(role) ? role : "student";
-}
 
 export const supabaseReady = !LOCAL_AUTH_ONLY && Boolean(
     SUPABASE_URL &&
@@ -44,7 +40,7 @@ export const clerkAuthReady = Boolean(
 );
 
 function clerkEmail(user) {
-  return user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || user?.email || "";
+  return clerkUserEmail(user);
 }
 
 function mapClerkUser(user) {
@@ -53,7 +49,10 @@ function mapClerkUser(user) {
   const firstName = user.firstName || "";
   const lastName = user.lastName || "";
   const fullName = user.fullName || `${firstName} ${lastName}`.trim() || email.split("@")[0] || "KonuKazan Ogrencisi";
-  const role = safeRole(user.publicMetadata?.role || user.unsafeMetadata?.role);
+  const role = normalizeRoleForBtylck(user.publicMetadata?.role || user.unsafeMetadata?.role, {
+    email,
+    username: user.username,
+  });
   return {
     id: user.id,
     email,

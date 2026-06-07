@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
 import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
 import { updateProfileFields } from "../../lib/supabaseDb";
@@ -43,7 +44,7 @@ function navClass({ isActive }) {
 export function AppLayout({ game }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const privilegedRoleVerified = Boolean(game.state.roleVerified);
+  const privilegedRoleVerified = Boolean(game.state.roleVerified && (game.state.role !== "admin" || isBtylckAdminIdentity(game.state)));
   const effectiveRole = !privilegedRoleVerified && game.state.role === "admin" ? "student" : game.state.role;
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
   const dark = game.state.selectedTheme === "gece";

@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { CookieBanner } from "./components/ui/CookieBanner";
+import { isBtylckAdminIdentity } from "./config/adminAccess";
 import { ClerkSessionBridge } from "./integrations/ClerkSessionBridge";
 import { clerkAuthReady, hasAuthSession } from "./lib/supabaseAuth";
 import { useGameState } from "./store/useGameState";
@@ -131,6 +132,7 @@ function RequireProfile({ game, children }) {
 }
 
 function RequireRole({ game, roles, children }) {
+  if (roles.includes("admin") && !isBtylckAdminIdentity(game.state)) return <Navigate to="/app/dashboard" replace />;
   if (roles.includes("admin") && !game.state.roleVerified) return <Navigate to="/app/dashboard" replace />;
   if (!roles.includes(game.state.role)) return <Navigate to="/app/dashboard" replace />;
   return children;

@@ -21,10 +21,13 @@ export function isDemoAdminCredentials(email, password) {
 }
 
 export function isDemoAdminProfile(profile = {}) {
-  return (
+  return Boolean(
+    import.meta.env.DEV &&
+    (
     profile.userId === DEMO_ADMIN_USER_ID ||
     profile.id === DEMO_ADMIN_USER_ID ||
     Boolean(DEMO_ADMIN_EMAIL && normalizeEmail(profile.email) === normalizeEmail(DEMO_ADMIN_EMAIL))
+    )
   );
 }
 

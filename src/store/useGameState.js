@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isBtylckAdminIdentity, normalizeRoleForBtylck } from "../config/adminAccess";
 import { brandConfig } from "../config/brand";
 import { isDemoAdminProfile } from "../config/demoAdmin";
 import { defaultUser, levelFromXp } from "../data/user";
@@ -180,8 +181,9 @@ function protectedRole(current = {}, incoming = {}) {
   const allowedRoles = new Set(["student", "teacher", "parent", "institution", "editor", "admin"]);
   const incomingRole = allowedRoles.has(incoming.role) ? incoming.role : "";
   const sameUser = Boolean(current.userId && incoming.userId && current.userId === incoming.userId);
-  if (["admin", "editor", "institution", "teacher"].includes(incomingRole)) return incomingRole;
-  if (sameUser && current.roleVerified && current.role === "admin") return "admin";
+  if (incomingRole === "admin") return isBtylckAdminIdentity(incoming) ? "admin" : "student";
+  if (["editor", "institution", "teacher"].includes(incomingRole)) return incomingRole;
+  if (sameUser && current.roleVerified && current.role === "admin" && isBtylckAdminIdentity(current)) return "admin";
   if (sameUser && current.roleVerified && current.role === "editor") return "editor";
   if (sameUser && current.roleVerified && current.role === "institution") return "institution";
   if (sameUser && current.role === "teacher") return "teacher";
@@ -219,7 +221,11 @@ function readState() {
     if (!stored) return applyLocalDailyActivity({ ...defaultUser });
     const parsed = JSON.parse(stored);
     const safeParsed = { ...parsed };
-    if (["admin", "editor", "institution"].includes(safeParsed.role) && !safeParsed.roleVerified && !isDemoAdminProfile(safeParsed)) {
+    if (safeParsed.role === "admin" && !isBtylckAdminIdentity(safeParsed) && !isDemoAdminProfile(safeParsed)) {
+      safeParsed.role = "student";
+      safeParsed.roleVerified = false;
+    }
+    if (["editor", "institution"].includes(safeParsed.role) && !safeParsed.roleVerified && !isDemoAdminProfile(safeParsed)) {
       safeParsed.role = "student";
     }
     const isDemo = localStorage.getItem(DEMO_SESSION_KEY) === "1";
@@ -319,6 +325,10 @@ export function useGameState() {
         if (!active || !storedProfile) return;
         const activeDates = dailyActivity.map((item) => item.activity_date);
         const computedStreak = streakFromDates(activeDates);
+        const remoteRole = normalizeRoleForBtylck(storedProfile.role, {
+          email: storedProfile.email,
+          username: storedProfile.username,
+        });
         setState((current) => {
           const remoteUserId = storedProfile.id || current.userId;
           const sameUser = !current.userId || current.userId === remoteUserId;
@@ -333,8 +343,8 @@ export function useGameState() {
             firstName: storedProfile.first_name || baseState.firstName,
             lastName: storedProfile.last_name || baseState.lastName,
             username: storedProfile.username || baseState.username,
-            role: storedProfile.role || "student",
-            roleVerified: true,
+            role: remoteRole,
+            roleVerified: ["admin", "teacher"].includes(remoteRole),
             profileLink: storedProfile.profile_link || (storedProfile.username ? `@${storedProfile.username}` : baseState.profileLink),
             profileImage: storedProfile.avatar_url || baseState.profileImage || "",
             avatarStyle: storedProfile.avatar_url || baseState.profileImage ? "photo" : "default",
