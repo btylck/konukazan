@@ -108,8 +108,9 @@ function RequireAuth({ children }) {
 
 function RequireClerkAuth({ children }) {
   const { isLoaded, isSignedIn } = useAuth();
+  if (hasAuthSession()) return children;
   if (!isLoaded) return <PageLoading />;
-  if (!isSignedIn && !hasAuthSession()) return <Navigate to="/login" replace />;
+  if (!isSignedIn) return <Navigate to="/login" replace />;
   return children;
 }
 
