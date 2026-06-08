@@ -32,7 +32,7 @@ export function Blog() {
             {menuOpen ? (
               <div className="kk-public-nav-menu md:hidden">
                 <Link to="/" onClick={() => setMenuOpen(false)}>Ana Sayfa</Link>
-                <Link to="/login" onClick={() => setMenuOpen(false)}>GiriÅŸ Yap</Link>
+                <Link to="/login" onClick={() => setMenuOpen(false)}>Giriş Yap</Link>
               </div>
             ) : null}
             <Link to="/login" className="kk-blog-nav-link">Giriş Yap</Link>

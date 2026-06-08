@@ -94,7 +94,7 @@ export function Landing({ game }) {
             {menuOpen ? (
               <div className="kk-public-nav-menu md:hidden">
                 <button type="button" onClick={() => go("/blog")}>Blog</button>
-                <button type="button" onClick={() => go("/login")}>GiriÅŸ Yap</button>
+                <button type="button" onClick={() => go("/login")}>Giriş Yap</button>
               </div>
             ) : null}
             <GhostButton onClick={() => go("/blog")} className="hidden min-h-10 whitespace-nowrap px-4 md:inline-flex">Blog</GhostButton>

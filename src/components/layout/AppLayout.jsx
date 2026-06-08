@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Menu, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User, X } from "lucide-react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
 import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
@@ -19,14 +19,6 @@ const mainTabs = [
   { to: "/app/videos", label: "Videolar", icon: PlaySquare },
   { to: "/app/notes", label: "Notlar", icon: NotebookPen },
   { to: "/app/league", label: "Lig", icon: Trophy },
-];
-
-const mobilePrimaryTabs = [
-  { to: "/app/dashboard", label: "Ana", icon: Home },
-  { to: "/app/path", label: "Ders", icon: BookOpen },
-  { to: "/app/exams", label: "Sınav", icon: FileCheck2 },
-  { to: "/app/tests", label: "Test", icon: Target },
-  { to: "/app/profile", label: "Profil", icon: User },
 ];
 
 const sideTabs = [
@@ -50,12 +42,10 @@ function navClass({ isActive }) {
 }
 
 export function AppLayout({ game }) {
-  const location = useLocation();
   const navigate = useNavigate();
   const privilegedRoleVerified = Boolean(game.state.roleVerified && (game.state.role !== "admin" || isBtylckAdminIdentity(game.state)));
   const effectiveRole = !privilegedRoleVerified && game.state.role === "admin" ? "student" : game.state.role;
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
-  const visibleMobileDrawerTabs = visibleSideTabs.filter((tab) => !mobilePrimaryTabs.some((item) => item.to === tab.to));
   const dark = game.state.selectedTheme === "gece";
   const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -76,7 +66,7 @@ export function AppLayout({ game }) {
   }, [dark]);
 
   return (
-    <div className={`${genderClass} ${dark ? "theme-night bg-[#050816] text-slate-50" : "theme-light bg-slate-50 text-slate-950"} kk-app-shell min-h-screen overflow-x-hidden pb-24 lg:pb-0`}>
+    <div className={`${genderClass} ${dark ? "theme-night bg-[#050816] text-slate-50" : "theme-light bg-slate-50 text-slate-950"} kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
       <aside className={`fixed left-0 top-0 z-20 hidden h-screen w-56 flex-col border-r p-3 shadow-2xl backdrop-blur-2xl lg:flex xl:w-60 ${dark ? "border-white/10 bg-slate-950/72 shadow-blue-950/35" : "border-white/70 bg-white/72 shadow-blue-950/10"}`}>
         <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-white/60 bg-white/82 px-3 py-3 shadow-lg shadow-blue-500/8 backdrop-blur-xl">
           <Logo />
@@ -134,7 +124,7 @@ export function AppLayout({ game }) {
               </div>
             </div>
             <nav className="kk-mobile-nav-list">
-              {visibleMobileDrawerTabs.map((tab) => {
+              {visibleSideTabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
                   <NavLink
@@ -156,25 +146,6 @@ export function AppLayout({ game }) {
           </section>
         </div>
       ) : null}
-
-      <nav className={`kk-bottom-nav fixed bottom-3 left-3 right-3 z-30 grid grid-cols-5 rounded-[1.6rem] border px-2 py-2 shadow-2xl backdrop-blur-2xl lg:hidden ${dark ? "border-white/10 bg-slate-950/76 shadow-blue-950/30" : "border-white/80 bg-white/76 shadow-blue-950/15"}`}>
-        {mobilePrimaryTabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = location.pathname.startsWith(tab.to);
-          return (
-            <NavLink
-              key={tab.to}
-              to={tab.to}
-              className={`rounded-2xl py-2 text-center text-[10px] font-black transition ${
-                active ? "bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-lg shadow-blue-500/25" : dark ? "text-slate-400" : "text-slate-600"
-              }`}
-            >
-              <Icon className="mx-auto mb-1" size={21} />
-              {tab.label}
-            </NavLink>
-          );
-        })}
-      </nav>
     </div>
   );
 }
