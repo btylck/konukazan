@@ -1,12 +1,12 @@
 import { BarChart3, BookOpen, Check, Flame, Gift, Target, Zap } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { brandConfig } from "../../config/brand";
 import { topics } from "../../data/topics";
-import { leagueUsers } from "../../data/league";
 import { PrimaryButton } from "../../components/ui/Buttons";
 import { ProgressRing, XPBar } from "../../components/ui/Counters";
 import { Modal } from "../../components/ui/Modal";
+import { fetchLeagueProfiles } from "../../lib/supabaseDb";
 import { topicProgress } from "../../utils/progress";
 import { studentDisplayName } from "../../utils/displayName";
 import {
@@ -51,7 +51,41 @@ export function KonuKazanDashboard() {
   const focus = getAdaptiveFocus(game);
   const quests = dailyQuestsFor(game);
   const completedQuestCount = (game.state.completedDailyQuests || []).filter((id) => !id.includes("bonus")).length;
-  const leagueRank = getLeagueRank(game);
+  const [leagueRank, setLeagueRank] = useState("-");
+  const leagueState = useMemo(() => ({
+    userId: game.state.userId,
+    email: game.state.email,
+    username: game.state.username,
+    profileLink: game.state.profileLink,
+    xp: game.state.xp,
+  }), [game.state.userId, game.state.email, game.state.username, game.state.profileLink, game.state.xp]);
+
+  useEffect(() => {
+    let active = true;
+    fetchLeagueProfiles(leagueState, 100)
+      .then((players) => {
+        if (!active) return;
+        const currentId = leagueState.userId;
+        const currentEmail = leagueState.email;
+        const currentUsername = String(leagueState.username || leagueState.profileLink || "").replace("@", "");
+        const currentPlayer = {
+          id: currentId || "current-user",
+          email: currentEmail,
+          username: currentUsername,
+          xp: leagueState.xp || 0,
+        };
+        const hasCurrent = players.some((player) => player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username);
+        const board = [...players, ...(hasCurrent ? [] : [currentPlayer])].sort((a, b) => (b.xp || 0) - (a.xp || 0));
+        const rank = board.findIndex((player) => player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username) + 1;
+        setLeagueRank(rank || "-");
+      })
+      .catch(() => {
+        if (active) setLeagueRank("-");
+      });
+    return () => {
+      active = false;
+    };
+  }, [leagueState]);
 
   function claimChest() {
     setNotice(game.claimDailyChest().reason);
@@ -414,13 +448,6 @@ function ChestCard({ opened, onChest }) {
       <p className="mt-1 text-sm font-bold text-white/80">3 görev bitir, +80 XP ve 45 coin al.</p>
     </button>
   );
-}
-
-function getLeagueRank(game) {
-  return [
-    ...leagueUsers.filter((player) => player.name !== game.state.name && player.name !== "Ece"),
-    { id: "current-user", name: game.state.name, xp: game.state.xp, avatar: game.state.avatar },
-  ].sort((a, b) => b.xp - a.xp).findIndex((player) => player.id === "current-user") + 1;
 }
 
 function localDateKey(date = new Date()) {

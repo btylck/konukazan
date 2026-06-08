@@ -230,20 +230,35 @@ export async function ensureClerkProfile(rawUser) {
   if (!supabaseReady) return null;
   const clerkUser = clerkUserFromSdk(rawUser);
   if (!clerkUser.id) return null;
+  const now = new Date().toISOString();
 
   const existing = await rest(`profiles?clerk_user_id=eq.${encodeValue(clerkUser.id)}&select=*&limit=1`)
     .then((result) => result.data?.[0] || null)
     .catch(() => null);
   if (existing) {
-    if (clerkUser.role && existing.role !== clerkUser.role) {
-      const updated = await rest(`profiles?id=eq.${encodeValue(existing.id)}`, {
-        method: "PATCH",
-        prefer: "return=representation",
-        body: { role: clerkUser.role, updated_at: new Date().toISOString() },
-      }).catch(() => null);
-      return updated?.data?.[0] || existing;
-    }
-    return existing;
+    const firstName = clerkUser.firstName || existing.first_name || clerkUser.fullName.split(" ")[0] || brandConfig.defaultFirstName;
+    const lastName = clerkUser.lastName || existing.last_name || clerkUser.fullName.split(" ").slice(1).join(" ") || brandConfig.defaultLastName;
+    const displayName = existing.display_name || existing.name || clerkUser.fullName || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName;
+    const patch = {
+      email: clerkUser.email || existing.email,
+      first_name: firstName,
+      last_name: lastName,
+      display_name: displayName,
+      name: displayName,
+      full_name: displayName,
+      role: clerkUser.role || existing.role || "student",
+      provider: "clerk",
+      avatar_url: clerkUser.avatarUrl || existing.avatar_url || null,
+      last_login_at: now,
+      login_count: (Number(existing.login_count) || 0) + 1,
+      updated_at: now,
+    };
+    const updated = await rest(`profiles?id=eq.${encodeValue(existing.id)}`, {
+      method: "PATCH",
+      prefer: "return=representation",
+      body: patch,
+    }).catch(() => null);
+    return updated?.data?.[0] || { ...existing, ...patch };
   }
 
   const usernameSeed = clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername;
@@ -269,10 +284,46 @@ export async function ensureClerkProfile(rawUser) {
       profile_completed: false,
       profile_link: `@${username}`,
       theme: "dark",
+      last_login_at: now,
+      login_count: 1,
+      updated_at: now,
     },
   });
 
   return created.data?.[0] || null;
+}
+
+function profileToLeaguePlayer(row = {}, currentProfileId = "") {
+  const username = String(row.username || row.profile_link || row.email?.split("@")[0] || "ogrenci").replace("@", "");
+  const xp = Number(row.xp) || 0;
+  return {
+    id: row.id || row.clerk_user_id || username,
+    name: row.display_name || row.name || row.full_name || username,
+    username,
+    email: row.email || "",
+    xp,
+    avatarUrl: row.avatar_url || "",
+    streak: Number(row.streak || row.streak_count || 0),
+    level: Math.max(1, Math.floor(xp / 100) + 1),
+    badge: row.role === "admin" ? "Admin" : "Bronz",
+    isCurrentUser: row.id === currentProfileId,
+  };
+}
+
+export async function fetchLeagueProfiles(state = {}, limit = 50) {
+  const userId = currentUserId(state.userId);
+  if (!supabaseReady) return [];
+  const rows = await rpc("league_profiles", { p_limit: limit }).catch(async () => {
+    const result = await rest(`profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&order=xp.desc&limit=${Math.min(Math.max(Number(limit) || 50, 1), 100)}`)
+      .catch(() => ({ data: [] }));
+    return result.data || [];
+  });
+  return (Array.isArray(rows) ? rows : []).map((row) => profileToLeaguePlayer(row, userId));
+}
+
+export async function fetchAdminOverview() {
+  if (!supabaseReady) return null;
+  return rpc("admin_overview", {}).catch(() => null);
 }
 
 export async function handleDailyActivity(state) {

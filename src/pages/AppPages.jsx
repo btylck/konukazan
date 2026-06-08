@@ -64,9 +64,8 @@ import { allQuestions, selectQuestions } from "../data/questions";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
-import { fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
+import { fetchAdminOverview, fetchLeagueProfiles, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
-import { leagueUsers } from "../data/league";
 import { shopItems } from "../data/shop";
 import { durationFilters, lessonVideos, videoChannels, videoTypes } from "../data/videos";
 import { contentPipeline, contentStatuses, institutionSummary, mockAssignments, mockClasses, mockStudents, platformRoles, trialHistory, trustCards } from "../data/platform";
@@ -3015,28 +3014,57 @@ export function ShopPage() {
 export function LeaguePage() {
   const game = useGame();
   const currentPlayerId = "current-user";
-  const baseBoard = leagueUsers.filter((player) => player.id !== currentPlayerId);
   const username = (game.state.username || game.state.profileLink || "sen").replace("@", "");
+  const leagueState = useMemo(() => ({
+    userId: game.state.userId,
+    email: game.state.email,
+    username: game.state.username,
+    profileLink: game.state.profileLink,
+    xp: game.state.xp,
+  }), [game.state.userId, game.state.email, game.state.username, game.state.profileLink, game.state.xp]);
+  const [remotePlayers, setRemotePlayers] = useState([]);
+  const [loadingLeague, setLoadingLeague] = useState(true);
+  useEffect(() => {
+    let active = true;
+    fetchLeagueProfiles(leagueState, 50)
+      .then((players) => {
+        if (active) setRemotePlayers(players);
+      })
+      .catch(() => {
+        if (active) setRemotePlayers([]);
+      })
+      .finally(() => {
+        if (active) setLoadingLeague(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [leagueState]);
+  const currentPlayer = {
+    id: game.state.userId || currentPlayerId,
+    name: game.state.name || "KonuKazan Öğrencisi",
+    username,
+    email: game.state.email || "",
+    xp: game.state.xp,
+    avatar: game.state.avatar,
+    avatarUrl: game.state.profileImage,
+    streak: game.state.streak || 0,
+    level: game.levelInfo.level,
+    badge: "Sen",
+    isCurrentUser: true,
+  };
+  const hasCurrentPlayer = remotePlayers.some((player) => player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username);
   const board = [
-    ...baseBoard,
-    {
-      id: currentPlayerId,
-      name: game.state.name || "KonuKazan Öğrencisi",
-      username,
-      xp: game.state.xp,
-      avatar: game.state.avatar,
-      avatarUrl: game.state.profileImage,
-      streak: game.state.streak || 0,
-      level: game.levelInfo.level,
-      badge: "Sen",
-    },
-  ].sort((a, b) => b.xp - a.xp).map((player, index) => ({ ...player, rank: index + 1 }));
+    ...remotePlayers.map((player) => ({ ...player, isCurrentUser: player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username })),
+    ...(hasCurrentPlayer ? [] : [currentPlayer]),
+  ].sort((a, b) => (b.xp || 0) - (a.xp || 0)).map((player, index) => ({ ...player, rank: index + 1 }));
   return (
     <section className="page-enter">
       <PageTitle title="Bronz Lig" subtitle="Haftalık XP topla, ilk 10'a gir ve Gümüş Lig'e yüksel." />
+      {loadingLeague ? <p className="mb-4 rounded-2xl bg-white/75 p-3 text-sm font-black text-slate-500 shadow-sm">Gerçek kullanıcı ligi yükleniyor...</p> : null}
       <div className="grid gap-4 md:grid-cols-3">
         {board.slice(0, 3).map((player, index) => (
-          <div key={player.id || player.name} className={`button-pop podium-card rounded-[2rem] p-5 text-center shadow-2xl ${player.id === currentPlayerId ? "ring-4 ring-blue-300" : ""} ${index === 0 ? "gold pulse-glow text-white md:-mt-5 md:scale-105" : index === 1 ? "silver" : "bronze"}`}>
+          <div key={player.id || player.name} className={`button-pop podium-card rounded-[2rem] p-5 text-center shadow-2xl ${player.isCurrentUser ? "ring-4 ring-blue-300" : ""} ${index === 0 ? "gold pulse-glow text-white md:-mt-5 md:scale-105" : index === 1 ? "silver" : "bronze"}`}>
             <Medal className="coin-spin mx-auto" size={38} />
             <LeagueAvatar player={player} className="mx-auto mt-4 h-16 w-16 text-2xl" />
             <h3 className="mt-3 truncate text-xl font-black">{player.rank}. {player.username || player.name}</h3>
@@ -3047,7 +3075,13 @@ export function LeaguePage() {
       </div>
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
-          {board.slice(3).map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.id === currentPlayerId} />)}
+          {board.slice(3).map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.isCurrentUser} />)}
+          {!loadingLeague && board.length <= 1 ? (
+            <div className="premium-card rounded-3xl p-5 text-center">
+              <h3 className="text-xl font-black text-slate-950">Lig gerçek kullanıcıları bekliyor</h3>
+              <p className="mt-2 font-bold text-slate-500">Bot kayıtları kaldırıldı. Yeni giriş yapan kullanıcılar profil oluşturunca burada görünecek.</p>
+            </div>
+          ) : null}
         </div>
         <div className="space-y-4">
           <div className="hero-shine rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-500 p-5 text-white shadow-xl shadow-blue-400/25">
@@ -3124,7 +3158,7 @@ export function ProfilePage() {
     theme: game.state.selectedTheme === "gunduz" ? "light" : "dark",
   });
   const totalWrong = Math.max(0, (game.state.solvedQuestions || 0) - (game.state.correctAnswers || 0));
-  const providerLabel = game.state.authProvider === "google" ? "Google" : game.state.authProvider === "email" ? "Email" : game.state.email?.includes("@") ? "Email" : "Yerel";
+  const providerLabel = game.state.authProvider === "google" ? "Google" : game.state.authProvider === "clerk" ? "Clerk / Google" : game.state.authProvider === "email" ? "Email" : game.state.email?.includes("@") ? "Email" : "Senkron bekliyor";
   const profileName = studentDisplayName(game.state);
   const weakTopic = analyzeUserWeakness(game.state).find((item) => item.mastery < 80)?.topic || "Henüz belirgin zayıf konu yok";
   const masteryItems = Object.values(game.state.topicMastery || {}).filter((item) => item.grade === game.state.grade);
@@ -3214,7 +3248,7 @@ export function ProfilePage() {
           <div>
             <p className="max-w-3xl text-lg font-bold leading-8 text-slate-600">{game.state.bio || "Profil açıklaması henüz eklenmedi."}</p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <ProfileInfo icon={Mail} label="E-posta" value={game.state.email || "Yerel kullanıcı"} truncate />
+              <ProfileInfo icon={Mail} label="E-posta" value={game.state.email || "E-posta senkronize ediliyor"} truncate />
               <ProfileInfo icon={ShieldCheck} label="Giriş yöntemi" value={providerLabel} />
               <ProfileInfo icon={UserRound} label="Hesap tarihi" value={createdDate || "İlk girişte oluşturulur"} hint={!createdDate ? "Örnek: 01/01/2026" : "İlk girişte oluşturuldu"} />
               <ProfileInfo icon={Flame} label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
@@ -4634,6 +4668,24 @@ export function ExamResultsPage() {
 export function AdminPanelPage() {
   const game = useGame();
   const navigate = useNavigate();
+  const [overview, setOverview] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    fetchAdminOverview()
+      .then((data) => {
+        if (active) setOverview(data);
+      })
+      .catch(() => {
+        if (active) setOverview(null);
+      })
+      .finally(() => {
+        if (active) setOverviewLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [game.state.userId, game.state.role]);
   if (game.state.role !== "admin") {
     return (
       <section className="page-enter mx-auto max-w-3xl">
@@ -4645,25 +4697,26 @@ export function AdminPanelPage() {
     );
   }
 
+  const metrics = overview?.metrics || {};
+  const realUsers = Array.isArray(overview?.users) ? overview.users : [];
   const adminStats = [
-    ["Toplam öğrenci", institutionSummary.students],
-    ["Öğretmen", institutionSummary.teachers],
-    ["Aktif sınıf", institutionSummary.classes],
-    ["Haftalık soru", institutionSummary.weeklySolved],
-    ["İçerik kuyruğu", contentPipeline.length],
+    ["Toplam kullanıcı", metrics.totalUsers || 0],
+    ["Profil tamamlayan", metrics.completedProfiles || 0],
+    ["Gmail hesabı", metrics.googleUsers || 0],
+    ["Admin", metrics.admins || 0],
+    ["Çözülen soru", metrics.weeklySolved || 0],
   ];
   const healthRows = [
     ["Kimlik doğrulama", "Aktif", "Supabase / Clerk oturumları izleniyor", "good"],
-    ["Profil kayıtları", "Kontrol", "Admin profili ve rol senkronu kritik takipte", "warn"],
+    ["Profil kayıtları", realUsers.length ? "Aktif" : "Kontrol", realUsers.length ? "Canlı profiller Supabase'den okunuyor" : "Henüz canlı profil listesi boş", realUsers.length ? "good" : "warn"],
     ["Sınav motoru", "Aktif", "Haftalık LGS denemesi ve sıralama akışı hazır", "good"],
     ["Geri bildirim", "Açık", "Soru hatası ve destek bildirimleri iş kuyruğuna düşer", "good"],
   ];
-  const auditRows = [
-    ["Admin rolü doğrulandı", game.state.email || "admin", "Şimdi"],
-    ["İçerik kuyruğu tarandı", "5 kayıt", "Bugün"],
-    ["Haftalık sınav kontrol edildi", "LGS deneme", "Bugün"],
-    ["Kurum raporu üretildi", `${institutionSummary.students} öğrenci`, "Dün"],
-  ];
+  const auditRows = realUsers.slice(0, 4).map((user) => [
+    `${user.displayName || user.username || user.email || "Kullanıcı"} giriş yaptı`,
+    user.email || user.username || "E-posta yok",
+    relativeTime(user.lastLoginAt || user.updatedAt || user.createdAt),
+  ]);
 
   return (
     <section className="page-enter">
@@ -4748,26 +4801,32 @@ export function AdminPanelPage() {
           </div>
 
           <div className="premium-card rounded-[2rem] p-5">
-            <h2 className="text-2xl font-black">Öğrenci ve sınıf görünümü</h2>
+            <h2 className="text-2xl font-black">Gerçek kullanıcı kayıtları</h2>
+            <p className="mt-1 font-semibold text-slate-500">Bu tablo canlı Supabase profiles kayıtlarından gelir; bot veya örnek kullanıcı içermez.</p>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-left">
+              <table className="w-full min-w-[860px] border-separate border-spacing-y-2 text-left">
                 <thead className="text-sm font-black text-slate-500">
-                  <tr><th>Ad</th><th>Sınıf</th><th>XP</th><th>Doğruluk</th><th>Zayıf konu</th><th>Ödev</th><th>Durum</th></tr>
+                  <tr><th>Kullanıcı</th><th>Gmail / E-posta</th><th>@ad</th><th>Rol</th><th>XP</th><th>Son giriş</th><th>Durum</th></tr>
                 </thead>
                 <tbody>
-                  {mockStudents.map((student) => (
-                    <tr key={student.id} className="bg-white/75 font-bold shadow-inner">
-                      <td className="rounded-l-2xl p-4 font-black">{student.name}</td>
-                      <td className="p-4">{student.grade}</td>
-                      <td className="p-4">{student.xp}</td>
-                      <td className="p-4">%{student.accuracy}</td>
-                      <td className="p-4 text-orange-600">{student.weakTopic}</td>
-                      <td className="p-4">%{student.homework}</td>
-                      <td className="rounded-r-2xl p-4"><span className="status-pill text-green-700">Aktif</span></td>
+                  {realUsers.map((user) => (
+                    <tr key={user.id || user.email || user.username} className="bg-white/75 font-bold shadow-inner">
+                      <td className="rounded-l-2xl p-4 font-black">{user.displayName || user.username || "Kullanıcı"}</td>
+                      <td className="p-4">{user.email || "E-posta yok"}</td>
+                      <td className="p-4">@{user.username || "yok"}</td>
+                      <td className="p-4">{user.role || "student"}</td>
+                      <td className="p-4">{user.xp || 0}</td>
+                      <td className="p-4">{relativeTime(user.lastLoginAt || user.updatedAt || user.createdAt)}</td>
+                      <td className="rounded-r-2xl p-4"><span className={`status-pill ${user.profileCompleted ? "text-green-700" : "text-amber-700"}`}>{user.profileCompleted ? "Tamamlandı" : "Eksik"}</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {!overviewLoading && !realUsers.length ? (
+                <div className="rounded-3xl bg-white/75 p-5 text-center font-bold text-slate-500 shadow-inner">
+                  Canlı profil kaydı bulunamadı veya admin yetkisi doğrulanamadı.
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -4834,7 +4893,7 @@ export function AdminPanelPage() {
           <div className="premium-card rounded-[2rem] p-5">
             <h3 className="text-xl font-black">Son admin kayıtları</h3>
             <div className="mt-4 space-y-3">
-              {auditRows.map(([event, actor, time]) => (
+              {(auditRows.length ? auditRows : [["Admin paneli açıldı", game.state.email || "admin", "Şimdi"]]).map(([event, actor, time]) => (
                 <div key={`${event}-${time}`} className="rounded-2xl bg-white/75 p-3 shadow-inner">
                   <p className="font-black text-slate-900">{event}</p>
                   <p className="mt-1 text-sm font-bold text-slate-500">{actor} · {time}</p>
