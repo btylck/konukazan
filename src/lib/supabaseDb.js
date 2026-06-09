@@ -374,9 +374,13 @@ export async function fetchAdminOverview(state = {}) {
     },
     body: JSON.stringify({ adminEmail }),
   })
-    .then((response) => response.ok ? response.json() : null)
+    .then(async (response) => {
+      const payload = await response.json().catch(() => null);
+      if (payload) return { ...payload, status: response.status, httpOk: response.ok };
+      return response.ok ? { ok: true, status: response.status, httpOk: true } : { ok: false, status: response.status, httpOk: false, error: "admin_overview_failed" };
+    })
     .catch(() => null);
-  if (serverOverview?.users) return serverOverview;
+  if (serverOverview) return serverOverview;
   if (!supabaseReady) return null;
   return rpc("admin_overview", {}).catch(() => null);
 }

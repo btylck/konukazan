@@ -93,7 +93,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const limit = Math.min(Math.max(Number(req.query?.limit) || 50, 1), 100);
+    const limit = Math.min(Math.max(Number(req.query?.limit) || 100, 1), 300);
     const profiles = await supabase(`profiles?select=id,clerk_user_id,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&order=xp.desc&limit=${limit}`) || [];
     const clerkUsers = await listClerkUsers(limit);
     const merged = new Map();

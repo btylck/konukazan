@@ -1,4 +1,4 @@
-/* global process */
+/* global Buffer, process */
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -25,6 +25,44 @@ function requestBody(req) {
 function requestAdminEmail(req) {
   const body = requestBody(req);
   return String(req.headers["x-konukazan-admin-email"] || body.adminEmail || "").trim().toLowerCase();
+}
+
+function bearerToken(req) {
+  const header = String(req.headers.authorization || "");
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match?.[1] || "";
+}
+
+function decodeJwtPayload(token) {
+  const [, payload] = String(token || "").split(".");
+  if (!payload) return null;
+  try {
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+    return JSON.parse(Buffer.from(padded, "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+async function fetchClerkUser(userId) {
+  if (!CLERK_SECRET_KEY || !userId) return null;
+  const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, {
+    headers: { Authorization: `Bearer ${CLERK_SECRET_KEY}` },
+  });
+  if (!response.ok) return null;
+  return response.json();
+}
+
+async function resolveRequestAdmin(req) {
+  const fallbackEmail = requestAdminEmail(req);
+  if (!CLERK_SECRET_KEY) return ADMIN_EMAILS.has(fallbackEmail);
+
+  const payload = decodeJwtPayload(bearerToken(req));
+  const clerkUser = await fetchClerkUser(payload?.sub);
+  const email = primaryEmail(clerkUser || {}).toLowerCase();
+  const username = cleanUsername(clerkUser?.username || email.split("@")[0] || "");
+  return ADMIN_EMAILS.has(email) || username === "btylck";
 }
 
 function primaryEmail(user) {
@@ -164,7 +202,7 @@ export default async function handler(req, res) {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
     return json(res, 200, { ok: false, skipped: true, reason: "missing_supabase_server_env" });
   }
-  if (!ADMIN_EMAILS.has(requestAdminEmail(req))) {
+  if (!(await resolveRequestAdmin(req))) {
     return json(res, 403, { ok: false, error: "admin_required" });
   }
 

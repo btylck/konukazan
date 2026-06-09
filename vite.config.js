@@ -21,6 +21,11 @@ export default defineConfig({
           if (normalized.includes("/src/data/questions/revolutionQuestionBank")) return "questions-revolution";
           if (normalized.includes("/src/data/questions/englishQuestionBank")) return "questions-english";
           if (normalized.includes("/src/data/questions/religionQuestionBank")) return "questions-religion";
+          if (normalized.includes("/src/data/questions/zorLgsOzgunEk2Questions")) return "questions-zor-ek2";
+          if (normalized.includes("/src/data/questions/zorLgsOzgunEk3Questions")) return "questions-zor-ek3";
+          if (normalized.includes("/src/data/questions/zorLgsOzgunQuestions")) return "questions-zor";
+          if (normalized.includes("/src/data/questions/premiumLgsQuestions")) return "questions-premium";
+          if (normalized.includes("/src/data/questions/religionSupplementQuestions")) return "questions-religion-supplement";
           if (normalized.includes("/src/data/questions/")) return "question-core";
           if (normalized.includes("/src/data/videos")) return "video-library";
           if (normalized.includes("/src/data/topicContents")) return "topic-content";

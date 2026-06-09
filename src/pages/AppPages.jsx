@@ -3027,7 +3027,7 @@ export function LeaguePage() {
   const [loadingLeague, setLoadingLeague] = useState(true);
   useEffect(() => {
     let active = true;
-    fetchLeagueProfiles(leagueState, 50)
+    fetchLeagueProfiles(leagueState, 100)
       .then((players) => {
         if (active) setRemotePlayers(players);
       })
@@ -4819,6 +4819,18 @@ export function AdminPanelPage() {
 
   const metrics = overview?.metrics || {};
   const realUsers = Array.isArray(overview?.users) ? overview.users : [];
+  const overviewError = overview?.error || overview?.reason || "";
+  const overviewStatusText = overviewLoading
+    ? "Canlı kullanıcı kayıtları yükleniyor..."
+    : overview?.ok
+      ? `${realUsers.length} gerçek profil kaydı okundu${overview.clerkImportSkipped ? "; Clerk import env olmadığı için atlandı" : ""}.`
+      : overviewError === "admin_required"
+        ? "Admin yetkisi doğrulanamadı. Sadece btylck hesabı bu listeyi görebilir."
+        : overviewError === "missing_supabase_server_env"
+          ? "Vercel'de SUPABASE_SERVICE_ROLE_KEY veya Supabase URL eksik."
+          : overviewError
+            ? `Canlı veri okunamadı: ${overviewError}`
+            : "Canlı kullanıcı verisi henüz alınamadı.";
   const adminStats = [
     ["Toplam kullanıcı", metrics.totalUsers || 0],
     ["Profil tamamlayan", metrics.completedProfiles || 0],
@@ -4923,6 +4935,9 @@ export function AdminPanelPage() {
           <div className="premium-card rounded-[2rem] p-5">
             <h2 className="text-2xl font-black">Gerçek kullanıcı kayıtları</h2>
             <p className="mt-1 font-semibold text-slate-500">Bu tablo canlı Supabase profiles kayıtlarından gelir; bot veya örnek kullanıcı içermez.</p>
+            <div className={`mt-4 rounded-3xl border p-4 text-sm font-black ${overview?.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : overviewLoading ? "border-blue-200 bg-blue-50 text-blue-800" : "border-amber-200 bg-amber-50 text-amber-900"}`}>
+              {overviewStatusText}
+            </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[860px] border-separate border-spacing-y-2 text-left">
                 <thead className="text-sm font-black text-slate-500">
@@ -4944,7 +4959,7 @@ export function AdminPanelPage() {
               </table>
               {!overviewLoading && !realUsers.length ? (
                 <div className="rounded-3xl bg-white/75 p-5 text-center font-bold text-slate-500 shadow-inner">
-                  Canlı profil kaydı bulunamadı veya admin yetkisi doğrulanamadı.
+                  {overviewStatusText}
                 </div>
               ) : null}
             </div>
