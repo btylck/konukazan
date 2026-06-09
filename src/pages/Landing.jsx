@@ -70,7 +70,7 @@ export function Landing({ game }) {
 
   return (
     <main className="theme-light page-enter min-h-dvh overflow-hidden bg-[#f8fbff] text-slate-950">
-      <div className="pointer-events-none fixed inset-0 -z-10">
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="kk-landing-orb absolute -left-28 top-0 h-96 w-96 rounded-full bg-cyan-200/55 blur-3xl" />
         <div className="kk-landing-orb absolute -right-24 top-16 h-[28rem] w-[28rem] rounded-full bg-violet-200/55 blur-3xl" />
         <div className="kk-landing-orb absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-blue-100/80 blur-3xl" />
