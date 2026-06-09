@@ -324,6 +324,11 @@ function profileToLeaguePlayer(row = {}, currentProfileId = "") {
 
 export async function fetchLeagueProfiles(state = {}, limit = 50) {
   const userId = currentUserId(state.userId);
+  const serverRows = await fetch(`/api/league/profiles?limit=${Math.min(Math.max(Number(limit) || 50, 1), 100)}`)
+    .then((response) => response.ok ? response.json() : null)
+    .then((payload) => Array.isArray(payload?.users) ? payload.users : null)
+    .catch(() => null);
+  if (serverRows) return serverRows.map((row) => profileToLeaguePlayer(row, userId));
   if (!supabaseReady) return [];
   const rows = await rpc("league_profiles", { p_limit: limit }).catch(async () => {
     const result = await rest(`profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&order=xp.desc&limit=${Math.min(Math.max(Number(limit) || 50, 1), 100)}`)
@@ -334,6 +339,21 @@ export async function fetchLeagueProfiles(state = {}, limit = 50) {
 }
 
 export async function fetchAdminOverview() {
+  const session = getStoredSession();
+  const adminEmail = session?.user?.email || "";
+  const token = getAccessToken();
+  const serverOverview = await fetch("/api/admin/import-clerk-users", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(adminEmail ? { "X-KonuKazan-Admin-Email": adminEmail } : {}),
+    },
+    body: JSON.stringify({ adminEmail }),
+  })
+    .then((response) => response.ok ? response.json() : null)
+    .catch(() => null);
+  if (serverOverview?.users) return serverOverview;
   if (!supabaseReady) return null;
   return rpc("admin_overview", {}).catch(() => null);
 }

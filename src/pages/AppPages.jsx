@@ -4672,13 +4672,7 @@ export function AdminPanelPage() {
   const [overviewLoading, setOverviewLoading] = useState(true);
   useEffect(() => {
     let active = true;
-    fetch("/api/admin/import-clerk-users", { method: "POST" })
-      .then((response) => response.ok ? response.json() : null)
-      .catch(() => null)
-      .then((serverOverview) => {
-        if (serverOverview?.users) return serverOverview;
-        return fetchAdminOverview();
-      })
+    fetchAdminOverview()
       .then((data) => {
         if (active) setOverview(data);
       })
