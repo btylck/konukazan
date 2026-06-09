@@ -20,14 +20,14 @@ function cleanUsername(value, fallback = "ogrenci") {
   return normalized || fallback;
 }
 
-async function supabase(path, { method = "GET", body } = {}) {
+async function supabase(path, { method = "GET", body, prefer = "resolution=merge-duplicates,return=minimal" } = {}) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
     headers: {
       apikey: SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=minimal",
+      ...(prefer ? { Prefer: prefer } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -35,7 +35,8 @@ async function supabase(path, { method = "GET", body } = {}) {
     const text = await response.text();
     throw new Error(text || "Supabase request failed");
   }
-  return response;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
 async function listClerkUsers() {
@@ -58,12 +59,13 @@ async function listClerkUsers() {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { ok: false, error: "method_not_allowed" });
-  if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !CLERK_SECRET_KEY) {
-    return json(res, 200, { ok: false, skipped: true, reason: "missing_server_env" });
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    return json(res, 200, { ok: false, skipped: true, reason: "missing_supabase_server_env" });
   }
 
   try {
-    const users = await listClerkUsers();
+    let imported = 0;
+    const users = CLERK_SECRET_KEY ? await listClerkUsers() : [];
     const usedUsernames = new Set();
     const rows = users
       .map((user) => {
@@ -104,9 +106,44 @@ export default async function handler(req, res) {
 
     if (rows.length) {
       await supabase("profiles?on_conflict=clerk_user_id", { method: "POST", body: rows });
+      imported = rows.length;
     }
 
-    return json(res, 200, { ok: true, imported: rows.length });
+    const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,role,provider,avatar_url,xp,streak,streak_count,profile_completed,last_login_at,login_count,created_at,updated_at&order=updated_at.desc&limit=200", {
+      prefer: "",
+    }) || [];
+    const usersPayload = profiles.map((profile) => ({
+      id: profile.id,
+      clerkUserId: profile.clerk_user_id,
+      email: profile.email || "",
+      username: profile.username || "",
+      displayName: profile.display_name || profile.name || profile.full_name || profile.username || profile.email || "Kullanıcı",
+      role: profile.role || "student",
+      provider: profile.provider || "clerk",
+      avatarUrl: profile.avatar_url || "",
+      xp: profile.xp || 0,
+      streak: profile.streak || profile.streak_count || 0,
+      profileCompleted: Boolean(profile.profile_completed),
+      lastLoginAt: profile.last_login_at,
+      loginCount: profile.login_count || 0,
+      createdAt: profile.created_at,
+      updatedAt: profile.updated_at,
+    }));
+    const metrics = {
+      totalUsers: usersPayload.length,
+      completedProfiles: usersPayload.filter((user) => user.profileCompleted).length,
+      googleUsers: usersPayload.filter((user) => String(user.email || "").toLowerCase().includes("@gmail.com")).length,
+      admins: usersPayload.filter((user) => user.role === "admin").length,
+      weeklySolved: usersPayload.reduce((sum, user) => sum + (Number(user.xp) || 0), 0),
+    };
+
+    return json(res, 200, {
+      ok: true,
+      imported,
+      clerkImportSkipped: !CLERK_SECRET_KEY,
+      metrics,
+      users: usersPayload,
+    });
   } catch (error) {
     return json(res, 500, { ok: false, error: error?.message || "import_failed" });
   }
