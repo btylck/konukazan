@@ -231,6 +231,18 @@ export async function ensureClerkProfile(rawUser) {
   const clerkUser = clerkUserFromSdk(rawUser);
   if (!clerkUser.id) return null;
   const now = new Date().toISOString();
+  const rpcProfile = await rpc("sync_clerk_profile", {
+    p_clerk_user_id: clerkUser.id,
+    p_email: clerkUser.email,
+    p_username_seed: clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername,
+    p_first_name: clerkUser.firstName || "",
+    p_last_name: clerkUser.lastName || "",
+    p_full_name: clerkUser.fullName || "",
+    p_avatar_url: clerkUser.avatarUrl || "",
+    p_role: clerkUser.role || "student",
+  }).catch(() => null);
+  const syncedProfile = normalizeRpcJson(rpcProfile);
+  if (syncedProfile?.id) return syncedProfile;
 
   const existing = await rest(`profiles?clerk_user_id=eq.${encodeValue(clerkUser.id)}&select=*&limit=1`)
     .then((result) => result.data?.[0] || null)
