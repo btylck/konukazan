@@ -131,8 +131,21 @@ function rowToPayload(profile) {
 }
 
 async function upsertProfileRow(row) {
+  const query = row.clerk_user_id
+    ? `profiles?clerk_user_id=eq.${encodeURIComponent(row.clerk_user_id)}&select=id,username&limit=1`
+    : `profiles?email=eq.${encodeURIComponent(row.email)}&select=id,username&limit=1`;
+  const existing = await supabase(query, { prefer: "" }).catch(() => []);
+  const existingId = existing?.[0]?.id;
+  if (existingId) {
+    await supabase(`profiles?id=eq.${encodeURIComponent(existingId)}`, {
+      method: "PATCH",
+      body: row,
+      prefer: "return=minimal",
+    });
+    return true;
+  }
   try {
-    await supabase("profiles?on_conflict=clerk_user_id", { method: "POST", body: row });
+    await supabase("profiles", { method: "POST", body: row });
     return true;
   } catch {
     if (row.username === "btylck") return false;
@@ -141,7 +154,7 @@ async function upsertProfileRow(row) {
       username: cleanUsername(`${row.username}_${String(row.clerk_user_id || "").replace(/^user_/, "").slice(-6)}`),
     };
     retry.profile_link = `@${retry.username}`;
-    await supabase("profiles?on_conflict=clerk_user_id", { method: "POST", body: retry }).catch(() => null);
+    await supabase("profiles", { method: "POST", body: retry }).catch(() => null);
     return false;
   }
 }
