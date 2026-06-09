@@ -5815,6 +5815,10 @@ body:not(.theme-night) {
   color: #172033 !important;
 }
 
+.kk-google-mark::before {
+  content: "G";
+}
+
 .kk-landing-mockup > .absolute {
   opacity: 0.78;
 }
@@ -5896,6 +5900,10 @@ body:not(.theme-night) {
 .kk-clerk-footer-action {
   color: #475569 !important;
   font-weight: 750 !important;
+}
+
+.kk-clerk-footer > :not(.kk-clerk-footer-action) {
+  display: none !important;
 }
 
 .kk-cookie-banner {
