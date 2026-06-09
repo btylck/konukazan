@@ -121,7 +121,26 @@ export default async function handler(req, res) {
     const profile = await currentProfile(req).catch(() => null);
     const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at,last_login_at,created_at&order=xp.desc&limit=300");
 
-    const existingSeason = await supabase(`league_seasons?id=eq.${season.id}&select=*&limit=1`).catch(() => null);
+    let existingSeason = null;
+    try {
+      existingSeason = await supabase(`league_seasons?id=eq.${season.id}&select=*&limit=1`);
+    } catch (error) {
+      const users = profiles.map((profile, index) => ({
+        ...profileToPlayer(profile, [], [], [], { rank: index + 1, weekly_xp: profile.xp || 0, league_tier: tierForXp(profile.xp || 0) }),
+        persistenceReady: false,
+      }));
+      return json(res, 200, {
+        ok: true,
+        persistenceReady: false,
+        reason: "league_tables_not_migrated",
+        error: error?.message || "league_tables_not_ready",
+        season,
+        rewards: [],
+        flags: [],
+        rivals: [],
+        users,
+      });
+    }
     if (!existingSeason?.[0]) {
       await supabase("league_seasons?on_conflict=id", {
         method: "POST",
