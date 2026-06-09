@@ -1,4 +1,4 @@
-import { ensureSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase } from "./_shared.js";
+import { ensureSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase } from "../../server/leagueShared.js";
 
 function isAdminProfile(profile = {}) {
   const email = String(profile.email || "").toLowerCase();

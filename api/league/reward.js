@@ -1,4 +1,4 @@
-import { ensureRewards, ensureSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase } from "./_shared.js";
+import { ensureRewards, ensureSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase } from "../../server/leagueShared.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { ok: false, error: "method_not_allowed" });

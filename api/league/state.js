@@ -1,4 +1,4 @@
-import { ensureRewards, ensureSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase, tierForXp, tierLabel } from "./_shared.js";
+import { ensureRewards, ensureSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase, tierForXp, tierLabel } from "../../server/leagueShared.js";
 
 function profileToPlayer(profile, membership, dailyRows, rivalIds, flags) {
   const dailyXp = dailyRows.filter((row) => row.user_id === profile.id);

@@ -1,4 +1,4 @@
-import { json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase } from "./_shared.js";
+import { json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, supabase } from "../../server/leagueShared.js";
 
 function bodyOf(req) {
   if (!req.body) return {};
