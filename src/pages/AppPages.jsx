@@ -3059,55 +3059,141 @@ export function LeaguePage() {
     ...remotePlayers.map((player) => ({ ...player, isCurrentUser: player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username })),
     ...(hasCurrentPlayer ? [] : [currentPlayer]),
   ].sort((a, b) => (b.xp || 0) - (a.xp || 0)).map((player, index) => ({ ...player, rank: index + 1 }));
+  const topPlayers = board.slice(0, 3);
+  const restPlayers = board.slice(3);
+  const currentRank = board.find((player) => player.isCurrentUser)?.rank || board.length || 1;
+  const promotionSlots = 10;
+  const promotionProgress = Math.max(8, Math.min(100, Math.round(((promotionSlots - Math.min(currentRank, promotionSlots)) / promotionSlots) * 100) + 10));
+  const totalLeagueXp = board.reduce((sum, player) => sum + (Number(player.xp) || 0), 0);
+  const leader = board[0];
   const openProfile = (player) => {
     const profileKey = String(player?.username || player?.id || "").replace("@", "");
     if (profileKey) navigate(`/app/profile/${encodeURIComponent(profileKey)}`);
   };
   return (
-    <section className="page-enter">
-      <PageTitle title="Bronz Lig" subtitle="Haftalık XP topla, ilk 10'a gir ve Gümüş Lig'e yüksel." />
-      {loadingLeague ? <p className="mb-4 rounded-2xl bg-white/75 p-3 text-sm font-black text-slate-500 shadow-sm">Gerçek kullanıcı ligi yükleniyor...</p> : null}
-      <div className="grid gap-4 md:grid-cols-3">
-        {board.slice(0, 3).map((player, index) => (
-          <button type="button" key={player.id || player.name} onClick={() => openProfile(player)} className={`button-pop podium-card rounded-[2rem] p-5 text-center shadow-2xl transition hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-blue-200 ${player.isCurrentUser ? "ring-4 ring-blue-300" : ""} ${index === 0 ? "gold pulse-glow text-white md:-mt-5 md:scale-105" : index === 1 ? "silver" : "bronze"}`}>
-            <Medal className="coin-spin mx-auto" size={38} />
-            <LeagueAvatar player={player} className="mx-auto mt-4 h-16 w-16 text-2xl" />
-            <h3 className="mt-3 truncate text-xl font-black">{player.rank}. {player.username || player.name}</h3>
-            <p className="font-bold opacity-75">{player.xp} XP · {player.streak || 0} seri</p>
-            <p className="mt-1 text-xs font-black uppercase tracking-wide opacity-70">Seviye {player.level || 1} · {player.badge || "Bronz"}</p>
-          </button>
-        ))}
-      </div>
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-3">
-          {board.slice(3).map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.isCurrentUser} onOpen={openProfile} />)}
-          {!loadingLeague && board.length <= 1 ? (
-            <div className="premium-card rounded-3xl p-5 text-center">
-              <h3 className="text-xl font-black text-slate-950">Lig gerçek kullanıcıları bekliyor</h3>
-              <p className="mt-2 font-bold text-slate-500">Bot kayıtları kaldırıldı. Yeni giriş yapan kullanıcılar profil oluşturunca burada görünecek.</p>
+    <section className="page-enter kk-league-page space-y-5">
+      <div className="kk-league-hero overflow-hidden rounded-[2.4rem] border border-white/70 bg-slate-950 p-5 text-white shadow-2xl shadow-blue-950/18 md:p-7">
+        <div className="relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-black text-cyan-100">
+              <Trophy size={16} />
+              Bronz Lig · Canlı sezon
             </div>
-          ) : null}
-        </div>
-        <div className="space-y-4">
-          <div className="hero-shine rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-500 p-5 text-white shadow-xl shadow-blue-400/25">
-            <h3 className="text-xl font-black">Haftalık süre</h3>
-            <p className="mt-2 text-3xl font-black">2 gün 14 saat</p>
+            <h1 className="mt-4 text-4xl font-black leading-tight tracking-normal md:text-6xl">Gerçek kullanıcı ligi</h1>
+            <p className="mt-3 max-w-2xl text-base font-bold leading-7 text-slate-300">
+              Haftalık XP topla, ilk 10'a gir ve Gümüş Lig'e yüksel. Sıralama Supabase ve Clerk profillerinden canlı gelir.
+            </p>
           </div>
-          <div className="rounded-3xl bg-gradient-to-br from-green-50 to-emerald-100 p-5 text-green-800 shadow-lg shadow-green-300/20">
-            <h3 className="text-xl font-black">Yükselme hedefi</h3>
-            <p className="mt-2 font-bold">İlk 10'a girersen Gümüş Lig'e çıkarsın.</p>
-            <div className="mt-4 h-3 rounded-full bg-green-100"><div className="h-full w-3/4 rounded-full bg-green-500" /></div>
+          <div className="grid grid-cols-3 gap-2 rounded-[1.8rem] border border-white/10 bg-white/10 p-3 backdrop-blur">
+            <LeagueMetric label="Sıralaman" value={`#${currentRank}`} />
+            <LeagueMetric label="Oyuncu" value={board.length} />
+            <LeagueMetric label="Toplam XP" value={totalLeagueXp} />
           </div>
-          <div className="wiggle-hover rounded-3xl bg-gradient-to-br from-amber-100 to-orange-200 p-5 text-amber-900 shadow-lg shadow-amber-300/20"><Gift className="coin-spin" /><h3 className="mt-3 text-xl font-black">Hafta ödülü</h3><p className="font-bold">250 coin + özel çerçeve</p></div>
         </div>
+      </div>
+
+      {loadingLeague ? (
+        <div className="rounded-[1.5rem] border border-blue-100 bg-white/85 p-4 text-sm font-black text-blue-700 shadow-sm">
+          Gerçek kullanıcı ligi yükleniyor...
+        </div>
+      ) : null}
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="space-y-5">
+          <div className="kk-league-podium-grid grid gap-3 md:grid-cols-3 md:items-end">
+            {topPlayers.map((player, index) => (
+              <button
+                type="button"
+                key={player.id || player.name}
+                onClick={() => openProfile(player)}
+                className={`kk-league-podium button-pop text-left ${index === 0 ? "is-first md:order-2" : index === 1 ? "is-second md:order-1" : "is-third md:order-3"} ${player.isCurrentUser ? "is-current" : ""}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="kk-rank-chip">#{player.rank}</span>
+                  <Medal size={26} />
+                </div>
+                <LeagueAvatar player={player} className="mt-5 h-20 w-20 text-2xl" />
+                <h3 className="mt-4 truncate text-2xl font-black">{player.username || player.name}</h3>
+                <p className="mt-1 truncate text-sm font-bold opacity-80">{player.name}</p>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <LeagueStatPill label="XP" value={player.xp || 0} />
+                  <LeagueStatPill label="Seri" value={player.streak || 0} />
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="premium-card overflow-hidden rounded-[2rem] p-0">
+            <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-slate-950">Sıralama tablosu</h2>
+                <p className="text-sm font-bold text-slate-500">Profile tıklayınca kullanıcı sayfası açılır.</p>
+              </div>
+              <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700">{board.length} gerçek kayıt</span>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {restPlayers.map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.isCurrentUser} onOpen={openProfile} />)}
+            </div>
+            {!loadingLeague && board.length <= 1 ? (
+              <div className="p-5 text-center">
+                <h3 className="text-xl font-black text-slate-950">Lig gerçek kullanıcıları bekliyor</h3>
+                <p className="mt-2 font-bold text-slate-500">Bot kayıtları yok. Yeni giriş yapan kullanıcılar profil oluşturunca burada görünür.</p>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <aside className="space-y-4">
+          <div className="kk-league-side-card rounded-[2rem] p-5">
+            <p className="text-sm font-black text-blue-700">Yükselme hedefi</p>
+            <h3 className="mt-2 text-3xl font-black text-slate-950">İlk 10</h3>
+            <p className="mt-2 text-sm font-bold leading-6 text-slate-500">
+              Şu an #{currentRank}. İlk 10 içinde kalırsan sezon sonunda Gümüş Lig açılır.
+            </p>
+            <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style={{ width: `${promotionProgress}%` }} />
+            </div>
+          </div>
+
+          <div className="kk-league-side-card rounded-[2rem] p-5">
+            <Gift className="text-amber-600" size={28} />
+            <h3 className="mt-3 text-2xl font-black text-slate-950">Hafta ödülü</h3>
+            <p className="mt-1 font-bold text-slate-500">250 coin + özel lig çerçevesi</p>
+          </div>
+
+          <div className="kk-league-side-card rounded-[2rem] p-5">
+            <Award className="text-blue-700" size={28} />
+            <h3 className="mt-3 text-2xl font-black text-slate-950">Lider</h3>
+            <p className="mt-1 truncate font-bold text-slate-500">{leader?.username || leader?.name || "Henüz yok"}</p>
+            <p className="mt-3 text-3xl font-black text-slate-950">{leader?.xp || 0} XP</p>
+          </div>
+        </aside>
       </div>
     </section>
   );
 }
 
+function LeagueMetric({ label, value }) {
+  return (
+    <div className="rounded-2xl bg-white/10 p-3 text-center">
+      <p className="text-[11px] font-black uppercase tracking-wide text-slate-300">{label}</p>
+      <p className="mt-1 text-xl font-black text-white">{value}</p>
+    </div>
+  );
+}
+
+function LeagueStatPill({ label, value }) {
+  return (
+    <div className="rounded-2xl bg-white/16 px-3 py-2">
+      <p className="text-[11px] font-black uppercase tracking-wide opacity-70">{label}</p>
+      <p className="text-lg font-black">{value}</p>
+    </div>
+  );
+}
+
 function LeaderboardCard({ player, current, onOpen }) {
   return (
-    <button type="button" onClick={() => onOpen?.(player)} className={`button-pop flex w-full items-center gap-4 rounded-3xl p-4 text-left shadow-sm transition hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-blue-200 ${current ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/20" : "premium-card"}`}>
+    <button type="button" onClick={() => onOpen?.(player)} className={`kk-leaderboard-row button-pop flex w-full items-center gap-4 p-4 text-left transition hover:bg-blue-50/80 focus:outline-none focus:ring-4 focus:ring-blue-200 ${current ? "is-current bg-gradient-to-r from-blue-600 to-cyan-500 text-white" : "bg-white/60"}`}>
       <LeagueAvatar player={player} className="h-12 w-12 text-lg" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-black">{player.rank}. {player.username || player.name}</p>
