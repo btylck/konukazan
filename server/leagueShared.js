@@ -27,8 +27,11 @@ export function decodeJwtPayload(token) {
 }
 
 export async function supabase(path, { method = "GET", body, prefer = "" } = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
+    signal: controller.signal,
     headers: {
       apikey: SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
@@ -36,7 +39,7 @@ export async function supabase(path, { method = "GET", body, prefer = "" } = {})
       ...(prefer ? { Prefer: prefer } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }).finally(() => clearTimeout(timeout));
   const text = await response.text();
   const data = text ? JSON.parse(text) : null;
   if (!response.ok) throw new Error(data?.message || data?.hint || text || "Supabase request failed");
