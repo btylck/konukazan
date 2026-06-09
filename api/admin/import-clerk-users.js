@@ -4,6 +4,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const CLERK_SECRET_KEY = process.env.CLERK_SECRET_KEY;
 const ADMIN_EMAIL = (process.env.VITE_ADMIN_EMAIL || "btylck@gmail.com").toLowerCase();
+const ADMIN_EMAILS = new Set([ADMIN_EMAIL, "btylck@gmail.com", "tyclk@gmail.com"]);
 
 function json(res, status, body) {
   res.status(status).json(body);
@@ -86,7 +87,7 @@ function clerkUserToProfileRow(user, usedUsernames) {
   const lastName = user.last_name || "";
   const fullName = user.full_name || `${firstName} ${lastName}`.trim() || username;
   const metadataRole = String(user.public_metadata?.role || user.private_metadata?.role || "").toLowerCase();
-  const role = email === ADMIN_EMAIL || username === "btylck"
+  const role = ADMIN_EMAILS.has(email) || username === "btylck" || username === "tyclk"
     ? "admin"
     : ["teacher", "parent", "institution", "editor"].includes(metadataRole)
       ? metadataRole
@@ -150,7 +151,7 @@ export default async function handler(req, res) {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
     return json(res, 200, { ok: false, skipped: true, reason: "missing_supabase_server_env" });
   }
-  if (requestAdminEmail(req) !== ADMIN_EMAIL) {
+  if (!ADMIN_EMAILS.has(requestAdminEmail(req))) {
     return json(res, 403, { ok: false, error: "admin_required" });
   }
 

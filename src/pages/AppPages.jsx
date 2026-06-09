@@ -4670,9 +4670,14 @@ export function AdminPanelPage() {
   const navigate = useNavigate();
   const [overview, setOverview] = useState(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
+  const adminOverviewState = useMemo(() => ({
+    userId: game.state.userId,
+    email: game.state.email,
+    role: game.state.role,
+  }), [game.state.userId, game.state.email, game.state.role]);
   useEffect(() => {
     let active = true;
-    fetchAdminOverview()
+    fetchAdminOverview(adminOverviewState)
       .then((data) => {
         if (active) setOverview(data);
       })
@@ -4685,7 +4690,7 @@ export function AdminPanelPage() {
     return () => {
       active = false;
     };
-  }, [game.state.userId, game.state.role]);
+  }, [adminOverviewState]);
   if (game.state.role !== "admin") {
     return (
       <section className="page-enter mx-auto max-w-3xl">

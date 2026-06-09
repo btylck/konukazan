@@ -338,9 +338,9 @@ export async function fetchLeagueProfiles(state = {}, limit = 50) {
   return (Array.isArray(rows) ? rows : []).map((row) => profileToLeaguePlayer(row, userId));
 }
 
-export async function fetchAdminOverview() {
+export async function fetchAdminOverview(state = {}) {
   const session = getStoredSession();
-  const adminEmail = session?.user?.email || "";
+  const adminEmail = state.email || session?.user?.email || "";
   const token = getAccessToken();
   const serverOverview = await fetch("/api/admin/import-clerk-users", {
     method: "POST",
