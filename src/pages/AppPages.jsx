@@ -64,7 +64,7 @@ import { allQuestions, selectQuestions } from "../data/questions";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
-import { fetchAdminOverview, fetchLeagueProfiles, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
+import { fetchAdminOverview, fetchLeagueProfiles, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
 import { shopItems } from "../data/shop";
 import { durationFilters, lessonVideos, videoChannels, videoTypes } from "../data/videos";
@@ -3013,6 +3013,7 @@ export function ShopPage() {
 
 export function LeaguePage() {
   const game = useGame();
+  const navigate = useNavigate();
   const currentPlayerId = "current-user";
   const username = (game.state.username || game.state.profileLink || "sen").replace("@", "");
   const leagueState = useMemo(() => ({
@@ -3058,24 +3059,28 @@ export function LeaguePage() {
     ...remotePlayers.map((player) => ({ ...player, isCurrentUser: player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username })),
     ...(hasCurrentPlayer ? [] : [currentPlayer]),
   ].sort((a, b) => (b.xp || 0) - (a.xp || 0)).map((player, index) => ({ ...player, rank: index + 1 }));
+  const openProfile = (player) => {
+    const profileKey = String(player?.username || player?.id || "").replace("@", "");
+    if (profileKey) navigate(`/app/profile/${encodeURIComponent(profileKey)}`);
+  };
   return (
     <section className="page-enter">
       <PageTitle title="Bronz Lig" subtitle="Haftalık XP topla, ilk 10'a gir ve Gümüş Lig'e yüksel." />
       {loadingLeague ? <p className="mb-4 rounded-2xl bg-white/75 p-3 text-sm font-black text-slate-500 shadow-sm">Gerçek kullanıcı ligi yükleniyor...</p> : null}
       <div className="grid gap-4 md:grid-cols-3">
         {board.slice(0, 3).map((player, index) => (
-          <div key={player.id || player.name} className={`button-pop podium-card rounded-[2rem] p-5 text-center shadow-2xl ${player.isCurrentUser ? "ring-4 ring-blue-300" : ""} ${index === 0 ? "gold pulse-glow text-white md:-mt-5 md:scale-105" : index === 1 ? "silver" : "bronze"}`}>
+          <button type="button" key={player.id || player.name} onClick={() => openProfile(player)} className={`button-pop podium-card rounded-[2rem] p-5 text-center shadow-2xl transition hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-blue-200 ${player.isCurrentUser ? "ring-4 ring-blue-300" : ""} ${index === 0 ? "gold pulse-glow text-white md:-mt-5 md:scale-105" : index === 1 ? "silver" : "bronze"}`}>
             <Medal className="coin-spin mx-auto" size={38} />
             <LeagueAvatar player={player} className="mx-auto mt-4 h-16 w-16 text-2xl" />
             <h3 className="mt-3 truncate text-xl font-black">{player.rank}. {player.username || player.name}</h3>
             <p className="font-bold opacity-75">{player.xp} XP · {player.streak || 0} seri</p>
             <p className="mt-1 text-xs font-black uppercase tracking-wide opacity-70">Seviye {player.level || 1} · {player.badge || "Bronz"}</p>
-          </div>
+          </button>
         ))}
       </div>
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
-          {board.slice(3).map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.isCurrentUser} />)}
+          {board.slice(3).map((player) => <LeaderboardCard key={player.id || player.name} player={player} current={player.isCurrentUser} onOpen={openProfile} />)}
           {!loadingLeague && board.length <= 1 ? (
             <div className="premium-card rounded-3xl p-5 text-center">
               <h3 className="text-xl font-black text-slate-950">Lig gerçek kullanıcıları bekliyor</h3>
@@ -3100,9 +3105,9 @@ export function LeaguePage() {
   );
 }
 
-function LeaderboardCard({ player, current }) {
+function LeaderboardCard({ player, current, onOpen }) {
   return (
-    <div className={`button-pop flex items-center gap-4 rounded-3xl p-4 shadow-sm ${current ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/20" : "premium-card"}`}>
+    <button type="button" onClick={() => onOpen?.(player)} className={`button-pop flex w-full items-center gap-4 rounded-3xl p-4 text-left shadow-sm transition hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-blue-200 ${current ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/20" : "premium-card"}`}>
       <LeagueAvatar player={player} className="h-12 w-12 text-lg" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-black">{player.rank}. {player.username || player.name}</p>
@@ -3114,7 +3119,7 @@ function LeaderboardCard({ player, current }) {
         <p className="font-black">{player.xp} XP</p>
         <p className={`text-xs font-black ${current ? "text-blue-100" : "text-blue-600 dark:text-blue-300"}`}>{player.badge || "Bronz"}</p>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -3142,6 +3147,116 @@ function LeagueAvatar({ player, className = "" }) {
     <div className={`grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 ring-1 ring-blue-100/80 ${className}`}>
       <DefaultProfileIcon />
     </div>
+  );
+}
+
+export function PublicProfilePage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const { username = "" } = useParams();
+  const profileKey = String(username || "").replace("@", "");
+  const [profileState, setProfileState] = useState({ key: "", profile: null, error: "" });
+  const viewerUsername = String(game.state.username || game.state.profileLink || "").replace("@", "");
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicProfile(profileKey, game.state)
+      .then((result) => {
+        if (!active) return;
+        setProfileState({ key: profileKey, profile: result, error: result ? "" : "Profil bulunamadı." });
+      })
+      .catch(() => {
+        if (active) setProfileState({ key: profileKey, profile: null, error: "Profil bilgisi yüklenemedi." });
+      });
+    return () => {
+      active = false;
+    };
+  }, [profileKey, game.state]);
+
+  const loading = profileState.key !== profileKey;
+  const profile = profileState.profile;
+  const error = profileState.error;
+  const isOwnProfile = profile && (
+    profile.username === viewerUsername ||
+    profile.id === game.state.userId ||
+    profile.email === game.state.email
+  );
+  const displayName = profile?.name || profile?.display_name || profile?.username || "KonuKazan öğrencisi";
+  const profileLink = profile?.username ? `@${profile.username}` : `@${profileKey || "ogrenci"}`;
+  const emailValue = isOwnProfile ? (game.state.email || "E-posta senkronize ediliyor") : "Gizli";
+  const joinedAt = formatProfileDate(profile?.created_at || profile?.updated_at);
+
+  if (loading) {
+    return (
+      <section className="page-enter grid min-h-[420px] place-items-center">
+        <div className="premium-card rounded-[2rem] p-6 text-center">
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+          <p className="mt-4 text-lg font-black text-slate-950">Profil yükleniyor</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (error && !profile) {
+    return (
+      <section className="page-enter grid min-h-[420px] place-items-center">
+        <div className="premium-card max-w-xl rounded-[2rem] p-6 text-center">
+          <UserRound className="mx-auto text-blue-600" size={42} />
+          <h1 className="mt-4 text-3xl font-black text-slate-950">{error}</h1>
+          <p className="mt-2 font-bold text-slate-500">Lig sayfasından güncel kullanıcı listesine dönebilirsin.</p>
+          <GhostButton onClick={() => navigate("/app/league")} className="mt-5">Lige dön</GhostButton>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="page-enter space-y-5">
+      <div className="premium-card overflow-hidden rounded-[2.4rem] p-0">
+        <div className="hero-shine relative min-h-44 bg-gradient-to-br from-slate-950 via-blue-700 to-violet-700 p-5 text-white md:p-8">
+          <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <LeagueAvatar player={profile} className="h-24 w-24 text-3xl" />
+              <div className="min-w-0 pb-2">
+                <p className="inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-xs font-black text-cyan-100 backdrop-blur">Lig profili</p>
+                <h1 className="mt-3 break-words text-4xl font-black leading-tight md:text-5xl">{displayName}</h1>
+                <p className="mt-1 font-black text-white/78">{profileLink}</p>
+              </div>
+            </div>
+            <GhostButton onClick={() => navigate("/app/league")} className="bg-white text-blue-700 hover:bg-white">Lige dön</GhostButton>
+          </div>
+        </div>
+        <div className="grid gap-5 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div>
+            <p className="max-w-3xl text-lg font-bold leading-8 text-slate-600">
+              {isOwnProfile ? "Bu senin herkese açık lig profilin. Gmail sadece kendi profilinde görünür." : "Bu kullanıcının herkese açık lig profili."}
+            </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <ProfileInfo icon={Mail} label="E-posta" value={emailValue} truncate />
+              <ProfileInfo icon={ShieldCheck} label="Rol" value={profile?.role === "admin" ? "Admin" : "Öğrenci"} />
+              <ProfileInfo icon={UserRound} label="Hesap tarihi" value={joinedAt || "Kayıt senkronize"} />
+              <ProfileInfo icon={Flame} label="Seri" value={`${profile?.streak || 0} gün`} />
+            </div>
+          </div>
+          <div className="rounded-[2rem] border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
+            <p className="font-black text-slate-500">Lig özeti</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {[
+                ["XP", profile?.xp || 0],
+                ["Seviye", profile?.level || 1],
+                ["Seri", `${profile?.streak || 0} gün`],
+                ["Rozet", profile?.badge || "Bronz"],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-3xl bg-white/75 p-4 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-950">{value}</p>
+                  <p className="text-xs font-black text-slate-400">{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 

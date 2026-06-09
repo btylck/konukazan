@@ -310,13 +310,19 @@ function profileToLeaguePlayer(row = {}, currentProfileId = "") {
   const xp = Number(row.xp) || 0;
   return {
     id: row.id || row.clerk_user_id || username,
+    clerk_user_id: row.clerk_user_id || "",
     name: row.display_name || row.name || row.full_name || username,
+    display_name: row.display_name || row.name || row.full_name || username,
     username,
     email: row.email || "",
     xp,
     avatarUrl: row.avatar_url || "",
     streak: Number(row.streak || row.streak_count || 0),
     level: Math.max(1, Math.floor(xp / 100) + 1),
+    role: row.role || "student",
+    created_at: row.created_at || null,
+    updated_at: row.updated_at || null,
+    last_login_at: row.last_login_at || null,
     badge: row.role === "admin" ? "Admin" : "Bronz",
     isCurrentUser: row.id === currentProfileId,
   };
@@ -336,6 +342,23 @@ export async function fetchLeagueProfiles(state = {}, limit = 50) {
     return result.data || [];
   });
   return (Array.isArray(rows) ? rows : []).map((row) => profileToLeaguePlayer(row, userId));
+}
+
+export async function fetchPublicProfile(identifier, state = {}) {
+  const profileKey = String(identifier || "").replace("@", "").trim();
+  if (!profileKey) return null;
+  const serverProfile = await fetch(`/api/profile/public?username=${encodeURIComponent(profileKey)}`)
+    .then((response) => response.ok ? response.json() : null)
+    .then((payload) => payload?.profile || null)
+    .catch(() => null);
+  if (serverProfile) return profileToLeaguePlayer(serverProfile, currentUserId(state.userId));
+  const leagueProfiles = await fetchLeagueProfiles(state, 100).catch(() => []);
+  return leagueProfiles.find((profile) => (
+    profile.username === profileKey ||
+    profile.id === profileKey ||
+    profile.clerk_user_id === profileKey ||
+    String(profile.name || "").toLowerCase() === profileKey.toLowerCase()
+  )) || null;
 }
 
 export async function fetchAdminOverview(state = {}) {

@@ -28,6 +28,7 @@ const LeaguePage = lazyPage("LeaguePage");
 const LessonPage = lazyPage("LessonPage");
 const LessonPathPage = lazyPage("LessonPathPage");
 const ProfilePage = lazyPage("ProfilePage");
+const PublicProfilePage = lazyPage("PublicProfilePage");
 const QuizPage = lazyPage("QuizPage");
 const ReportsPage = lazyPage("ReportsPage");
 const ResultsPage = lazyPage("ResultsPage");
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="summaries" element={<Navigate to="/app/notes" replace />} />
           <Route path="league" element={<PageShell><LeaguePage /></PageShell>} />
           <Route path="profile" element={<PageShell><ProfilePage /></PageShell>} />
+          <Route path="profile/:username" element={<PageShell><PublicProfilePage /></PageShell>} />
           <Route path="wrongs" element={<PageShell><WrongsPage /></PageShell>} />
           <Route path="stats" element={<PageShell><StatsPage /></PageShell>} />
           <Route path="coach" element={<PageShell><CoachPage /></PageShell>} />
