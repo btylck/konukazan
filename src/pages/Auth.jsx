@@ -327,15 +327,40 @@ export function Auth({ game }) {
 function ClerkAuthPage({ game, mode }) {
   const { isLoaded, isSignedIn } = useAuth();
   const register = mode === "register";
+  const clerkAppearance = {
+    variables: {
+      colorPrimary: "#2563eb",
+      colorText: "#0f172a",
+      colorTextSecondary: "#475569",
+      colorBackground: "#ffffff",
+      colorInputBackground: "#ffffff",
+      colorInputText: "#0f172a",
+      borderRadius: "1.1rem",
+      fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+    },
+    elements: {
+      rootBox: "kk-clerk-root",
+      cardBox: "kk-clerk-card-box",
+      card: "kk-clerk-card",
+      headerTitle: "kk-clerk-title",
+      headerSubtitle: "kk-clerk-subtitle",
+      socialButtonsBlockButton: "kk-clerk-social-button",
+      formButtonPrimary: "kk-clerk-primary",
+      formFieldInput: "kk-clerk-input",
+      footer: "kk-clerk-footer",
+      footerAction: "kk-clerk-footer-action",
+      footerPages: "kk-clerk-footer-pages",
+    },
+  };
 
   if (isLoaded && isSignedIn) {
     return <Navigate to={game.state.profileCompleted ? "/app/dashboard" : "/profile-complete"} replace />;
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 px-4 py-10 text-slate-950">
+    <main className="kk-clerk-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-950">
       <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
-        <div className="hidden rounded-[2.4rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-700 p-8 text-white shadow-2xl shadow-blue-950/20 lg:block">
+        <div className="kk-clerk-side-panel hidden rounded-[2.4rem] p-8 text-white shadow-2xl shadow-blue-950/20 lg:block">
           <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
             Clerk ile güvenli giriş
           </div>
@@ -365,12 +390,14 @@ function ClerkAuthPage({ game, mode }) {
           </div>
           {register ? (
             <SignUp
+              appearance={clerkAppearance}
               signInUrl="/login"
               fallbackRedirectUrl="/profile-complete"
               forceRedirectUrl="/profile-complete"
             />
           ) : (
             <SignIn
+              appearance={clerkAppearance}
               signUpUrl="/register"
               fallbackRedirectUrl="/profile-complete"
               forceRedirectUrl="/profile-complete"

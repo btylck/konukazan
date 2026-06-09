@@ -131,7 +131,7 @@ export function Landing({ game }) {
               onClick={() => navigate("/register")}
               className="kk-google-button button-pop inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl border border-white/80 bg-white px-5 py-3 font-black text-slate-800 shadow-sm shadow-blue-100 transition hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-blue-500 via-red-400 to-yellow-400 text-xs font-black text-white">G</span>
+              <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-blue-500 via-red-400 to-yellow-400 text-xs font-black text-white">G</span>
               Google ile Devam Et
             </button>
           </div>
