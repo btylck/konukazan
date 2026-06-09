@@ -71,9 +71,9 @@ export function Landing({ game }) {
   return (
     <main className="theme-light page-enter min-h-dvh overflow-hidden bg-[#f8fbff] text-slate-950">
       <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute -left-28 top-0 h-96 w-96 rounded-full bg-cyan-200/55 blur-3xl" />
-        <div className="absolute -right-24 top-16 h-[28rem] w-[28rem] rounded-full bg-violet-200/55 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-blue-100/80 blur-3xl" />
+        <div className="kk-landing-orb absolute -left-28 top-0 h-96 w-96 rounded-full bg-cyan-200/55 blur-3xl" />
+        <div className="kk-landing-orb absolute -right-24 top-16 h-[28rem] w-[28rem] rounded-full bg-violet-200/55 blur-3xl" />
+        <div className="kk-landing-orb absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-blue-100/80 blur-3xl" />
       </div>
 
       <nav className="kk-public-header kk-landing-nav sticky top-0 z-40 border-b border-white/50 bg-white/70 backdrop-blur-2xl">
@@ -203,7 +203,7 @@ export function Landing({ game }) {
 
       <section className="mx-auto max-w-7xl px-5 py-12">
         <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-700 p-8 text-white shadow-2xl shadow-blue-500/20 md:p-10">
-          <div className="absolute -right-14 -top-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
+          <div className="kk-hero-card-orb absolute -right-14 -top-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
           <div className="relative z-10 grid gap-7 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
               <p className="font-black text-cyan-100">Bugün ilk konunu kazan.</p>
@@ -235,7 +235,7 @@ function HeroMockup({ state, levelInfo }) {
 
   return (
     <div className="kk-landing-mockup relative">
-      <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-cyan-200/50 to-violet-200/60 blur-2xl" />
+      <div className="kk-mockup-glow absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-cyan-200/50 to-violet-200/60 blur-2xl" />
       <div className="relative overflow-hidden rounded-[2.2rem] border border-white bg-white/86 p-4 shadow-2xl shadow-blue-950/12 backdrop-blur-xl">
         <div className="rounded-[1.8rem] bg-slate-950 p-3">
           <div className="relative overflow-hidden rounded-[1.45rem] bg-gradient-to-br from-slate-50 via-white to-blue-50 p-5">

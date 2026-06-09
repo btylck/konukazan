@@ -5921,6 +5921,12 @@ body:not(.theme-night) {
     padding-top: 1.55rem !important;
   }
 
+  .kk-landing-orb,
+  .kk-hero-card-orb,
+  .kk-mockup-glow {
+    display: none !important;
+  }
+
   .kk-landing-hero-title {
     font-size: clamp(2.45rem, 10.8vw, 3.15rem) !important;
   }
