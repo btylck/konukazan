@@ -307,7 +307,7 @@ export async function ensureClerkProfile(rawUser) {
 
 function profileToLeaguePlayer(row = {}, currentProfileId = "") {
   const username = String(row.username || row.profile_link || row.email?.split("@")[0] || "ogrenci").replace("@", "");
-  const xp = Number(row.xp) || 0;
+  const xp = Number(row.weeklyXp || row.weekly_xp || row.xp) || 0;
   return {
     id: row.id || row.clerk_user_id || username,
     clerk_user_id: row.clerk_user_id || "",
@@ -316,10 +316,20 @@ function profileToLeaguePlayer(row = {}, currentProfileId = "") {
     username,
     email: row.email || "",
     xp,
+    weeklyXp: xp,
+    todayXp: Number(row.todayXp || row.today_xp || 0),
+    dailyXp: Array.isArray(row.dailyXp) ? row.dailyXp : [],
     avatarUrl: row.avatar_url || "",
     streak: Number(row.streak || row.streak_count || 0),
     level: Math.max(1, Math.floor(xp / 100) + 1),
     role: row.role || "student",
+    tier: row.tier || "bronze",
+    tierLabel: row.tierLabel || row.tier_label || "",
+    rank: row.rank || null,
+    promoted: Boolean(row.promoted),
+    demoted: Boolean(row.demoted),
+    isRival: Boolean(row.isRival || row.is_rival),
+    suspicious: Boolean(row.suspicious),
     created_at: row.created_at || null,
     updated_at: row.updated_at || null,
     last_login_at: row.last_login_at || null,
@@ -328,7 +338,26 @@ function profileToLeaguePlayer(row = {}, currentProfileId = "") {
   };
 }
 
+export async function fetchLeagueState(state = {}, limit = 100) {
+  const token = getAccessToken();
+  const payload = await fetch(`/api/league/state?limit=${Math.min(Math.max(Number(limit) || 100, 1), 300)}`, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+    .then((response) => response.ok ? response.json() : null)
+    .catch(() => null);
+  if (!payload?.ok || !Array.isArray(payload.users)) return null;
+  const userId = currentUserId(state.userId);
+  return {
+    ...payload,
+    users: payload.users.map((row) => profileToLeaguePlayer(row, userId)),
+  };
+}
+
 export async function fetchLeagueProfiles(state = {}, limit = 50) {
+  const persistentState = await fetchLeagueState(state, limit).catch(() => null);
+  if (persistentState?.users) return persistentState.users;
   const userId = currentUserId(state.userId);
   const serverRows = await fetch(`/api/league/profiles?limit=${Math.min(Math.max(Number(limit) || 50, 1), 100)}`)
     .then((response) => response.ok ? response.json() : null)
@@ -342,6 +371,35 @@ export async function fetchLeagueProfiles(state = {}, limit = 50) {
     return result.data || [];
   });
   return (Array.isArray(rows) ? rows : []).map((row) => profileToLeaguePlayer(row, userId));
+}
+
+export async function toggleLeagueRival(rivalUserId, active) {
+  const token = getAccessToken();
+  const response = await fetch("/api/league/rivals", {
+    method: active ? "POST" : "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ rivalUserId }),
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.ok) throw new Error(payload?.error || "Rakip kaydı güncellenemedi.");
+  return payload;
+}
+
+export async function claimLeagueReward() {
+  const token = getAccessToken();
+  const response = await fetch("/api/league/reward", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.ok) throw new Error(payload?.error || "Lig ödülü alınamadı.");
+  return payload;
 }
 
 export async function fetchPublicProfile(identifier, state = {}) {

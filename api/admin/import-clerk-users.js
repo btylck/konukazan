@@ -220,6 +220,9 @@ export default async function handler(req, res) {
     const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,role,provider,avatar_url,xp,streak,streak_count,profile_completed,last_login_at,login_count,created_at,updated_at&order=updated_at.desc&limit=300", {
       prefer: "",
     }) || [];
+    const leagueFlags = await supabase("league_flags?select=id,season_id,user_id,reason,severity,status,details,created_at&status=eq.open&order=created_at.desc&limit=20", {
+      prefer: "",
+    }).catch(() => []);
     const merged = new Map();
     profiles.forEach((profile) => merged.set(profile.clerk_user_id || profile.email || profile.username, rowToPayload(profile)));
     rows.forEach((row) => {
@@ -241,6 +244,7 @@ export default async function handler(req, res) {
       clerkImportSkipped: !CLERK_SECRET_KEY,
       metrics,
       users: usersPayload,
+      leagueFlags,
     });
   } catch (error) {
     return json(res, 500, { ok: false, error: error?.message || "import_failed" });

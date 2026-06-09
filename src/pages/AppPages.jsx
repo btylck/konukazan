@@ -64,7 +64,7 @@ import { allQuestions, selectQuestions } from "../data/questions";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
-import { fetchAdminOverview, fetchLeagueProfiles, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
+import { claimLeagueReward, fetchAdminOverview, fetchLeagueProfiles, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, toggleLeagueRival, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
 import { shopItems } from "../data/shop";
 import { durationFilters, lessonVideos, videoChannels, videoTypes } from "../data/videos";
@@ -3024,14 +3024,23 @@ export function LeaguePage() {
     xp: game.state.xp,
   }), [game.state.userId, game.state.email, game.state.username, game.state.profileLink, game.state.xp]);
   const [remotePlayers, setRemotePlayers] = useState([]);
+  const [leagueMeta, setLeagueMeta] = useState(null);
   const [loadingLeague, setLoadingLeague] = useState(true);
+  const [rewardMessage, setRewardMessage] = useState("");
   const [leagueFilter, setLeagueFilter] = useState("all");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
-  const [rivalIds, setRivalIds] = useState(() => readLeagueRivals());
+  const [rivalIds, setRivalIds] = useState([]);
   useEffect(() => {
     let active = true;
-    fetchLeagueProfiles(leagueState, 100)
-      .then((players) => {
+    fetchLeagueState(leagueState, 100)
+      .then(async (payload) => {
+        if (!active) return;
+        if (payload?.users) {
+          setLeagueMeta(payload);
+          setRemotePlayers(payload.users);
+          return;
+        }
+        const players = await fetchLeagueProfiles(leagueState, 100);
         if (active) setRemotePlayers(players);
       })
       .catch(() => {
@@ -3044,9 +3053,6 @@ export function LeaguePage() {
       active = false;
     };
   }, [leagueState]);
-  useEffect(() => {
-    writeLeagueRivals(rivalIds);
-  }, [rivalIds]);
   const currentPlayer = {
     id: game.state.userId || currentPlayerId,
     name: game.state.name || "KonuKazan Öğrencisi",
@@ -3074,7 +3080,7 @@ export function LeaguePage() {
       accuracy: estimateLeagueAccuracy(player),
       suspicious: isSuspiciousLeaguePlayer(player),
       tier: leagueTierForXp(weeklyXp),
-      isRival: rivalIds.includes(leaguePlayerKey(player)),
+      isRival: Boolean(player.isRival || rivalIds.includes(leaguePlayerKey(player))),
     };
   });
   const filteredBoard = board.filter((player) => {
@@ -3091,12 +3097,29 @@ export function LeaguePage() {
   const promotionProgress = Math.max(8, Math.min(100, Math.round(((promotionSlots - Math.min(currentRank, promotionSlots)) / promotionSlots) * 100) + 10));
   const totalLeagueXp = board.reduce((sum, player) => sum + (Number(player.xp) || 0), 0);
   const leader = board[0];
-  const season = currentLeagueSeason();
-  const suspiciousCount = board.filter((player) => player.suspicious).length;
-  const toggleRival = (player) => {
+  const season = leagueMeta?.season || currentLeagueSeason();
+  const suspiciousCount = leagueMeta?.flags?.filter((flag) => flag.status !== "resolved" && flag.status !== "dismissed").length ?? board.filter((player) => player.suspicious).length;
+  const rewards = leagueMeta?.rewards?.length ? leagueMeta.rewards : [
+    { rank_min: 1, rank_max: 1, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve" },
+    { rank_min: 2, rank_max: 3, coin_amount: 350, reward_label: "350 coin + Altın rozet" },
+    { rank_min: 4, rank_max: 10, coin_amount: 250, reward_label: "250 coin + Gümüş Lig" },
+  ];
+  const toggleRival = async (player) => {
     const key = leaguePlayerKey(player);
     if (!key || player.isCurrentUser) return;
-    setRivalIds((items) => items.includes(key) ? items.filter((item) => item !== key) : [...items, key].slice(-20));
+    const nextActive = !player.isRival;
+    setRivalIds((items) => nextActive ? [...items, key].slice(-20) : items.filter((item) => item !== key));
+    setRemotePlayers((players) => players.map((item) => leaguePlayerKey(item) === key ? { ...item, isRival: nextActive } : item));
+    await toggleLeagueRival(player.id, nextActive).catch(() => {});
+  };
+  const claimReward = async () => {
+    setRewardMessage("");
+    claimLeagueReward()
+      .then((payload) => {
+        setRewardMessage(payload.alreadyClaimed ? "Bu sezon ödülün zaten alınmış." : `${payload.reward?.reward_label || "Lig ödülü"} hesabına işlendi.`);
+        if (payload.coins != null) game.saveProfile({ coins: payload.coins });
+      })
+      .catch((error) => setRewardMessage(error?.message || "Ödül şu an alınamadı."));
   };
   const openProfile = (player) => {
     const profileKey = String(player?.username || player?.id || "").replace("@", "");
@@ -3109,7 +3132,7 @@ export function LeaguePage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-black text-cyan-100">
               <Trophy size={16} />
-              {leagueTierForXp(game.state.xp || 0).name} · {season.label}
+              {leagueTierForXp(game.state.xp || 0).name} · {season.name || season.label}
             </div>
             <h1 className="mt-4 text-4xl font-black leading-tight tracking-normal md:text-6xl">Gerçek kullanıcı ligi</h1>
             <p className="mt-3 max-w-2xl text-base font-bold leading-7 text-slate-300">
@@ -3222,17 +3245,17 @@ export function LeaguePage() {
             <Gift className="text-amber-600" size={28} />
             <h3 className="mt-3 text-2xl font-black text-slate-950">Ödül merkezi</h3>
             <div className="mt-4 space-y-2">
-              {[
-                ["#1", "500 coin + Elmas çerçeve"],
-                ["#2-3", "350 coin + Altın rozet"],
-                ["#4-10", "250 coin + Gümüş Lig"],
-              ].map(([range, reward]) => (
-                <div key={range} className="flex items-center justify-between gap-3 rounded-2xl bg-white/70 p-3 text-sm font-black text-slate-700">
-                  <span>{range}</span>
-                  <span className="text-right text-slate-500">{reward}</span>
+              {rewards.map((reward) => (
+                <div key={`${reward.rank_min}-${reward.rank_max}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white/70 p-3 text-sm font-black text-slate-700">
+                  <span>#{reward.rank_min === reward.rank_max ? reward.rank_min : `${reward.rank_min}-${reward.rank_max}`}</span>
+                  <span className="text-right text-slate-500">{reward.reward_label}</span>
                 </div>
               ))}
             </div>
+            <button type="button" onClick={claimReward} className="button-pop mt-4 w-full rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white">
+              Uygun ödülü al
+            </button>
+            {rewardMessage ? <p className="mt-3 rounded-2xl bg-blue-50 p-3 text-sm font-black text-blue-700">{rewardMessage}</p> : null}
           </div>
 
           <div className="kk-league-side-card rounded-[2rem] p-5">
@@ -3355,22 +3378,6 @@ function leaguePlayerKey(player = {}) {
   return String(player.clerk_user_id || player.id || player.email || player.username || "").trim();
 }
 
-function readLeagueRivals() {
-  try {
-    return JSON.parse(localStorage.getItem("konukazan-league-rivals") || "[]").filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-function writeLeagueRivals(items) {
-  try {
-    localStorage.setItem("konukazan-league-rivals", JSON.stringify(items));
-  } catch {
-    // localStorage may be unavailable in private browser modes.
-  }
-}
-
 function currentLeagueSeason(date = new Date()) {
   const day = date.getDay();
   const mondayOffset = (day + 6) % 7;
@@ -3397,6 +3404,7 @@ function leagueTierForXp(xp = 0) {
 }
 
 function estimateTodayXp(player = {}) {
+  if (player.todayXp != null || player.today_xp != null) return Number(player.todayXp || player.today_xp || 0);
   const updated = new Date(player.updated_at || player.last_login_at || Date.now());
   const today = new Date();
   const sameDay = updated.toDateString() === today.toDateString();
@@ -3417,6 +3425,15 @@ function isSuspiciousLeaguePlayer(player = {}) {
 }
 
 function weeklyXpSeries(player = {}) {
+  if (Array.isArray(player.dailyXp) && player.dailyXp.length) {
+    const byDate = new Map(player.dailyXp.map((item) => [String(item.date || item.activity_date), Number(item.xp) || 0]));
+    return ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((day, index) => {
+      const date = new Date();
+      const mondayOffset = (date.getDay() + 6) % 7;
+      date.setDate(date.getDate() - mondayOffset + index);
+      return { day, value: byDate.get(date.toISOString().slice(0, 10)) || 0 };
+    });
+  }
   const total = Math.max(0, Number(player.xp || 0));
   const seed = String(player.username || player.email || player.id || "seed").split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const labels = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -5124,6 +5141,7 @@ export function AdminPanelPage() {
 
   const metrics = overview?.metrics || {};
   const realUsers = Array.isArray(overview?.users) ? overview.users : [];
+  const leagueFlags = Array.isArray(overview?.leagueFlags) ? overview.leagueFlags : [];
   const overviewError = overview?.error || overview?.reason || "";
   const overviewStatusText = overviewLoading
     ? "Canlı kullanıcı kayıtları yükleniyor..."
@@ -5302,11 +5320,14 @@ export function AdminPanelPage() {
 
           <AdminFeatureCard icon={AlertTriangle} title="Destek ve güvenlik" subtitle="Hata bildirimi, uygunsuz içerik ve hesap inceleme kuyruğu." action="Talepleri aç" onAction={() => navigate("/app/reports")}>
             <div className="mt-4 grid gap-3">
-              {[
-                ["Soru hatası", "7 açık bildirim"],
-                ["Hesap inceleme", "2 bekleyen kayıt"],
-                ["Öğretmen onayı", "4 başvuru"],
-              ].map(([label, value]) => (
+              {(leagueFlags.length ? leagueFlags.slice(0, 3).map((flag) => [
+                flag.reason === "daily_xp_spike" ? "Günlük XP sıçraması" : "Haftalık XP sıçraması",
+                `${flag.severity} · ${relativeTime(flag.created_at)}`,
+              ]) : [
+                ["Anti-hile", "Açık lig flag kaydı yok"],
+                ["Soru hatası", "Bildirim kuyruğu hazır"],
+                ["Öğretmen onayı", "Başvuru kuyruğu hazır"],
+              ]).map(([label, value]) => (
                 <div key={label} className="rounded-2xl bg-white/75 p-3 shadow-inner">
                   <p className="font-black text-slate-900">{label}</p>
                   <p className="text-sm font-bold text-slate-500">{value}</p>
