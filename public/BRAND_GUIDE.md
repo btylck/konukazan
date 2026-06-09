@@ -1,97 +1,64 @@
 # KonuKazan Marka Rehberi
 
-KonuKazan ikon sistemi eğitim, başarı ve dijital ilerleme hissini tek bir app icon dili altında toplar. Ana semboller:
+KonuKazan icin tek resmi marka gorseli `public/brand/konukazan-brand-source.png` dosyasidir. Yeni logo, yeni ikon veya farkli bir varyasyon tasarlanmaz. Tum favicon, PWA, Android, iOS, sosyal paylasim ve uygulama ici marka alanlari bu gorselin ayni kompozisyonundan uretilir.
 
-- Mezuniyet kepi: eğitim ve LGS hazırlığı.
-- Altın tik: başarı, tamamlanma ve kazanım.
-- Halka/orbit: sistemli ilerleme ve modern teknoloji.
-- Mavi, cyan, mor, magenta geçişi: KonuKazan'ın enerjik ama premium ürün dili.
+## Ana Kaynak
 
-## Renk Paleti
+- `public/brand/konukazan-brand-source.png`
 
-| Rol | Renk |
-| --- | --- |
-| Ana mavi | `#0066FF` |
-| Cyan | `#00D4FF` |
-| Mor | `#8B5CF6` |
-| Magenta | `#FF0099` |
-| Başarı altını | `#FFD340` |
-| Koyu lacivert | `#050C23` |
-| Soft arka plan | `#F8FBFF` |
+Bu dosya marka icin tek dogru kaynaktir. Renk, karakter, yuz, isik, arka plan ve kompozisyon degistirilmez.
 
-## Üretilen Ana Dosyalar
+## Uretilen Dosyalar
 
-### Uygulama / Profil İkonu
-
-- `public/images/konukazan-profile.png`
-- `public/images/konukazan-profile-1024.png`
-- `public/images/konukazan-profile-512.png`
-- `public/images/konukazan-profile-256.png`
-- `public/images/konukazan-profile-192.png`
-- `public/images/konukazan-profile-128.png`
-
-Bu dosyalar profil fotoğrafı, sidebar marka alanı, header avatarı ve marka karakteri için kullanılabilir.
-
-### App Icon
-
-- `public/icons/png/app/main-icon-1024.png`
-- `public/icons/png/app/main-icon-512.png`
-- `public/icons/png/app/main-icon-256.png`
-- `public/icons/png/app/main-icon-192.png`
-- `public/icons/png/app/main-icon-128.png`
-- `public/icons/png/app/main-icon-64.png`
-- `public/icons/png/app/main-icon-32.png`
-
-### Favicon
+### Browser ve favicon
 
 - `public/favicon.ico`
 - `public/favicon.svg`
 - `public/favicon-16x16.png`
 - `public/favicon-32x32.png`
 - `public/favicon-48x48.png`
+- `public/favicon-64x64.png`
+- `public/favicon-256x256.png`
+
+### Apple ve Android
+
 - `public/apple-touch-icon.png`
 - `public/android-chrome-192x192.png`
 - `public/android-chrome-512x512.png`
+- `public/brand/apple-touch-icon.png`
+- `public/brand/konukazan-icon-192.png`
+- `public/brand/konukazan-icon-512.png`
 
-Küçük boyutlarda detay azaltıldı; kep + halka + tik ana dili korunur.
+### PWA ve manifest
 
-### PWA İkonları
-
+- `public/site.webmanifest`
 - `public/icons/png/pwa/pwa-192x192.png`
 - `public/icons/png/pwa/pwa-512x512.png`
 - `public/icons/png/pwa/pwa-192x192-maskable.png`
 - `public/icons/png/pwa/pwa-512x512-maskable.png`
 
-Manifest: `public/site.webmanifest`
+### Uygulama ici marka alanlari
 
-### Logo Varyasyonları
-
-- `public/icons/png/logo/konukazan-logo-horizontal-light.png`
-- `public/icons/png/logo/konukazan-logo-horizontal-dark.png`
-- `public/icons/svg/konukazan-main-icon.svg`
-- `public/icons/svg/konukazan-favicon-simple.svg`
-
-## Sosyal Paylaşım
-
-Open Graph ve Twitter görseli:
-
+- `public/brand/konukazan-icon.png`
+- `public/brand/konukazan-icon-16.png`
+- `public/brand/konukazan-icon-32.png`
+- `public/brand/konukazan-icon-48.png`
+- `public/brand/konukazan-icon-64.png`
+- `public/brand/konukazan-icon-128.png`
+- `public/brand/konukazan-icon-180.png`
+- `public/brand/konukazan-icon-192.png`
+- `public/brand/konukazan-icon-256.png`
+- `public/brand/konukazan-icon-512.png`
+- `public/brand/konukazan-icon-1024.png`
 - `public/og-image.png`
 
-Bu görsel `index.html` içinde `og:image` ve `twitter:image` olarak bağlıdır.
+## Kod Baglantilari
 
-## Kullanım Kuralları
+- `src/config/brand.js` icinde `BRAND_ICON` degeri `/brand/konukazan-icon.png`.
+- `src/components/ui/Logo.jsx` header ve public sayfa logo alaninda ayni brand image dosyasini kullanir.
+- `index.html` favicon, Apple touch icon, manifest, OG ve Twitter image linklerini bu sete baglar.
+- `public/site.webmanifest` PWA icon alanlarini bu sete baglar.
 
-- İkonu açık ve koyu arka planda çevresinde yeterli boşlukla kullan.
-- Favicon veya 32px altı kullanımda sade favicon sürümünü tercih et.
-- Profil ve maskot alanlarında `brandConfig.profileImage` kullanılmalı.
-- SEO, PWA ve sosyal paylaşım görselleri için merkezi yollar `src/config/brand.js` ve `src/config/brand-config.js` altında tutulur.
+## Kural
 
-## Yeniden Üretim
-
-Tüm raster ikonlar ve SVG kaynakları şu komutla yeniden üretilebilir:
-
-```powershell
-python scripts\generate_brand_assets.py
-```
-
-Bu komut profil görselini, faviconları, PWA ikonlarını, logo PNG'lerini ve sosyal paylaşım görselini aynı marka sisteminden üretir.
+Bu gorsel yeniden tasarlanmaz. Gerekirse sadece platform maskeleri icin oran korunarak guvenli bosluk kullanilir; gorselin kendisi degistirilmez.
