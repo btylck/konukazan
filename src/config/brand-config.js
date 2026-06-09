@@ -50,7 +50,7 @@ export const BRAND = {
       ico: "/favicon.ico",
       "16": "/brand/favicon-16x16.png",
       "32": "/brand/favicon-32x32.png",
-      "48": "/brand/konukazan-icon-64.png",
+      "48": "/brand/favicon-48x48.png",
       appleTouchIcon: "/brand/apple-touch-icon.png",
       androidChrome192: "/brand/konukazan-icon-192.png",
       androidChrome512: "/brand/konukazan-icon-512.png",
