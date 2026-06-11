@@ -71,9 +71,10 @@ function tierLabel(tier = "bronze") {
   return { bronze: "Bronz Lig", silver: "Gümüş Lig", gold: "Altın Lig", diamond: "Elmas Lig" }[tier] || "Bronz Lig";
 }
 
-function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membership = null) {
+function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membership = null, progress = null) {
   const rows = dailyRows.filter((row) => row.user_id === profile.id);
-  const weeklyXp = rows.reduce((sum, row) => sum + (Number(row.xp) || 0), 0) || Number(membership?.weekly_xp || profile.xp || 0);
+  const profileXp = Math.max(Number(profile.xp) || 0, Number(progress?.xp) || 0);
+  const weeklyXp = Math.max(rows.reduce((sum, row) => sum + (Number(row.xp) || 0), 0), Number(membership?.weekly_xp || 0), profileXp);
   const tier = membership?.league_tier || tierForXp(weeklyXp);
   const today = new Date().toISOString().slice(0, 10);
   return {
@@ -99,10 +100,14 @@ function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membe
     demoted: Boolean(membership?.demoted),
     isRival: rivals.some((row) => row.rival_user_id === profile.id),
     suspicious: flags.some((row) => row.user_id === profile.id && !["resolved", "dismissed"].includes(row.status)),
-    updated_at: profile.updated_at,
+    updated_at: progress?.updated_at || profile.updated_at,
     last_login_at: profile.last_login_at,
     created_at: profile.created_at,
   };
+}
+
+function progressForProfile(profile, progressByUser) {
+  return progressByUser.get(profile.id) || progressByUser.get(profile.clerk_user_id) || null;
 }
 
 async function currentProfile(req) {
@@ -119,16 +124,25 @@ export default async function handler(req, res) {
   try {
     const season = currentSeason();
     const profile = await currentProfile(req).catch(() => null);
-    const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at,last_login_at,created_at&order=xp.desc&limit=300");
+    const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at,last_login_at,created_at&limit=300");
+    const progressRows = await supabase("student_progress?select=user_id,xp,streak,updated_at&order=updated_at.desc&limit=1000").catch(() => []);
+    const progressByUser = new Map();
+    progressRows.forEach((row) => {
+      if (!progressByUser.has(row.user_id)) progressByUser.set(row.user_id, row);
+    });
 
     let existingSeason = null;
     try {
       existingSeason = await supabase(`league_seasons?id=eq.${season.id}&select=*&limit=1`);
     } catch (error) {
-      const users = profiles.map((profile, index) => ({
-        ...profileToPlayer(profile, [], [], [], { rank: index + 1, weekly_xp: profile.xp || 0, league_tier: tierForXp(profile.xp || 0) }),
-        persistenceReady: false,
-      }));
+      const users = profiles
+        .map((profile) => {
+          const progress = progressForProfile(profile, progressByUser);
+          const xp = Math.max(Number(profile.xp || 0), Number(progress?.xp || 0));
+          return profileToPlayer(profile, [], [], [], { weekly_xp: xp, league_tier: tierForXp(xp) }, progress);
+        })
+        .sort((a, b) => Number(b.weeklyXp || b.xp || 0) - Number(a.weeklyXp || a.xp || 0))
+        .map((player, index) => ({ ...player, rank: index + 1, persistenceReady: false }));
       return json(res, 200, {
         ok: true,
         persistenceReady: false,
@@ -157,13 +171,21 @@ export default async function handler(req, res) {
     await supabase("league_daily_xp?on_conflict=season_id,user_id,activity_date", {
       method: "POST",
       prefer: "resolution=merge-duplicates,return=minimal",
-      body: profiles.map((item) => ({ season_id: season.id, user_id: item.id, activity_date: today, xp: Math.max(0, Number(item.xp || 0) - (previousXpByUser.get(item.id) || 0)), source: "profile_snapshot", updated_at: new Date().toISOString() })),
+      body: profiles.map((item) => {
+        const progressXp = Number(progressForProfile(item, progressByUser)?.xp || 0);
+        const totalXp = Math.max(Number(item.xp || 0), progressXp);
+        return { season_id: season.id, user_id: item.id, activity_date: today, xp: Math.max(0, totalXp - (previousXpByUser.get(item.id) || 0)), source: "profile_snapshot", updated_at: new Date().toISOString() };
+      }),
     }).catch(() => {});
 
     const dailyRows = await supabase(`league_daily_xp?season_id=eq.${encodeURIComponent(season.id)}&select=*&order=activity_date.asc`).catch(() => previousDaily);
     const weeklyByUser = new Map();
     dailyRows.forEach((row) => weeklyByUser.set(row.user_id, (weeklyByUser.get(row.user_id) || 0) + (Number(row.xp) || 0)));
-    const memberRows = profiles.map((item) => ({ season_id: season.id, user_id: item.id, league_tier: tierForXp(weeklyByUser.get(item.id) || item.xp || 0), weekly_xp: weeklyByUser.get(item.id) || Number(item.xp || 0), updated_at: new Date().toISOString() }));
+    const memberRows = profiles.map((item) => {
+      const progressXp = Number(progressForProfile(item, progressByUser)?.xp || 0);
+      const xp = Math.max(weeklyByUser.get(item.id) || 0, Number(item.xp || 0), progressXp);
+      return { season_id: season.id, user_id: item.id, league_tier: tierForXp(xp), weekly_xp: xp, updated_at: new Date().toISOString() };
+    });
     await supabase("league_memberships?on_conflict=season_id,user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: memberRows }).catch(() => {});
 
     const memberships = (await supabase(`league_memberships?season_id=eq.${encodeURIComponent(season.id)}&select=*`).catch(() => []))
@@ -186,7 +208,10 @@ export default async function handler(req, res) {
       supabase(`league_rewards?season_id=eq.${encodeURIComponent(season.id)}&select=*&order=rank_min.asc`).catch(() => rewards),
     ]);
     const membershipByUser = new Map(memberships.map((item) => [item.user_id, item]));
-    const users = profiles.map((item) => profileToPlayer(item, dailyRows, rivals, flags, membershipByUser.get(item.id))).sort((a, b) => Number(a.rank || 9999) - Number(b.rank || 9999));
+    const users = profiles
+      .map((item) => profileToPlayer(item, dailyRows, rivals, flags, membershipByUser.get(item.id), progressForProfile(item, progressByUser)))
+      .sort((a, b) => Number(b.weeklyXp || b.xp || 0) - Number(a.weeklyXp || a.xp || 0))
+      .map((item, index) => ({ ...item, rank: index + 1 }));
     const newFlags = users.filter((item) => (item.todayXp || 0) > 600 || (item.weeklyXp || 0) > 2500).map((item) => ({ season_id: season.id, user_id: item.id, reason: (item.todayXp || 0) > 600 ? "daily_xp_spike" : "weekly_xp_spike", severity: "medium", details: { todayXp: item.todayXp, weeklyXp: item.weeklyXp }, status: "open" }));
     if (newFlags.length) await supabase("league_flags?on_conflict=season_id,user_id,reason,status", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: newFlags }).catch(() => {});
 
