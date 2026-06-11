@@ -433,7 +433,7 @@ export function useGameState() {
       const coins = quest.coins ?? Math.max(8, Math.round(quest.xp / 3));
       const completedDailyQuests = [...(current.completedDailyQuests || []), quest.id];
       response = { ok: true, reason: `+${xp} XP ve +${coins} coin kazandın` };
-      return {
+      const next = {
         ...current,
         xp: current.xp + xp,
         coins: current.coins + coins,
@@ -445,6 +445,8 @@ export function useGameState() {
           ? "Harika tempo! Sandığı açıp ödülü kapabilirsin."
           : "Güzel başladın. Bir görev daha seriyi iyice güçlendirir.",
       };
+      saveProgressSnapshot(next).catch(() => {});
+      return next;
     });
     return response;
   }, [update]);
@@ -458,13 +460,15 @@ export function useGameState() {
       }
       if (((current.completedDailyQuests || []).filter((id) => !id.includes("bonus")).length) < 3) return current;
       response = { ok: true, reason: "+80 XP ve +45 coin sandıktan çıktı" };
-      return {
+      const next = {
         ...current,
         xp: current.xp + 80,
         coins: current.coins + 45,
         chestOpened: true,
         mascotMessage: "Sandık açıldı! Bugün gerçekten iyi ilerledin.",
       };
+      saveProgressSnapshot(next).catch(() => {});
+      return next;
     });
     return response;
   }, [update]);
