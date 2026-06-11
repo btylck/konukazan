@@ -461,24 +461,51 @@ export async function fetchDailyActivity(state, days = 14) {
 export async function saveProgressSnapshot(state) {
   const userId = currentUserId(state.userId);
   if (!hasRemoteUser(userId)) return { ok: false, local: true };
-  const progress = await rest("student_progress", {
+  const progressBody = {
+    user_id: userId,
+    xp: state.xp,
+    coins: state.coins,
+    hearts: state.hearts,
+    streak: state.streak,
+    solved_questions: state.solvedQuestions,
+    correct_answers: state.correctAnswers,
+    completed_topics: state.completedTopics,
+    completed_tasks: state.completedTasks,
+    topic_mastery: state.topicMastery,
+    review_queue: state.reviewQueue,
+    weekly_activity: state.weeklyActivity,
+    updated_at: new Date().toISOString(),
+  };
+  const token = getAccessToken();
+  const serverSync = await fetch("/api/progress/sync", {
     method: "POST",
-    prefer: "resolution=merge-duplicates,return=minimal",
-    body: {
-      user_id: userId,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
       xp: state.xp,
       coins: state.coins,
       hearts: state.hearts,
       streak: state.streak,
-      solved_questions: state.solvedQuestions,
-      correct_answers: state.correctAnswers,
-      completed_topics: state.completedTopics,
-      completed_tasks: state.completedTasks,
-      topic_mastery: state.topicMastery,
-      review_queue: state.reviewQueue,
-      weekly_activity: state.weeklyActivity,
-      updated_at: new Date().toISOString(),
-    },
+      solvedQuestions: state.solvedQuestions,
+      correctAnswers: state.correctAnswers,
+      completedTopics: state.completedTopics,
+      completedTasks: state.completedTasks,
+      topicMastery: state.topicMastery,
+      reviewQueue: state.reviewQueue,
+      weeklyActivity: state.weeklyActivity,
+      totalTests: state.totalTests,
+    }),
+  })
+    .then((response) => response.json().catch(() => ({ ok: false })))
+    .catch(() => null);
+  if (serverSync?.ok) return serverSync;
+
+  const progress = await rest("student_progress", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: progressBody,
   });
   await rest(`profiles?id=eq.${encodeValue(userId)}`, {
     method: "PATCH",

@@ -148,7 +148,10 @@ function clerkUserToProfileRow(user, usedUsernames) {
   };
 }
 
-function rowToPayload(profile) {
+function rowToPayload(profile, progressByUser = new Map()) {
+  const progress = progressByUser.get(profile.id) || progressByUser.get(profile.clerk_user_id) || {};
+  const xp = Math.max(Number(profile.xp) || 0, Number(progress.xp) || 0);
+  const streak = Math.max(Number(profile.streak || profile.streak_count) || 0, Number(progress.streak) || 0);
   return {
     id: profile.id || profile.clerk_user_id || profile.email || profile.username,
     clerkUserId: profile.clerk_user_id || "",
@@ -158,13 +161,13 @@ function rowToPayload(profile) {
     role: profile.role || "student",
     provider: profile.provider || "clerk",
     avatarUrl: profile.avatar_url || "",
-    xp: profile.xp || 0,
-    streak: profile.streak || profile.streak_count || 0,
+    xp,
+    streak,
     profileCompleted: Boolean(profile.profile_completed),
     lastLoginAt: profile.last_login_at,
     loginCount: profile.login_count || 0,
     createdAt: profile.created_at,
-    updatedAt: profile.updated_at,
+    updatedAt: progress.updated_at || profile.updated_at,
   };
 }
 
@@ -220,11 +223,18 @@ export default async function handler(req, res) {
     const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,role,provider,avatar_url,xp,streak,streak_count,profile_completed,last_login_at,login_count,created_at,updated_at&order=updated_at.desc&limit=300", {
       prefer: "",
     }) || [];
+    const progressRows = await supabase("student_progress?select=user_id,xp,streak,updated_at&order=updated_at.desc&limit=1000", {
+      prefer: "",
+    }).catch(() => []);
+    const progressByUser = new Map();
+    progressRows.forEach((row) => {
+      if (!progressByUser.has(row.user_id)) progressByUser.set(row.user_id, row);
+    });
     const leagueFlags = await supabase("league_flags?select=id,season_id,user_id,reason,severity,status,details,created_at&status=eq.open&order=created_at.desc&limit=20", {
       prefer: "",
     }).catch(() => []);
     const merged = new Map();
-    profiles.forEach((profile) => merged.set(profile.clerk_user_id || profile.email || profile.username, rowToPayload(profile)));
+    profiles.forEach((profile) => merged.set(profile.clerk_user_id || profile.email || profile.username, rowToPayload(profile, progressByUser)));
     rows.forEach((row) => {
       const key = row.clerk_user_id || row.email || row.username;
       if (!merged.has(key)) merged.set(key, rowToPayload(row));

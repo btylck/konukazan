@@ -53,7 +53,9 @@ async function listClerkUsers(limit = 100) {
   return Array.isArray(batch) ? batch : batch?.data || [];
 }
 
-function profileToPublic(profile) {
+function profileToPublic(profile, progress = {}) {
+  const xp = Math.max(Number(profile.xp) || 0, Number(progress.xp) || 0);
+  const streak = Math.max(Number(profile.streak || profile.streak_count) || 0, Number(progress.streak) || 0);
   return {
     id: profile.id || profile.clerk_user_id || profile.username,
     clerk_user_id: profile.clerk_user_id || "",
@@ -63,14 +65,20 @@ function profileToPublic(profile) {
     name: profile.name || profile.display_name || profile.full_name || profile.username || "Kullanici",
     full_name: profile.full_name || profile.display_name || profile.name || "",
     avatar_url: profile.avatar_url || "",
-    xp: profile.xp || 0,
-    streak: profile.streak || profile.streak_count || 0,
-    streak_count: profile.streak_count || profile.streak || 0,
+    xp,
+    streak,
+    streak_count: streak,
     role: profile.role || "student",
     created_at: profile.created_at || null,
-    updated_at: profile.updated_at || null,
+    updated_at: progress.updated_at || profile.updated_at || null,
     last_login_at: profile.last_login_at || null,
   };
+}
+
+async function progressForProfile(profile) {
+  if (!profile?.id) return {};
+  const rows = await supabase(`student_progress?user_id=eq.${encodeURIComponent(profile.id)}&select=user_id,xp,streak,updated_at&limit=1`).catch(() => []);
+  return rows?.[0] || {};
 }
 
 function clerkToPublic(user) {
@@ -131,7 +139,7 @@ export default async function handler(req, res) {
     if (!identifier) return json(res, 400, { ok: false, profile: null, error: "missing_identifier" });
 
     const profile = await findSupabaseProfile(identifier);
-    if (profile) return json(res, 200, { ok: true, profile: profileToPublic(profile) });
+    if (profile) return json(res, 200, { ok: true, profile: profileToPublic(profile, await progressForProfile(profile)) });
 
     const clerkUser = (await listClerkUsers()).find((user) => matchesClerkUser(user, identifier));
     if (clerkUser) return json(res, 200, { ok: true, profile: clerkToPublic(clerkUser) });
