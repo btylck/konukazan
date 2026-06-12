@@ -1478,6 +1478,22 @@ body {
     0 0 42px rgba(124, 58, 237, 0.42) !important;
 }
 
+.kk-diamond-frame > img,
+.kk-diamond-frame > span,
+.kk-diamond-frame > svg {
+  border-radius: 9999px !important;
+  clip-path: circle(50% at 50% 50%);
+  overflow: hidden;
+}
+
+.kk-diamond-frame.profile-photo > img,
+.kk-diamond-frame.profile-photo > span,
+.kk-diamond-frame.profile-photo > svg {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
 .kk-diamond-frame::before {
   content: "";
   position: absolute;

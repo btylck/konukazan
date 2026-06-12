@@ -165,7 +165,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
           <img
             src={avatarUrl}
             alt="Profil"
-            className="h-full w-full object-cover"
+            className="h-full w-full rounded-full object-cover"
             onError={() => {
               if (avatarUrl !== brandConfig.profileImage) setBroken(true);
             }}
