@@ -5941,6 +5941,459 @@ body:not(.theme-night) {
   -webkit-text-fill-color: #1d4ed8 !important;
 }
 
+/* Mobile app hardening: native-like app shell below tablet width. */
+@media (max-width: 767px) {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+  }
+
+  .kk-app-shell {
+    min-height: 100dvh;
+    overflow-x: hidden !important;
+    padding-bottom: calc(6.35rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .kk-app-shell > aside {
+    display: none !important;
+  }
+
+  main.app-stage,
+  .app-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: calc(0.78rem + env(safe-area-inset-top)) clamp(0.72rem, 3.6vw, 1rem) calc(6.9rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .app-stage > div,
+  .page-enter,
+  .page-enter > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .app-stage footer {
+    display: none !important;
+  }
+
+  .app-stage header {
+    position: sticky !important;
+    top: max(0.45rem, env(safe-area-inset-top)) !important;
+    display: flex !important;
+    min-height: 4.35rem !important;
+    margin: 0 0 0.95rem !important;
+    padding: 0.58rem 0.62rem !important;
+    border-radius: 1.35rem !important;
+    overflow: visible;
+  }
+
+  .app-stage header > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.58rem !important;
+  }
+
+  .app-stage header .kk-header-copy {
+    display: block !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .app-stage header .kk-header-copy p {
+    max-width: min(45vw, 12rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal !important;
+  }
+
+  .app-stage header .kk-header-copy p:first-child {
+    display: none;
+  }
+
+  .app-stage header .kk-header-copy p:nth-child(2) {
+    font-size: clamp(1rem, 4.7vw, 1.22rem) !important;
+    line-height: 1.08 !important;
+  }
+
+  .app-stage header .kk-header-copy p:nth-child(3) {
+    max-width: min(48vw, 13rem);
+    font-size: 0.78rem !important;
+    line-height: 1.18 !important;
+  }
+
+  .app-stage header .profile-photo,
+  .app-stage header .kk-profile-trigger {
+    width: 3rem !important;
+    height: 3rem !important;
+    min-width: 3rem !important;
+    border-radius: 999px !important;
+  }
+
+  .app-stage header > div:last-child {
+    flex: 0 0 auto;
+    max-width: 45%;
+    gap: 0.36rem !important;
+    justify-content: flex-end;
+  }
+
+  .app-stage header > div:last-child > button,
+  .app-stage header .kk-resource-counter,
+  .app-stage header .kk-coin-counter {
+    width: 2.72rem !important;
+    min-width: 2.72rem !important;
+    height: 2.72rem !important;
+    min-height: 2.72rem !important;
+    padding: 0 !important;
+    border-radius: 1rem !important;
+  }
+
+  .app-stage header .kk-coin-counter {
+    width: auto !important;
+    min-width: 4rem !important;
+    padding-inline: 0.55rem !important;
+  }
+
+  .app-stage header .kk-heart-counter,
+  .app-stage header button[aria-label="Profil sekmesini aç"],
+  .app-stage header button[aria-label="Çıkış yap"],
+  .app-stage header .kk-resource-counter:not(.kk-coin-counter) {
+    display: none !important;
+  }
+
+  .kk-bottom-nav {
+    position: fixed !important;
+    z-index: 110 !important;
+    left: max(0.65rem, env(safe-area-inset-left)) !important;
+    right: max(0.65rem, env(safe-area-inset-right)) !important;
+    bottom: max(0.65rem, env(safe-area-inset-bottom)) !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0.22rem !important;
+    min-height: 4.35rem;
+    padding: 0.45rem !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    border-radius: 1.35rem !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(24px) !important;
+  }
+
+  .theme-night .kk-bottom-nav,
+  .kk-bottom-nav.is-dark {
+    border-color: rgba(255, 255, 255, 0.13) !important;
+    background: rgba(15, 23, 42, 0.92) !important;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .kk-bottom-nav a {
+    display: grid !important;
+    grid-template-rows: 1.3rem 0.82rem;
+    place-items: center;
+    align-content: center;
+    gap: 0.16rem;
+    min-width: 0;
+    min-height: 3.35rem !important;
+    border-radius: 1.05rem !important;
+    padding: 0.35rem 0.1rem !important;
+    color: #64748b !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow-wrap: normal !important;
+  }
+
+  .kk-bottom-nav a span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal !important;
+  }
+
+  .kk-bottom-nav svg {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+    margin: 0 !important;
+  }
+
+  .theme-night .kk-bottom-nav a,
+  .kk-bottom-nav.is-dark a {
+    color: #cbd5e1 !important;
+  }
+
+  .kk-bottom-nav a[aria-current="page"] {
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%) !important;
+    color: #fff !important;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.28) !important;
+  }
+
+  .kk-dashboard > .grid,
+  .kk-dashboard .grid,
+  .kk-test-shell,
+  .kk-tests-page > .grid,
+  .kk-videos-page > .grid,
+  .kk-notes-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .kk-dashboard main,
+  .kk-dashboard aside,
+  .kk-test-shell > aside,
+  .kk-test-shell > div,
+  .kk-tests-page aside,
+  .kk-videos-page aside {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .kk-dashboard-card,
+  .kk-home-welcome,
+  .kk-subject-card,
+  .premium-card,
+  .glass-card,
+  .profile-card,
+  .test-card,
+  .kk-question-card,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-summary > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    border-radius: 1.35rem !important;
+  }
+
+  .kk-dashboard-card,
+  .kk-home-welcome,
+  .kk-question-card,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar {
+    padding: clamp(0.95rem, 4vw, 1.15rem) !important;
+  }
+
+  .kk-home-welcome > div {
+    align-items: flex-start !important;
+  }
+
+  .kk-home-welcome h1,
+  .app-stage h1 {
+    max-width: 100%;
+    font-size: clamp(1.8rem, 8.8vw, 2.45rem) !important;
+    line-height: 1.05 !important;
+  }
+
+  .app-stage h2 {
+    max-width: 100%;
+    font-size: clamp(1.25rem, 6.1vw, 1.75rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  .app-stage p,
+  .app-stage span,
+  .app-stage button,
+  .app-stage a,
+  .app-stage h1,
+  .app-stage h2,
+  .app-stage h3 {
+    min-width: 0;
+  }
+
+  .app-stage p,
+  .app-stage h1,
+  .app-stage h2,
+  .app-stage h3 {
+    overflow-wrap: break-word;
+  }
+
+  .truncate,
+  [class*="truncate"] {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+  }
+
+  .primary-button,
+  .secondary-button,
+  .ghost-button,
+  .button-pop,
+  .kk-answer-option,
+  .kk-action-bar button,
+  .kk-mobile-nav-link,
+  .kk-mobile-nav-logout {
+    min-height: 44px !important;
+  }
+
+  .kk-test-shell {
+    gap: 1rem !important;
+    padding-bottom: 0 !important;
+  }
+
+  .kk-test-topbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.75rem !important;
+  }
+
+  .kk-test-topbar > div:last-child {
+    justify-content: flex-start !important;
+  }
+
+  .kk-test-topbar h1,
+  .kk-meta-pill strong,
+  .kk-test-summary p,
+  .kk-test-summary h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal !important;
+  }
+
+  .kk-meta-card .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .kk-question-card h2 {
+    font-size: clamp(1.18rem, 5.6vw, 1.55rem) !important;
+    line-height: 1.28 !important;
+  }
+
+  .kk-answer-option {
+    display: grid !important;
+    grid-template-columns: 2.25rem minmax(0, 1fr) !important;
+    align-items: center;
+    gap: 0.75rem !important;
+    padding: 0.9rem 0.85rem !important;
+    text-align: left;
+  }
+
+  .kk-answer-option .kk-answer-state {
+    grid-column: 2;
+    justify-self: start;
+    white-space: normal;
+  }
+
+  .kk-answer-option > span:nth-child(2) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .kk-action-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.7rem !important;
+  }
+
+  .kk-action-bar > div {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .kk-action-bar .primary-button,
+  .kk-action-bar .secondary-button,
+  .kk-action-bar .ghost-button {
+    width: 100% !important;
+    justify-content: center;
+  }
+
+  .kk-test-summary {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .kk-mobile-nav-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 1.55rem 1.55rem 0 0 !important;
+  }
+
+  .kk-mobile-nav-profile p,
+  .kk-mobile-nav-profile span,
+  .kk-mobile-nav-link span {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .app-stage header .kk-header-copy p {
+    max-width: 42vw;
+  }
+}
+
+@media (max-width: 390px) {
+  main.app-stage,
+  .app-stage {
+    padding-inline: 0.62rem !important;
+  }
+
+  .app-stage header .kk-header-copy p {
+    max-width: 39vw;
+  }
+
+  .app-stage header .kk-coin-counter {
+    display: none !important;
+  }
+
+  .kk-bottom-nav {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    border-radius: 1.18rem !important;
+  }
+
+  .kk-bottom-nav a {
+    font-size: 0.62rem !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-stage header {
+    padding-inline: 0.48rem !important;
+  }
+
+  .app-stage header .profile-photo,
+  .app-stage header .kk-profile-trigger {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    min-width: 2.75rem !important;
+  }
+
+  .app-stage header .kk-header-copy p {
+    max-width: 38vw;
+  }
+
+  .app-stage header > div:last-child > button {
+    width: 2.55rem !important;
+    min-width: 2.55rem !important;
+    height: 2.55rem !important;
+  }
+
+  .kk-bottom-nav {
+    gap: 0.12rem !important;
+    padding: 0.36rem !important;
+  }
+}
+
 .kk-landing-hero-section > div > p,
 .theme-light .kk-landing-hero-section > div > p {
   color: #334155 !important;

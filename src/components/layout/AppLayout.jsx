@@ -33,6 +33,14 @@ const sideTabs = [
   { to: "/app/teacher", label: "Öğretmen", icon: School, roles: ["teacher"] },
 ];
 
+const bottomTabs = [
+  { to: "/app/dashboard", label: "Ana Sayfa", shortLabel: "Ana", icon: Home },
+  { to: "/app/tests", label: "Testler", shortLabel: "Test", icon: Target },
+  { to: "/app/path", label: "Dersler", shortLabel: "Ders", icon: BookOpen },
+  { to: "/app/league", label: "Lig", shortLabel: "Lig", icon: Trophy },
+  { to: "/app/profile", label: "Profil", shortLabel: "Profil", icon: User },
+];
+
 function navClass({ isActive }) {
   return `kk-sidebar-link button-pop relative isolate flex min-h-10 items-center gap-2.5 overflow-hidden rounded-[1rem] px-3 py-2.5 text-[0.92rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/45 ${
     isActive
@@ -146,6 +154,18 @@ export function AppLayout({ game }) {
           </section>
         </div>
       ) : null}
+
+      <nav className={`kk-bottom-nav lg:hidden ${dark ? "is-dark" : "is-light"}`} aria-label="Mobil ana gezinme">
+        {bottomTabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <NavLink key={tab.to} to={tab.to} aria-label={tab.label}>
+              <Icon size={20} />
+              <span>{tab.shortLabel}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
     </div>
   );
 }
@@ -168,14 +188,14 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
     <header className={`relative z-30 mb-6 flex items-center justify-between gap-3 ${desktop ? "" : "lg:hidden"}`}>
       <div className="flex items-center gap-3">
         <ProfileMenu key={location.pathname} game={game} />
-        <div className={`kk-header-copy ${desktop ? "hidden lg:block" : ""}`}>
+        <div className={`kk-header-copy ${desktop ? "lg:block" : ""}`}>
           <p className={dark ? "text-sm font-black text-cyan-200" : "text-sm font-black text-blue-600"}>{brandConfig.appName}</p>
           <p className={dark ? "text-xl font-black text-white" : "text-xl font-black text-slate-950"}>
             Merhaba {greetingName} 👋
           </p>
           <p className={dark ? "text-sm font-bold text-slate-300" : "text-sm font-bold text-slate-500"}>Bugünkü rotan hazır.</p>
         </div>
-        <div className={desktop ? "lg:hidden" : ""}><Logo compact /></div>
+        <div className={desktop ? "hidden" : ""}><Logo compact /></div>
       </div>
       <div className="flex items-center gap-2">
         <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg lg:hidden ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
