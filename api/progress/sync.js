@@ -83,6 +83,21 @@ export default async function handler(req, res) {
       },
     }).catch(() => {});
 
+    await supabase("user_stats?on_conflict=profile_id", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: {
+        profile_id: profile.id,
+        total_xp: progressRow.xp,
+        coins: progressRow.coins,
+        daily_goal: Math.max(numberValue(body.dailyGoal ?? body.daily_goal, 40), 1),
+        solved_today: Math.max(numberValue(body.solvedToday ?? body.solved_today), 0),
+        current_streak: progressRow.streak,
+        last_activity_date: new Date().toISOString().slice(0, 10),
+        updated_at: now,
+      },
+    }).catch(() => {});
+
     return json(res, 200, { ok: true, userId: profile.id, xp: progressRow.xp });
   } catch (error) {
     return json(res, 500, { ok: false, error: error?.message || "progress_sync_failed" });

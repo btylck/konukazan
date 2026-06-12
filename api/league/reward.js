@@ -25,10 +25,13 @@ async function liveRankForProfile(profile) {
   const profiles = await supabase("profiles?select=id,clerk_user_id,username,xp,coins,updated_at&limit=300");
   const progress = await progressRows();
   const progressByUser = new Map(progress.map((row) => [row.user_id, row]));
+  const stats = await supabase("user_stats?select=profile_id,total_xp,coins&limit=1000").catch(() => []);
+  const statsByUser = new Map(stats.map((row) => [row.profile_id, row]));
   const board = profiles
     .map((item) => {
       const row = progressByUser.get(item.id) || {};
-      const xp = Math.max(Number(item.xp) || 0, Number(row.xp) || 0);
+      const stat = statsByUser.get(item.id) || {};
+      const xp = Math.max(Number(item.xp) || 0, Number(row.xp) || 0, Number(stat.total_xp) || 0);
       return { ...item, xp };
     })
     .sort((a, b) => Number(b.xp || 0) - Number(a.xp || 0))

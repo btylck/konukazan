@@ -452,8 +452,51 @@ export async function fetchDailyActivity(state, days = 14) {
   if (!hasRemoteUser(userId)) return [];
   const since = new Date();
   since.setDate(since.getDate() - days);
-  const result = await rest(`daily_activity?user_id=eq.${encodeValue(userId)}&activity_date=gte.${localDateString(since)}&select=activity_date&order=activity_date.asc`);
+  const result = await rest(`daily_activity?user_id=eq.${encodeValue(userId)}&activity_date=gte.${localDateString(since)}&select=activity_date,solved_questions,earned_xp,completed_goal&order=activity_date.asc`);
   return result.data || [];
+}
+
+export async function fetchUserStats(state = {}) {
+  const userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) return null;
+  const result = await rest(`user_stats?profile_id=eq.${encodeValue(userId)}&select=*&limit=1`).catch(() => ({ data: [] }));
+  return result.data?.[0] || null;
+}
+
+export async function fetchSubjectProgress(state = {}) {
+  const userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) return [];
+  const result = await rest(`subject_progress?profile_id=eq.${encodeValue(userId)}&select=*&order=updated_at.desc`).catch(() => ({ data: [] }));
+  return result.data || [];
+}
+
+export async function fetchWeakTopics(state = {}) {
+  const userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) return [];
+  const result = await rest(`weak_topics?profile_id=eq.${encodeValue(userId)}&success_percent=lt.80&select=*&order=success_percent.asc,updated_at.desc&limit=8`).catch(() => ({ data: [] }));
+  return result.data || [];
+}
+
+export async function fetchUserTestResults(state = {}, limit = 10) {
+  const userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) return [];
+  const result = await rest(`test_results?profile_id=eq.${encodeValue(userId)}&select=*&order=created_at.desc&limit=${limit}`).catch(() => ({ data: [] }));
+  return (result.data || []).map((row) => ({
+    id: row.id,
+    topicId: row.topic_id,
+    lesson: row.subject || "LGS",
+    topic: row.topic || "Hızlı test",
+    total: row.total_questions || 0,
+    correct: row.correct_count || 0,
+    wrong: row.wrong_count || 0,
+    percent: row.score_percent || 0,
+    xp: row.earned_xp || 0,
+    coins: row.earned_coins || 0,
+    questionIds: Array.isArray(row.question_ids) ? row.question_ids : [],
+    topicResults: Array.isArray(row.topic_results) ? row.topic_results : [],
+    createdAt: row.created_at,
+    resultPath: "/app/results",
+  }));
 }
 
 export async function saveProgressSnapshot(state) {
@@ -495,6 +538,8 @@ export async function saveProgressSnapshot(state) {
       reviewQueue: state.reviewQueue,
       weeklyActivity: state.weeklyActivity,
       totalTests: state.totalTests,
+      dailyGoal: state.dailyGoal || 40,
+      solvedToday: state.solvedToday || 0,
     }),
   })
     .then((response) => response.json().catch(() => ({ ok: false })))
@@ -518,6 +563,20 @@ export async function saveProgressSnapshot(state) {
       total_correct: state.correctAnswers || 0,
       total_wrong: Math.max(0, (state.solvedQuestions || 0) - (state.correctAnswers || 0)),
       weak_topic: state.reviewQueue?.[0]?.topic || state.lastExamResult?.weakTopic || null,
+      updated_at: new Date().toISOString(),
+    },
+  }).catch(() => {});
+  await rest("user_stats?on_conflict=profile_id", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: {
+      profile_id: userId,
+      total_xp: state.xp || 0,
+      coins: state.coins || 0,
+      daily_goal: state.dailyGoal || 40,
+      solved_today: state.solvedToday || state.dailyCompleted || 0,
+      current_streak: state.streak || 0,
+      last_activity_date: localDateString(),
       updated_at: new Date().toISOString(),
     },
   }).catch(() => {});
@@ -572,6 +631,22 @@ export async function deleteUserNote(state = {}, noteId) {
 export async function recordQuizAttempt(state, result) {
   const userId = currentUserId(state.userId);
   if (!hasRemoteUser(userId)) return { ok: false, local: true };
+  const rpcResult = await rpc("record_quiz_result", {
+    p_grade: state.grade || "8. sınıf",
+    p_topic_id: result.topicId || "",
+    p_total: result.total || 0,
+    p_correct: result.correct || 0,
+    p_wrong: result.wrong || 0,
+    p_percent: result.percent || 0,
+    p_earned_xp: result.xp || 0,
+    p_earned_coins: result.coins || 0,
+    p_question_ids: result.questionIds || [],
+    p_topic_results: result.topicResults || [],
+  }).catch((error) => {
+    console.warn("KonuKazan quiz RPC sync skipped:", error?.message || error);
+    return null;
+  });
+  if (rpcResult?.ok) return rpcResult;
   return rest("quiz_attempts", {
     method: "POST",
     prefer: "return=minimal",

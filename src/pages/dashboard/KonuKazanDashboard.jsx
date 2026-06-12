@@ -19,7 +19,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { ProfilePhoto } from "../../components/ui/ProfilePhoto";
-import { dashboardRecentTests, dashboardStudyFlow, dashboardSubjects, dashboardWeakTopics, dashboardWeeklyQuestions } from "../../data/dashboardMock";
+import { dashboardStudyFlow, dashboardSubjects, dashboardWeakTopics, dashboardWeeklyQuestions } from "../../data/dashboardMock";
 import { topics } from "../../data/topics";
 import { fetchLeagueProfiles } from "../../lib/supabaseDb";
 import { studentDisplayName } from "../../utils/displayName";
@@ -37,8 +37,8 @@ export function KonuKazanDashboard() {
   const route = buildDailyLearningRoute(game.state);
   const [league, setLeague] = useState({ rank: "-", weeklyXp: game.state.xp || 0, nextGap: null, tier: "Bronz Lig", loading: true });
   const displayName = studentDisplayName(game.state, "Öğrenci");
-  const dailyGoal = 40;
-  const solvedToday = Math.min(dailyGoal, Math.max(game.state.dailyCompleted * 8 || 0, game.state.solvedQuestions ? Math.min(18, game.state.solvedQuestions) : 18));
+  const dailyGoal = Math.max(1, Number(game.state.dailyGoal || 40));
+  const solvedToday = Math.min(dailyGoal, Math.max(Number(game.state.solvedToday || 0), Number(game.state.dailyCompleted || 0) * 8));
   const dailyPercent = Math.round((solvedToday / dailyGoal) * 100);
   const subjects = useMemo(() => buildSubjectProgress(game.state), [game.state]);
   const weakTopics = useMemo(() => buildWeakTopics(game.state, focus), [game.state, focus]);
@@ -478,6 +478,16 @@ function subjectIconTone(index) {
 }
 
 function buildSubjectProgress(state) {
+  if (Array.isArray(state.subjectProgress) && state.subjectProgress.length) {
+    return state.subjectProgress.slice(0, 5).map((row, index) => ({
+      id: row.subject || `subject-${index}`,
+      name: row.subject || "LGS",
+      icon: (row.subject || "LGS").slice(0, 1).toLocaleUpperCase("tr"),
+      progress: Math.max(0, Math.min(100, Number(row.completion_percent || 0))),
+      lastTopic: row.last_topic || "Yeni konu",
+      topicId: row.last_topic_id || row.last_topic || "mixed",
+    }));
+  }
   return dashboardSubjects.map((subject) => {
     const subjectTopics = topics.filter((topic) => topic.subjectId === subject.id);
     const realValues = subjectTopics.map((topic) => topicProgress(state, topic.id)).filter((value) => value > 0);
@@ -488,6 +498,16 @@ function buildSubjectProgress(state) {
 }
 
 function buildWeakTopics(state, focus) {
+  if (Array.isArray(state.weakTopics) && state.weakTopics.length) {
+    return state.weakTopics.map((row) => ({
+      lesson: row.subject || "LGS",
+      topic: row.topic || focus.topic.name,
+      topicId: row.topic_id || focus.topic.id,
+      success: Math.max(0, Math.min(79, Number(row.success_percent || 0))),
+      wrong: Math.max(1, Number(row.wrong_count || 1)),
+      reason: row.reason || "Son testte bu konuda başarı oranın %80 altında kaldı.",
+    })).slice(0, 4);
+  }
   const fromWrongs = (state.wrongs || []).slice(0, 6).reduce((items, wrong) => {
     const topicId = wrong.topicId || focus.topic.id;
     if (items.some((item) => item.topicId === topicId)) return items;
@@ -499,8 +519,19 @@ function buildWeakTopics(state, focus) {
 }
 
 function buildRecentTests(state) {
+  if (Array.isArray(state.testResults) && state.testResults.length) {
+    return state.testResults.slice(0, 5).map((test) => ({
+      lesson: test.lesson || "LGS",
+      topic: test.topic || "Hızlı test",
+      correct: test.correct || 0,
+      wrong: test.wrong || 0,
+      percent: test.percent || 0,
+      date: test.createdAt ? new Date(test.createdAt).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" }) : "Son test",
+      resultPath: test.resultPath || "/app/results",
+    }));
+  }
   const last = state.lastResult;
-  if (!last) return dashboardRecentTests;
+  if (!last) return [];
   return [
     {
       lesson: last.lesson || "LGS",
@@ -511,15 +542,14 @@ function buildRecentTests(state) {
       date: "Son test",
       resultPath: "/app/results",
     },
-    ...dashboardRecentTests.slice(0, 2),
   ];
 }
 
 function buildWeeklyData(state) {
   const activity = Array.isArray(state.weeklyActivity) && state.weeklyActivity.length === 7 ? state.weeklyActivity : [];
-  if (!activity.some(Boolean)) return dashboardWeeklyQuestions;
+  if (!activity.some(Boolean)) return dashboardWeeklyQuestions.map((item) => ({ ...item, value: 0 }));
   const labels = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
-  return labels.map((day, index) => ({ day, value: Math.max(0, Number(activity[index] || 0) * 12) }));
+  return labels.map((day, index) => ({ day, value: Math.max(0, Number(activity[index] || 0)) }));
 }
 
 function buildStudyFlow(route, focus) {

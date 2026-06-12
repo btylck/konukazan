@@ -45,9 +45,9 @@ async function listClerkUsers(limit = 100) {
   return Array.isArray(batch) ? batch : batch?.data || [];
 }
 
-function profileToPublic(profile, progress = {}) {
-  const xp = Math.max(Number(profile.xp) || 0, Number(progress.xp) || 0);
-  const streak = Math.max(Number(profile.streak || profile.streak_count) || 0, Number(progress.streak) || 0);
+function profileToPublic(profile, progress = {}, stats = {}) {
+  const xp = Math.max(Number(profile.xp) || 0, Number(progress.xp) || 0, Number(stats.total_xp) || 0);
+  const streak = Math.max(Number(profile.streak || profile.streak_count) || 0, Number(progress.streak) || 0, Number(stats.current_streak) || 0);
   const progressMastery = progress.topic_mastery && typeof progress.topic_mastery === "object" ? progress.topic_mastery : {};
   return {
     id: profile.id,
@@ -95,6 +95,10 @@ function progressForProfile(profile, progressByUser) {
   return progressByUser.get(profile.id) || progressByUser.get(profile.clerk_user_id) || {};
 }
 
+function statsForProfile(profile, statsByUser) {
+  return statsByUser.get(profile.id) || statsByUser.get(profile.clerk_user_id) || {};
+}
+
 export default async function handler(req, res) {
   if (req.method !== "GET") return json(res, 405, { ok: false, error: "method_not_allowed" });
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
@@ -105,14 +109,19 @@ export default async function handler(req, res) {
     const limit = Math.min(Math.max(Number(req.query?.limit) || 100, 1), 300);
     const profiles = await supabase(`profiles?select=id,clerk_user_id,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&limit=${limit}`) || [];
     const progressRows = await supabase(`student_progress?select=user_id,xp,streak,topic_mastery,updated_at&order=updated_at.desc&limit=1000`).catch(() => []);
+    const statsRows = await supabase(`user_stats?select=profile_id,total_xp,current_streak,updated_at&order=updated_at.desc&limit=1000`).catch(() => []);
     const progressByUser = new Map();
     progressRows.forEach((row) => {
       if (!progressByUser.has(row.user_id)) progressByUser.set(row.user_id, row);
     });
+    const statsByUser = new Map();
+    statsRows.forEach((row) => {
+      if (!statsByUser.has(row.profile_id)) statsByUser.set(row.profile_id, row);
+    });
     const clerkUsers = await listClerkUsers(limit);
     const merged = new Map();
     profiles.filter((profile) => profile.username || profile.display_name || profile.name).forEach((profile) => {
-      const item = profileToPublic(profile, progressForProfile(profile, progressByUser));
+      const item = profileToPublic(profile, progressForProfile(profile, progressByUser), statsForProfile(profile, statsByUser));
       merged.set(item.clerk_user_id || item.id || item.username, item);
     });
     clerkUsers.forEach((user) => {

@@ -4,7 +4,7 @@ import { brandConfig } from "../config/brand";
 import { isDemoAdminProfile } from "../config/demoAdmin";
 import { defaultUser, levelFromXp } from "../data/user";
 import { getAccessToken, getStoredSession } from "../lib/supabaseAuth";
-import { deleteUserNote, fetchDailyActivity, fetchProfile, fetchProgressSnapshot, fetchUserExamResults, fetchUserNotes, fetchUserWrongAnswers, handleDailyActivity, markWrongAnswerFixed, recordExamAttempt, recordQuizAttempt, recordWrongAnswer, saveProgressSnapshot, submitTeacherVerification, suggestProfileUsername, upsertProfile, upsertUserNote } from "../lib/supabaseDb";
+import { deleteUserNote, fetchDailyActivity, fetchProfile, fetchProgressSnapshot, fetchSubjectProgress, fetchUserExamResults, fetchUserNotes, fetchUserStats, fetchUserTestResults, fetchUserWrongAnswers, fetchWeakTopics, handleDailyActivity, markWrongAnswerFixed, recordExamAttempt, recordQuizAttempt, recordWrongAnswer, saveProgressSnapshot, submitTeacherVerification, suggestProfileUsername, upsertProfile, upsertUserNote } from "../lib/supabaseDb";
 
 const STORAGE_KEY = "konukazan-state-v2";
 const DEMO_SESSION_KEY = "konukazan-demo-session";
@@ -58,6 +58,19 @@ function weeklyActivityFromDates(activeDates = [], fallback = []) {
     const date = new Date(`${dateString}T00:00:00`);
     const diff = daysBetween(dateString, localDateString());
     if (diff >= 0 && diff < 7) next[mondayIndex(date)] = Math.max(next[mondayIndex(date)] || 0, 1);
+  });
+  return next;
+}
+
+function weeklyQuestionsFromDailyActivity(rows = [], fallback = []) {
+  const next = Array.isArray(fallback) && fallback.length === 7 ? [...fallback] : [0, 0, 0, 0, 0, 0, 0];
+  rows.forEach((row) => {
+    const dateString = row?.activity_date;
+    if (!dateString) return;
+    const diff = daysBetween(dateString, localDateString());
+    if (diff < 0 || diff >= 7) return;
+    const date = new Date(`${dateString}T00:00:00`);
+    next[mondayIndex(date)] = Math.max(next[mondayIndex(date)] || 0, Number(row.solved_questions || 0));
   });
   return next;
 }
@@ -321,10 +334,16 @@ export function useGameState() {
         const progressSnapshot = await fetchProgressSnapshot(remoteState).catch(() => null);
         const remoteNotes = await fetchUserNotes(remoteState).catch(() => []);
         const remoteExamResults = await fetchUserExamResults(remoteState).catch(() => []);
+        const remoteTestResults = await fetchUserTestResults(remoteState).catch(() => []);
         const remoteWrongs = await fetchUserWrongAnswers(remoteState).catch(() => []);
+        const remoteStats = await fetchUserStats(remoteState).catch(() => null);
+        const remoteSubjectProgress = await fetchSubjectProgress(remoteState).catch(() => []);
+        const remoteWeakTopics = await fetchWeakTopics(remoteState).catch(() => []);
         if (!active || !storedProfile) return;
         const activeDates = dailyActivity.map((item) => item.activity_date);
         const computedStreak = streakFromDates(activeDates);
+        const todayActivity = dailyActivity.find((item) => item.activity_date === localDateString());
+        const remoteSolvedToday = Number(remoteStats?.solved_today || todayActivity?.solved_questions || 0);
         const remoteRole = normalizeRoleForBtylck(storedProfile.role, {
           email: storedProfile.email,
           username: storedProfile.username,
@@ -357,13 +376,18 @@ export function useGameState() {
             longestStreak: Math.max(storedProfile.longest_streak || 0, computedStreak, baseState.longestStreak || 0),
             lastActiveDate: storedProfile.last_active_date || baseState.lastActiveDate,
             activeDates,
-            weeklyActivity: weeklyActivityFromDates(activeDates, baseState.weeklyActivity),
+            dailyGoal: Math.max(Number(remoteStats?.daily_goal || 0), baseState.dailyGoal || 40),
+            dailyCompleted: Math.max(baseState.dailyCompleted || 0, Math.ceil(remoteSolvedToday / 8)),
+            solvedToday: Math.max(baseState.solvedToday || 0, remoteSolvedToday),
+            weeklyActivity: dailyActivity.some((item) => Number(item.solved_questions || 0) > 0)
+              ? weeklyQuestionsFromDailyActivity(dailyActivity, baseState.weeklyActivity)
+              : weeklyActivityFromDates(activeDates, baseState.weeklyActivity),
             selectedTheme: storedProfile.theme === "light" ? "gunduz" : "gece",
             authProvider: storedProfile.provider || baseState.authProvider || "email",
             totalTests: Math.max(storedProfile.total_tests || 0, baseState.totalTests || 0),
             correctAnswers: Math.max(storedProfile.total_correct || 0, baseState.correctAnswers || 0),
-            xp: Math.max(progressSnapshot?.xp || 0, storedProfile.xp || 0, baseState.xp || 0),
-            coins: Math.max(progressSnapshot?.coins || 0, storedProfile.coins || 0, baseState.coins || 0),
+            xp: Math.max(remoteStats?.total_xp || 0, progressSnapshot?.xp || 0, storedProfile.xp || 0, baseState.xp || 0),
+            coins: Math.max(remoteStats?.coins || 0, progressSnapshot?.coins || 0, storedProfile.coins || 0, baseState.coins || 0),
             hearts: Math.max(progressSnapshot?.hearts || 0, baseState.hearts || 0),
             solvedQuestions: Math.max(progressSnapshot?.solved_questions || 0, baseState.solvedQuestions || 0),
             completedTopics: mergeUniqueArrays(baseState.completedTopics, progressSnapshot?.completed_topics),
@@ -372,6 +396,9 @@ export function useGameState() {
             profileFrame: progressSnapshot?.topic_mastery?.profileFrame || baseState.profileFrame || "",
             ownedFrames: mergeUniqueArrays(baseState.ownedFrames, progressSnapshot?.topic_mastery?.profileFrame ? [progressSnapshot.topic_mastery.profileFrame] : []),
             reviewQueue: Array.isArray(progressSnapshot?.review_queue) && progressSnapshot.review_queue.length ? progressSnapshot.review_queue : baseState.reviewQueue,
+            subjectProgress: remoteSubjectProgress.length ? remoteSubjectProgress : baseState.subjectProgress,
+            weakTopics: remoteWeakTopics.length ? remoteWeakTopics : baseState.weakTopics,
+            testResults: remoteTestResults.length ? remoteTestResults : baseState.testResults,
             notes: remoteNotes.length ? remoteNotes.map(noteFromRemote) : baseState.notes,
             wrongs: remoteWrongs.length ? [...remoteWrongs, ...(baseState.wrongs || []).filter((wrong) => !remoteWrongs.some((item) => item.questionId === wrong.questionId))] : baseState.wrongs,
             weeklyExamAttempts: remoteExamResults.length
@@ -542,13 +569,43 @@ export function useGameState() {
         coins: current.coins + result.coins,
         xpBoosts: boosted ? current.xpBoosts - 1 : current.xpBoosts,
         dailyCompleted: Math.min(current.dailyGoal, current.dailyCompleted + 1),
-        weeklyActivity: bumpTodayActivity(current.weeklyActivity, Math.max(1, Math.ceil(result.total / 5))),
+        weeklyActivity: bumpTodayActivity(current.weeklyActivity, Math.max(1, result.total || 1)),
         solvedQuestions: current.solvedQuestions + result.total,
         totalTests: (current.totalTests || 0) + 1,
         solvedQuestionIds: Array.from(new Set([...(current.solvedQuestionIds || []), ...(result.questionIds || [])])),
         correctAnswers: current.correctAnswers + result.correct,
         topicMastery: updateTopicMastery(current.topicMastery, result.topicResults || []),
         reviewQueue: updateReviewQueue(current.reviewQueue, result.topicResults || []),
+        solvedToday: (current.solvedToday || 0) + (result.total || 0),
+        testResults: [
+          {
+            ...result,
+            xp,
+            lesson: result.topicResults?.[0]?.lesson || "LGS",
+            topic: result.topicResults?.[0]?.topic || "Hızlı test",
+            createdAt: new Date().toISOString(),
+            resultPath: "/app/results",
+          },
+          ...(current.testResults || []),
+        ].slice(0, 20),
+        weakTopics: [
+          ...((result.topicResults || [])
+            .map((topic) => {
+              const total = Number(topic.total || 0);
+              const correct = Number(topic.correct || 0);
+              const success = total ? Math.round((correct / total) * 100) : 0;
+              return {
+                subject: topic.lesson || "LGS",
+                topic: topic.topic || "Hızlı test",
+                topic_id: topic.topicId || result.topicId,
+                success_percent: success,
+                wrong_count: Math.max(0, total - correct),
+                reason: "Son testte bu konuda başarı oranın %80 altında kaldı.",
+              };
+            })
+            .filter((topic) => topic.success_percent < 80 && topic.wrong_count > 0)),
+          ...(current.weakTopics || []),
+        ].slice(0, 8),
         lastResult: { ...result, xp, boosted },
         mascotMessage: result.percent >= 80
           ? "Çok iyi! Bu sonuç ders yolunda ciddi ilerleme demek."

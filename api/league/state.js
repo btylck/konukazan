@@ -71,10 +71,10 @@ function tierLabel(tier = "bronze") {
   return { bronze: "Bronz Lig", silver: "Gümüş Lig", gold: "Altın Lig", diamond: "Elmas Lig" }[tier] || "Bronz Lig";
 }
 
-function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membership = null, progress = null) {
+function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membership = null, progress = null, stats = null) {
   const rows = dailyRows.filter((row) => row.user_id === profile.id);
   const progressMastery = progress?.topic_mastery && typeof progress.topic_mastery === "object" ? progress.topic_mastery : {};
-  const profileXp = Math.max(Number(profile.xp) || 0, Number(progress?.xp) || 0);
+  const profileXp = Math.max(Number(profile.xp) || 0, Number(progress?.xp) || 0, Number(stats?.total_xp) || 0);
   const weeklyXp = Math.max(rows.reduce((sum, row) => sum + (Number(row.xp) || 0), 0), Number(membership?.weekly_xp || 0), profileXp);
   const tier = membership?.league_tier || tierForXp(weeklyXp);
   const today = new Date().toISOString().slice(0, 10);
@@ -112,6 +112,10 @@ function progressForProfile(profile, progressByUser) {
   return progressByUser.get(profile.id) || progressByUser.get(profile.clerk_user_id) || null;
 }
 
+function statsForProfile(profile, statsByUser) {
+  return statsByUser.get(profile.id) || statsByUser.get(profile.clerk_user_id) || null;
+}
+
 async function currentProfile(req) {
   const clerkUserId = decodeJwtPayload(bearerToken(req))?.sub || "";
   if (!clerkUserId) return null;
@@ -128,9 +132,14 @@ export default async function handler(req, res) {
     const profile = await currentProfile(req).catch(() => null);
     const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at,last_login_at,created_at&limit=300");
     const progressRows = await supabase("student_progress?select=user_id,xp,streak,topic_mastery,updated_at&order=updated_at.desc&limit=1000").catch(() => []);
+    const statsRows = await supabase("user_stats?select=profile_id,total_xp,coins,current_streak,updated_at&order=updated_at.desc&limit=1000").catch(() => []);
     const progressByUser = new Map();
     progressRows.forEach((row) => {
       if (!progressByUser.has(row.user_id)) progressByUser.set(row.user_id, row);
+    });
+    const statsByUser = new Map();
+    statsRows.forEach((row) => {
+      if (!statsByUser.has(row.profile_id)) statsByUser.set(row.profile_id, row);
     });
 
     let existingSeason = null;
@@ -140,8 +149,9 @@ export default async function handler(req, res) {
       const users = profiles
         .map((profile) => {
           const progress = progressForProfile(profile, progressByUser);
-          const xp = Math.max(Number(profile.xp || 0), Number(progress?.xp || 0));
-          return profileToPlayer(profile, [], [], [], { weekly_xp: xp, league_tier: tierForXp(xp) }, progress);
+          const stats = statsForProfile(profile, statsByUser);
+          const xp = Math.max(Number(profile.xp || 0), Number(progress?.xp || 0), Number(stats?.total_xp || 0));
+          return profileToPlayer(profile, [], [], [], { weekly_xp: xp, league_tier: tierForXp(xp) }, progress, stats);
         })
         .sort((a, b) => Number(b.weeklyXp || b.xp || 0) - Number(a.weeklyXp || a.xp || 0))
         .map((player, index) => ({ ...player, rank: index + 1, persistenceReady: false }));
@@ -175,7 +185,8 @@ export default async function handler(req, res) {
       prefer: "resolution=merge-duplicates,return=minimal",
       body: profiles.map((item) => {
         const progressXp = Number(progressForProfile(item, progressByUser)?.xp || 0);
-        const totalXp = Math.max(Number(item.xp || 0), progressXp);
+        const statsXp = Number(statsForProfile(item, statsByUser)?.total_xp || 0);
+        const totalXp = Math.max(Number(item.xp || 0), progressXp, statsXp);
         return { season_id: season.id, user_id: item.id, activity_date: today, xp: Math.max(0, totalXp - (previousXpByUser.get(item.id) || 0)), source: "profile_snapshot", updated_at: new Date().toISOString() };
       }),
     }).catch(() => {});
@@ -185,7 +196,8 @@ export default async function handler(req, res) {
     dailyRows.forEach((row) => weeklyByUser.set(row.user_id, (weeklyByUser.get(row.user_id) || 0) + (Number(row.xp) || 0)));
     const memberRows = profiles.map((item) => {
       const progressXp = Number(progressForProfile(item, progressByUser)?.xp || 0);
-      const xp = Math.max(weeklyByUser.get(item.id) || 0, Number(item.xp || 0), progressXp);
+      const statsXp = Number(statsForProfile(item, statsByUser)?.total_xp || 0);
+      const xp = Math.max(weeklyByUser.get(item.id) || 0, Number(item.xp || 0), progressXp, statsXp);
       return { season_id: season.id, user_id: item.id, league_tier: tierForXp(xp), weekly_xp: xp, updated_at: new Date().toISOString() };
     });
     await supabase("league_memberships?on_conflict=season_id,user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: memberRows }).catch(() => {});
@@ -209,7 +221,7 @@ export default async function handler(req, res) {
     ]);
     const membershipByUser = new Map(memberships.map((item) => [item.user_id, item]));
     const users = profiles
-      .map((item) => profileToPlayer(item, dailyRows, rivals, flags, membershipByUser.get(item.id), progressForProfile(item, progressByUser)))
+      .map((item) => profileToPlayer(item, dailyRows, rivals, flags, membershipByUser.get(item.id), progressForProfile(item, progressByUser), statsForProfile(item, statsByUser)))
       .sort((a, b) => Number(b.weeklyXp || b.xp || 0) - Number(a.weeklyXp || a.xp || 0))
       .map((item, index) => ({ ...item, rank: index + 1 }));
     const newFlags = users.filter((item) => (item.todayXp || 0) > 600 || (item.weeklyXp || 0) > 2500).map((item) => ({ season_id: season.id, user_id: item.id, reason: (item.todayXp || 0) > 600 ? "daily_xp_spike" : "weekly_xp_spike", severity: "medium", details: { todayXp: item.todayXp, weeklyXp: item.weeklyXp }, status: "open" }));
