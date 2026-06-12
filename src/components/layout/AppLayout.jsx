@@ -37,7 +37,7 @@ const bottomTabs = [
   { to: "/app/dashboard", label: "Ana Sayfa", shortLabel: "Ana", icon: Home },
   { to: "/app/tests", label: "Testler", shortLabel: "Test", icon: Target },
   { to: "/app/path", label: "Dersler", shortLabel: "Ders", icon: BookOpen },
-  { to: "/app/league", label: "Lig", shortLabel: "Lig", icon: Trophy },
+  { to: "/app/videos", label: "Video", shortLabel: "Video", icon: PlaySquare },
   { to: "/app/profile", label: "Profil", shortLabel: "Profil", icon: User },
 ];
 
@@ -89,16 +89,19 @@ export function AppLayout({ game }) {
             );
           })}
         </nav>
-        <div className="relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] bg-gradient-to-br from-slate-950 via-blue-900 to-violet-800 p-3.5 text-white shadow-2xl shadow-blue-950/25">
-          <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-cyan-400/20 blur-2xl" />
-          <div className="relative flex items-center justify-between">
+        <div className="kk-sidebar-mini-card relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] p-3.5 text-white">
+          <div className="relative grid grid-cols-2 gap-2">
             <div>
-              <p className="text-xs font-bold text-slate-300">Bugünkü seri</p>
-              <p className="text-base font-black">🔥 {game.state.streak || 0} günlük seri</p>
+              <p className="text-xs font-bold text-white/68">Seri</p>
+              <p className="text-base font-black">{game.state.streak || 0} gün</p>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-white/68">XP</p>
+              <p className="text-base font-black">{game.state.xp || 0}</p>
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className={`button-pop mt-2 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[1.1rem] border px-3 py-2.5 text-sm font-black hover:bg-rose-500/22 ${dark ? "border-rose-300/20 bg-rose-500/12 text-rose-100" : "border-rose-200 bg-rose-50 text-rose-700 shadow-sm shadow-rose-100/70"}`}>
+        <button type="button" onClick={logout} className={`button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border px-3 py-2 text-sm font-black ${dark ? "border-white/10 bg-white/6 text-slate-200 hover:bg-rose-500/12 hover:text-rose-100" : "border-slate-200 bg-white/72 text-slate-600 shadow-sm shadow-slate-100/70 hover:bg-rose-50 hover:text-rose-700"}`}>
           <LogOut size={17} />
           Çıkış yap
         </button>

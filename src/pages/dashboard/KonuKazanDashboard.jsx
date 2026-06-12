@@ -88,6 +88,15 @@ export function KonuKazanDashboard() {
             <DerslitSuggestionCard focus={focus} weakTopic={weakTopics[0]} onTest={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=15`)} onPlan={() => navigate("/app/path")} />
           </div>
 
+          <QuickTestLaunchCard
+            focus={focus}
+            weakTopic={weakTopics[0]}
+            onWeak={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=10&difficulty=all`)}
+            onMixed={() => navigate("/app/quiz/mixed?count=10&difficulty=all")}
+            onRecent={() => navigate(`/app/quiz/${focus.topic.id}?count=10&difficulty=all`)}
+            onMini={() => navigate(`/app/quiz/${focus.topic.id}?count=10&difficulty=kolay`)}
+          />
+
           <SubjectProgressGrid subjects={subjects} onOpen={(subject) => navigate(`/app/topic/${subject.topicId}`)} />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
@@ -220,6 +229,35 @@ function DerslitSuggestionCard({ focus, weakTopic, onTest, onPlan }) {
         <button type="button" onClick={onPlan} className="button-pop min-h-11 flex-1 rounded-2xl border border-white/20 bg-white/12 px-4 py-3 font-black text-white">Çalışma Planı Oluştur</button>
       </div>
     </article>
+  );
+}
+
+function QuickTestLaunchCard({ focus, weakTopic, onWeak, onMixed, onRecent, onMini }) {
+  const items = [
+    { title: "Zayıf konularımdan test", detail: weakTopic?.topic || focus.topic.name, icon: AlertTriangle, onClick: onWeak },
+    { title: "Karışık test", detail: "LGS genel tekrar", icon: Brain, onClick: onMixed },
+    { title: "Son çalıştığım konu", detail: focus.topic.name, icon: BookOpen, onClick: onRecent },
+    { title: "10 soruluk mini test", detail: "Hızlı kontrol", icon: Rocket, onClick: onMini },
+  ];
+  return (
+    <section className="kk-dashboard-card kk-quick-launch-card rounded-[2rem] p-5 md:p-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <CardTitle icon={Rocket} eyebrow="Hızlı Test Başlat" title="Bugün nereden başlayacağını seç" detail="Tek dokunuşla uygun test akışına geç." />
+        <button type="button" onClick={onMini} className="button-pop primary-button min-h-11 rounded-2xl px-5 font-black text-white">10 Soru Başlat</button>
+      </div>
+      <div className="mt-5 grid gap-3 md:grid-cols-4">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button key={item.title} type="button" onClick={item.onClick} className="kk-quick-launch-option button-pop">
+              <span><Icon size={18} /></span>
+              <strong>{item.title}</strong>
+              <small>{item.detail}</small>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
