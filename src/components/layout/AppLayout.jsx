@@ -183,6 +183,9 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <button type="button" onClick={toggleTheme} aria-label="Tema değiştir" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg ${dark ? "border-white/10 bg-white/8 text-yellow-200 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
+        <button type="button" onClick={() => navigate("/app/profile")} aria-label="Profil sekmesini aç" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border shadow-lg ${dark ? "border-white/10 bg-white/8 shadow-blue-950/20" : "border-white/70 bg-white/85 shadow-blue-950/10"}`}>
+          <ProfilePhoto game={game} size="sm" editable={false} className="border-blue-100" />
+        </button>
         <div className={`hidden rounded-2xl border px-4 py-3 text-sm font-black shadow-lg sm:block ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           🔥 {game.state.streak || 0} günlük seri
         </div>
