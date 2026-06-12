@@ -37,6 +37,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
     rawProfileImage.includes("gravatar.com/avatar") ||
     rawProfileImage.includes("ui-avatars.com");
   const avatarUrl = !broken && !isOldPlaceholder ? rawProfileImage : "";
+  const hasDiamondFrame = game.state.profileFrame === "diamond" || game.state.topicMastery?.profileFrame === "diamond";
 
   async function pickImage(event) {
     const file = event.target.files?.[0];
@@ -153,7 +154,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
     <>
       <button
         type="button"
-        className={`profile-photo group relative grid ${sizes[size]} shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 outline-none ring-1 ring-blue-100/80 transition focus-visible:ring-2 focus-visible:ring-blue-300 ${editable || onClick ? "cursor-pointer" : ""} ${className}`}
+        className={`profile-photo group relative grid ${sizes[size]} shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 outline-none ring-1 ring-blue-100/80 transition focus-visible:ring-2 focus-visible:ring-blue-300 ${hasDiamondFrame ? "kk-diamond-frame" : ""} ${editable || onClick ? "cursor-pointer" : ""} ${className}`}
         onClick={() => {
           if (editable) inputRef.current?.click();
           onClick?.();

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://konukazan.vercel.app/sitemap.xml

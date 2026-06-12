@@ -73,6 +73,7 @@ function tierLabel(tier = "bronze") {
 
 function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membership = null, progress = null) {
   const rows = dailyRows.filter((row) => row.user_id === profile.id);
+  const progressMastery = progress?.topic_mastery && typeof progress.topic_mastery === "object" ? progress.topic_mastery : {};
   const profileXp = Math.max(Number(profile.xp) || 0, Number(progress?.xp) || 0);
   const weeklyXp = Math.max(rows.reduce((sum, row) => sum + (Number(row.xp) || 0), 0), Number(membership?.weekly_xp || 0), profileXp);
   const tier = membership?.league_tier || tierForXp(weeklyXp);
@@ -86,6 +87,7 @@ function profileToPlayer(profile, dailyRows = [], rivals = [], flags = [], membe
     name: profile.name || profile.display_name || profile.full_name || profile.username || "Kullanıcı",
     full_name: profile.full_name || profile.display_name || profile.name || "",
     avatar_url: profile.avatar_url || "",
+    profileFrame: progressMastery.profileFrame || "",
     xp: weeklyXp,
     weeklyXp,
     todayXp: rows.find((row) => row.activity_date === today)?.xp || 0,
@@ -125,7 +127,7 @@ export default async function handler(req, res) {
     const season = currentSeason();
     const profile = await currentProfile(req).catch(() => null);
     const profiles = await supabase("profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at,last_login_at,created_at&limit=300");
-    const progressRows = await supabase("student_progress?select=user_id,xp,streak,updated_at&order=updated_at.desc&limit=1000").catch(() => []);
+    const progressRows = await supabase("student_progress?select=user_id,xp,streak,topic_mastery,updated_at&order=updated_at.desc&limit=1000").catch(() => []);
     const progressByUser = new Map();
     progressRows.forEach((row) => {
       if (!progressByUser.has(row.user_id)) progressByUser.set(row.user_id, row);

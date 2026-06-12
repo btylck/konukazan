@@ -3100,8 +3100,7 @@ export function LeaguePage() {
   const season = leagueMeta?.season || currentLeagueSeason();
   const suspiciousCount = leagueMeta?.flags?.filter((flag) => flag.status !== "resolved" && flag.status !== "dismissed").length ?? board.filter((player) => player.suspicious).length;
   const rewards = leagueMeta?.rewards?.length ? leagueMeta.rewards : [
-    { rank_min: 1, rank_max: 1, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve" },
-    { rank_min: 2, rank_max: 3, coin_amount: 350, reward_label: "350 coin + Altın rozet" },
+    { rank_min: 1, rank_max: 3, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve" },
     { rank_min: 4, rank_max: 10, coin_amount: 250, reward_label: "250 coin + Gümüş Lig" },
   ];
   const toggleRival = async (player) => {
@@ -3117,7 +3116,16 @@ export function LeaguePage() {
     claimLeagueReward()
       .then((payload) => {
         setRewardMessage(payload.alreadyClaimed ? "Bu sezon ödülün zaten alınmış." : `${payload.reward?.reward_label || "Lig ödülü"} hesabına işlendi.`);
-        if (payload.coins != null) game.saveProfile({ coins: payload.coins });
+        if (payload.coins != null || payload.profileFrame) {
+          game.saveProfile({
+            ...(payload.coins != null ? { coins: payload.coins } : {}),
+            ...(payload.profileFrame ? {
+              profileFrame: payload.profileFrame,
+              ownedFrames: Array.from(new Set([...(game.state.ownedFrames || []), payload.profileFrame])),
+              topicMastery: { ...(game.state.topicMastery || {}), profileFrame: payload.profileFrame },
+            } : {}),
+          });
+        }
       })
       .catch((error) => setRewardMessage(error?.message || "Ödül şu an alınamadı."));
   };
@@ -3448,6 +3456,7 @@ function weeklyXpSeries(player = {}) {
 function LeagueAvatar({ player, className = "" }) {
   const [broken, setBroken] = useState(false);
   const rawAvatarUrl = String(player.avatarUrl || "").trim();
+  const frameClass = player.profileFrame === "diamond" ? "kk-diamond-frame" : "";
   const isOldBrandAvatar =
     rawAvatarUrl.includes("/images/konukazan-profile") ||
     rawAvatarUrl.includes("/icons/png/app/main-icon") ||
@@ -3460,13 +3469,13 @@ function LeagueAvatar({ player, className = "" }) {
       <img
         src={avatarUrl}
         alt={`${player.username || player.name} profil fotoğrafı`}
-        className={`shrink-0 rounded-full border-4 border-white object-cover shadow-lg shadow-blue-950/15 ring-2 ring-blue-200/70 ${className}`}
+        className={`shrink-0 rounded-full border-4 border-white object-cover shadow-lg shadow-blue-950/15 ring-2 ring-blue-200/70 ${frameClass} ${className}`}
         onError={() => setBroken(true)}
       />
     );
   }
   return (
-    <div className={`grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 ring-1 ring-blue-100/80 ${className}`}>
+    <div className={`grid shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 ring-1 ring-blue-100/80 ${frameClass} ${className}`}>
       <DefaultProfileIcon />
     </div>
   );

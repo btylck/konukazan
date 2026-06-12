@@ -1467,6 +1467,56 @@ body {
   image-rendering: auto;
 }
 
+.kk-diamond-frame {
+  position: relative;
+  overflow: visible !important;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.92),
+    0 0 0 7px rgba(103, 232, 249, 0.62),
+    0 0 22px rgba(34, 211, 238, 0.78),
+    0 0 42px rgba(124, 58, 237, 0.42) !important;
+}
+
+.kk-diamond-frame::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, #e0f2fe, #22d3ee, #8b5cf6, #f0abfc, #67e8f9, #e0f2fe);
+  filter: blur(0.5px);
+  animation: kkDiamondRing 2.8s linear infinite;
+}
+
+.kk-diamond-frame::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -2;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.55), rgba(124, 58, 237, 0.24) 44%, transparent 68%);
+  animation: kkDiamondPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes kkDiamondRing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kkDiamondPulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
 .kk-brand-icon-frame,
 .kk-brand-avatar-frame {
   border-width: 1px !important;

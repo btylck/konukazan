@@ -50,6 +50,8 @@ export const defaultUser = {
   purchasedItems: ["night-theme"],
   ownedThemes: ["gece"],
   ownedAvatars: [],
+  ownedFrames: [],
+  profileFrame: "",
   selectedTheme: "gece",
   avatar: "D",
   avatarStyle: "default",

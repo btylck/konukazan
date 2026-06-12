@@ -369,6 +369,8 @@ export function useGameState() {
             completedTopics: mergeUniqueArrays(baseState.completedTopics, progressSnapshot?.completed_topics),
             completedTasks: mergeUniqueArrays(baseState.completedTasks, progressSnapshot?.completed_tasks),
             topicMastery: { ...(baseState.topicMastery || {}), ...(progressSnapshot?.topic_mastery || {}) },
+            profileFrame: progressSnapshot?.topic_mastery?.profileFrame || baseState.profileFrame || "",
+            ownedFrames: mergeUniqueArrays(baseState.ownedFrames, progressSnapshot?.topic_mastery?.profileFrame ? [progressSnapshot.topic_mastery.profileFrame] : []),
             reviewQueue: Array.isArray(progressSnapshot?.review_queue) && progressSnapshot.review_queue.length ? progressSnapshot.review_queue : baseState.reviewQueue,
             notes: remoteNotes.length ? remoteNotes.map(noteFromRemote) : baseState.notes,
             wrongs: remoteWrongs.length ? [...remoteWrongs, ...(baseState.wrongs || []).filter((wrong) => !remoteWrongs.some((item) => item.questionId === wrong.questionId))] : baseState.wrongs,

@@ -35,17 +35,28 @@ export default async function handler(req, res) {
 
     const body = bodyOf(req);
     const now = new Date().toISOString();
+    const existing = await supabase(`student_progress?user_id=eq.${encodeURIComponent(profile.id)}&select=topic_mastery,coins,xp,streak&limit=1`).catch(() => []);
+    const existingProgress = existing?.[0] || {};
+    const existingMastery = objectValue(existingProgress.topic_mastery);
+    const incomingMastery = objectValue(body.topicMastery ?? body.topic_mastery);
     const progressRow = {
       user_id: profile.id,
-      xp: Math.max(numberValue(body.xp), numberValue(profile.xp)),
-      coins: Math.max(numberValue(body.coins), numberValue(profile.coins)),
+      xp: Math.max(numberValue(body.xp), numberValue(profile.xp), numberValue(existingProgress.xp)),
+      coins: Math.max(numberValue(body.coins), numberValue(profile.coins), numberValue(existingProgress.coins)),
       hearts: Math.max(0, numberValue(body.hearts, 5)),
       streak: Math.max(numberValue(body.streak), 0),
       solved_questions: Math.max(numberValue(body.solvedQuestions ?? body.solved_questions), 0),
       correct_answers: Math.max(numberValue(body.correctAnswers ?? body.correct_answers), 0),
       completed_topics: arrayValue(body.completedTopics ?? body.completed_topics),
       completed_tasks: arrayValue(body.completedTasks ?? body.completed_tasks),
-      topic_mastery: objectValue(body.topicMastery ?? body.topic_mastery),
+      topic_mastery: {
+        ...existingMastery,
+        ...incomingMastery,
+        profileFrame: incomingMastery.profileFrame || body.profileFrame || existingMastery.profileFrame || "",
+        leagueRewardFrame: incomingMastery.leagueRewardFrame || existingMastery.leagueRewardFrame || "",
+        leagueRewardSeason: incomingMastery.leagueRewardSeason || existingMastery.leagueRewardSeason || "",
+        leagueRewardClaimedAt: incomingMastery.leagueRewardClaimedAt || existingMastery.leagueRewardClaimedAt || null,
+      },
       review_queue: arrayValue(body.reviewQueue ?? body.review_queue),
       weekly_activity: arrayValue(body.weeklyActivity ?? body.weekly_activity),
       updated_at: now,

@@ -56,6 +56,7 @@ async function listClerkUsers(limit = 100) {
 function profileToPublic(profile, progress = {}) {
   const xp = Math.max(Number(profile.xp) || 0, Number(progress.xp) || 0);
   const streak = Math.max(Number(profile.streak || profile.streak_count) || 0, Number(progress.streak) || 0);
+  const progressMastery = progress.topic_mastery && typeof progress.topic_mastery === "object" ? progress.topic_mastery : {};
   return {
     id: profile.id || profile.clerk_user_id || profile.username,
     clerk_user_id: profile.clerk_user_id || "",
@@ -65,6 +66,7 @@ function profileToPublic(profile, progress = {}) {
     name: profile.name || profile.display_name || profile.full_name || profile.username || "Kullanici",
     full_name: profile.full_name || profile.display_name || profile.name || "",
     avatar_url: profile.avatar_url || "",
+    profileFrame: progressMastery.profileFrame || "",
     xp,
     streak,
     streak_count: streak,
@@ -77,7 +79,7 @@ function profileToPublic(profile, progress = {}) {
 
 async function progressForProfile(profile) {
   if (!profile?.id) return {};
-  const rows = await supabase(`student_progress?user_id=eq.${encodeURIComponent(profile.id)}&select=user_id,xp,streak,updated_at&limit=1`).catch(() => []);
+  const rows = await supabase(`student_progress?user_id=eq.${encodeURIComponent(profile.id)}&select=user_id,xp,streak,topic_mastery,updated_at&limit=1`).catch(() => []);
   return rows?.[0] || {};
 }
 

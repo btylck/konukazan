@@ -48,6 +48,7 @@ async function listClerkUsers(limit = 100) {
 function profileToPublic(profile, progress = {}) {
   const xp = Math.max(Number(profile.xp) || 0, Number(progress.xp) || 0);
   const streak = Math.max(Number(profile.streak || profile.streak_count) || 0, Number(progress.streak) || 0);
+  const progressMastery = progress.topic_mastery && typeof progress.topic_mastery === "object" ? progress.topic_mastery : {};
   return {
     id: profile.id,
     clerk_user_id: profile.clerk_user_id,
@@ -57,6 +58,7 @@ function profileToPublic(profile, progress = {}) {
     name: profile.name || profile.display_name || profile.full_name || profile.username || "Kullanici",
     full_name: profile.full_name || profile.display_name || profile.name || "",
     avatar_url: profile.avatar_url || "",
+    profileFrame: progressMastery.profileFrame || "",
     xp,
     weeklyXp: xp,
     streak,
@@ -102,7 +104,7 @@ export default async function handler(req, res) {
   try {
     const limit = Math.min(Math.max(Number(req.query?.limit) || 100, 1), 300);
     const profiles = await supabase(`profiles?select=id,clerk_user_id,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&limit=${limit}`) || [];
-    const progressRows = await supabase(`student_progress?select=user_id,xp,streak,updated_at&order=updated_at.desc&limit=1000`).catch(() => []);
+    const progressRows = await supabase(`student_progress?select=user_id,xp,streak,topic_mastery,updated_at&order=updated_at.desc&limit=1000`).catch(() => []);
     const progressByUser = new Map();
     progressRows.forEach((row) => {
       if (!progressByUser.has(row.user_id)) progressByUser.set(row.user_id, row);

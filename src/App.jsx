@@ -2,6 +2,7 @@ import { Component, lazy, Suspense } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
+import { ScrollToTop } from "./components/layout/ScrollToTop";
 import { CookieBanner } from "./components/ui/CookieBanner";
 import { isBtylckAdminIdentity } from "./config/adminAccess";
 import { ClerkSessionBridge } from "./integrations/ClerkSessionBridge";
@@ -51,6 +52,7 @@ export default function App() {
   return (
     <>
       {clerkAuthReady ? <ClerkSessionBridge game={game} /> : null}
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Landing game={game} />} />
         <Route path="/login" element={<Auth game={game} />} />
