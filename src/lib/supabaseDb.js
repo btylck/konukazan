@@ -232,78 +232,62 @@ export async function ensureClerkProfile(rawUser) {
   const clerkUser = clerkUserFromSdk(rawUser);
   if (!clerkUser.id) return null;
   const now = new Date().toISOString();
+  const usernameSeed = clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername;
+
   const rpcProfile = await rpc("sync_clerk_profile", {
     p_clerk_user_id: clerkUser.id,
     p_email: clerkUser.email,
-    p_username_seed: clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername,
+    p_username_seed: usernameSeed,
     p_first_name: clerkUser.firstName || "",
     p_last_name: clerkUser.lastName || "",
     p_full_name: clerkUser.fullName || "",
     p_avatar_url: clerkUser.avatarUrl || "",
     p_role: clerkUser.role || "student",
-  }).catch(() => null);
+  }).catch((error) => {
+    console.error("KonuKazan Clerk profile RPC failed", error);
+    return null;
+  });
   const syncedProfile = normalizeRpcJson(rpcProfile);
   if (syncedProfile?.id) return syncedProfile;
 
   const existing = await rest(`profiles?clerk_user_id=eq.${encodeValue(clerkUser.id)}&select=*&limit=1`)
     .then((result) => result.data?.[0] || null)
     .catch(() => null);
-  if (existing) {
-    const firstName = clerkUser.firstName || existing.first_name || clerkUser.fullName.split(" ")[0] || brandConfig.defaultFirstName;
-    const lastName = clerkUser.lastName || existing.last_name || clerkUser.fullName.split(" ").slice(1).join(" ") || brandConfig.defaultLastName;
-    const displayName = existing.display_name || existing.name || clerkUser.fullName || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName;
-    const patch = {
-      email: clerkUser.email || existing.email,
-      first_name: firstName,
-      last_name: lastName,
-      display_name: displayName,
-      name: displayName,
-      full_name: displayName,
-      role: clerkUser.role || existing.role || "student",
-      provider: "clerk",
-      avatar_url: clerkUser.avatarUrl || existing.avatar_url || null,
-      last_login_at: now,
-      login_count: (Number(existing.login_count) || 0) + 1,
-      updated_at: now,
-    };
-    const updated = await rest(`profiles?id=eq.${encodeValue(existing.id)}`, {
-      method: "PATCH",
-      prefer: "return=representation",
-      body: patch,
-    }).catch(() => null);
-    return updated?.data?.[0] || { ...existing, ...patch };
-  }
+  const username = existing?.username || await suggestProfileUsername(usernameSeed).catch(() => String(usernameSeed).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 10).toLocaleLowerCase("tr") || brandConfig.defaultUsername);
+  const firstName = clerkUser.firstName || existing?.first_name || clerkUser.fullName.split(" ")[0] || brandConfig.defaultFirstName;
+  const lastName = clerkUser.lastName || existing?.last_name || clerkUser.fullName.split(" ").slice(1).join(" ") || brandConfig.defaultLastName;
+  const displayName = clerkUser.fullName || existing?.display_name || existing?.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName;
+  const payload = {
+    clerk_user_id: clerkUser.id,
+    email: clerkUser.email || existing?.email || null,
+    username,
+    profile_link: `@${username}`,
+    first_name: firstName,
+    last_name: lastName,
+    display_name: displayName,
+    name: displayName,
+    full_name: displayName,
+    role: clerkUser.role || existing?.role || "student",
+    provider: "clerk",
+    avatar_url: clerkUser.avatarUrl || existing?.avatar_url || null,
+    profile_completed: Boolean(existing?.profile_completed),
+    theme: existing?.theme || "dark",
+    last_login_at: now,
+    last_seen_at: now,
+    login_count: (Number(existing?.login_count) || 0) + 1,
+    updated_at: now,
+  };
 
-  const usernameSeed = clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername;
-  const username = await suggestProfileUsername(usernameSeed).catch(() => String(usernameSeed).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 10).toLocaleLowerCase("tr") || brandConfig.defaultUsername);
-  const firstName = clerkUser.firstName || clerkUser.fullName.split(" ")[0] || brandConfig.defaultFirstName;
-  const lastName = clerkUser.lastName || clerkUser.fullName.split(" ").slice(1).join(" ") || brandConfig.defaultLastName;
-  const displayName = clerkUser.fullName || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName;
-
-  const created = await rest("profiles?on_conflict=clerk_user_id", {
+  const upserted = await rest("profiles?on_conflict=clerk_user_id&select=*", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=representation",
-    body: {
-      clerk_user_id: clerkUser.id,
-      email: clerkUser.email,
-      username,
-      first_name: firstName,
-      last_name: lastName,
-      display_name: displayName,
-      name: displayName,
-      role: clerkUser.role || "student",
-      provider: "clerk",
-      avatar_url: clerkUser.avatarUrl || null,
-      profile_completed: false,
-      profile_link: `@${username}`,
-      theme: "dark",
-      last_login_at: now,
-      login_count: 1,
-      updated_at: now,
-    },
+    body: payload,
+  }).catch((error) => {
+    console.error("KonuKazan Clerk profile upsert failed", error);
+    throw error;
   });
 
-  return created.data?.[0] || null;
+  return upserted.data?.[0] || { ...existing, ...payload } || null;
 }
 
 function profileToLeaguePlayer(row = {}, currentProfileId = "") {

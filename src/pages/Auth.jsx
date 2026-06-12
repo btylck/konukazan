@@ -53,7 +53,7 @@ function validatePassword(password, confirmPassword, register) {
 export function Auth({ game }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const mode = location.pathname.includes("forgot-password") ? "forgot" : location.pathname.includes("register") ? "register" : "login";
+  const mode = location.pathname.includes("forgot-password") ? "forgot" : location.pathname.includes("register") || location.pathname.includes("sign-up") ? "register" : "login";
   const register = mode === "register";
   const forgot = mode === "forgot";
   const [form, setForm] = useState({
@@ -327,6 +327,10 @@ export function Auth({ game }) {
 function ClerkAuthPage({ game, mode }) {
   const { isLoaded, isSignedIn } = useAuth();
   const register = mode === "register";
+  const signInRedirect = import.meta.env.VITE_CLERK_SIGN_IN_FORCE_REDIRECT_URL || "/app/dashboard";
+  const signUpRedirect = import.meta.env.VITE_CLERK_SIGN_UP_FORCE_REDIRECT_URL || "/app/dashboard";
+  const signInFallback = import.meta.env.VITE_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL || signInRedirect;
+  const signUpFallback = import.meta.env.VITE_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL || signUpRedirect;
   const clerkAppearance = {
     variables: {
       colorPrimary: "#2563eb",
@@ -391,16 +395,16 @@ function ClerkAuthPage({ game, mode }) {
           {register ? (
             <SignUp
               appearance={clerkAppearance}
-              signInUrl="/login"
-              fallbackRedirectUrl="/profile-complete"
-              forceRedirectUrl="/profile-complete"
+              signInUrl="/sign-in"
+              fallbackRedirectUrl={signUpFallback}
+              forceRedirectUrl={signUpRedirect}
             />
           ) : (
             <SignIn
               appearance={clerkAppearance}
-              signUpUrl="/register"
-              fallbackRedirectUrl="/profile-complete"
-              forceRedirectUrl="/profile-complete"
+              signUpUrl="/sign-up"
+              fallbackRedirectUrl={signInFallback}
+              forceRedirectUrl={signInRedirect}
             />
           )}
         </div>

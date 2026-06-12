@@ -14,6 +14,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { subjects } from "../data/subjects";
@@ -21,6 +22,7 @@ import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { Logo } from "../components/ui/Logo";
 import { XPBar } from "../components/ui/Counters";
 import { brandConfig } from "../config/brand";
+import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
 
 const featureCards = [
   ["Günlük Seri", "Her gün küçük görevlerle çalışma alışkanlığı kur.", Flame],
@@ -94,12 +96,11 @@ export function Landing({ game }) {
             {menuOpen ? (
               <div className="kk-public-nav-menu md:hidden">
                 <button type="button" onClick={() => go("/blog")}>Blog</button>
-                <button type="button" onClick={() => go("/login")}>Giriş Yap</button>
+                <PublicAuthMenuActions go={go} />
               </div>
             ) : null}
             <GhostButton onClick={() => go("/blog")} className="hidden min-h-10 whitespace-nowrap px-4 md:inline-flex">Blog</GhostButton>
-            <GhostButton onClick={() => navigate("/login")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
-            <PrimaryButton onClick={() => navigate("/register")} className="min-h-10 px-4">Ücretsiz Başla</PrimaryButton>
+            <PublicAuthHeaderActions navigate={navigate} />
           </div>
         </div>
       </nav>
@@ -124,16 +125,7 @@ export function Landing({ game }) {
             ))}
           </div>
           <div className="kk-landing-actions mt-8 flex flex-col gap-3 sm:flex-row">
-            <PrimaryButton onClick={() => navigate("/register")} icon={ArrowRight}>Ücretsiz Başla</PrimaryButton>
-            <GhostButton onClick={() => navigate("/login")}>Giriş Yap</GhostButton>
-            <button
-              type="button"
-              onClick={() => navigate("/register")}
-              className="kk-google-button button-pop inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl border border-white/80 bg-white px-5 py-3 font-black text-slate-800 shadow-sm shadow-blue-100 transition hover:-translate-y-0.5 hover:shadow-lg"
-            >
-              <span aria-hidden="true" className="kk-google-mark grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-blue-500 via-red-400 to-yellow-400 text-xs font-black text-white" />
-              Google ile Devam Et
-            </button>
+            <LandingHeroAuthActions navigate={navigate} />
           </div>
         </div>
 
@@ -211,8 +203,7 @@ export function Landing({ game }) {
               <p className="mt-4 max-w-2xl font-semibold leading-7 text-white/80">Gerçek kullanıcı hesabınla giriş yap, ilerlemeni kaydet ve KonuKazan rotanı her gün büyüt.</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-              <PrimaryButton onClick={() => navigate("/register")} className="bg-white text-blue-700 hover:bg-white">Ücretsiz Başla</PrimaryButton>
-              <GhostButton onClick={() => navigate("/login")} className="border-white/25 bg-white/14 text-white hover:bg-white/20">Giriş Yap</GhostButton>
+              <LandingBottomAuthActions navigate={navigate} />
             </div>
           </div>
         </div>
@@ -223,6 +214,102 @@ export function Landing({ game }) {
         <span>© 2026 KonuKazan.com. Tüm hakları saklıdır.</span>
       </footer>
     </main>
+  );
+}
+
+function PublicAuthHeaderActions({ navigate }) {
+  if (!clerkAuthReady) {
+    return hasAuthSession() ? (
+      <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Uygulamaya Aç</PrimaryButton>
+    ) : (
+      <>
+        <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
+        <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Ücretsiz Başla</PrimaryButton>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <SignedOut>
+        <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
+        <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Ücretsiz Başla</PrimaryButton>
+      </SignedOut>
+      <SignedIn>
+        <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Uygulamaya Aç</PrimaryButton>
+        <UserButton afterSignOutUrl="/" />
+      </SignedIn>
+    </>
+  );
+}
+
+function PublicAuthMenuActions({ go }) {
+  if (!clerkAuthReady) {
+    return hasAuthSession() ? <button type="button" onClick={() => go("/app/dashboard")}>Uygulamaya Aç</button> : <button type="button" onClick={() => go("/sign-in")}>Giriş Yap</button>;
+  }
+  return (
+    <>
+      <SignedOut>
+        <button type="button" onClick={() => go("/sign-in")}>Giriş Yap</button>
+        <button type="button" onClick={() => go("/sign-up")}>Yeni Hesap Kur</button>
+      </SignedOut>
+      <SignedIn>
+        <button type="button" onClick={() => go("/app/dashboard")}>Uygulamaya Aç</button>
+      </SignedIn>
+    </>
+  );
+}
+
+function LandingHeroAuthActions({ navigate }) {
+  const signedInFallback = !clerkAuthReady && hasAuthSession();
+  if (signedInFallback) return <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Uygulamaya Aç</PrimaryButton>;
+  return (
+    <>
+      {clerkAuthReady ? (
+        <SignedIn>
+          <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Uygulamaya Aç</PrimaryButton>
+        </SignedIn>
+      ) : null}
+      {clerkAuthReady ? (
+        <SignedOut>
+          <SignedOutHeroActions navigate={navigate} />
+        </SignedOut>
+      ) : <SignedOutHeroActions navigate={navigate} />}
+    </>
+  );
+}
+
+function SignedOutHeroActions({ navigate }) {
+  return (
+    <>
+      <PrimaryButton onClick={() => navigate("/sign-up")} icon={ArrowRight}>Ücretsiz Başla</PrimaryButton>
+      <GhostButton onClick={() => navigate("/sign-in")}>Giriş Yap</GhostButton>
+      <button
+        type="button"
+        onClick={() => navigate("/sign-up")}
+        className="kk-google-button button-pop inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl border border-white/80 bg-white px-5 py-3 font-black text-slate-800 shadow-sm shadow-blue-100 transition hover:-translate-y-0.5 hover:shadow-lg"
+      >
+        <span aria-hidden="true" className="kk-google-mark grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-blue-500 via-red-400 to-yellow-400 text-xs font-black text-white" />
+        Google ile Devam Et
+      </button>
+    </>
+  );
+}
+
+function LandingBottomAuthActions({ navigate }) {
+  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-white text-blue-700 hover:bg-white">Uygulamaya Aç</PrimaryButton>;
+  const authButtons = (
+    <>
+      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-white text-blue-700 hover:bg-white">Ücretsiz Başla</PrimaryButton>
+      <GhostButton onClick={() => navigate("/sign-in")} className="border-white/25 bg-white/14 text-white hover:bg-white/20">Giriş Yap</GhostButton>
+    </>
+  );
+  if (!clerkAuthReady) return hasAuthSession() ? appButton : authButtons;
+  return (
+    <>
+      <SignedIn>{appButton}</SignedIn>
+      <SignedOut>{authButtons}</SignedOut>
+    </>
   );
 }
 

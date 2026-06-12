@@ -55,9 +55,11 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Landing game={game} />} />
-        <Route path="/login" element={<Auth game={game} />} />
-        <Route path="/register" element={<Auth game={game} />} />
-        <Route path="/forgot-password" element={<Auth game={game} />} />
+        <Route path="/login" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
+        <Route path="/register" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
+        <Route path="/sign-in" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
+        <Route path="/sign-up" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
+        <Route path="/forgot-password" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/profile" element={<RequireAuth><Navigate to="/app/profile" replace /></RequireAuth>} />
         <Route path="/exams" element={<RequireAuth><Navigate to="/app/exams" replace /></RequireAuth>} />
@@ -112,9 +114,21 @@ function RequireAuth({ children }) {
 
 function RequireClerkAuth({ children }) {
   const { isLoaded, isSignedIn } = useAuth();
-  if (hasAuthSession()) return children;
   if (!isLoaded) return <PageLoading />;
-  if (!isSignedIn) return <Navigate to="/login" replace />;
+  if (!isSignedIn) return <Navigate to="/sign-in" replace />;
+  return children;
+}
+
+function PublicOnlyRoute({ children }) {
+  if (clerkAuthReady) return <ClerkPublicOnlyRoute>{children}</ClerkPublicOnlyRoute>;
+  if (hasAuthSession()) return <Navigate to="/app/dashboard" replace />;
+  return children;
+}
+
+function ClerkPublicOnlyRoute({ children }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <PageLoading />;
+  if (isSignedIn) return <Navigate to="/app/dashboard" replace />;
   return children;
 }
 
