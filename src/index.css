@@ -328,6 +328,69 @@ body {
   pointer-events: none;
 }
 
+.kk-student-home {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.kk-dashboard-card,
+.kk-home-welcome {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(226, 232, 240, 0.78);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.075);
+  backdrop-filter: blur(18px);
+}
+
+.kk-dashboard-card {
+  min-width: 0;
+}
+
+.kk-daily-goal-card {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(59, 130, 246, 0.14), transparent 12rem),
+    rgba(255, 255, 255, 0.88);
+}
+
+.kk-derslit-card {
+  border-color: rgba(255, 255, 255, 0.18);
+  background:
+    radial-gradient(circle at 86% 8%, rgba(255, 255, 255, 0.2), transparent 12rem),
+    linear-gradient(135deg, #07111f 0%, #1d4ed8 48%, #7c3aed 100%);
+  box-shadow: 0 24px 70px rgba(37, 99, 235, 0.22);
+}
+
+.theme-night .kk-dashboard-card,
+.theme-night .kk-home-welcome {
+  background: rgba(15, 23, 42, 0.84);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.26);
+}
+
+.theme-night .kk-dashboard-card [class*="text-slate-950"],
+.theme-night .kk-home-welcome [class*="text-slate-950"] {
+  color: #f8fafc;
+}
+
+.theme-night .kk-dashboard-card [class*="text-slate-600"],
+.theme-night .kk-dashboard-card [class*="text-slate-500"],
+.theme-night .kk-dashboard-card [class*="text-slate-400"],
+.theme-night .kk-home-welcome [class*="text-slate-600"],
+.theme-night .kk-home-welcome [class*="text-slate-500"],
+.theme-night .kk-home-welcome [class*="text-slate-400"] {
+  color: #cbd5e1;
+}
+
+@media (max-width: 480px) {
+  .kk-student-home {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  .kk-dashboard-card,
+  .kk-home-welcome {
+    border-radius: 1.35rem !important;
+  }
+}
+
 .kk-hero-card {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.32);
