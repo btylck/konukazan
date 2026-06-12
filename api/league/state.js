@@ -199,8 +199,6 @@ export default async function handler(req, res) {
     if (!rewards.length) {
       await supabase("league_rewards?on_conflict=season_id,rank_min,rank_max", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: [
         { season_id: season.id, rank_min: 1, rank_max: 1, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve", frame_key: "diamond_weekly" },
-        { season_id: season.id, rank_min: 2, rank_max: 3, coin_amount: 350, reward_label: "350 coin + Altın rozet", frame_key: "gold_weekly" },
-        { season_id: season.id, rank_min: 4, rank_max: 10, coin_amount: 250, reward_label: "250 coin + Gümüş Lig", frame_key: "silver_promotion" },
       ] }).catch(() => {});
     }
 
@@ -217,7 +215,7 @@ export default async function handler(req, res) {
     const newFlags = users.filter((item) => (item.todayXp || 0) > 600 || (item.weeklyXp || 0) > 2500).map((item) => ({ season_id: season.id, user_id: item.id, reason: (item.todayXp || 0) > 600 ? "daily_xp_spike" : "weekly_xp_spike", severity: "medium", details: { todayXp: item.todayXp, weeklyXp: item.weeklyXp }, status: "open" }));
     if (newFlags.length) await supabase("league_flags?on_conflict=season_id,user_id,reason,status", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: newFlags }).catch(() => {});
 
-    return json(res, 200, { ok: true, season, rewards: rewardRows, flags: [...flags, ...newFlags], rivals, users });
+    return json(res, 200, { ok: true, season, rewards: rewardRows.filter((reward) => Number(reward.rank_min) === 1 && Number(reward.rank_max) === 1), flags: [...flags, ...newFlags], rivals, users });
   } catch (error) {
     return json(res, 200, { ok: false, reason: "league_persistence_not_ready", error: error?.message || "league_state_failed" });
   }

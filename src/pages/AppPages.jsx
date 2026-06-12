@@ -3070,11 +3070,18 @@ export function LeaguePage() {
   const board = [
     ...remotePlayers.map((player) => ({ ...player, isCurrentUser: player.id === currentPlayer.id || player.email === currentPlayer.email || player.username === currentPlayer.username })),
     ...(hasCurrentPlayer ? [] : [currentPlayer]),
-  ].sort((a, b) => (b.xp || 0) - (a.xp || 0)).map((player, index) => {
-    const weeklyXp = Number(player.xp || 0);
+  ].sort((a, b) => {
+    const leftXp = Number(a.weeklyXp || a.weekly_xp || a.xp || 0);
+    const rightXp = Number(b.weeklyXp || b.weekly_xp || b.xp || 0);
+    if (rightXp !== leftXp) return rightXp - leftXp;
+    return String(a.username || a.name || a.email || "").localeCompare(String(b.username || b.name || b.email || ""), "tr");
+  }).map((player, index) => {
+    const weeklyXp = Number(player.weeklyXp || player.weekly_xp || player.xp || 0);
     return {
       ...player,
       rank: index + 1,
+      displayRank: index + 1,
+      xp: weeklyXp,
       weeklyXp,
       todayXp: estimateTodayXp(player),
       accuracy: estimateLeagueAccuracy(player),
@@ -3088,7 +3095,7 @@ export function LeaguePage() {
     if (leagueFilter === "friends") return player.isRival || player.isCurrentUser;
     if (leagueFilter === "school") return player.email && game.state.email && player.email.split("@")[1] === game.state.email.split("@")[1];
     return true;
-  });
+  }).map((player, index) => ({ ...player, viewRank: index + 1 }));
   const topPlayers = filteredBoard.slice(0, 3);
   const restPlayers = filteredBoard.slice(3);
   const selectedPlayer = board.find((player) => leaguePlayerKey(player) === selectedPlayerId) || board.find((player) => player.isCurrentUser) || board[0] || currentPlayer;
@@ -3099,9 +3106,9 @@ export function LeaguePage() {
   const leader = board[0];
   const season = leagueMeta?.season || currentLeagueSeason();
   const suspiciousCount = leagueMeta?.flags?.filter((flag) => flag.status !== "resolved" && flag.status !== "dismissed").length ?? board.filter((player) => player.suspicious).length;
-  const rewards = leagueMeta?.rewards?.length ? leagueMeta.rewards : [
-    { rank_min: 1, rank_max: 3, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve" },
-    { rank_min: 4, rank_max: 10, coin_amount: 250, reward_label: "250 coin + Gümüş Lig" },
+  const currentCanClaimReward = currentRank === 1;
+  const rewards = [
+    { rank_min: 1, rank_max: 1, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve" },
   ];
   const toggleRival = async (player) => {
     const key = leaguePlayerKey(player);
@@ -3113,6 +3120,10 @@ export function LeaguePage() {
   };
   const claimReward = async () => {
     setRewardMessage("");
+    if (!currentCanClaimReward) {
+      setRewardMessage("Bu sezon ödülü sadece lig 1.'si alabilir.");
+      return;
+    }
     claimLeagueReward()
       .then((payload) => {
         setRewardMessage(payload.alreadyClaimed ? "Bu sezon ödülün zaten alınmış." : `${payload.reward?.reward_label || "Lig ödülü"} hesabına işlendi.`);
@@ -3260,9 +3271,10 @@ export function LeaguePage() {
                 </div>
               ))}
             </div>
-            <button type="button" onClick={claimReward} className="button-pop mt-4 w-full rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white">
-              Uygun ödülü al
+            <button type="button" onClick={claimReward} disabled={!currentCanClaimReward} className="button-pop mt-4 w-full rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600">
+              {currentCanClaimReward ? "1.'lik ödülünü al" : "Sadece 1. ödül alabilir"}
             </button>
+            {!currentCanClaimReward ? <p className="mt-3 text-sm font-bold leading-6 text-slate-500">Şu an #{currentRank}. Ödül merkezi sadece sezon liderine açıktır.</p> : null}
             {rewardMessage ? <p className="mt-3 rounded-2xl bg-blue-50 p-3 text-sm font-black text-blue-700">{rewardMessage}</p> : null}
           </div>
 

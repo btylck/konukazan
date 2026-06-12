@@ -2,23 +2,14 @@ import { currentSeason, json, requestProfile, SERVICE_ROLE_KEY, SUPABASE_URL, su
 
 const DIAMOND_REWARD = {
   rank_min: 1,
-  rank_max: 3,
+  rank_max: 1,
   coin_amount: 500,
   reward_label: "500 coin + Elmas cerceve",
   frame_key: "diamond_weekly",
 };
 
-const SILVER_REWARD = {
-  rank_min: 4,
-  rank_max: 10,
-  coin_amount: 250,
-  reward_label: "250 coin + Gumus Lig",
-  frame_key: "silver_promotion",
-};
-
 function rewardForRank(rank) {
-  if (rank >= 1 && rank <= 3) return DIAMOND_REWARD;
-  if (rank >= 4 && rank <= 10) return SILVER_REWARD;
+  if (rank === 1) return DIAMOND_REWARD;
   return null;
 }
 

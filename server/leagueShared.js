@@ -121,11 +121,9 @@ export async function ensureSeason() {
 
 export async function ensureRewards(seasonId) {
   const existing = await supabase(`league_rewards?season_id=eq.${encodeURIComponent(seasonId)}&select=*&order=rank_min.asc`).catch(() => []);
-  if (existing?.length) return existing;
+  if (existing?.length) return existing.filter((reward) => Number(reward.rank_min) === 1 && Number(reward.rank_max) === 1);
   const rows = [
     { season_id: seasonId, rank_min: 1, rank_max: 1, coin_amount: 500, reward_label: "500 coin + Elmas çerçeve", frame_key: "diamond_weekly" },
-    { season_id: seasonId, rank_min: 2, rank_max: 3, coin_amount: 350, reward_label: "350 coin + Altın rozet", frame_key: "gold_weekly" },
-    { season_id: seasonId, rank_min: 4, rank_max: 10, coin_amount: 250, reward_label: "250 coin + Gümüş Lig", frame_key: "silver_promotion" },
   ];
   return supabase("league_rewards?on_conflict=season_id,rank_min,rank_max", {
     method: "POST",

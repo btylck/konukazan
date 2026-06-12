@@ -30,10 +30,11 @@ export function ClerkSessionBridge({ game }) {
 
     async function sync() {
       if (!isLoaded) return;
-      if (!isSignedIn || !user || !session) {
+      if (!isSignedIn) {
         clearClerkAuthSession();
         return;
       }
+      if (!user || !session) return;
 
       const token = await session.getToken(CLERK_SUPABASE_JWT_TEMPLATE ? { template: CLERK_SUPABASE_JWT_TEMPLATE } : undefined);
       if (!active || !token) return;
