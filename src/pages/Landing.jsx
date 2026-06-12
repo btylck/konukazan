@@ -14,7 +14,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { ClerkLoaded, ClerkLoading, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { subjects } from "../data/subjects";
@@ -231,14 +231,19 @@ function PublicAuthHeaderActions({ navigate }) {
 
   return (
     <>
-      <SignedOut>
-        <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
-        <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Ücretsiz Başla</PrimaryButton>
-      </SignedOut>
-      <SignedIn>
-        <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Uygulamaya Aç</PrimaryButton>
-        <UserButton afterSignOutUrl="/" />
-      </SignedIn>
+      <ClerkLoading>
+        <span className="hidden h-10 w-28 rounded-2xl bg-white/60 sm:inline-block" />
+      </ClerkLoading>
+      <ClerkLoaded>
+        <SignedOut>
+          <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
+          <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Ücretsiz Başla</PrimaryButton>
+        </SignedOut>
+        <SignedIn>
+          <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Uygulamaya Aç</PrimaryButton>
+          <UserButton afterSignOutUrl="/" />
+        </SignedIn>
+      </ClerkLoaded>
     </>
   );
 }
@@ -249,13 +254,18 @@ function PublicAuthMenuActions({ go }) {
   }
   return (
     <>
-      <SignedOut>
-        <button type="button" onClick={() => go("/sign-in")}>Giriş Yap</button>
-        <button type="button" onClick={() => go("/sign-up")}>Yeni Hesap Kur</button>
-      </SignedOut>
-      <SignedIn>
-        <button type="button" onClick={() => go("/app/dashboard")}>Uygulamaya Aç</button>
-      </SignedIn>
+      <ClerkLoading>
+        <button type="button" disabled>Yükleniyor</button>
+      </ClerkLoading>
+      <ClerkLoaded>
+        <SignedOut>
+          <button type="button" onClick={() => go("/sign-in")}>Giriş Yap</button>
+          <button type="button" onClick={() => go("/sign-up")}>Yeni Hesap Kur</button>
+        </SignedOut>
+        <SignedIn>
+          <button type="button" onClick={() => go("/app/dashboard")}>Uygulamaya Aç</button>
+        </SignedIn>
+      </ClerkLoaded>
     </>
   );
 }
@@ -266,14 +276,19 @@ function LandingHeroAuthActions({ navigate }) {
   return (
     <>
       {clerkAuthReady ? (
-        <SignedIn>
-          <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Uygulamaya Aç</PrimaryButton>
-        </SignedIn>
+        <ClerkLoading>
+          <span className="h-12 w-36 rounded-2xl bg-white/60" />
+        </ClerkLoading>
       ) : null}
       {clerkAuthReady ? (
-        <SignedOut>
-          <SignedOutHeroActions navigate={navigate} />
-        </SignedOut>
+        <ClerkLoaded>
+          <SignedIn>
+            <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Uygulamaya Aç</PrimaryButton>
+          </SignedIn>
+          <SignedOut>
+            <SignedOutHeroActions navigate={navigate} />
+          </SignedOut>
+        </ClerkLoaded>
       ) : <SignedOutHeroActions navigate={navigate} />}
     </>
   );
@@ -307,8 +322,13 @@ function LandingBottomAuthActions({ navigate }) {
   if (!clerkAuthReady) return hasAuthSession() ? appButton : authButtons;
   return (
     <>
-      <SignedIn>{appButton}</SignedIn>
-      <SignedOut>{authButtons}</SignedOut>
+      <ClerkLoading>
+        <span className="h-12 w-36 rounded-2xl bg-white/20" />
+      </ClerkLoading>
+      <ClerkLoaded>
+        <SignedIn>{appButton}</SignedIn>
+        <SignedOut>{authButtons}</SignedOut>
+      </ClerkLoaded>
     </>
   );
 }

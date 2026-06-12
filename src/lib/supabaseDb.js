@@ -250,9 +250,15 @@ export async function ensureClerkProfile(rawUser) {
   const syncedProfile = normalizeRpcJson(rpcProfile);
   if (syncedProfile?.id) return syncedProfile;
 
-  const existing = await rest(`profiles?clerk_user_id=eq.${encodeValue(clerkUser.id)}&select=*&limit=1`)
+  const existingByClerk = await rest(`profiles?clerk_user_id=eq.${encodeValue(clerkUser.id)}&select=*&limit=1`)
     .then((result) => result.data?.[0] || null)
     .catch(() => null);
+  const existingByEmail = !existingByClerk && clerkUser.email
+    ? await rest(`profiles?email=eq.${encodeValue(clerkUser.email)}&select=*&limit=1`)
+      .then((result) => result.data?.[0] || null)
+      .catch(() => null)
+    : null;
+  const existing = existingByClerk || existingByEmail;
   const username = existing?.username || await suggestProfileUsername(usernameSeed).catch(() => String(usernameSeed).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 10).toLocaleLowerCase("tr") || brandConfig.defaultUsername);
   const firstName = clerkUser.firstName || existing?.first_name || clerkUser.fullName.split(" ")[0] || brandConfig.defaultFirstName;
   const lastName = clerkUser.lastName || existing?.last_name || clerkUser.fullName.split(" ").slice(1).join(" ") || brandConfig.defaultLastName;
@@ -278,11 +284,18 @@ export async function ensureClerkProfile(rawUser) {
     updated_at: now,
   };
 
-  const upserted = await rest("profiles?on_conflict=clerk_user_id&select=*", {
-    method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation",
-    body: payload,
-  }).catch((error) => {
+  const profileWrite = existing?.id
+    ? rest(`profiles?id=eq.${encodeValue(existing.id)}&select=*`, {
+      method: "PATCH",
+      prefer: "return=representation",
+      body: payload,
+    })
+    : rest("profiles?on_conflict=clerk_user_id&select=*", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=representation",
+      body: payload,
+    });
+  const upserted = await profileWrite.catch((error) => {
     console.error("KonuKazan Clerk profile upsert failed", error);
     throw error;
   });
