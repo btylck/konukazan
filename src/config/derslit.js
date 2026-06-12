@@ -1,3 +1,5 @@
+import { getAccessToken } from "../lib/supabaseAuth";
+
 const DATASET_URL = "/data/derslitDataset.json";
 const EXTRA_DATASET_URL = "/data/derslitExtraDatasetV3.json";
 
@@ -34,7 +36,7 @@ export const derslitConfig = {
     preserveOriginalUserTextInUI: true,
     backendOnlyProcessing: true,
     frontendShouldNotCallAIProviderDirectly: true,
-    endpoint: "/api/derslit/chat",
+    endpoint: "/api/derslit",
   },
   answerStyle: {
     tone: "arkadaş gibi ama ciddi",
@@ -547,10 +549,21 @@ export async function buildDerslitBackendPayload({ message, mode = "dataset_guid
 
 export async function requestDerslitBackendAnswer({ message, context = {}, mode = "dataset_guided_ai", payload: providedPayload = null }) {
   const payload = providedPayload || (await buildDerslitBackendPayload({ message, context, mode }));
+  const token = getAccessToken();
   const response = await fetch(derslitConfig.longMessageHandling.endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      ...payload,
+      message,
+      mode,
+      subject: payload.subject || payload.context?.detectedLesson || payload.context?.lesson,
+      topic: payload.topic || payload.context?.detectedTopic || payload.context?.topic,
+      questionId: payload.questionId || payload.context?.lastWrongQuestion?.questionId || null,
+    }),
   });
 
   const data = await response.json().catch(() => ({}));
@@ -559,6 +572,13 @@ export async function requestDerslitBackendAnswer({ message, context = {}, mode 
   }
   return {
     ...data,
+    answer: data.message || data.answer || data.text || "",
+    text: data.message || data.answer || data.text || "",
+    tasks: Array.isArray(data.tasks) ? data.tasks : [],
+    actions: Array.isArray(data.actions) ? data.actions : [],
+    type: data.type || "answer",
+    confidence: data.confidence || "medium",
+    source: data.source || "backend",
     matchedExample: data.matchedExample || payload.matchedExample,
     analysis: data.analysis || payload.analysis,
   };

@@ -2176,6 +2176,14 @@ function planSections() {
   }
 
   function actionsForMessage(message) {
+    if (Array.isArray(message?.actions) && message.actions.length) {
+      return message.actions
+        .filter((item) => item?.label && item?.href)
+        .map((item) => ({
+          label: item.label,
+          action: () => navigate(item.href),
+        }));
+    }
     const targetTopic = focusTopic.id;
     const title = String(message?.title || "");
     if (title.includes("Yanlış")) {
@@ -2210,6 +2218,14 @@ function planSections() {
     setMessages([initialCoachMessage]);
     setInput("");
     setInputNotice("");
+  }
+
+  function modeForDerslit(analysis = {}) {
+    if (analysis.intent === "study_plan") return "study_plan";
+    if (analysis.intent === "explain_mistake" || analysis.intent === "solve_question") return "explain";
+    if (["ask_quiz", "lgs_question", "harder"].includes(analysis.intent)) return "test_recommendation";
+    if (["simplify", "summarize", "table", "flashcard", "explain_topic"].includes(analysis.intent)) return "coach";
+    return "general";
   }
 
   async function copyLastCoachAnswer() {
@@ -2255,6 +2271,7 @@ function planSections() {
       message: text,
       context: backendContext,
     });
+    const derslitMode = modeForDerslit(backendPayload.analysis);
     setMessages((current) => [...current, { from: "me", text }]);
     setInput("");
     setTyping(true);
@@ -2264,8 +2281,8 @@ function planSections() {
       const backendAnswer = await requestDerslitBackendAnswer({
         message: text,
         context: backendContext,
-        mode: backendPayload.mode,
-        payload: backendPayload,
+        mode: derslitMode,
+        payload: { ...backendPayload, mode: derslitMode, subject: focusSubjectName, topic: focusTopicName, questionId: lastWrong?.questionId || null },
       });
       setMessages((current) => [
         ...current,
@@ -2274,6 +2291,11 @@ function planSections() {
           title: backendAnswer.title || "Derslit cevabı",
           text: backendAnswer.answer || backendAnswer.text,
           sections: backendAnswer.sections,
+          tasks: backendAnswer.tasks,
+          actions: backendAnswer.actions,
+          type: backendAnswer.type,
+          confidence: backendAnswer.confidence,
+          source: backendAnswer.source,
           datasetMatch: backendAnswer.matchedExample,
         },
       ]);
@@ -2440,6 +2462,29 @@ function CoachMessage({ message, actions = [] }) {
                 <p className="mt-1 whitespace-pre-line text-sm font-bold leading-6">{section.body}</p>
               </div>
             ))}
+          </div>
+        ) : null}
+        {!isUser && message.tasks?.length ? (
+          <div className="mt-3 space-y-2">
+            {message.tasks.map((task, index) => (
+              <div key={`${task.title}-${index}`} className="rounded-2xl border border-blue-100 bg-blue-50/70 p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-black text-slate-950">{task.title}</p>
+                    <p className="mt-1 truncate text-xs font-black text-blue-700">{task.subject || "Ders"} · {task.topic || "Konu"}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-black text-slate-700 shadow-sm">
+                    {task.questionCount ? `${task.questionCount} soru` : `${task.durationMinutes || 8} dk`}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {!isUser && (message.confidence || message.source) ? (
+          <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-black uppercase tracking-[0.08em] text-slate-400">
+            {message.source ? <span>{message.source === "live_ai" ? "Canlı AI" : "Güvenli öneri"}</span> : null}
+            {message.confidence ? <span>Güven: {message.confidence}</span> : null}
           </div>
         ) : null}
         {!isUser && actions.length ? (
