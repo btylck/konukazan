@@ -6,9 +6,12 @@ import {
   CalendarCheck,
   Check,
   ChevronRight,
+  Clock3,
   Flame,
+  MessageCircle,
   LineChart,
   Play,
+  Rocket,
   Sparkles,
   Target,
   Trophy,
@@ -32,7 +35,7 @@ export function KonuKazanDashboard() {
   const navigate = useNavigate();
   const focus = getAdaptiveFocus(game.state);
   const route = buildDailyLearningRoute(game.state);
-  const [league, setLeague] = useState({ rank: "-", weeklyXp: game.state.xp || 0, nextGap: 80, tier: "Bronz Lig" });
+  const [league, setLeague] = useState({ rank: "-", weeklyXp: game.state.xp || 0, nextGap: null, tier: "Bronz Lig", loading: true });
   const displayName = studentDisplayName(game.state, "Öğrenci");
   const dailyGoal = 40;
   const solvedToday = Math.min(dailyGoal, Math.max(game.state.dailyCompleted * 8 || 0, game.state.solvedQuestions ? Math.min(18, game.state.solvedQuestions) : 18));
@@ -42,6 +45,8 @@ export function KonuKazanDashboard() {
   const recentTests = useMemo(() => buildRecentTests(game.state), [game.state]);
   const weeklyData = useMemo(() => buildWeeklyData(game.state), [game.state]);
   const flow = useMemo(() => buildStudyFlow(route, focus), [route, focus]);
+  const weeklySolved = weeklyData.reduce((sum, item) => sum + Number(item.value || 0), 0);
+  const averageSuccess = recentTests.length ? Math.round(recentTests.reduce((sum, test) => sum + Number(test.percent || 0), 0) / recentTests.length) : 0;
 
   useEffect(() => {
     let active = true;
@@ -62,9 +67,11 @@ export function KonuKazanDashboard() {
         const previous = index > 0 ? board[index - 1] : null;
         const rank = index >= 0 ? index + 1 : "-";
         const nextGap = previous ? Math.max(0, Number(previous.xp || 0) - Number(current.xp || 0) + 1) : 0;
-        setLeague({ rank, weeklyXp: current.xp, nextGap, tier: leagueNameForXp(current.xp) });
+        setLeague({ rank, weeklyXp: current.xp, nextGap, tier: leagueNameForXp(current.xp), loading: false });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setLeague({ rank: "-", weeklyXp: game.state.xp || 0, nextGap: null, tier: leagueNameForXp(game.state.xp), loading: false });
+      });
     return () => {
       active = false;
     };
@@ -72,7 +79,7 @@ export function KonuKazanDashboard() {
 
   return (
     <section className="page-enter kk-dashboard kk-student-home min-h-[calc(100vh-7rem)] pb-8">
-      <div className="mx-auto grid w-full max-w-[1500px] gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mx-auto grid w-full max-w-[1640px] gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <main className="min-w-0 space-y-5">
           <WelcomeHeader game={game} displayName={displayName} focus={focus} />
 
@@ -97,7 +104,11 @@ export function KonuKazanDashboard() {
         <aside className="space-y-5 xl:sticky xl:top-5">
           <StreakCard game={game} onStart={() => navigate("/app/tests")} />
           <LeagueMiniCard game={game} league={league} onOpen={() => navigate("/app/league")} />
-          <QuickStatsCard game={game} dailyPercent={dailyPercent} />
+          <QuickStatsCard game={game} dailyPercent={dailyPercent} weeklySolved={weeklySolved} averageSuccess={averageSuccess} />
+          <LgsCountdownCard />
+          <QuickTestCard focus={focus} onStart={() => navigate(`/app/quiz/${focus.topic.id}?count=10`)} />
+          <WeeklyTargetCard weeklySolved={weeklySolved} target={180} />
+          <DerslitMiniMessageCard focus={focus} weakTopic={weakTopics[0]} />
         </aside>
       </div>
     </section>
@@ -155,10 +166,10 @@ function SubjectProgressGrid({ subjects, onOpen }) {
             type="button"
             key={subject.id}
             onClick={() => onOpen(subject)}
-            className={`button-pop min-h-[11.5rem] rounded-[1.5rem] border p-4 text-left transition focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-200 ${index === 0 ? "border-blue-200 bg-blue-50/80" : "border-slate-100 bg-white/78"}`}
+            className={`kk-subject-card button-pop min-h-[11.5rem] rounded-[1.5rem] border p-4 text-left transition focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-200 ${index === 0 ? "border-blue-200 bg-blue-50/80" : "border-slate-100 bg-white/78"}`}
           >
             <div className="flex items-start justify-between gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-950 text-sm font-black text-white">{subject.icon}</span>
+              <span className={`grid h-11 w-11 place-items-center rounded-2xl text-sm font-black text-white shadow-lg ${subjectIconTone(index)}`}>{subject.icon}</span>
               <ChevronRight size={18} className="text-slate-400" />
             </div>
             <h3 className="mt-4 truncate text-lg font-black text-slate-950">{subject.name}</h3>
@@ -184,8 +195,9 @@ function WeakTopicsCard({ topics: weakTopics, onPractice }) {
                 <p className="text-xs font-black uppercase text-amber-700">{item.lesson}</p>
                 <h3 className="truncate text-lg font-black text-slate-950">{item.topic}</h3>
                 <p className="mt-1 text-sm font-bold text-slate-500">Başarı: %{item.success} · Yanlış: {item.wrong}</p>
+                <p className="mt-2 text-sm font-bold leading-6 text-slate-600">{item.reason || "Son testte kavram sorularında hata yaptın."}</p>
               </div>
-              <button type="button" onClick={() => onPractice(item)} className="button-pop shrink-0 rounded-2xl bg-slate-950 px-3 py-2 text-sm font-black text-white">Test Çöz</button>
+              <button type="button" onClick={() => onPractice(item)} className="button-pop min-h-11 shrink-0 rounded-2xl bg-slate-950 px-3 py-2 text-sm font-black text-white">Test Çöz</button>
             </div>
             <ProgressBar value={item.success} className="mt-3 h-2.5" />
           </div>
@@ -256,6 +268,17 @@ function RecentTestsCard({ tests, onOpen }) {
 }
 
 function LeagueMiniCard({ game, league, onOpen }) {
+  const rankNumber = Number(league.rank);
+  const hasRank = Number.isFinite(rankNumber) && rankNumber > 0;
+  const message = league.loading
+    ? "Lig verilerin yükleniyor."
+    : !hasRank
+      ? "Lig verilerin hazırlanıyor."
+      : rankNumber === 1
+        ? "Harika! Şu an ligin zirvesindesin."
+        : league.nextGap > 0
+          ? `Bir üst sıraya geçmek için ${league.nextGap} XP kaldı.`
+          : "Sıralaman güncel. Yeni XP ile yerini koru.";
   return (
     <section className="kk-dashboard-card rounded-[2rem] p-5">
       <div className="flex items-center gap-3">
@@ -265,11 +288,20 @@ function LeagueMiniCard({ game, league, onOpen }) {
           <p className="truncate text-sm font-bold text-slate-500">@{String(game.state.username || game.state.profileLink || "ogrenci").replace("@", "")}</p>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <Metric label="Sıra" value={`#${league.rank}`} />
-        <Metric label="Haftalık XP" value={league.weeklyXp} />
-      </div>
-      <p className="mt-3 text-sm font-bold leading-6 text-slate-500">{league.nextGap ? `Bir üst sıraya geçmek için ${league.nextGap} XP kaldı.` : "Ligde zirvedesin veya veri hazırlanıyor."}</p>
+      {league.loading ? (
+        <div className="mt-4 space-y-3">
+          <SkeletonLine />
+          <SkeletonLine className="w-2/3" />
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Metric label="Sıra" value={hasRank ? `#${league.rank}` : "Hazırlanıyor"} />
+            <Metric label="Haftalık XP" value={league.weeklyXp || 0} />
+          </div>
+          <p className="mt-3 text-sm font-bold leading-6 text-slate-500">{message}</p>
+        </>
+      )}
       <button type="button" onClick={onOpen} className="button-pop mt-4 min-h-11 w-full rounded-2xl bg-slate-950 px-4 py-3 font-black text-white">Lige Git</button>
     </section>
   );
@@ -282,13 +314,17 @@ function WeeklyProgressChart({ data }) {
   return (
     <section className="kk-dashboard-card rounded-[2rem] p-5 md:p-6">
       <CardTitle icon={BarChart3} eyebrow="Haftalık ilerleme" title="Son 7 gün" />
-      <div className="mt-5 flex h-36 items-end gap-2">
-        {data.map((item) => (
-          <div key={item.day} className="flex flex-1 flex-col items-center gap-2">
-            <div className="w-full rounded-t-2xl bg-gradient-to-t from-blue-700 to-cyan-300" style={{ height: `${Math.max(8, Math.round((item.value / max) * 100))}%` }} />
-            <span className="text-xs font-black text-slate-400">{item.day}</span>
-          </div>
-        ))}
+      <div className="mt-5 flex h-44 items-end gap-2 rounded-3xl border border-slate-100 bg-white/58 p-3">
+        {data.map((item) => {
+          const height = item.value ? Math.max(12, Math.round((item.value / max) * 100)) : 4;
+          return (
+            <div key={item.day} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+              <span className="text-[11px] font-black text-slate-500">{item.value}</span>
+              <div className="kk-chart-bar w-full rounded-t-2xl bg-gradient-to-t from-blue-700 via-cyan-400 to-sky-300" style={{ height: `${height}%` }} title={`${item.day}: ${item.value} soru`} />
+              <span className="text-xs font-black text-slate-400">{item.day}</span>
+            </div>
+          );
+        })}
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Metric label="Toplam soru" value={total} />
@@ -319,15 +355,66 @@ function StudyFlowCard({ steps, onOpen }) {
   );
 }
 
-function QuickStatsCard({ game, dailyPercent }) {
+function QuickStatsCard({ game, dailyPercent, weeklySolved, averageSuccess }) {
   return (
     <section className="kk-dashboard-card rounded-[2rem] p-5">
       <CardTitle icon={Trophy} eyebrow="Özet" title="Durumun" />
-      <div className="mt-4 grid gap-2">
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
         <Metric label="Toplam XP" value={game.state.xp || 0} />
         <Metric label="Coin" value={game.state.coins || 0} />
         <Metric label="Günlük hedef" value={`%${dailyPercent}`} />
+        <Metric label="Bu hafta" value={`${weeklySolved} soru`} />
+        <Metric label="Ortalama başarı" value={`%${averageSuccess}`} />
       </div>
+      <div className="mt-4 rounded-2xl bg-slate-50 p-3">
+        <div className="flex items-center justify-between text-xs font-black uppercase text-slate-400">
+          <span>Günlük tempo</span>
+          <span>%{dailyPercent}</span>
+        </div>
+        <ProgressBar value={dailyPercent} className="mt-2 h-3" />
+      </div>
+    </section>
+  );
+}
+
+function LgsCountdownCard() {
+  const target = new Date("2026-06-14T09:30:00+03:00");
+  const days = Math.max(0, Math.ceil((target.getTime() - Date.now()) / 86400000));
+  return (
+    <section className="kk-dashboard-card rounded-[2rem] p-5">
+      <CardTitle icon={Clock3} eyebrow="LGS geri sayım" title={days ? `${days} gün kaldı` : "Sınav günü"} />
+      <p className="mt-3 text-sm font-bold leading-6 text-slate-500">Bugünün hedefini tamamla; son tekrar temposu küçük ama düzenli adımlarla korunur.</p>
+    </section>
+  );
+}
+
+function QuickTestCard({ focus, onStart }) {
+  return (
+    <section className="kk-dashboard-card rounded-[2rem] p-5">
+      <CardTitle icon={Rocket} eyebrow="Hızlı test" title="10 soru başlat" />
+      <p className="mt-3 text-sm font-bold leading-6 text-slate-500">Odak konu: <span className="text-blue-700">{focus.topic.name}</span></p>
+      <button type="button" onClick={onStart} className="button-pop mt-4 min-h-11 w-full rounded-2xl bg-blue-600 px-4 py-3 font-black text-white">Hemen Başla</button>
+    </section>
+  );
+}
+
+function WeeklyTargetCard({ weeklySolved, target }) {
+  const progress = Math.min(100, Math.round((weeklySolved / target) * 100));
+  return (
+    <section className="kk-dashboard-card rounded-[2rem] p-5">
+      <CardTitle icon={Target} eyebrow="Haftalık hedef" title={`${weeklySolved}/${target} soru`} />
+      <ProgressBar value={progress} className="mt-4 h-3" />
+      <p className="mt-3 text-sm font-bold text-slate-500">Hedefin %{progress} tamamlandı.</p>
+    </section>
+  );
+}
+
+function DerslitMiniMessageCard({ focus, weakTopic }) {
+  const topic = weakTopic?.topic || focus.topic.name;
+  return (
+    <section className="kk-dashboard-card rounded-[2rem] p-5">
+      <CardTitle icon={MessageCircle} eyebrow="Derslit mesajı" title="Günün notu" />
+      <p className="mt-3 text-sm font-bold leading-6 text-slate-500">Bugün en verimli hamle: {topic} konusunu kısa testle pekiştir.</p>
     </section>
   );
 }
@@ -373,6 +460,21 @@ function EmptyState({ title, detail, action, onClick }) {
       <button type="button" onClick={onClick} className="button-pop mt-4 min-h-11 rounded-2xl bg-slate-950 px-4 py-3 font-black text-white">{action}</button>
     </div>
   );
+}
+
+function SkeletonLine({ className = "w-full" }) {
+  return <div className={`kk-skeleton-line h-4 rounded-full ${className}`} />;
+}
+
+function subjectIconTone(index) {
+  const tones = [
+    "bg-gradient-to-br from-blue-700 to-cyan-500 shadow-blue-500/20",
+    "bg-gradient-to-br from-slate-900 to-blue-700 shadow-slate-500/20",
+    "bg-gradient-to-br from-emerald-600 to-teal-500 shadow-emerald-500/20",
+    "bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/20",
+    "bg-gradient-to-br from-violet-600 to-fuchsia-500 shadow-violet-500/20",
+  ];
+  return tones[index % tones.length];
 }
 
 function buildSubjectProgress(state) {
