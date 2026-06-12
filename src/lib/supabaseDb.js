@@ -499,6 +499,22 @@ export async function fetchUserTestResults(state = {}, limit = 10) {
   }));
 }
 
+export async function recordWatchedVideo(state = {}, video = {}) {
+  const userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId) || !video?.id) return { ok: false, local: true };
+  return rest("watched_videos?on_conflict=profile_id,video_id", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: {
+      profile_id: userId,
+      video_id: String(video.id),
+      subject: video.subject || null,
+      topic: video.topic || null,
+      watched_at: new Date().toISOString(),
+    },
+  });
+}
+
 export async function saveProgressSnapshot(state) {
   const userId = currentUserId(state.userId);
   if (!hasRemoteUser(userId)) return { ok: false, local: true };

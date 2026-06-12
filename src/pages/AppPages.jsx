@@ -64,10 +64,10 @@ import { allQuestions, selectQuestions } from "../data/questions";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
-import { claimLeagueReward, fetchAdminOverview, fetchLeagueProfiles, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, startOfficialExamAttempt, submitOfficialExamAttempt, toggleLeagueRival, updateProfileFields } from "../lib/supabaseDb";
+import { claimLeagueReward, fetchAdminOverview, fetchLeagueProfiles, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, toggleLeagueRival, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
 import { shopItems } from "../data/shop";
-import { durationFilters, lessonVideos, videoChannels, videoTypes } from "../data/videos";
+import { lessonVideos } from "../data/videos";
 import { contentPipeline, contentStatuses, institutionSummary, mockAssignments, mockClasses, mockStudents, platformRoles, trialHistory, trustCards } from "../data/platform";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { CoinCounter, HeartCounter } from "../components/ui/Counters";
@@ -120,6 +120,16 @@ function subjectOf(topic) {
   return subjects.find((subject) => subject.id === topic.subjectId) || subjects[0];
 }
 
+function readableTurkishText(value = "") {
+  const text = String(value || "");
+  if (!/[ÃÄÅ]/.test(text)) return text;
+  try {
+    return decodeURIComponent(escape(text));
+  } catch {
+    return text;
+  }
+}
+
 function dailyQuestsFor(game) {
   const focus = getAdaptiveFocus(game);
   const focusSubject = subjectOf(focus.topic);
@@ -149,27 +159,37 @@ function normalizeVideoMeta(video) {
     .replaceAll("ç", "c")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-  const declaredSubject = subjects.find((subject) => clean(subject.name) === clean(video.subject) || clean(subject.short) === clean(video.subject));
-  const topicFromId = topics.find((item) => item.id === video.topicId);
+  const readableVideo = {
+    ...video,
+    title: readableTurkishText(video.title),
+    channel: readableTurkishText(video.channel),
+    subject: readableTurkishText(video.subject),
+    topic: readableTurkishText(video.topic),
+    type: readableTurkishText(video.type),
+    difficulty: readableTurkishText(video.difficulty),
+    description: readableTurkishText(video.description),
+  };
+  const declaredSubject = subjects.find((subject) => clean(readableTurkishText(subject.name)) === clean(readableVideo.subject) || clean(readableTurkishText(subject.short)) === clean(readableVideo.subject));
+  const topicFromId = topics.find((item) => item.id === readableVideo.topicId);
   const idMatchesDeclaredSubject = topicFromId && (!declaredSubject || topicFromId.subjectId === declaredSubject.id);
-  const titleText = clean([video.title, video.topic].join(" "));
+  const titleText = clean([readableVideo.title, readableVideo.topic].join(" "));
   const topicFromTitle = topics
     .filter((item) => !declaredSubject || item.subjectId === declaredSubject.id)
-    .find((item) => clean(item.name).split(" ").filter((part) => part.length > 2).every((part) => titleText.includes(part)));
+    .find((item) => clean(readableTurkishText(item.name)).split(" ").filter((part) => part.length > 2).every((part) => titleText.includes(part)));
   const topic = topicFromTitle || (idMatchesDeclaredSubject ? topicFromId : null);
   const subject = topic ? subjectOf(topic) : declaredSubject;
-  const topicName = topic?.name || video.topic;
-  const subjectName = subject?.name || video.subject;
-  const tags = Array.from(new Set([subjectName, topicName, video.type, video.difficulty, "LGS"].filter(Boolean)));
+  const topicName = readableTurkishText(topic?.name || readableVideo.topic);
+  const subjectName = readableTurkishText(subject?.name || readableVideo.subject);
+  const tags = Array.from(new Set([subjectName, topicName, readableVideo.type, readableVideo.difficulty, "LGS"].filter(Boolean)));
   return {
-    ...video,
-    topicId: topic?.id || video.topicId,
+    ...readableVideo,
+    topicId: topic?.id || readableVideo.topicId,
     subject: subjectName,
     topic: topicName,
     tags,
-    description: video.description?.includes("LGS Tekrar")
-      ? `${video.channel} kanalından ${topicName} için seçilmiş gerçek YouTube ders videosu.`
-      : video.description,
+    description: readableVideo.description?.includes("LGS Tekrar")
+      ? `${readableVideo.channel} kanalından ${topicName} için seçilmiş gerçek YouTube ders videosu.`
+      : readableVideo.description,
   };
 }
 
@@ -1567,52 +1587,76 @@ export function VideosPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState("all");
-  const [grade, setGrade] = useState(game.state.grade || "8. sınıf");
-  const [channel, setChannel] = useState("all");
-  const [duration, setDuration] = useState("all");
-  const [type, setType] = useState("all");
+  const [topic, setTopic] = useState("all");
   const [activeVideo, setActiveVideo] = useState(null);
+  const [watchedVideo, setWatchedVideo] = useState(null);
+  const [loading] = useState(false);
   const weakTopic = buildWrongReviewPlan(game.state)[0];
   const videos = useMemo(() => lessonVideos.map(normalizeVideoMeta), []);
   const aiVideo = videos.find((video) => weakTopic && video.topicId === weakTopic.topicId) || videos.find((video) => video.recommended) || videos[0];
+  const lgsSubjects = useMemo(() => [
+    { id: "all", label: "Tüm Videolar", value: "all" },
+    { id: "turkce", label: "Türkçe", value: "Türkçe" },
+    { id: "matematik", label: "Matematik", value: "Matematik" },
+    { id: "fen", label: "Fen Bilimleri", value: "Fen Bilimleri" },
+    { id: "inkilap", label: "T.C. İnkılap", value: "İnkılap Tarihi" },
+    { id: "ingilizce", label: "İngilizce", value: "İngilizce" },
+  ], []);
+  const topicOptions = useMemo(() => {
+    if (subject === "all") return [];
+    return Array.from(new Set(videos.filter((video) => video.subject === subject).map((video) => video.topic).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr"));
+  }, [subject, videos]);
 
   const filtered = videos.filter((video) => {
     const text = [video.title, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
     const q = query.trim().toLocaleLowerCase("tr");
-    const durationFilter = durationFilters.find((item) => item.id === duration);
     return (!q || text.includes(q)) &&
       (subject === "all" || video.subject === subject) &&
-      (grade === "all" || video.grade === grade) &&
-      (channel === "all" || video.channel === channel) &&
-      (type === "all" || video.type === type) &&
-      (!durationFilter || durationFilter.id === "all" || (video.durationMin >= durationFilter.min && video.durationMin <= durationFilter.max));
+      (topic === "all" || video.topic === topic);
   });
+
+  function chooseSubject(nextSubject) {
+    setSubject(nextSubject);
+    setTopic("all");
+  }
+
+  function openVideo(video) {
+    setActiveVideo(video);
+    recordWatchedVideo(game.state, video).catch(() => {});
+  }
 
   function completeVideo(video) {
     game.award(8, 2);
+    setWatchedVideo(video);
     setActiveVideo(null);
     navigate("/app/quiz/" + video.topicId + "?count=5&difficulty=all");
   }
 
   return (
     <section className="page-enter kk-videos-page mx-auto max-w-[1240px] pb-8">
-      <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => setActiveVideo(aiVideo)} />
+      <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} />
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
         <main className="min-w-0 space-y-6">
           <VideoSearchPanel
             query={query}
             onQuery={setQuery}
             subject={subject}
-            onSubject={setSubject}
-            grade={grade}
-            onGrade={setGrade}
-            channel={channel}
-            onChannel={setChannel}
-            duration={duration}
-            onDuration={setDuration}
-            type={type}
-            onType={setType}
+            onSubject={chooseSubject}
+            subjects={lgsSubjects}
+            topic={topic}
+            onTopic={setTopic}
+            topics={topicOptions}
           />
+          {watchedVideo ? (
+            <section className="kk-video-watch-next">
+              <div>
+                <p className="text-sm font-black text-blue-600">İzleme kaydedildi</p>
+                <h2>Bu konudan mini test çöz</h2>
+                <p>{watchedVideo.topic} videosundan sonra 5 soruluk hızlı kontrol önerilir.</p>
+              </div>
+              <PrimaryButton onClick={() => navigate(`/app/quiz/${watchedVideo.topicId}?count=5&difficulty=all`)}>Mini Teste Başla</PrimaryButton>
+            </section>
+          ) : null}
           <section>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -1622,18 +1666,25 @@ export function VideosPage() {
               <span className="rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
             </div>
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((video) => <VideoCard key={video.id} video={video} onPlay={() => setActiveVideo(video)} />)}
+              {loading ? Array.from({ length: 6 }).map((_, index) => <VideoSkeletonCard key={index} />) : filtered.map((video) => (
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  onPlay={() => openVideo(video)}
+                  onQuiz={() => navigate(`/app/quiz/${video.topicId}?count=5&difficulty=all`)}
+                />
+              ))}
             </div>
-            {!filtered.length ? (
+            {!loading && !filtered.length ? (
               <div className="kk-video-empty">
                 <Search size={34} />
-                <h3>Bu filtreyle video bulunamadı</h3>
-                <p>Konu, kanal veya süre filtresini değiştirerek tekrar dene.</p>
+                <h3>Bu filtreye uygun video bulunamadı.</h3>
+                <p>Ders, konu veya arama filtresini değiştirerek tekrar dene.</p>
               </div>
             ) : null}
           </section>
         </main>
-        <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => setActiveVideo(aiVideo)} />
+        <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} />
       </div>
       {activeVideo ? <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} onComplete={() => completeVideo(activeVideo)} /> : null}
     </section>
@@ -1648,9 +1699,9 @@ function VideoHero({ video, weakTopic, onPlay }) {
           <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-4 py-2 text-sm font-black text-white shadow-sm ring-1 ring-white/20 backdrop-blur">
             <Play size={17} fill="currentColor" /> Ders Video Merkezi
           </div>
-          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-tight text-white md:text-5xl">Konu anlatımı, testten önce doğru yerde.</h1>
+          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-tight text-white md:text-5xl">Video Dersler</h1>
           <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-white/78">
-            Kaliteli öğretmen kanallarından konu anlatımı, kısa tekrar ve soru çözümü videolarını tek akışta keşfet.
+            LGS konularını video anlatımlarla tekrar et, ardından mini test çöz.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <PrimaryButton onClick={onPlay} className="bg-white text-blue-700 hover:bg-white">Önerilen videoyu izle</PrimaryButton>
@@ -1678,28 +1729,38 @@ function FeaturedVideoCard({ video, weakTopic, onPlay }) {
   );
 }
 
-function VideoSearchPanel({ query, onQuery, subject, onSubject, grade, onGrade, channel, onChannel, duration, onDuration, type, onType }) {
+function VideoSearchPanel({ query, onQuery, subject, onSubject, subjects: subjectFilters, topic, onTopic, topics: topicOptions }) {
   return (
     <section className="kk-video-search-panel">
+      <div className="kk-video-filter-row" aria-label="Ders filtreleri">
+        {subjectFilters.map((item) => (
+          <button key={item.id} type="button" onClick={() => onSubject(item.value)} className={`kk-video-filter-chip ${subject === item.value ? "is-active" : ""}`}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {topicOptions.length ? (
+        <div className="kk-video-topic-row" aria-label="Konu filtreleri">
+          <button type="button" onClick={() => onTopic("all")} className={`kk-video-topic-chip ${topic === "all" ? "is-active" : ""}`}>Tüm konular</button>
+          {topicOptions.map((item) => (
+            <button key={item} type="button" onClick={() => onTopic(item)} className={`kk-video-topic-chip ${topic === item ? "is-active" : ""}`}>
+              {item}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="kk-video-searchbar">
         <Search size={22} className="text-blue-600" />
-        <input id="video-search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Konu, ders, kanal veya sınıf ara..." />
+        <input id="video-search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Video, konu veya ders ara..." />
         <button type="button" onClick={() => document.getElementById("video-search")?.focus()}>Ara</button>
-      </div>
-      <div className="mt-4 grid gap-3 md:grid-cols-5">
-        <PremiumSelect label="Ders" value={subject} onChange={onSubject}><option value="all">Tüm dersler</option>{subjects.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}</PremiumSelect>
-        <PremiumSelect label="Sınıf" value={grade} onChange={onGrade}>{["all", "5. sınıf", "6. sınıf", "7. sınıf", "8. sınıf"].map((item) => <option key={item} value={item}>{item === "all" ? "Tüm sınıflar" : item}</option>)}</PremiumSelect>
-        <PremiumSelect label="Kanal" value={channel} onChange={onChannel}><option value="all">Tüm kanallar</option>{videoChannels.map((item) => <option key={item}>{item}</option>)}</PremiumSelect>
-        <PremiumSelect label="Süre" value={duration} onChange={onDuration}>{durationFilters.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</PremiumSelect>
-        <PremiumSelect label="Tip" value={type} onChange={onType}><option value="all">Tüm tipler</option>{videoTypes.map((item) => <option key={item}>{item}</option>)}</PremiumSelect>
       </div>
     </section>
   );
 }
 
-function VideoCard({ video, onPlay }) {
+function VideoCard({ video, onPlay, onQuiz }) {
   return (
-    <button type="button" onClick={onPlay} className="kk-video-card">
+    <article className="kk-video-card">
       <div className="kk-video-thumb">
         <VideoThumbnail video={video} />
         <span>{video.durationMin} dk</span>
@@ -1709,13 +1770,35 @@ function VideoCard({ video, onPlay }) {
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-sm font-black text-white shadow-lg shadow-blue-500/20">{video.channel.slice(0, 2)}</div>
         <div className="min-w-0 text-left">
           <h3 className="line-clamp-2 text-lg font-black leading-6 text-slate-950">{video.title}</h3>
-          <p className="mt-1 text-sm font-bold text-slate-500">{video.channel} · {video.subject}</p>
+          <p className="mt-1 truncate text-sm font-bold text-slate-500">{video.channel}</p>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {[video.topic, video.grade, video.type, video.difficulty].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
+      <div className="mt-4 grid gap-2 text-sm font-black text-slate-600">
+        <p className="truncate">Ders: {video.subject}</p>
+        <p className="truncate">Konu: {video.topic}</p>
+        <p className="truncate">Zorluk: {video.difficulty}</p>
       </div>
-    </button>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[video.topic, video.type, video.duration || `${video.durationMin} dk`].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <button type="button" onClick={onPlay} className="kk-video-action primary"><Play size={16} fill="currentColor" /> İzle</button>
+        <button type="button" onClick={onQuiz} className="kk-video-action">Mini Teste Başla</button>
+      </div>
+    </article>
+  );
+}
+
+function VideoSkeletonCard() {
+  return (
+    <article className="kk-video-card kk-video-skeleton" aria-label="Video yükleniyor">
+      <div className="kk-video-skeleton-box aspect-video" />
+      <div className="mt-4 space-y-3">
+        <div className="kk-video-skeleton-line w-4/5" />
+        <div className="kk-video-skeleton-line w-2/3" />
+        <div className="kk-video-skeleton-line w-full" />
+      </div>
+    </article>
   );
 }
 
@@ -1760,8 +1843,8 @@ function VideoModal({ video, onClose, onComplete }) {
   return (
     <Modal title={video.title} cancelText="Kapat" confirmText="Tamamladım ve mini test çöz" onCancel={onClose} onConfirm={onComplete}>
       <div className="space-y-4">
-        <div className="aspect-video overflow-hidden rounded-3xl bg-slate-950">
-          <iframe title={video.title} src={video.embedUrl} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+        <div className="kk-video-embed">
+          <iframe title={video.title} src={video.embedUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
         </div>
         <div>
           <p className="font-black text-slate-950">{video.channel} · {video.subject} · {video.topic}</p>
