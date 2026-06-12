@@ -1,6 +1,6 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Menu, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User, X } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
 import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
@@ -152,6 +152,7 @@ export function AppLayout({ game }) {
 
 function TopHeader({ game, desktop = false, onMenuClick }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const dark = game.state.selectedTheme === "gece";
   const greetingName = studentDisplayName(game.state);
   function toggleTheme() {
@@ -166,7 +167,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
   return (
     <header className={`relative z-30 mb-6 flex items-center justify-between gap-3 ${desktop ? "" : "lg:hidden"}`}>
       <div className="flex items-center gap-3">
-        <ProfileMenu game={game} />
+        <ProfileMenu key={location.pathname} game={game} />
         <div className={`kk-header-copy ${desktop ? "hidden lg:block" : ""}`}>
           <p className={dark ? "text-sm font-black text-cyan-200" : "text-sm font-black text-blue-600"}>{brandConfig.appName}</p>
           <p className={dark ? "text-xl font-black text-white" : "text-xl font-black text-slate-950"}>
@@ -183,8 +184,8 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <button type="button" onClick={toggleTheme} aria-label="Tema değiştir" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg ${dark ? "border-white/10 bg-white/8 text-yellow-200 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
-        <button type="button" onClick={() => navigate("/app/profile")} aria-label="Profil sekmesini aç" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border shadow-lg ${dark ? "border-white/10 bg-white/8 shadow-blue-950/20" : "border-white/70 bg-white/85 shadow-blue-950/10"}`}>
-          <ProfilePhoto game={game} size="sm" editable={false} className="border-blue-100" />
+        <button type="button" onClick={() => navigate("/app/profile")} aria-label="Profil sekmesini aç" className={`button-pop hidden h-12 items-center justify-center rounded-2xl border px-4 text-sm font-black shadow-lg sm:inline-flex ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+          Profil
         </button>
         <div className={`hidden rounded-2xl border px-4 py-3 text-sm font-black shadow-lg sm:block ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           🔥 {game.state.streak || 0} günlük seri
@@ -202,6 +203,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
 
 function ProfileMenu({ game }) {
   const navigate = useNavigate();
+  const menuRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -268,8 +270,24 @@ function ProfileMenu({ game }) {
     navigate("/login", { replace: true });
   }
 
+  useEffect(() => {
+    if (!open) return undefined;
+    function handlePointerDown(event) {
+      if (!menuRef.current?.contains(event.target)) setOpen(false);
+    }
+    function handleKeyDown(event) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <ProfilePhoto
         game={game}
         size="sm"
