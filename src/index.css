@@ -8949,3 +8949,54 @@ body.theme-night #root {
     min-height: auto;
   }
 }
+
+/* Restore Derslit suggestion card to the original dark blue premium theme.
+   This targets only the dashboard Derslit card after broad card overrides. */
+.theme-light .kk-dashboard-card.kk-derslit-card,
+.theme-night .kk-dashboard-card.kk-derslit-card,
+.kk-dashboard-card.kk-derslit-card {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.22), transparent 14rem),
+    radial-gradient(circle at 16% 100%, rgba(6, 182, 212, 0.24), transparent 14rem),
+    linear-gradient(135deg, #07111f 0%, #1d4ed8 52%, #7c3aed 100%) !important;
+  box-shadow: 0 24px 70px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.theme-light .kk-dashboard-card.kk-derslit-card *,
+.theme-night .kk-dashboard-card.kk-derslit-card *,
+.kk-dashboard-card.kk-derslit-card * {
+  color: inherit;
+}
+
+.theme-light .kk-dashboard-card.kk-derslit-card h2,
+.theme-light .kk-dashboard-card.kk-derslit-card h3,
+.theme-light .kk-dashboard-card.kk-derslit-card p,
+.theme-light .kk-dashboard-card.kk-derslit-card span,
+.theme-night .kk-dashboard-card.kk-derslit-card h2,
+.theme-night .kk-dashboard-card.kk-derslit-card h3,
+.theme-night .kk-dashboard-card.kk-derslit-card p,
+.theme-night .kk-dashboard-card.kk-derslit-card span,
+.kk-dashboard-card.kk-derslit-card h2,
+.kk-dashboard-card.kk-derslit-card h3,
+.kk-dashboard-card.kk-derslit-card p,
+.kk-dashboard-card.kk-derslit-card span {
+  color: #ffffff !important;
+}
+
+.kk-dashboard-card.kk-derslit-card p {
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
+.kk-dashboard-card.kk-derslit-card button:first-of-type {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.2) !important;
+}
+
+.kk-dashboard-card.kk-derslit-card button:last-of-type {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
