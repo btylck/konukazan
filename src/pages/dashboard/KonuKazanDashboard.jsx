@@ -46,6 +46,7 @@ export function KonuKazanDashboard() {
   const recentTests = useMemo(() => buildRecentTests(game.state), [game.state]);
   const weeklyData = useMemo(() => buildWeeklyData(game.state), [game.state]);
   const flow = useMemo(() => buildStudyFlow(route, focus), [route, focus]);
+  const continueTarget = useMemo(() => buildContinueTarget(game.state, route, focus), [game.state, route, focus]);
   const weeklySolved = weeklyData.reduce((sum, item) => sum + Number(item.value || 0), 0);
   const averageSuccess = recentTests.length ? Math.round(recentTests.reduce((sum, test) => sum + Number(test.percent || 0), 0) / recentTests.length) : 0;
   const completedTasks = Math.min(3, Math.max(Number(game.state.dailyCompleted || 0), solvedToday > 0 ? 1 : 0));
@@ -99,6 +100,11 @@ export function KonuKazanDashboard() {
             solvedToday={solvedToday}
             dailyPercent={dailyPercent}
             league={league}
+            flow={flow}
+            weakTopic={weakTopics[0]}
+            continueTarget={continueTarget}
+            onContinue={() => navigate(continueTarget.path)}
+            onPlan={() => navigate("/app/path")}
           />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
@@ -142,20 +148,57 @@ export function KonuKazanDashboard() {
   );
 }
 
-function WelcomeHeader({ game, displayName, focus, dailyGoal, solvedToday, dailyPercent, league }) {
+function WelcomeHeader({ game, displayName, focus, dailyGoal, solvedToday, dailyPercent, league, flow, weakTopic, continueTarget, onContinue, onPlan }) {
   const safeName = displayName || "Öğrenci";
+  const primaryTopic = weakTopic?.topic || focus.topic.name;
+  const remainingQuestions = Math.max(10, Math.min(20, dailyGoal - solvedToday || 20));
+  const planItems = [
+    { label: `${remainingQuestions} Matematik sorusu`, detail: "Günlük tempo" },
+    { label: "10 Paragraf sorusu", detail: "Okuma gücü" },
+    { label: `${primaryTopic} tekrarı`, detail: flow?.[0]?.minutes ? `${flow[0].minutes} dk Derslit odağı` : "Derslit odağı" },
+  ];
   return (
-    <header className="kk-home-welcome kk-dashboard-hero rounded-[2rem] border border-white/70 bg-white/82 p-5 shadow-xl shadow-slate-950/6 backdrop-blur md:p-6">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+    <header className="kk-home-welcome kk-dashboard-hero kk-mission-hero rounded-[2rem] border border-white/70 bg-white/82 p-5 shadow-xl shadow-slate-950/6 backdrop-blur md:p-6">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-stretch">
         <div className="min-w-0">
           <p className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700 ring-1 ring-blue-100">KonuKazan öğrenci paneli</p>
           <h1 className="mt-3 text-3xl font-black leading-tight text-slate-950 md:text-5xl">Merhaba, {safeName} 👋</h1>
-          <p className="mt-2 max-w-2xl text-base font-bold leading-7 text-slate-600">Bugün hedeflerine bir adım daha yaklaş. Derslit odağın: <span className="font-black text-blue-700">{focus.topic.name}</span>.</p>
-          <p className="mt-1 truncate text-sm font-semibold text-slate-400">{game.state.email || game.state.profileLink || "Öğrenci profili hazırlanıyor"}</p>
+          <p className="mt-2 max-w-2xl text-base font-bold leading-7 text-slate-600">Bugünkü planın hazır. Ne yapacağını düşünmeden tek butonla devam et.</p>
+          <div className="kk-plan-list mt-5 grid gap-3">
+            {planItems.map((item, index) => (
+              <div key={item.label} className="kk-plan-row">
+                <span>{index + 1}</span>
+                <div className="min-w-0">
+                  <strong>{item.label}</strong>
+                  <small>{item.detail}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={onContinue} className="button-pop primary-button inline-flex min-h-12 items-center justify-center gap-2 px-5 font-black text-white">
+              Kaldığın Yerden Devam Et <Play size={18} fill="currentColor" />
+            </button>
+            <button type="button" onClick={onPlan} className="button-pop inline-flex min-h-12 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 px-5 font-black text-blue-700">
+              Planı Gör
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-3 lg:flex-col lg:items-end">
-          <ProfilePhoto game={game} size="lg" editable className="border-blue-100" />
-          <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-black text-white">{league.loading ? "Lig hazırlanıyor" : league.tier}</span>
+        <div className="kk-mission-coach rounded-[1.7rem] border border-white/70 bg-slate-950 p-5 text-white shadow-xl shadow-blue-950/20">
+          <div className="flex items-center gap-3">
+            <ProfilePhoto game={game} size="md" editable={false} className="border-cyan-100" />
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase text-cyan-200">Derslit önerisi</p>
+              <h2 className="truncate text-xl font-black">{primaryTopic}</h2>
+            </div>
+          </div>
+          <p className="mt-4 text-sm font-bold leading-6 text-white/78">
+            {weakTopic ? `Bu konuda başarı oranın %${weakTopic.success}. Önce kısa tekrar, sonra 15 soru çöz.` : "Bugün kısa tekrar ve mini testle günlük serini koru."}
+          </p>
+          <div className="mt-4 rounded-2xl bg-white/10 p-3">
+            <p className="text-xs font-black uppercase text-white/55">Devam hedefi</p>
+            <p className="mt-1 truncate font-black">{continueTarget.label}</p>
+          </div>
         </div>
       </div>
       <div className="kk-hero-stat-grid mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -657,6 +700,19 @@ function buildStudyFlow(route, focus) {
     { ...first, lesson: route.focusLesson || first.lesson, title: `${route.focusTopic?.name || focus.topic.name} tekrarı`, path: `/app/lesson/${route.focusTopic?.id || focus.topic.id}/mini-anlatim` },
     ...dashboardStudyFlow.slice(1),
   ];
+}
+
+function buildContinueTarget(state, route, focus) {
+  const lastResult = state.lastResult || {};
+  if (lastResult.topicId) {
+    return { label: `${lastResult.topic || lastResult.topicName || "Son test"} tekrar testi`, path: `/app/quiz/${lastResult.topicId}?count=10&difficulty=all` };
+  }
+  const lastVideo = state.lastVideo || state.lastWatchedVideo;
+  if (lastVideo?.topicId) {
+    return { label: `${lastVideo.topic || "Son video"} sonrası mini test`, path: `/app/quiz/${lastVideo.topicId}?count=5&difficulty=all` };
+  }
+  const topic = route.focusTopic || focus.topic;
+  return { label: `${topic.name} konu tekrarı`, path: `/app/lesson/${topic.id}/mini-anlatim` };
 }
 
 function getLeagueProgress(xp = 0) {

@@ -1350,13 +1350,14 @@ export function TestsPage() {
   const routeTopicInSelectedLesson = filteredTopics.some((item) => item.id === learningRoute.focusTopic.id);
   const recommendedTopic = selectedTopic || (weakTopicInSelectedLesson ? weakTopicData : routeTopicInSelectedLesson ? learningRoute.focusTopic : filteredTopics[0]) || topics[0];
   const recommendedSubject = subjects.find((subject) => subject.name === recommendedTopic.lesson || subject.id === recommendedTopic.subjectId) || selectedSubject;
+  const baseSuccess = game.state.solvedQuestions ? Math.round((Number(game.state.correctAnswers || 0) / Number(game.state.solvedQuestions || 1)) * 100) : 72;
   const cards = [
-    { title: "Hızlı Test", quizId: recommendedTopic.id, detail: "Serini koru, 5 yeni nesil soru çöz.", count: "5", difficulty: "all", minutes: 4, xp: 40, tag: "Günlük", icon: Zap, tone: "blue" },
-    { title: "Konu Güçlendirme", quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçtiğin kazanımı odaklı çalış.", count: "10", difficulty: difficulty, minutes: 9, xp: 85, tag: "MEB tarzı", icon: Target, tone: "cyan" },
-    { title: "Yanlış Avı", quizId: weakTopic?.topicId || recommendedTopic.id, detail: "Yanlış yaptığın konuya benzer sorular.", count: "10", difficulty: weakTopic?.difficulty || "all", minutes: 8, xp: 90, tag: "Akıllı tekrar", icon: BarChart3, tone: "green" },
-    { title: "Boss Test", quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçilen konuya göre zorlayıcı final testi.", count: "10", difficulty: "Zor", minutes: 12, xp: 130, tag: "Zor", icon: Trophy, tone: "purple" },
-    { title: "20 Soruluk Deneme", quizId: "mixed", detail: "Karışık kazanım kontrolü.", count: "20", difficulty: "all", minutes: 18, xp: 160, tag: "Karma", icon: Award, tone: "orange" },
-    { title: "LGS Modu", quizId: "exam", detail: "Süreli deneme ve net analizi.", count: "20", difficulty: "all", minutes: 25, xp: 200, tag: "Deneme", icon: Medal, tone: "indigo" },
+    { title: "Hızlı Test", lesson: recommendedSubject.name, topic: recommendedTopic.name, quizId: recommendedTopic.id, detail: "Serini koru, 5 yeni nesil soru çöz.", count: "5", difficulty: "all", minutes: 4, success: baseSuccess, xp: 40, tag: "Günlük", icon: Zap, tone: "blue" },
+    { title: "Konu Güçlendirme", lesson: selectedSubject.name, topic: (selectedTopic || recommendedTopic).name, quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçtiğin kazanımı odaklı çalış.", count: "10", difficulty: difficulty, minutes: 9, success: Math.max(40, baseSuccess - 6), xp: 85, tag: "MEB tarzı", icon: Target, tone: "cyan" },
+    { title: "Yanlış Avı", lesson: weakTopicData?.lesson || recommendedSubject.name, topic: weakTopic?.topic || recommendedTopic.name, quizId: weakTopic?.topicId || recommendedTopic.id, detail: "Yanlış yaptığın konuya benzer sorular.", count: "10", difficulty: weakTopic?.difficulty || "all", minutes: 8, success: Math.max(35, Number(weakTopic?.success || baseSuccess) - 10), xp: 90, tag: "Akıllı tekrar", icon: BarChart3, tone: "green" },
+    { title: "Boss Test", lesson: selectedSubject.name, topic: (selectedTopic || recommendedTopic).name, quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçilen konuya göre zorlayıcı final testi.", count: "10", difficulty: "Zor", minutes: 12, success: Math.max(35, baseSuccess - 14), xp: 130, tag: "Zor", icon: Trophy, tone: "purple" },
+    { title: "20 Soruluk Deneme", lesson: "Karma", topic: "LGS kazanım kontrolü", quizId: "mixed", detail: "Karışık kazanım kontrolü.", count: "20", difficulty: "all", minutes: 18, success: baseSuccess, xp: 160, tag: "Karma", icon: Award, tone: "orange" },
+    { title: "LGS Modu", lesson: "Deneme", topic: "Süreli net analizi", quizId: "exam", detail: "Süreli deneme ve net analizi.", count: "20", difficulty: "all", minutes: 25, success: baseSuccess, xp: 200, tag: "Deneme", icon: Medal, tone: "indigo" },
   ];
 
   function goToQuiz(quizId, quizCount = count, quizDifficulty = difficulty) {
@@ -1505,13 +1506,15 @@ function PremiumTestCard({ card, onStart }) {
         <div className="kk-test-icon"><Icon size={25} /></div>
         <span className="kk-test-tag">{card.tag}</span>
       </div>
-      <h3 className="mt-5 text-2xl font-black text-slate-950">{card.title}</h3>
+      <p className="mt-5 truncate text-sm font-black uppercase tracking-[0.12em] text-blue-600">{card.lesson}</p>
+      <h3 className="mt-1 line-clamp-1 text-2xl font-black text-slate-950">{card.topic}</h3>
+      <p className="mt-1 text-base font-black text-slate-500">{card.title}</p>
       <p className="mt-2 min-h-12 font-semibold leading-6 text-slate-600">{card.detail}</p>
       <div className="mt-5 grid grid-cols-4 gap-2">
+        <MiniMetric value={card.difficulty === "all" ? "Karma" : card.difficulty} />
         <MiniMetric value={card.count + " soru"} />
         <MiniMetric value={card.minutes + " dk"} />
-        <MiniMetric value={card.difficulty === "all" ? "Karma" : card.difficulty} />
-        <MiniMetric value={"+" + card.xp + " XP"} />
+        <MiniMetric value={"%" + card.success} />
       </div>
       <div className="mt-5 flex items-center justify-between gap-3">
         <span className="text-sm font-black text-slate-500">Yeni nesil · kazanım odaklı</span>
@@ -1779,10 +1782,10 @@ function VideoCard({ video, onPlay, onQuiz }) {
         <p className="truncate">Zorluk: {video.difficulty}</p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        {[video.topic, video.type, video.duration || `${video.durationMin} dk`].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
+        {["Ders videosu", video.topic, video.type, video.duration || `${video.durationMin} dk`].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <button type="button" onClick={onPlay} className="kk-video-action primary"><Play size={16} fill="currentColor" /> İzle</button>
+        <button type="button" onClick={onPlay} className="kk-video-action primary"><Play size={16} fill="currentColor" /> Devam et</button>
         <button type="button" onClick={onQuiz} className="kk-video-action">Mini Teste Başla</button>
       </div>
     </article>
