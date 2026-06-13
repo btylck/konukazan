@@ -145,6 +145,7 @@ function NavigateToAppExamLeaderboard() {
 }
 
 function RequireProfile({ game, children }) {
+  if (clerkAuthReady) return children;
   const isDemo = String(game.state.userId || "").startsWith("demo-");
   if (!isDemo && !game.state.profileCompleted) return <Navigate to="/profile-complete" replace />;
   return children;

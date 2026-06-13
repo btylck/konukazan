@@ -28,6 +28,32 @@ export function ClerkSessionBridge({ game }) {
   useEffect(() => {
     let active = true;
 
+    function applyClerkFallbackProfile() {
+      if (!user) return;
+      const email = user.primaryEmailAddress?.emailAddress || user.emailAddresses?.[0]?.emailAddress || "";
+      const firstName = user.firstName || brandConfig.defaultFirstName;
+      const lastName = user.lastName || brandConfig.defaultLastName;
+      const displayName = user.fullName || `${firstName} ${lastName}`.trim() || email.split("@")[0] || brandConfig.defaultStudentName;
+      const metadataRole = clerkMetadataRole(user);
+      const effectiveRole = clerkUserIsBtylckAdmin(user) ? "admin" : metadataRole || "student";
+      gameRef.current.update?.({
+        authProvider: "clerk",
+        userId: gameRef.current.state.userId || user.id,
+        email,
+        firstName,
+        lastName,
+        name: displayName,
+        displayName,
+        username: user.username || gameRef.current.state.username || email.split("@")[0] || "",
+        profileLink: user.username ? `@${user.username}` : gameRef.current.state.profileLink,
+        profileImage: user.imageUrl || gameRef.current.state.profileImage || "",
+        googleAvatarUrl: user.imageUrl || gameRef.current.state.googleAvatarUrl || "",
+        avatarStyle: user.imageUrl ? "photo" : gameRef.current.state.avatarStyle,
+        role: effectiveRole,
+        roleVerified: PRIVILEGED_ROLES.has(effectiveRole),
+      });
+    }
+
     async function sync() {
       if (!isLoaded) return;
       if (!isSignedIn) {
@@ -35,6 +61,8 @@ export function ClerkSessionBridge({ game }) {
         return;
       }
       if (!user || !session) return;
+
+      applyClerkFallbackProfile();
 
       const token = await session.getToken(CLERK_SUPABASE_JWT_TEMPLATE ? { template: CLERK_SUPABASE_JWT_TEMPLATE } : undefined);
       if (!active || !token) return;
@@ -46,7 +74,10 @@ export function ClerkSessionBridge({ game }) {
         roleVerified: PRIVILEGED_ROLES.has(metadataRole),
       });
 
-      const profile = await ensureClerkProfile(user).catch(() => null);
+      const profile = await ensureClerkProfile(user).catch((error) => {
+        console.warn("KonuKazan Clerk profile sync skipped:", error?.message || error);
+        return null;
+      });
       if (!active || !profile) return;
       setClerkProfileSession(profile);
 
@@ -78,7 +109,10 @@ export function ClerkSessionBridge({ game }) {
       });
     }
 
-    sync();
+    sync().catch((error) => {
+      console.warn("KonuKazan Clerk session bridge skipped:", error?.message || error);
+      if (active && isSignedIn) applyClerkFallbackProfile();
+    });
     return () => {
       active = false;
     };

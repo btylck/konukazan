@@ -324,7 +324,19 @@ export function Auth({ game }) {
   );
 }
 
-function ClerkAuthPage({ game, mode }) {
+function AuthLoading() {
+  return (
+    <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 text-slate-950">
+      <div className="rounded-[2rem] border border-white/80 bg-white/90 p-6 text-center shadow-2xl shadow-blue-950/10">
+        <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+        <p className="mt-4 text-lg font-black">Oturum kontrol ediliyor</p>
+        <p className="mt-1 text-sm font-bold text-slate-500">Giriş durumun yükleniyor.</p>
+      </div>
+    </main>
+  );
+}
+
+function ClerkAuthPage({ mode }) {
   const { isLoaded, isSignedIn } = useAuth();
   const register = mode === "register";
   const signInRedirect = import.meta.env.VITE_CLERK_SIGN_IN_FORCE_REDIRECT_URL || "/app/dashboard";
@@ -357,8 +369,10 @@ function ClerkAuthPage({ game, mode }) {
     },
   };
 
-  if (isLoaded && isSignedIn) {
-    return <Navigate to={game.state.profileCompleted ? "/app/dashboard" : "/profile-complete"} replace />;
+  if (!isLoaded) return <AuthLoading />;
+
+  if (isSignedIn) {
+    return <Navigate to="/app/dashboard" replace />;
   }
 
   return (
