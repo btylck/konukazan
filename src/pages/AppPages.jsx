@@ -4551,19 +4551,25 @@ function LgsScoreCalculator({ lastResult }) {
           </div>
         </div>
 
-        <aside className="border-t border-white/40 bg-gradient-to-br from-slate-950 via-blue-950 to-violet-700 p-5 text-white xl:border-l xl:border-t-0">
-          <p className="text-sm font-black text-cyan-100/80">{lgsScoreSettings.year} LGS puanın</p>
-          <h3 className="mt-2 text-5xl font-black tracking-tight">{result.score}</h3>
+        <aside className="kk-lgs-score-summary border-t border-white/40 p-5 xl:border-l xl:border-t-0">
+          <p className="kk-lgs-score-kicker text-sm font-black">{lgsScoreSettings.year} LGS puanın</p>
+          <h3 className="kk-lgs-score-value mt-2 text-5xl font-black tracking-tight">{result.score}</h3>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <ExamMini label="Toplam net" value={result.totalNet} />
-            <ExamMini label="Ağırlıklı SP" value={result.totalWeightedStandardScore} />
+            <div className="kk-lgs-score-metric">
+              <span>Toplam net</span>
+              <strong>{result.totalNet}</strong>
+            </div>
+            <div className="kk-lgs-score-metric">
+              <span>Ağırlıklı SP</span>
+              <strong>{result.totalWeightedStandardScore}</strong>
+            </div>
           </div>
-          <div className="mt-5 space-y-3 rounded-[1.4rem] border border-white/15 bg-white/10 p-4 text-sm font-bold leading-6 text-white/78">
-            <p><strong className="text-white">Net:</strong> Doğru - Yanlış / 3</p>
-            <p><strong className="text-white">Standart puan:</strong> 50 + 10 x ((Net - Ortalama) / Standart Sapma)</p>
-            <p><strong className="text-white">MSP:</strong> Ağırlıklı standart puanın 100-500 ölçeğine dönüşmüş hali.</p>
+          <div className="kk-lgs-score-formula mt-5 space-y-3 rounded-[1.4rem] p-4 text-sm font-bold leading-6">
+            <p><strong>Net:</strong> Doğru - Yanlış / 3</p>
+            <p><strong>Standart puan:</strong> 50 + 10 x ((Net - Ortalama) / Standart Sapma)</p>
+            <p><strong>MSP:</strong> Ağırlıklı standart puanın 100-500 ölçeğine dönüşmüş hali.</p>
           </div>
-          <p className="mt-4 text-xs font-bold leading-5 text-white/62">{lgsScoreSettings.note}</p>
+          <p className="kk-lgs-score-note mt-4 text-xs font-bold leading-5">{lgsScoreSettings.note}</p>
         </aside>
       </div>
     </div>
