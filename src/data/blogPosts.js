@@ -1,6 +1,40 @@
-export const blogCategories = ["Duyuru", "LGS", "Çalışma Tavsiyesi", "Güncelleme", "Haftalık Deneme"];
+export const blogCategories = ["Duyuru", "LGS", "2026 LGS", "Çalışma Tavsiyesi", "Güncelleme", "Haftalık Deneme"];
+
+export const lgs2026Resources = [
+  {
+    id: "2026-lgs-sozel",
+    title: "2026 LGS Sözel A kitapçığı",
+    subtitle: "Türkçe, İnkılap, Din Kültürü ve İngilizce soruları",
+    href: "/resources/lgs-2026/2026-lgs-sozel.pdf",
+    fileName: "2026-lgs-sozel.pdf",
+    size: "11 MB",
+    type: "Sözel",
+    accent: "blue",
+  },
+  {
+    id: "2026-lgs-sayisal",
+    title: "2026 LGS Sayısal A kitapçığı",
+    subtitle: "Matematik ve Fen Bilimleri soruları",
+    href: "/resources/lgs-2026/2026-lgs-sayisal.pdf",
+    fileName: "2026-lgs-sayisal.pdf",
+    size: "13 MB",
+    type: "Sayısal",
+    accent: "violet",
+  },
+];
 
 export const blogPosts = [
+  {
+    id: "2026-lgs-sorulari-ve-cevaplari",
+    category: "2026 LGS",
+    title: "2026 LGS soruları: Sözel ve Sayısal kitapçıklar",
+    description:
+      "2026 LGS A kitapçığı Sözel ve Sayısal PDF dosyalarını tek ekranda açabilir, ardından KonuKazan içinde benzer kazanım testleriyle tekrar yapabilirsin.",
+    date: "13 Haziran 2026",
+    readTime: "5 dk",
+    featured: true,
+    resources: lgs2026Resources.map((resource) => resource.id),
+  },
   {
     id: "haftalik-lgs-denemeleri-basladi",
     category: "Haftalık Deneme",
@@ -9,7 +43,6 @@ export const blogPosts = [
       "KonuKazan resmi haftalık deneme akışı açıldı. Öğrenciler sonuçlarını, netlerini ve sıralamasını tek ekranda takip edebilir.",
     date: "6 Haziran 2026",
     readTime: "3 dk",
-    featured: true,
   },
   {
     id: "lgs-net-takibi",
