@@ -1,7 +1,7 @@
 import { allQuestions, selectQuestions } from "./questions/index.js";
 
 export const weeklyExamQuestionVersion = "lgs-weekly-v1";
-export const weeklyExamScoringVersion = "kk-lgs-estimate-v1";
+export const weeklyExamScoringVersion = "kk-lgs-meb-standard-v2";
 
 export const lgsExamLessons = [
   { lesson: "Türkçe", session: "verbal", label: "Türkçe", count: 20, coefficient: 4 },
@@ -11,6 +11,26 @@ export const lgsExamLessons = [
   { lesson: "Matematik", session: "numeric", label: "Matematik", count: 20, coefficient: 4 },
   { lesson: "Fen Bilimleri", session: "numeric", label: "Fen Bilimleri", count: 20, coefficient: 4 },
 ];
+
+export const lgsScoreSettings = {
+  year: 2026,
+  minScore: 100,
+  maxScore: 500,
+  standardScoreMean: 50,
+  standardScoreDeviation: 10,
+  scoringVersion: weeklyExamScoringVersion,
+  officialFormula: true,
+  calibrationSource: "MEB LGS standart puan formülü",
+  note: "Net, standart puan, ağırlıklı standart puan ve 100-500 dönüşümü MEB kılavuzundaki yöntemle hesaplanır. Ortalama/standart sapma değerleri sınav yılına göre bu tabloda güncellenir.",
+  lessons: {
+    Türkçe: { mean: 11.82, standardDeviation: 4.31 },
+    "İnkılap Tarihi": { mean: 6.08, standardDeviation: 2.37 },
+    "Din Kültürü": { mean: 7.12, standardDeviation: 2.29 },
+    İngilizce: { mean: 5.71, standardDeviation: 3.04 },
+    Matematik: { mean: 5.42, standardDeviation: 4.54 },
+    "Fen Bilimleri": { mean: 8.94, standardDeviation: 4.38 },
+  },
+};
 
 export const lgsSessions = {
   full: { id: "full", label: "Tam LGS Denemesi", totalQuestions: 90, durationSeconds: 155 * 60, official: true },

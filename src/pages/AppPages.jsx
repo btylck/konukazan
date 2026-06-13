@@ -8,6 +8,7 @@ import {
   BookOpen,
   Bot,
   Brain,
+  Calculator,
   Check,
   ClipboardList,
   Clock,
@@ -38,6 +39,7 @@ import {
   Play,
   Printer,
   Quote,
+  RotateCcw,
   Save as SaveIcon,
   Search,
   Send,
@@ -61,7 +63,7 @@ import { lessons, topicTasks } from "../data/lessons";
 import { topicContents } from "../data/topicContents";
 import { courseReviewHierarchy, courseReviewStats, getCourseReviewTopicContent } from "../data/courseReviews";
 import { allQuestions, selectQuestions } from "../data/questions";
-import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsSessions } from "../data/exams";
+import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
 import { claimLeagueReward, fetchAdminOverview, fetchLeagueProfiles, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, toggleLeagueRival, updateProfileFields } from "../lib/supabaseDb";
@@ -97,7 +99,7 @@ import {
   getAdaptiveFocus as engineAdaptiveFocus,
   selectNextBestQuestions,
 } from "../engine/learningEngine";
-import { buildExamLeaderboard, calculateExamResult } from "../engine/examEngine";
+import { buildExamLeaderboard, calculateExamResult, calculateLgsPlacementScore } from "../engine/examEngine";
 
 function useGame() {
   return useOutletContext();
@@ -4452,6 +4454,122 @@ function weeklyExamStatus(exam, attempt) {
   return "Açık";
 }
 
+const emptyLgsCalculatorScores = () => Object.fromEntries(lgsExamLessons.map((lesson) => [lesson.lesson, { correct: 0, wrong: 0 }]));
+
+function clampLgsInput(value, min, max) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return min;
+  return Math.min(max, Math.max(min, Math.trunc(parsed)));
+}
+
+function LgsScoreCalculator({ lastResult }) {
+  const [scores, setScores] = useState(() => emptyLgsCalculatorScores());
+  const result = useMemo(() => calculateLgsPlacementScore(scores), [scores]);
+  const canUseLastResult = Boolean(lastResult?.byLesson?.length);
+
+  const updateLessonScore = (lesson, field, value) => {
+    setScores((current) => {
+      const previous = current[lesson.lesson] || { correct: 0, wrong: 0 };
+      const next = { ...previous, [field]: clampLgsInput(value, 0, lesson.count) };
+      if (next.correct + next.wrong > lesson.count) {
+        const otherField = field === "correct" ? "wrong" : "correct";
+        next[otherField] = Math.max(0, lesson.count - next[field]);
+      }
+      return { ...current, [lesson.lesson]: next };
+    });
+  };
+
+  const fillFromLastResult = () => {
+    if (!canUseLastResult) return;
+    const next = emptyLgsCalculatorScores();
+    lastResult.byLesson.forEach((lesson) => {
+      if (next[lesson.lesson]) {
+        next[lesson.lesson] = {
+          correct: clampLgsInput(lesson.correct, 0, lesson.total || lesson.count || 20),
+          wrong: clampLgsInput(lesson.wrong, 0, lesson.total || lesson.count || 20),
+        };
+      }
+    });
+    setScores(next);
+  };
+
+  return (
+    <div className="premium-card overflow-hidden rounded-[2rem] p-0">
+      <div className="grid gap-0 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="p-5 md:p-6">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-black text-blue-700"><Calculator size={16} /> MEB mantığıyla hesaplama</p>
+              <h2 className="mt-3 text-2xl font-black text-slate-950">LGS Puan Hesaplama</h2>
+              <p className="mt-2 max-w-3xl font-bold leading-7 text-slate-500">
+                Doğru ve yanlış sayılarını gir; net, standart puan, ağırlıklı standart puan ve 100-500 arası LGS puanı aynı hesap motoruyla oluşsun.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <GhostButton onClick={fillFromLastResult} disabled={!canUseLastResult}>Son denemeden doldur</GhostButton>
+              <GhostButton onClick={() => setScores(emptyLgsCalculatorScores())}><RotateCcw size={16} /> Sıfırla</GhostButton>
+            </div>
+          </div>
+
+          <div className="mt-5 overflow-hidden rounded-[1.6rem] border border-slate-200/80 bg-white/80">
+            <div className="hidden grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr_0.7fr] gap-3 border-b border-slate-200 px-4 py-3 text-xs font-black uppercase tracking-wide text-slate-500 md:grid">
+              <span>Ders</span>
+              <span>Doğru</span>
+              <span>Yanlış</span>
+              <span>Boş</span>
+              <span>Net</span>
+            </div>
+            <div className="divide-y divide-slate-200/80">
+              {result.lessons.map((lesson) => {
+                const current = scores[lesson.lesson] || { correct: 0, wrong: 0 };
+                return (
+                  <div key={lesson.lesson} className="grid gap-3 px-4 py-4 md:grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr_0.7fr] md:items-center">
+                    <div className="min-w-0">
+                      <p className="truncate font-black text-slate-950">{lesson.label}</p>
+                      <p className="text-sm font-bold text-slate-500">{lesson.count} soru · katsayı {lesson.coefficient}</p>
+                    </div>
+                    <label className="grid gap-1 text-sm font-black text-slate-600">
+                      <span className="md:hidden">Doğru</span>
+                      <input className="h-11 rounded-2xl border border-slate-200 bg-white px-3 font-black text-slate-950 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100" type="number" inputMode="numeric" min="0" max={lesson.count} value={current.correct} onChange={(event) => updateLessonScore(lesson, "correct", event.target.value)} />
+                    </label>
+                    <label className="grid gap-1 text-sm font-black text-slate-600">
+                      <span className="md:hidden">Yanlış</span>
+                      <input className="h-11 rounded-2xl border border-slate-200 bg-white px-3 font-black text-slate-950 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100" type="number" inputMode="numeric" min="0" max={lesson.count} value={current.wrong} onChange={(event) => updateLessonScore(lesson, "wrong", event.target.value)} />
+                    </label>
+                    <div>
+                      <span className="md:hidden text-sm font-black text-slate-600">Boş: </span>
+                      <span className="font-black text-slate-700">{lesson.blank}</span>
+                    </div>
+                    <div>
+                      <span className="md:hidden text-sm font-black text-slate-600">Net: </span>
+                      <span className="font-black text-blue-700">{lesson.net}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <aside className="border-t border-white/40 bg-gradient-to-br from-slate-950 via-blue-950 to-violet-700 p-5 text-white xl:border-l xl:border-t-0">
+          <p className="text-sm font-black text-cyan-100/80">{lgsScoreSettings.year} LGS puanın</p>
+          <h3 className="mt-2 text-5xl font-black tracking-tight">{result.score}</h3>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <ExamMini label="Toplam net" value={result.totalNet} />
+            <ExamMini label="Ağırlıklı SP" value={result.totalWeightedStandardScore} />
+          </div>
+          <div className="mt-5 space-y-3 rounded-[1.4rem] border border-white/15 bg-white/10 p-4 text-sm font-bold leading-6 text-white/78">
+            <p><strong className="text-white">Net:</strong> Doğru - Yanlış / 3</p>
+            <p><strong className="text-white">Standart puan:</strong> 50 + 10 x ((Net - Ortalama) / Standart Sapma)</p>
+            <p><strong className="text-white">MSP:</strong> Ağırlıklı standart puanın 100-500 ölçeğine dönüşmüş hali.</p>
+          </div>
+          <p className="mt-4 text-xs font-bold leading-5 text-white/62">{lgsScoreSettings.note}</p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
 export function ExamsPage() {
   const game = useGame();
   const navigate = useNavigate();
@@ -4514,6 +4632,8 @@ export function ExamsPage() {
           </div>
         ))}
       </div>
+
+      <LgsScoreCalculator lastResult={lastResult} />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="premium-card rounded-[2rem] p-5">

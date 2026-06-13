@@ -730,7 +730,7 @@ async function ensureExamRecord(exam, questions = []) {
     p_duration_numeric: exam.durationNumeric || 4800,
     p_total_questions: exam.totalQuestions || questions.length || 90,
     p_question_version: exam.questionVersion || "lgs-weekly-v1",
-    p_scoring_version: exam.scoringVersion || "kk-lgs-estimate-v1",
+    p_scoring_version: exam.scoringVersion || "kk-lgs-meb-standard-v2",
     p_question_ids: questions.map((question) => question.id),
   }).catch(() => null);
   if (rpcResult) return rpcResult;
@@ -749,7 +749,7 @@ async function ensureExamRecord(exam, questions = []) {
       duration_numeric: exam.durationNumeric || 4800,
       total_questions: exam.totalQuestions || questions.length || 90,
       question_version: exam.questionVersion || "lgs-weekly-v1",
-      scoring_version: exam.scoringVersion || "kk-lgs-estimate-v1",
+      scoring_version: exam.scoringVersion || "kk-lgs-meb-standard-v2",
       question_ids: questions.map((question) => question.id),
     },
   });
@@ -874,7 +874,7 @@ function resultFromRemoteAttempt(attempt, { exam = {}, questions = [], lessonRow
     questionIds: attempt.question_ids || questions.map((question) => question.id),
     answers: answerMap,
     marked: Object.fromEntries((answerRows || []).filter((answer) => answer.is_marked).map((answer) => [answer.question_id, true])),
-    message: "Bu puan KonuKazan LGS tahmini puanıdır. Final puan ve sıralama sınav kapanınca netleşir.",
+    message: "Bu puan MEB LGS standart puan mantığıyla hesaplanır. Final puan ve sıralama sınav kapanınca netleşir.",
   };
 }
 
@@ -906,7 +906,7 @@ export async function startOfficialExamAttempt(state, { exam, sessionType = "ful
         exam_id: exam.id,
         session_type: sessionType,
         question_version: exam.questionVersion || "lgs-weekly-v1",
-        scoring_version: exam.scoringVersion || "kk-lgs-estimate-v1",
+        scoring_version: exam.scoringVersion || "kk-lgs-meb-standard-v2",
         status: "started",
         started_at: new Date().toISOString(),
         total_correct: 0,
@@ -977,7 +977,7 @@ export async function submitOfficialExamAttempt(state, { exam, result, questions
       score_final: result.scoreFinal,
       rank_final: result.rankFinal,
       question_version: exam.questionVersion || result.questionVersion || "lgs-weekly-v1",
-      scoring_version: exam.scoringVersion || result.scoringVersion || "kk-lgs-estimate-v1",
+      scoring_version: exam.scoringVersion || result.scoringVersion || "kk-lgs-meb-standard-v2",
       total_correct: result.correct,
       total_wrong: result.wrong,
       total_blank: result.blank,

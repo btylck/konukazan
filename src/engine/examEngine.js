@@ -1,4 +1,4 @@
-import { lgsExamLessons, lgsSessions } from "../data/exams.js";
+import { lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams.js";
 
 const lessonMap = new Map(lgsExamLessons.map((item) => [item.lesson, item]));
 
@@ -6,9 +6,69 @@ function round(value, digits = 2) {
   return Number((Number(value) || 0).toFixed(digits));
 }
 
-function percentileScore(totalNet, totalQuestions) {
-  const percent = totalQuestions ? Math.max(0, Math.min(1, totalNet / totalQuestions)) : 0;
-  return round(100 + percent * 400, 1);
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, Number(value) || 0));
+}
+
+function getLessonCalibration(lesson, settings) {
+  const meta = settings.lessons?.[lesson.lesson] || settings.lessons?.[lesson.label] || {};
+  return {
+    mean: Number.isFinite(meta.mean) ? meta.mean : lesson.count / 2,
+    standardDeviation: Number.isFinite(meta.standardDeviation) && meta.standardDeviation > 0 ? meta.standardDeviation : Math.max(1, lesson.count / 4),
+  };
+}
+
+function lessonStandardScore(net, lesson, settings) {
+  const calibration = getLessonCalibration(lesson, settings);
+  return settings.standardScoreMean + settings.standardScoreDeviation * ((net - calibration.mean) / calibration.standardDeviation);
+}
+
+export function calculateLgsPlacementScore(inputScores = {}, settings = lgsScoreSettings) {
+  const lessons = lgsExamLessons.map((lesson) => {
+    const input = inputScores[lesson.lesson] || inputScores[lesson.label] || {};
+    const correct = clamp(input.correct, 0, lesson.count);
+    const wrong = clamp(input.wrong, 0, lesson.count - correct);
+    const blank = clamp(input.blank ?? lesson.count - correct - wrong, 0, lesson.count - correct - wrong);
+    const net = round(clamp(correct - wrong / 3, 0, lesson.count));
+    const standardScore = round(lessonStandardScore(net, lesson, settings), 4);
+    const weightedStandardScore = round(standardScore * lesson.coefficient, 4);
+
+    return {
+      ...lesson,
+      correct,
+      wrong,
+      blank,
+      net,
+      standardScore,
+      weightedStandardScore,
+      successRate: lesson.count ? Math.round((correct / lesson.count) * 100) : 0,
+    };
+  });
+
+  const minWeightedStandardScore = lessons.reduce((sum, lesson) => {
+    return sum + lessonStandardScore(0, lesson, settings) * lesson.coefficient;
+  }, 0);
+  const maxWeightedStandardScore = lessons.reduce((sum, lesson) => {
+    return sum + lessonStandardScore(lesson.count, lesson, settings) * lesson.coefficient;
+  }, 0);
+  const totalWeightedStandardScore = lessons.reduce((sum, lesson) => sum + lesson.weightedStandardScore, 0);
+  const scoreRange = Math.max(1, maxWeightedStandardScore - minWeightedStandardScore);
+  const score = settings.minScore + ((totalWeightedStandardScore - minWeightedStandardScore) / scoreRange) * (settings.maxScore - settings.minScore);
+
+  return {
+    score: round(clamp(score, settings.minScore, settings.maxScore), 3),
+    totalNet: round(lessons.reduce((sum, lesson) => sum + lesson.net, 0)),
+    totalWeightedStandardScore: round(totalWeightedStandardScore, 4),
+    minWeightedStandardScore: round(minWeightedStandardScore, 4),
+    maxWeightedStandardScore: round(maxWeightedStandardScore, 4),
+    lessons,
+    settings: {
+      year: settings.year,
+      scoringVersion: settings.scoringVersion,
+      calibrationSource: settings.calibrationSource,
+      note: settings.note,
+    },
+  };
 }
 
 export function emptyLessonScores(sessionType = "full") {
@@ -108,7 +168,8 @@ export function calculateExamResult({ exam, questions, answers = {}, marked = {}
   });
   const totalNet = round(correct - wrong / 3);
   const weightedNet = round(byLesson.reduce((sum, item) => sum + Math.max(0, item.net) * item.coefficient, 0));
-  const scoreEstimated = percentileScore(weightedNet, byLesson.reduce((sum, item) => sum + item.total * item.coefficient, 0));
+  const lgsScore = calculateLgsPlacementScore(Object.fromEntries(byLesson.map((item) => [item.lesson, item])));
+  const scoreEstimated = lgsScore.score;
   const durationUsed = Math.max(0, Math.round((new Date(submittedAt).getTime() - new Date(startedAt).getTime()) / 1000));
   const strongestLesson = [...byLesson].sort((a, b) => b.net - a.net)[0]?.lesson || "Henüz yok";
   const weakestLesson = [...byLesson].sort((a, b) => a.net - b.net)[0]?.lesson || "Henüz yok";
@@ -137,6 +198,8 @@ export function calculateExamResult({ exam, questions, answers = {}, marked = {}
     totalNet,
     weightedNet,
     scoreEstimated,
+    scoringVersion: lgsScore.settings.scoringVersion,
+    scoreModel: lgsScore,
     scoreFinal: null,
     rankFinal: null,
     participantCount: exam.participantCount || 1,
@@ -153,7 +216,7 @@ export function calculateExamResult({ exam, questions, answers = {}, marked = {}
     questionIds: questions.map((question) => question.id),
     answers,
     marked,
-    message: "Bu puan haftalık deneme içi tahmini puandır. Final sıralama sınav kapanınca netleşir.",
+    message: "Bu puan MEB LGS standart puan mantığıyla hesaplanır. Final sıralama sınav kapanınca netleşir.",
   };
 }
 
