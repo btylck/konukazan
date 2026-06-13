@@ -75,7 +75,7 @@ export function AppLayout({ game }) {
 
   return (
     <div className={`${genderClass} ${dark ? "theme-night bg-[#050816] text-slate-50" : "theme-light bg-slate-50 text-slate-950"} kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
-      <aside className={`fixed left-0 top-0 z-20 hidden h-screen w-56 flex-col border-r p-3 shadow-2xl backdrop-blur-2xl lg:flex xl:w-60 ${dark ? "border-white/10 bg-slate-950/72 shadow-blue-950/35" : "border-white/70 bg-white/72 shadow-blue-950/10"}`}>
+      <aside className={`fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r p-3 shadow-2xl backdrop-blur-2xl lg:flex xl:w-64 ${dark ? "border-white/10 bg-slate-950/72 shadow-blue-950/35" : "border-white/70 bg-white/72 shadow-blue-950/10"}`}>
         <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-white/60 bg-white/82 px-3 py-3 shadow-lg shadow-blue-500/8 backdrop-blur-xl">
           <Logo />
         </div>
@@ -107,8 +107,8 @@ export function AppLayout({ game }) {
         </button>
       </aside>
 
-      <main className="app-stage mx-auto max-w-[1460px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-60 lg:pr-4 lg:pt-6 xl:pl-64">
-        <div className="mx-auto max-w-[1280px]">
+      <main className="app-stage mx-auto max-w-[1680px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-64 lg:pr-6 lg:pt-6 xl:pl-72">
+        <div className="mx-auto max-w-[1480px]">
           <TopHeader game={game} desktop onMenuClick={() => setMobileMenuOpen(true)} />
           <Outlet context={game} />
           <footer className={`mt-8 pb-6 text-center text-xs font-semibold ${dark ? "text-slate-400" : "text-slate-500"}`}>

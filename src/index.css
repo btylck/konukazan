@@ -8550,3 +8550,402 @@ body.theme-night #root {
     padding: 0.9rem !important;
   }
 }
+
+/* KonuKazan 10/10 GUI pass.
+   Visual-only refinement: no auth, Supabase, quiz scoring, league API or
+   Derslit API behavior is changed here. */
+:root {
+  --kk-pro-bg: #f7f8fc;
+  --kk-pro-ink: #0b1220;
+  --kk-pro-muted: #5b6b82;
+  --kk-pro-card: rgba(255, 255, 255, 0.94);
+  --kk-pro-line: rgba(15, 23, 42, 0.08);
+  --kk-pro-line-blue: rgba(37, 99, 235, 0.18);
+  --kk-pro-shadow: 0 18px 50px rgba(15, 23, 42, 0.075);
+  --kk-pro-shadow-lg: 0 26px 74px rgba(15, 23, 42, 0.13);
+  --kk-pro-brand: linear-gradient(135deg, #2563eb 0%, #06b6d4 48%, #7c3aed 100%);
+  --kk-pro-deep: linear-gradient(135deg, #070a18 0%, #1d4ed8 50%, #7c3aed 100%);
+}
+
+.kk-app-shell {
+  --kk-shell-pad: clamp(0.85rem, 2vw, 1.5rem);
+}
+
+.app-stage {
+  isolation: isolate;
+}
+
+.app-stage::after {
+  content: "";
+  position: fixed;
+  inset: auto 5vw -16rem auto;
+  z-index: -1;
+  width: min(34rem, 45vw);
+  height: min(34rem, 45vw);
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.11);
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.theme-night .app-stage::after {
+  background: rgba(6, 182, 212, 0.12);
+}
+
+.app-stage > div > header {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 35;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 1.55rem;
+  background: rgba(255, 255, 255, 0.66);
+  padding: 0.65rem;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(22px);
+}
+
+.theme-night .app-stage > div > header {
+  border-color: rgba(226, 232, 240, 0.12);
+  background: rgba(2, 6, 23, 0.58);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.26);
+}
+
+.app-stage > div > footer {
+  opacity: 0.74;
+}
+
+.kk-sidebar-brand-card {
+  border-radius: 1.4rem !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.1), transparent 8rem),
+    rgba(255, 255, 255, 0.84) !important;
+}
+
+.theme-night .kk-sidebar-brand-card {
+  border-color: rgba(226, 232, 240, 0.12) !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.14), transparent 8rem),
+    rgba(15, 23, 42, 0.8) !important;
+}
+
+.kk-sidebar-nav {
+  padding: 0.55rem !important;
+}
+
+.kk-sidebar-link {
+  min-height: 2.95rem !important;
+  border-radius: 1.05rem !important;
+  font-size: 0.91rem !important;
+}
+
+.kk-sidebar-link svg,
+.kk-mobile-nav-link svg,
+.kk-bottom-nav svg {
+  stroke-width: 2.25;
+}
+
+.kk-header-copy p:nth-child(2) {
+  letter-spacing: -0.01em;
+}
+
+.kk-resource-counter,
+.kk-heart-counter,
+.kk-coin-counter,
+.app-stage > div > header button {
+  border-radius: 1.05rem !important;
+}
+
+.kk-dashboard > div {
+  align-items: start;
+}
+
+.kk-dashboard-card,
+.kk-home-welcome {
+  position: relative;
+  overflow: hidden;
+}
+
+.kk-dashboard-card::before,
+.kk-home-welcome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.48), transparent 42%);
+  opacity: 0.52;
+}
+
+.theme-night .kk-dashboard-card::before,
+.theme-night .kk-home-welcome::before {
+  opacity: 0.12;
+}
+
+.kk-dashboard-card > *,
+.kk-home-welcome > * {
+  position: relative;
+}
+
+.kk-daily-goal-card {
+  border-color: rgba(37, 99, 235, 0.14) !important;
+}
+
+.kk-derslit-card {
+  background:
+    radial-gradient(circle at 88% 0%, rgba(255, 255, 255, 0.22), transparent 14rem),
+    radial-gradient(circle at 15% 100%, rgba(6, 182, 212, 0.24), transparent 14rem),
+    var(--kk-pro-deep) !important;
+}
+
+.kk-quick-launch-option {
+  min-height: 8.25rem;
+  border: 1px solid rgba(226, 232, 240, 0.86);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.08), transparent 10rem),
+    rgba(255, 255, 255, 0.74);
+  padding: 1rem;
+  text-align: left;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.055);
+}
+
+.kk-quick-launch-option span {
+  display: grid;
+  height: 2.55rem;
+  width: 2.55rem;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+}
+
+.kk-quick-launch-option strong,
+.kk-quick-launch-option small {
+  display: block;
+}
+
+.kk-quick-launch-option strong {
+  margin-top: 0.75rem;
+  color: #0f172a;
+  font-size: 0.96rem;
+  font-weight: 950;
+  line-height: 1.18;
+}
+
+.kk-quick-launch-option small {
+  margin-top: 0.35rem;
+  color: #64748b;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.theme-night .kk-quick-launch-option {
+  border-color: rgba(226, 232, 240, 0.12);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.11), transparent 10rem),
+    rgba(15, 23, 42, 0.72);
+}
+
+.theme-night .kk-quick-launch-option span {
+  background: rgba(37, 99, 235, 0.22);
+  color: #bfdbfe;
+}
+
+.theme-night .kk-quick-launch-option strong {
+  color: #f8fafc;
+}
+
+.theme-night .kk-quick-launch-option small {
+  color: #cbd5e1;
+}
+
+.kk-chart-bar {
+  border-radius: 999px 999px 0.45rem 0.45rem;
+  background-image: var(--kk-pro-brand) !important;
+}
+
+.kk-question-card {
+  border-color: rgba(37, 99, 235, 0.14) !important;
+}
+
+.kk-question-card h2,
+.kk-question-card p {
+  max-width: 72ch;
+}
+
+.kk-answer-option {
+  border-width: 1px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.04), transparent 8rem),
+    rgba(255, 255, 255, 0.88);
+}
+
+.kk-answer-option:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16), var(--kk-pro-shadow) !important;
+}
+
+.kk-explanation-panel {
+  border-width: 1px;
+}
+
+.kk-video-card h3,
+.kk-featured-video-card h3,
+.kk-premium-test-card h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kk-video-filter-chip,
+.kk-video-topic-chip,
+.kk-path-filter,
+.kk-league-control-bar button {
+  min-height: 2.8rem;
+  border-radius: 999px;
+}
+
+.kk-video-thumb,
+.kk-video-embed {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.kk-league-podium {
+  box-shadow: 0 24px 66px rgba(15, 23, 42, 0.16);
+}
+
+.kk-leaderboard-row,
+.leaderboard-row {
+  border: 1px solid rgba(226, 232, 240, 0.84);
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.kk-leaderboard-row.is-current,
+.leaderboard-row.is-current {
+  border-color: rgba(37, 99, 235, 0.32) !important;
+  box-shadow: 0 18px 44px rgba(37, 99, 235, 0.13);
+}
+
+.theme-night .kk-leaderboard-row,
+.theme-night .leaderboard-row {
+  border-color: rgba(226, 232, 240, 0.12);
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.chat-panel .min-h-\[520px\] {
+  min-height: min(62vh, 520px);
+}
+
+.chat-panel textarea {
+  min-height: 4rem;
+}
+
+.chat-panel .rounded-3xl.bg-white {
+  border: 1px solid rgba(226, 232, 240, 0.82);
+}
+
+.kk-premium-landing {
+  --kk-landing-line: rgba(255, 255, 255, 0.12);
+}
+
+.kk-premium-nav {
+  top: 0;
+}
+
+.kk-premium-nav > div {
+  min-height: 4.6rem;
+}
+
+.kk-premium-preview-shell,
+.kk-premium-stat-card,
+.kk-premium-feature-card,
+.kk-premium-step-card,
+.kk-premium-lesson-card,
+.kk-premium-message-card,
+.kk-premium-flow,
+.kk-premium-faq-card,
+.kk-premium-cta {
+  border: 1px solid var(--kk-landing-line);
+}
+
+.kk-premium-feature-card,
+.kk-premium-lesson-card,
+.kk-premium-step-card,
+.kk-premium-faq-card {
+  min-height: 13rem;
+}
+
+.kk-premium-feature-card p,
+.kk-premium-lesson-card p,
+.kk-premium-step-card p,
+.kk-premium-faq-card p {
+  color: #d5e3f7;
+}
+
+.kk-premium-lesson-card button {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 1536px) {
+  .kk-dashboard > div {
+    max-width: 1480px !important;
+  }
+
+  .kk-dashboard aside {
+    width: 24rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-stage > div > header {
+    top: 0.5rem;
+    border-radius: 1.25rem;
+  }
+
+  .app-stage > div > footer {
+    padding-bottom: calc(5.8rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-stage > div > header {
+    margin-bottom: 0.95rem;
+    padding: 0.55rem;
+  }
+
+  .app-stage > div > header > div:first-child {
+    min-width: 0;
+  }
+
+  .app-stage > div > header > div:last-child {
+    flex-shrink: 0;
+  }
+
+  .kk-home-welcome,
+  .kk-dashboard-card {
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.075) !important;
+  }
+
+  .kk-quick-launch-option {
+    min-height: 6.9rem;
+  }
+
+  .kk-subject-card {
+    min-height: 9.2rem !important;
+  }
+
+  .kk-answer-option {
+    border-radius: 1rem;
+  }
+
+  .kk-premium-feature-card,
+  .kk-premium-lesson-card,
+  .kk-premium-step-card,
+  .kk-premium-faq-card {
+    min-height: auto;
+  }
+}
