@@ -1,4 +1,4 @@
-import { ArrowRight, Mail, Megaphone, Menu, Newspaper, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail, Megaphone, Menu, Newspaper, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/ui/Logo";
@@ -20,6 +20,10 @@ export function Blog() {
             <Logo />
           </div>
           <div className="kk-public-actions flex items-center gap-2">
+            <Link to="/app/dashboard" className="kk-blog-back-button button-pop hidden min-h-11 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-black text-slate-700 shadow-sm md:inline-flex">
+              <ArrowLeft size={17} />
+              Panele Dön
+            </Link>
             <button
               type="button"
               onClick={() => setMenuOpen((value) => !value)}
@@ -31,6 +35,7 @@ export function Blog() {
             </button>
             {menuOpen ? (
               <div className="kk-public-nav-menu md:hidden">
+                <Link to="/app/dashboard" onClick={() => setMenuOpen(false)}>Panele Dön</Link>
                 <Link to="/" onClick={() => setMenuOpen(false)}>Ana Sayfa</Link>
                 <Link to="/login" onClick={() => setMenuOpen(false)}>Giriş Yap</Link>
               </div>
