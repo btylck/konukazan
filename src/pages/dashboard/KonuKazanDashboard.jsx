@@ -15,6 +15,7 @@ import {
   Sparkles,
   Target,
   Trophy,
+  Video,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
@@ -47,6 +48,15 @@ export function KonuKazanDashboard() {
   const flow = useMemo(() => buildStudyFlow(route, focus), [route, focus]);
   const weeklySolved = weeklyData.reduce((sum, item) => sum + Number(item.value || 0), 0);
   const averageSuccess = recentTests.length ? Math.round(recentTests.reduce((sum, test) => sum + Number(test.percent || 0), 0) / recentTests.length) : 0;
+  const completedTasks = Math.min(3, Math.max(Number(game.state.dailyCompleted || 0), solvedToday > 0 ? 1 : 0));
+  const studyMinutes = Math.max(0, Number(game.state.studyMinutesToday || game.state.todayMinutes || completedTasks * 12));
+  const strongestSubject = useMemo(() => subjects.reduce((best, item) => (!best || item.progress > best.progress ? item : best), null), [subjects]);
+  const weakestSubject = useMemo(() => subjects.reduce((weak, item) => (!weak || item.progress < weak.progress ? item : weak), null), [subjects]);
+  const leagueProgress = useMemo(() => getLeagueProgress(game.state.xp || 0), [game.state.xp]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -79,22 +89,30 @@ export function KonuKazanDashboard() {
 
   return (
     <section className="page-enter kk-dashboard kk-student-home min-h-[calc(100vh-7rem)] pb-8">
-      <div className="mx-auto grid w-full max-w-[1640px] gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <main className="min-w-0 space-y-5">
-          <WelcomeHeader game={game} displayName={displayName} focus={focus} />
+      <div className="kk-dashboard-shell mx-auto grid w-full gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <main className="kk-dashboard-main min-w-0 space-y-5">
+          <WelcomeHeader
+            game={game}
+            displayName={displayName}
+            focus={focus}
+            dailyGoal={dailyGoal}
+            solvedToday={solvedToday}
+            dailyPercent={dailyPercent}
+            league={league}
+          />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-            <DailyGoalCard dailyGoal={dailyGoal} solvedToday={solvedToday} progress={dailyPercent} onStart={() => navigate("/app/tests")} />
+            <DailyGoalCard dailyGoal={dailyGoal} solvedToday={solvedToday} progress={dailyPercent} completedTasks={completedTasks} studyMinutes={studyMinutes} onStart={() => navigate("/app/tests")} />
             <DerslitSuggestionCard focus={focus} weakTopic={weakTopics[0]} onTest={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=15`)} onPlan={() => navigate("/app/path")} />
           </div>
 
           <QuickTestLaunchCard
             focus={focus}
             weakTopic={weakTopics[0]}
-            onWeak={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=10&difficulty=all`)}
-            onMixed={() => navigate("/app/quiz/mixed?count=10&difficulty=all")}
-            onRecent={() => navigate(`/app/quiz/${focus.topic.id}?count=10&difficulty=all`)}
-            onMini={() => navigate(`/app/quiz/${focus.topic.id}?count=10&difficulty=kolay`)}
+            onTest={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=10&difficulty=all`)}
+            onVideo={() => navigate("/app/videos")}
+            onSummary={() => navigate(`/app/lesson/${focus.topic.id}/mini-anlatim`)}
+            onCoach={() => navigate("/app/coach")}
           />
 
           <SubjectProgressGrid subjects={subjects} onOpen={(subject) => navigate(`/app/topic/${subject.topicId}`)} />
@@ -110,10 +128,10 @@ export function KonuKazanDashboard() {
           </div>
         </main>
 
-        <aside className="space-y-5 xl:sticky xl:top-5">
+        <aside className="kk-dashboard-aside space-y-5 xl:sticky xl:top-5">
           <StreakCard game={game} onStart={() => navigate("/app/tests")} />
-          <LeagueMiniCard game={game} league={league} onOpen={() => navigate("/app/league")} />
-          <QuickStatsCard game={game} dailyPercent={dailyPercent} weeklySolved={weeklySolved} averageSuccess={averageSuccess} />
+          <LeagueMiniCard game={game} league={league} leagueProgress={leagueProgress} onOpen={() => navigate("/app/league")} />
+          <QuickStatsCard game={game} dailyPercent={dailyPercent} weeklySolved={weeklySolved} averageSuccess={averageSuccess} strongestSubject={strongestSubject} weakestSubject={weakestSubject} />
           <LgsCountdownCard />
           <QuickTestCard focus={focus} onStart={() => navigate(`/app/quiz/${focus.topic.id}?count=10`)} />
           <WeeklyTargetCard weeklySolved={weeklySolved} target={180} />
@@ -124,32 +142,53 @@ export function KonuKazanDashboard() {
   );
 }
 
-function WelcomeHeader({ game, displayName, focus }) {
+function WelcomeHeader({ game, displayName, focus, dailyGoal, solvedToday, dailyPercent, league }) {
+  const safeName = displayName || "Öğrenci";
   return (
-    <header className="kk-home-welcome rounded-[2rem] border border-white/70 bg-white/82 p-5 shadow-xl shadow-slate-950/6 backdrop-blur md:p-6">
-      <div className="flex items-center justify-between gap-4">
+    <header className="kk-home-welcome kk-dashboard-hero rounded-[2rem] border border-white/70 bg-white/82 p-5 shadow-xl shadow-slate-950/6 backdrop-blur md:p-6">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="min-w-0">
           <p className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700 ring-1 ring-blue-100">KonuKazan öğrenci paneli</p>
-          <h1 className="mt-3 truncate text-3xl font-black leading-tight text-slate-950 md:text-5xl">Merhaba, {displayName} 👋</h1>
+          <h1 className="mt-3 text-3xl font-black leading-tight text-slate-950 md:text-5xl">Merhaba, {safeName} 👋</h1>
           <p className="mt-2 max-w-2xl text-base font-bold leading-7 text-slate-600">Bugün hedeflerine bir adım daha yaklaş. Derslit odağın: <span className="font-black text-blue-700">{focus.topic.name}</span>.</p>
           <p className="mt-1 truncate text-sm font-semibold text-slate-400">{game.state.email || game.state.profileLink || "Öğrenci profili hazırlanıyor"}</p>
         </div>
-        <ProfilePhoto game={game} size="lg" editable className="hidden border-blue-100 md:grid" />
+        <div className="flex items-center gap-3 lg:flex-col lg:items-end">
+          <ProfilePhoto game={game} size="lg" editable className="border-blue-100" />
+          <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-black text-white">{league.loading ? "Lig hazırlanıyor" : league.tier}</span>
+        </div>
+      </div>
+      <div className="kk-hero-stat-grid mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <HeroStat label="Günlük hedef" value={`${solvedToday}/${dailyGoal}`} detail={`%${dailyPercent} tamamlandı`} />
+        <HeroStat label="Seri günü" value={`${game.state.streak || 0}`} detail="Düzenli çalışma" />
+        <HeroStat label="Toplam XP" value={game.state.xp || 0} detail="Seviye puanı" />
+        <HeroStat label="Lig sırası" value={league.loading ? "..." : league.rank || "-"} detail={league.tier} />
       </div>
     </header>
   );
 }
 
-function DailyGoalCard({ dailyGoal, solvedToday, progress, onStart }) {
+function HeroStat({ label, value, detail }) {
+  return (
+    <div className="kk-hero-stat rounded-3xl border border-white/70 bg-white/70 p-4 shadow-sm">
+      <p className="text-xs font-black uppercase text-slate-400">{label}</p>
+      <p className="mt-1 truncate text-2xl font-black text-slate-950">{value}</p>
+      <p className="mt-1 truncate text-sm font-bold text-slate-500">{detail}</p>
+    </div>
+  );
+}
+
+function DailyGoalCard({ dailyGoal, solvedToday, progress, completedTasks, studyMinutes, onStart }) {
   const remaining = Math.max(0, dailyGoal - solvedToday);
   const complete = remaining === 0;
   return (
     <article className="kk-dashboard-card kk-daily-goal-card rounded-[2rem] p-5 md:p-6">
       <CardTitle icon={Target} eyebrow="Bugünkü hedef" title={complete ? "Bugünkü hedef tamamlandı 🎉" : "Çalışma hedefin hazır"} />
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Metric label="Hedef" value={`${dailyGoal} soru`} />
-        <Metric label="Tamamlanan" value={`${solvedToday} soru`} />
-        <Metric label="İlerleme" value={`%${progress}`} />
+      <div className="kk-daily-metric-grid mt-5 grid gap-3 sm:grid-cols-2">
+        <Metric label="Bugün çözülen" value={`${solvedToday} soru`} />
+        <Metric label="Günlük hedef" value={`${dailyGoal} soru`} />
+        <Metric label="Tamamlanan görev" value={`${completedTasks}/3`} />
+        <Metric label="Çalışma süresi" value={`${studyMinutes} dk`} />
       </div>
       <div className="mt-5">
         <div className="flex items-center justify-between text-sm font-black text-slate-500">
@@ -221,6 +260,16 @@ function DerslitSuggestionCard({ focus, weakTopic, onTest, onPlan }) {
   return (
     <article className="kk-dashboard-card kk-derslit-card rounded-[2rem] p-5 text-white md:p-6">
       <CardTitle icon={Brain} eyebrow="Derslit öneriyor" title="Bugünkü en iyi hamle" dark />
+      <div className="kk-derslit-focus-grid mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-3xl border border-white/15 bg-white/10 p-4">
+          <p className="text-xs font-black uppercase text-white/60">Önerilen ders</p>
+          <p className="mt-1 truncate text-xl font-black text-white">{target.lesson}</p>
+        </div>
+        <div className="rounded-3xl border border-white/15 bg-white/10 p-4">
+          <p className="text-xs font-black uppercase text-white/60">Önerilen konu</p>
+          <p className="mt-1 truncate text-xl font-black text-white">{target.topic}</p>
+        </div>
+      </div>
       <p className="mt-5 text-base font-bold leading-7 text-white/82">
         Bugün {target.lesson} dersinde {target.topic} konusundan 15 soru çözmeni öneriyorum. Son analizde bu konuda başarı oranın %{target.success}.
       </p>
@@ -232,18 +281,18 @@ function DerslitSuggestionCard({ focus, weakTopic, onTest, onPlan }) {
   );
 }
 
-function QuickTestLaunchCard({ focus, weakTopic, onWeak, onMixed, onRecent, onMini }) {
+function QuickTestLaunchCard({ focus, weakTopic, onTest, onVideo, onSummary, onCoach }) {
   const items = [
-    { title: "Zayıf konularımdan test", detail: weakTopic?.topic || focus.topic.name, icon: AlertTriangle, onClick: onWeak },
-    { title: "Karışık test", detail: "LGS genel tekrar", icon: Brain, onClick: onMixed },
-    { title: "Son çalıştığım konu", detail: focus.topic.name, icon: BookOpen, onClick: onRecent },
-    { title: "10 soruluk mini test", detail: "Hızlı kontrol", icon: Rocket, onClick: onMini },
+    { title: "Test Çöz", detail: weakTopic?.topic || focus.topic.name, icon: Target, onClick: onTest },
+    { title: "Video İzle", detail: "Konu anlatımı", icon: Video, onClick: onVideo },
+    { title: "Özet Oku", detail: focus.topic.name, icon: BookOpen, onClick: onSummary },
+    { title: "Derslit'e Sor", detail: "AI koç desteği", icon: Brain, onClick: onCoach },
   ];
   return (
     <section className="kk-dashboard-card kk-quick-launch-card rounded-[2rem] p-5 md:p-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <CardTitle icon={Rocket} eyebrow="Hızlı Test Başlat" title="Bugün nereden başlayacağını seç" detail="Tek dokunuşla uygun test akışına geç." />
-        <button type="button" onClick={onMini} className="button-pop primary-button min-h-11 rounded-2xl px-5 font-black text-white">10 Soru Başlat</button>
+        <CardTitle icon={Rocket} eyebrow="Hızlı erişim" title="Bugün nereden başlayacağını seç" detail="Tek dokunuşla test, video, özet veya Derslit akışına geç." />
+        <button type="button" onClick={onTest} className="button-pop primary-button min-h-11 rounded-2xl px-5 font-black text-white">Hemen Başla</button>
       </div>
       <div className="mt-5 grid gap-3 md:grid-cols-4">
         {items.map((item) => {
@@ -305,7 +354,7 @@ function RecentTestsCard({ tests, onOpen }) {
   );
 }
 
-function LeagueMiniCard({ game, league, onOpen }) {
+function LeagueMiniCard({ game, league, leagueProgress, onOpen }) {
   const rankNumber = Number(league.rank);
   const hasRank = Number.isFinite(rankNumber) && rankNumber > 0;
   const message = league.loading
@@ -336,6 +385,14 @@ function LeagueMiniCard({ game, league, onOpen }) {
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Metric label="Sıra" value={hasRank ? `#${league.rank}` : "Hazırlanıyor"} />
             <Metric label="Haftalık XP" value={league.weeklyXp || 0} />
+          </div>
+          <div className="kk-league-progress-shell mt-4 rounded-2xl bg-slate-50 p-3">
+            <div className="flex items-center justify-between text-xs font-black uppercase text-slate-400">
+              <span>{leagueProgress.current}</span>
+              <span>{leagueProgress.next}</span>
+            </div>
+            <ProgressBar value={leagueProgress.percent} className="mt-2 h-3" />
+            <p className="mt-2 text-xs font-black text-slate-500">{leagueProgress.remaining > 0 ? `Sonraki lige ${leagueProgress.remaining} XP kaldı` : "Bu ligin üst sınırındasın"}</p>
           </div>
           <p className="mt-3 text-sm font-bold leading-6 text-slate-500">{message}</p>
         </>
@@ -393,7 +450,7 @@ function StudyFlowCard({ steps, onOpen }) {
   );
 }
 
-function QuickStatsCard({ game, dailyPercent, weeklySolved, averageSuccess }) {
+function QuickStatsCard({ game, dailyPercent, weeklySolved, averageSuccess, strongestSubject, weakestSubject }) {
   return (
     <section className="kk-dashboard-card rounded-[2rem] p-5">
       <CardTitle icon={Trophy} eyebrow="Özet" title="Durumun" />
@@ -403,6 +460,10 @@ function QuickStatsCard({ game, dailyPercent, weeklySolved, averageSuccess }) {
         <Metric label="Günlük hedef" value={`%${dailyPercent}`} />
         <Metric label="Bu hafta" value={`${weeklySolved} soru`} />
         <Metric label="Ortalama başarı" value={`%${averageSuccess}`} />
+      </div>
+      <div className="kk-insight-grid mt-3 grid gap-2">
+        <Metric label="En güçlü ders" value={strongestSubject?.name || "Hazırlanıyor"} />
+        <Metric label="Odak ders" value={weakestSubject?.name || "Hazırlanıyor"} />
       </div>
       <div className="mt-4 rounded-2xl bg-slate-50 p-3">
         <div className="flex items-center justify-between text-xs font-black uppercase text-slate-400">
@@ -596,6 +657,25 @@ function buildStudyFlow(route, focus) {
     { ...first, lesson: route.focusLesson || first.lesson, title: `${route.focusTopic?.name || focus.topic.name} tekrarı`, path: `/app/lesson/${route.focusTopic?.id || focus.topic.id}/mini-anlatim` },
     ...dashboardStudyFlow.slice(1),
   ];
+}
+
+function getLeagueProgress(xp = 0) {
+  const value = Math.max(0, Number(xp) || 0);
+  const tiers = [
+    { name: "Bronz Lig", min: 0, next: 500, nextName: "Gümüş Lig" },
+    { name: "Gümüş Lig", min: 500, next: 1200, nextName: "Altın Lig" },
+    { name: "Altın Lig", min: 1200, next: 2400, nextName: "Elmas Lig" },
+    { name: "Elmas Lig", min: 2400, next: 3000, nextName: "Elmas+" },
+  ];
+  const tier = tiers.reduce((current, item) => (value >= item.min ? item : current), tiers[0]);
+  const span = Math.max(1, tier.next - tier.min);
+  const percent = Math.min(100, Math.round(((value - tier.min) / span) * 100));
+  return {
+    current: tier.name,
+    next: tier.nextName,
+    percent,
+    remaining: Math.max(0, tier.next - value),
+  };
 }
 
 function leagueNameForXp(xp = 0) {
