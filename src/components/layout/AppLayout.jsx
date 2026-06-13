@@ -207,11 +207,11 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <button type="button" onClick={toggleTheme} aria-label="Tema değiştir" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg ${dark ? "border-white/10 bg-white/8 text-yellow-200 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
-        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-white/70 bg-white/90 px-4 text-sm font-black text-blue-700 shadow-lg shadow-blue-950/10 sm:inline-flex">
+        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-white/70 bg-white/90 px-4 text-sm font-black text-blue-700 shadow-lg shadow-blue-950/10 sm:inline-flex">
           Bloglar
           <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-500 px-1 text-[0.68rem] font-black leading-none text-white shadow-md shadow-red-500/30">1</span>
         </button>
-        <div className={`hidden rounded-2xl border px-4 py-3 text-sm font-black shadow-lg sm:block ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+        <div className={`kk-header-streak-chip hidden rounded-2xl border px-4 py-3 text-sm font-black shadow-lg sm:block ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
           🔥 {game.state.streak || 0} günlük seri
         </div>
         <HeartCounter count={game.state.hearts} />

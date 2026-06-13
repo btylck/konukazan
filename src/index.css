@@ -9631,3 +9631,200 @@ body.theme-night #root {
     min-height: 44px;
   }
 }
+
+/* Final mobile responsive guardrail: fixes overflow and cramped app chrome only. */
+@media (max-width: 1023px) {
+  .kk-app-shell > aside {
+    display: none !important;
+  }
+
+  main.app-stage,
+  .app-stage {
+    padding-left: clamp(0.75rem, 3vw, 1.25rem) !important;
+    padding-right: clamp(0.75rem, 3vw, 1.25rem) !important;
+  }
+
+  .app-stage > div,
+  .page-enter,
+  .page-enter > section,
+  .page-enter > div {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  #root,
+  .kk-app-shell,
+  main.app-stage,
+  .app-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  .app-stage {
+    padding-top: calc(0.7rem + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(6.9rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .app-stage > div > header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    min-height: 4rem !important;
+    margin-bottom: 0.85rem !important;
+    padding: 0.5rem !important;
+    overflow: visible !important;
+  }
+
+  .app-stage > div > header > div:first-child,
+  .app-stage > div > header > div:last-child {
+    min-width: 0 !important;
+  }
+
+  .app-stage > div > header > div:first-child {
+    flex: 1 1 auto !important;
+  }
+
+  .app-stage > div > header > div:last-child {
+    flex: 0 0 auto !important;
+    max-width: 43vw !important;
+    gap: 0.32rem !important;
+  }
+
+  .app-stage header .kk-header-copy p {
+    max-width: 43vw !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .app-stage header .kk-header-blog-button,
+  .app-stage header .kk-header-streak-chip,
+  .app-stage header .kk-heart-counter,
+  .app-stage header button[aria-label="Bloglar sayfasını aç"],
+  .app-stage header button[aria-label="Çıkış yap"] {
+    display: none !important;
+  }
+
+  .app-stage header > div:last-child > button,
+  .app-stage header .kk-coin-counter {
+    width: 2.72rem !important;
+    min-width: 2.72rem !important;
+    height: 2.72rem !important;
+    min-height: 2.72rem !important;
+    padding: 0 !important;
+  }
+
+  .app-stage header .kk-coin-counter {
+    width: auto !important;
+    min-width: 3.75rem !important;
+    padding-inline: 0.5rem !important;
+  }
+
+  .kk-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    max-width: calc(100vw - 1rem) !important;
+    overflow: hidden !important;
+  }
+
+  .kk-bottom-nav a {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .kk-videos-page {
+    padding-inline: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .kk-videos-page .kk-videos-hero {
+    padding: 1rem !important;
+  }
+
+  .kk-videos-page .kk-videos-hero > div,
+  .kk-videos-page > .grid,
+  .kk-videos-page main,
+  .kk-videos-page aside,
+  .kk-video-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .kk-video-grid {
+    gap: 0.9rem !important;
+  }
+
+  .kk-videos-page .kk-video-search-panel {
+    padding: 0.75rem !important;
+    overflow: hidden !important;
+  }
+
+  .kk-videos-page .kk-video-filter-row,
+  .kk-videos-page .kk-video-topic-row {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-wrap: nowrap !important;
+    padding-bottom: 0.15rem;
+  }
+
+  .kk-videos-page .kk-video-searchbar {
+    min-width: 0 !important;
+  }
+
+  .kk-videos-page .kk-video-searchbar input {
+    min-width: 0 !important;
+  }
+
+  .kk-video-select-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .kk-videos-page .kk-video-card,
+  .kk-videos-page .kk-featured-video-card {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 0.8rem !important;
+  }
+
+  .kk-videos-page .kk-video-card > div:last-child {
+    margin-top: auto !important;
+  }
+
+  .kk-videos-page .kk-video-card h3,
+  .kk-videos-page .kk-featured-video-card h2 {
+    font-size: 1rem !important;
+    line-height: 1.32 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  .kk-videos-page .kk-video-side-panel {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.85rem !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .app-stage > div > header > div:last-child {
+    max-width: 39vw !important;
+  }
+
+  .app-stage header .kk-header-copy p {
+    max-width: 40vw !important;
+  }
+
+  .app-stage header .kk-coin-counter {
+    display: none !important;
+  }
+}
