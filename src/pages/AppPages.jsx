@@ -149,6 +149,11 @@ function getAdaptiveFocus(game) {
 }
 
 function normalizeVideoMeta(video) {
+  const youtubeId = video.youtubeId ||
+    video.id ||
+    (String(video.youtubeUrl || "").match(/[?&]v=([^&]+)/)?.[1]) ||
+    (String(video.embedUrl || "").match(/embed\/([^?]+)/)?.[1]) ||
+    "";
   const clean = (value = "") => String(value)
     .toLocaleLowerCase("tr-TR")
     .replaceAll("ı", "i")
@@ -183,9 +188,19 @@ function normalizeVideoMeta(video) {
   const tags = Array.from(new Set([subjectName, topicName, readableVideo.type, readableVideo.difficulty, "LGS"].filter(Boolean)));
   return {
     ...readableVideo,
+    id: youtubeId || readableVideo.id,
+    youtubeId,
+    channelName: readableVideo.channel,
+    grade: 8,
     topicId: topic?.id || readableVideo.topicId,
     subject: subjectName,
     topic: topicName,
+    unit: readableTurkishText(video.unit || topicName),
+    sourceUrl: readableVideo.youtubeUrl || (youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : ""),
+    relatedTestId: readableVideo.relatedTestId || topic?.id || readableVideo.topicId,
+    watchedProgress: Number(readableVideo.watchedProgress || 0),
+    thumbnailUrl: readableVideo.thumbnailUrl || (youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : ""),
+    embedUrl: readableVideo.embedUrl || (youtubeId ? `https://www.youtube.com/embed/${youtubeId}` : ""),
     tags,
     description: readableVideo.description?.includes("LGS Tekrar")
       ? `${readableVideo.channel} kanalından ${topicName} için seçilmiş gerçek YouTube ders videosu.`
@@ -1591,8 +1606,12 @@ export function VideosPage() {
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState("all");
   const [topic, setTopic] = useState("all");
+  const [channel, setChannel] = useState("all");
+  const [difficultyFilter, setDifficultyFilter] = useState("all");
+  const [watchFilter, setWatchFilter] = useState("all");
   const [activeVideo, setActiveVideo] = useState(null);
   const [watchedVideo, setWatchedVideo] = useState(null);
+  const [watchedIds, setWatchedIds] = useState(() => new Set());
   const [loading] = useState(false);
   const weakTopic = buildWrongReviewPlan(game.state)[0];
   const videos = useMemo(() => lessonVideos.map(normalizeVideoMeta), []);
@@ -1604,18 +1623,25 @@ export function VideosPage() {
     { id: "fen", label: "Fen Bilimleri", value: "Fen Bilimleri" },
     { id: "inkilap", label: "T.C. İnkılap", value: "İnkılap Tarihi" },
     { id: "ingilizce", label: "İngilizce", value: "İngilizce" },
+    { id: "din", label: "Din Kültürü", value: "Din Kültürü" },
   ], []);
+  const channelOptions = useMemo(() => Array.from(new Set(videos.map((video) => video.channelName || video.channel).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr")), [videos]);
+  const difficultyOptions = useMemo(() => Array.from(new Set(videos.map((video) => video.difficulty).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr")), [videos]);
   const topicOptions = useMemo(() => {
     if (subject === "all") return [];
     return Array.from(new Set(videos.filter((video) => video.subject === subject).map((video) => video.topic).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr"));
   }, [subject, videos]);
 
   const filtered = videos.filter((video) => {
-    const text = [video.title, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
+    const isWatched = watchedIds.has(video.id) || watchedIds.has(video.youtubeId) || video.watchedProgress >= 100;
+    const text = [video.title, video.channelName, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
     const q = query.trim().toLocaleLowerCase("tr");
     return (!q || text.includes(q)) &&
       (subject === "all" || video.subject === subject) &&
-      (topic === "all" || video.topic === topic);
+      (topic === "all" || video.topic === topic) &&
+      (channel === "all" || video.channelName === channel || video.channel === channel) &&
+      (difficultyFilter === "all" || video.difficulty === difficultyFilter) &&
+      (watchFilter === "all" || (watchFilter === "watched" ? isWatched : !isWatched));
   });
 
   function chooseSubject(nextSubject) {
@@ -1630,6 +1656,7 @@ export function VideosPage() {
 
   function completeVideo(video) {
     game.award(8, 2);
+    setWatchedIds((current) => new Set([...current, video.id, video.youtubeId].filter(Boolean)));
     setWatchedVideo(video);
     setActiveVideo(null);
     navigate("/app/quiz/" + video.topicId + "?count=5&difficulty=all");
@@ -1649,6 +1676,14 @@ export function VideosPage() {
             topic={topic}
             onTopic={setTopic}
             topics={topicOptions}
+            channel={channel}
+            onChannel={setChannel}
+            channels={channelOptions}
+            difficulty={difficultyFilter}
+            onDifficulty={setDifficultyFilter}
+            difficulties={difficultyOptions}
+            watchFilter={watchFilter}
+            onWatchFilter={setWatchFilter}
           />
           {watchedVideo ? (
             <section className="kk-video-watch-next">
@@ -1661,18 +1696,19 @@ export function VideosPage() {
             </section>
           ) : null}
           <section>
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="kk-video-list-heading mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">Video akışı</p>
                 <h2 className="text-3xl font-black text-slate-950">Ders anlatım videoları</h2>
               </div>
-              <span className="rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
+              <span className="kk-video-count-badge rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
             </div>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="kk-video-grid grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {loading ? Array.from({ length: 6 }).map((_, index) => <VideoSkeletonCard key={index} />) : filtered.map((video) => (
                 <VideoCard
                   key={video.id}
                   video={video}
+                  watched={watchedIds.has(video.id) || watchedIds.has(video.youtubeId) || video.watchedProgress >= 100}
                   onPlay={() => openVideo(video)}
                   onQuiz={() => navigate(`/app/quiz/${video.topicId}?count=5&difficulty=all`)}
                 />
@@ -1697,17 +1733,17 @@ export function VideosPage() {
 function VideoHero({ video, weakTopic, onPlay }) {
   return (
     <div className="kk-videos-hero">
-      <div className="relative z-10 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-center">
+      <div className="relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-center">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-white/18 px-4 py-2 text-sm font-black text-white shadow-sm ring-1 ring-white/20 backdrop-blur">
             <Play size={17} fill="currentColor" /> Ders Video Merkezi
           </div>
-          <h1 className="mt-5 max-w-2xl text-4xl font-black leading-tight text-white md:text-5xl">Video Dersler</h1>
-          <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-white/78">
+          <h1 className="mt-4 max-w-2xl text-4xl font-black leading-tight text-white drop-shadow-sm md:text-5xl">Video Dersler</h1>
+          <p className="mt-3 max-w-2xl text-base font-bold leading-7 text-blue-50 md:text-lg">
             LGS konularını video anlatımlarla tekrar et, ardından mini test çöz.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <PrimaryButton onClick={onPlay} className="bg-white text-blue-700 hover:bg-white">Önerilen videoyu izle</PrimaryButton>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <PrimaryButton onClick={onPlay} className="kk-video-hero-primary bg-white text-blue-700 hover:bg-white">Videoya Başla</PrimaryButton>
             <GhostButton onClick={() => document.getElementById("video-search")?.focus()} className="border-white/25 bg-white/14 text-white hover:bg-white/20">Video ara</GhostButton>
           </div>
         </div>
@@ -1726,13 +1762,13 @@ function FeaturedVideoCard({ video, weakTopic, onPlay }) {
         <div className="kk-play-orb"><Play size={20} fill="currentColor" /></div>
       </div>
       <p className="mt-4 text-sm font-black text-blue-600">Derslit öneriyor</p>
-      <h2 className="mt-1 text-2xl font-black text-slate-950">{video.title}</h2>
+      <h2 className="mt-1 line-clamp-2 text-xl font-black leading-6 text-slate-950">{video.title}</h2>
       <p className="mt-2 font-semibold leading-7 text-slate-600">{weakTopic ? weakTopic.topic + " konusunda zorlandığın için bu video önerildi." : video.description}</p>
     </button>
   );
 }
 
-function VideoSearchPanel({ query, onQuery, subject, onSubject, subjects: subjectFilters, topic, onTopic, topics: topicOptions }) {
+function VideoSearchPanel({ query, onQuery, subject, onSubject, subjects: subjectFilters, topic, onTopic, topics: topicOptions, channel, onChannel, channels, difficulty, onDifficulty, difficulties, watchFilter, onWatchFilter }) {
   return (
     <section className="kk-video-search-panel">
       <div className="kk-video-filter-row" aria-label="Ders filtreleri">
@@ -1757,11 +1793,36 @@ function VideoSearchPanel({ query, onQuery, subject, onSubject, subjects: subjec
         <input id="video-search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Video, konu veya ders ara..." />
         <button type="button" onClick={() => document.getElementById("video-search")?.focus()}>Ara</button>
       </div>
+      <div className="kk-video-select-grid">
+        <label>
+          <span>Kanal</span>
+          <select value={channel} onChange={(event) => onChannel(event.target.value)}>
+            <option value="all">Tüm kanallar</option>
+            {channels.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Zorluk</span>
+          <select value={difficulty} onChange={(event) => onDifficulty(event.target.value)}>
+            <option value="all">Tüm zorluklar</option>
+            {difficulties.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Durum</span>
+          <select value={watchFilter} onChange={(event) => onWatchFilter(event.target.value)}>
+            <option value="all">Tüm videolar</option>
+            <option value="unwatched">İzlenmeyenler</option>
+            <option value="watched">İzlediklerim</option>
+          </select>
+        </label>
+      </div>
     </section>
   );
 }
 
-function VideoCard({ video, onPlay, onQuiz }) {
+function VideoCard({ video, watched, onPlay, onQuiz }) {
+  const channelInitial = String(video.channelName || video.channel || video.subject || "K").trim().charAt(0).toLocaleUpperCase("tr-TR");
   return (
     <article className="kk-video-card">
       <div className="kk-video-thumb">
@@ -1770,10 +1831,10 @@ function VideoCard({ video, onPlay, onQuiz }) {
         <div className="kk-play-orb small"><Play size={15} fill="currentColor" /></div>
       </div>
       <div className="mt-4 flex items-start gap-3">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-sm font-black text-white shadow-lg shadow-blue-500/20">{video.channel.slice(0, 2)}</div>
+        <div className="kk-video-channel-mark">{channelInitial}<Play size={13} fill="currentColor" /></div>
         <div className="min-w-0 text-left">
-          <h3 className="line-clamp-2 text-lg font-black leading-6 text-slate-950">{video.title}</h3>
-          <p className="mt-1 truncate text-sm font-bold text-slate-500">{video.channel}</p>
+          <h3 className="line-clamp-2 text-base font-extrabold leading-6 text-slate-950">{video.title}</h3>
+          <p className="mt-1 truncate text-sm font-bold text-slate-500">{video.channelName || video.channel}</p>
         </div>
       </div>
       <div className="mt-4 grid gap-2 text-sm font-black text-slate-600">
@@ -1782,8 +1843,9 @@ function VideoCard({ video, onPlay, onQuiz }) {
         <p className="truncate">Zorluk: {video.difficulty}</p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        {["Ders videosu", video.topic, video.type, video.duration || `${video.durationMin} dk`].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
+        {[watched ? "İzlendi" : "İzlenmedi", video.topic, video.type, video.duration || `${video.durationMin} dk`].map((item) => <span key={item} className="kk-video-badge">{item}</span>)}
       </div>
+      <div className="kk-video-next-test">Bu videodan sonra: {video.topic} mini testi</div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={onPlay} className="kk-video-action primary"><Play size={16} fill="currentColor" /> Devam et</button>
         <button type="button" onClick={onQuiz} className="kk-video-action">Mini Teste Başla</button>
@@ -1829,9 +1891,9 @@ function VideoSidePanel({ video, weakTopic, onPlay }) {
           </div>
         </div>
         <p className="mt-4 text-sm font-bold leading-6 text-white/78">{weakTopic ? weakTopic.topic + " testinde zorlandın. Önce bu videoyu izle, sonra 5 soruluk mini test çöz." : "Bugünkü hedef için kısa bir konu videosu yeterli."}</p>
-        <PrimaryButton onClick={onPlay} className="mt-4 w-full bg-white text-blue-700 hover:bg-white">Öneriyi izle</PrimaryButton>
+        <PrimaryButton onClick={onPlay} className="mt-4 w-full bg-white text-blue-700 hover:bg-white">Videoya Başla</PrimaryButton>
       </div>
-      <PathStatCard label="Kanal" value={video.channel} />
+      <PathStatCard label="Kanal" value={video.channelName || video.channel} />
       <PathStatCard label="Süre" value={video.durationMin + " dk"} />
       <div className="kk-map-tip-card">
         <BookOpen size={22} className="text-cyan-600" />

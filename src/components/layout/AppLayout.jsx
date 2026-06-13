@@ -35,9 +35,9 @@ const sideTabs = [
 
 const bottomTabs = [
   { to: "/app/dashboard", label: "Ana Sayfa", shortLabel: "Ana Sayfa", icon: Home },
+  { to: "/app/path", label: "Yol", shortLabel: "Yol", icon: BookOpen },
   { to: "/app/tests", label: "Test", shortLabel: "Test", icon: Target },
   { to: "/app/videos", label: "Video", shortLabel: "Video", icon: PlaySquare },
-  { to: "/app/path", label: "Yol", shortLabel: "Yol", icon: BookOpen },
   { to: "/app/profile", label: "Profil", shortLabel: "Profil", icon: User },
 ];
 
