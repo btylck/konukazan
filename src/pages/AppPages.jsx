@@ -66,7 +66,7 @@ import { allQuestions, selectQuestions } from "../data/questions";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
-import { claimLeagueReward, fetchAdminOverview, fetchLeagueProfiles, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, toggleLeagueRival, updateProfileFields } from "../lib/supabaseDb";
+import { claimLeagueReward, fetchAdminOverview, fetchLeagueProfiles, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, saveProgressSnapshot, startOfficialExamAttempt, submitOfficialExamAttempt, toggleLeagueRival, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
 import { shopItems } from "../data/shop";
 import { lessonVideos } from "../data/videos";
@@ -3227,7 +3227,12 @@ export function LeaguePage() {
   const [rivalIds, setRivalIds] = useState([]);
   useEffect(() => {
     let active = true;
-    fetchLeagueState(leagueState, 100)
+    const syncLocalProgress = Number(game.state.xp || 0) > 0
+      ? saveProgressSnapshot(game.state).catch(() => null)
+      : Promise.resolve(null);
+
+    syncLocalProgress
+      .then(() => fetchLeagueState(leagueState, 100))
       .then(async (payload) => {
         if (!active) return;
         if (payload?.users) {
@@ -3247,7 +3252,7 @@ export function LeaguePage() {
     return () => {
       active = false;
     };
-  }, [leagueState]);
+  }, [game.state, leagueState]);
   const currentPlayer = {
     id: game.state.userId || currentPlayerId,
     name: game.state.name || "KonuKazan Öğrencisi",
