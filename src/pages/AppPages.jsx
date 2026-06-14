@@ -3218,6 +3218,7 @@ export function LeaguePage() {
     profileLink: game.state.profileLink,
     xp: game.state.xp,
   }), [game.state.userId, game.state.email, game.state.username, game.state.profileLink, game.state.xp]);
+  const progressSyncState = useMemo(() => game.state, [game.state]);
   const [remotePlayers, setRemotePlayers] = useState([]);
   const [leagueMeta, setLeagueMeta] = useState(null);
   const [loadingLeague, setLoadingLeague] = useState(true);
@@ -3227,8 +3228,8 @@ export function LeaguePage() {
   const [rivalIds, setRivalIds] = useState([]);
   useEffect(() => {
     let active = true;
-    const syncLocalProgress = Number(game.state.xp || 0) > 0
-      ? saveProgressSnapshot(game.state).catch(() => null)
+    const syncLocalProgress = Number(progressSyncState.xp || 0) > 0
+      ? saveProgressSnapshot(progressSyncState).catch(() => null)
       : Promise.resolve(null);
 
     syncLocalProgress
@@ -3252,7 +3253,7 @@ export function LeaguePage() {
     return () => {
       active = false;
     };
-  }, [game.state, leagueState]);
+  }, [leagueState, progressSyncState]);
   const currentPlayer = {
     id: game.state.userId || currentPlayerId,
     name: game.state.name || "KonuKazan Öğrencisi",

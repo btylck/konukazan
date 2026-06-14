@@ -520,7 +520,11 @@ export async function recordWatchedVideo(state = {}, video = {}) {
 }
 
 export async function saveProgressSnapshot(state) {
-  const userId = currentUserId(state.userId);
+  let userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) {
+    const profile = await upsertProfile(state).catch(() => null);
+    userId = currentUserId(profile?.data?.[0]?.id || profile?.id || state.userId);
+  }
   if (!hasRemoteUser(userId)) return { ok: false, local: true };
   const progressBody = {
     user_id: userId,
