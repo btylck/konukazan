@@ -11,7 +11,7 @@ const DEMO_SESSION_KEY = "konukazan-demo-session";
 const CLERK_SESSION_KEY = "konukazan-clerk-session";
 const GAME_STATE_KEY = "konukazan-state-v2";
 const REMEMBER_KEY = "konukazan-remember-session";
-const LOCAL_AUTH_ONLY = import.meta.env.VITE_LOCAL_AUTH_ONLY === "true";
+const LOCAL_AUTH_ONLY = import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH_ONLY === "true";
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 let clerkSessionCache = null;
@@ -35,6 +35,7 @@ export const supabase = supabaseReady
 
 export const clerkAuthReady = Boolean(
   CLERK_PUBLISHABLE_KEY &&
+  !LOCAL_AUTH_ONLY &&
   !String(CLERK_PUBLISHABLE_KEY).includes("YOUR_") &&
   !String(CLERK_PUBLISHABLE_KEY).includes("pk_test_REPLACE"),
 );
