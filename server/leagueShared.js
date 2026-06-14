@@ -74,7 +74,8 @@ export async function requestProfile(req) {
   const payload = decodeJwtPayload(bearerToken(req));
   const clerkUserId = payload?.sub || "";
   if (!clerkUserId) return null;
-  const rows = await supabase(`profiles?clerk_user_id=eq.${encodeURIComponent(clerkUserId)}&select=id,clerk_user_id,email,username,role,xp,coins&limit=1`).catch(() => []);
+  const profileSelect = "id,clerk_user_id,email,username,role,xp,coins,streak,total_tests,total_correct,total_wrong";
+  const rows = await supabase(`profiles?clerk_user_id=eq.${encodeURIComponent(clerkUserId)}&select=${profileSelect}&limit=1`).catch(() => []);
   if (rows?.[0]) return rows[0];
   if (!CLERK_SECRET_KEY) return null;
   const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(clerkUserId)}`, {
@@ -83,7 +84,7 @@ export async function requestProfile(req) {
   if (!response.ok) return null;
   const user = await response.json();
   const email = primaryEmail(user).toLowerCase();
-  const rowsByEmail = await supabase(`profiles?email=eq.${encodeURIComponent(email)}&select=id,clerk_user_id,email,username,role,xp,coins&limit=1`).catch(() => []);
+  const rowsByEmail = await supabase(`profiles?email=eq.${encodeURIComponent(email)}&select=${profileSelect}&limit=1`).catch(() => []);
   return rowsByEmail?.[0] || null;
 }
 

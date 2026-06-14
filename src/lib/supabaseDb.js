@@ -653,8 +653,36 @@ export async function deleteUserNote(state = {}, noteId) {
 }
 
 export async function recordQuizAttempt(state, result) {
-  const userId = currentUserId(state.userId);
+  let userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) {
+    const profile = await upsertProfile(state).catch(() => null);
+    userId = currentUserId(profile?.data?.[0]?.id || profile?.id || state.userId);
+  }
   if (!hasRemoteUser(userId)) return { ok: false, local: true };
+  const token = getAccessToken();
+  const serverResult = await fetch("/api/quiz/result", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      grade: state.grade || "8. sınıf",
+      topicId: result.topicId || "",
+      total: result.total || 0,
+      correct: result.correct || 0,
+      wrong: result.wrong || 0,
+      percent: result.percent || 0,
+      xp: result.xp || 0,
+      coins: result.coins || 0,
+      questionIds: result.questionIds || [],
+      topicResults: result.topicResults || [],
+    }),
+  })
+    .then((response) => response.json().catch(() => ({ ok: false })))
+    .catch(() => null);
+  if (serverResult?.ok) return serverResult;
+
   const rpcResult = await rpc("record_quiz_result", {
     p_grade: state.grade || "8. sınıf",
     p_topic_id: result.topicId || "",
