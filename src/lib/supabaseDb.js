@@ -357,6 +357,7 @@ export async function fetchLeagueProfiles(state = {}, limit = 50) {
   const persistentState = await fetchLeagueState(state, limit).catch(() => null);
   if (persistentState?.users) return persistentState.users;
   const userId = currentUserId(state.userId);
+  const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
   const serverRows = await fetch(`/api/league/profiles?limit=${Math.min(Math.max(Number(limit) || 50, 1), 100)}`)
     .then((response) => response.ok ? response.json() : null)
     .then((payload) => Array.isArray(payload?.users) ? payload.users : null)
@@ -364,7 +365,10 @@ export async function fetchLeagueProfiles(state = {}, limit = 50) {
   if (serverRows) return serverRows.map((row) => profileToLeaguePlayer(row, userId));
   if (!supabaseReady) return [];
   const rows = await rpc("league_profiles", { p_limit: limit }).catch(async () => {
-    const result = await rest(`profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&order=xp.desc&limit=${Math.min(Math.max(Number(limit) || 50, 1), 100)}`)
+    const leaderboard = await rest(`public_leaderboard_profiles?select=id,username,profile_link,display_name,avatar_url,xp,streak,updated_at&order=xp.desc&limit=${safeLimit}`)
+      .catch(() => null);
+    if (Array.isArray(leaderboard?.data) && leaderboard.data.length) return leaderboard.data;
+    const result = await rest(`profiles?select=id,clerk_user_id,email,username,profile_link,display_name,name,full_name,avatar_url,xp,streak,streak_count,role,updated_at&order=xp.desc&limit=${safeLimit}`)
       .catch(() => ({ data: [] }));
     return result.data || [];
   });
