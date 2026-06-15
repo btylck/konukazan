@@ -12694,3 +12694,117 @@ a.primary-button svg,
   color: #151515 !important;
   stroke: #151515 !important;
 }
+
+/* Paper/ink v5: remove accidental black blocks from gradients, skeletons and action lists. */
+.chat-panel .min-h-\[520px\],
+.chat-panel [class*="from-slate-50"],
+.chat-panel [class*="via-blue-50"],
+.chat-panel [class*="to-violet-50"] {
+  border: 1px solid #d8d2c8 !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.88), rgba(242, 238, 231, 0.62)),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.014) 0 1px, transparent 1px 5px),
+    #fbfaf6 !important;
+  color: #151515 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44) !important;
+}
+
+.chat-panel .typing-dots,
+.chat-panel .kk-skeleton-line,
+.chat-panel [class*="bg-slate-950"],
+.chat-panel [class*="bg-neutral-950"],
+.premium-card [class*="bg-slate-950"]:not(.primary-button),
+.interactive-card [class*="bg-slate-950"]:not(.primary-button) {
+  border: 1px solid #d8d2c8 !important;
+  background: rgba(252, 251, 248, 0.84) !important;
+  color: #151515 !important;
+  box-shadow: none !important;
+}
+
+.chat-panel .rounded-3xl.bg-white,
+.chat-panel [class*="bg-white"],
+.chat-panel [class*="bg-slate-50"] {
+  background: rgba(252, 251, 248, 0.9) !important;
+  color: #151515 !important;
+  border-color: #d8d2c8 !important;
+}
+
+.chat-panel button:not(.primary-button),
+.premium-card button:not(.primary-button):not([disabled]),
+.interactive-card button:not(.primary-button):not([disabled]) {
+  border: 1px solid #d8d2c8 !important;
+  background: rgba(252, 251, 248, 0.86) !important;
+  color: #151515 !important;
+  box-shadow: 0 8px 18px rgba(21, 21, 21, 0.045) !important;
+}
+
+.chat-panel button:not(.primary-button):hover,
+.premium-card button:not(.primary-button):not([disabled]):hover,
+.interactive-card button:not(.primary-button):not([disabled]):hover {
+  background: #151515 !important;
+  color: #ffffff !important;
+  border-color: #151515 !important;
+}
+
+.chat-panel button:not(.primary-button):hover *,
+.premium-card button:not(.primary-button):not([disabled]):hover *,
+.interactive-card button:not(.primary-button):not([disabled]):hover * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.shop-card .coin-spin,
+.shop-card [class*="bg-gradient"],
+.shop-card [class*="from-"],
+.shop-card [class*="to-"] {
+  border: 1px solid #d8d2c8 !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.9), rgba(232, 225, 214, 0.74)),
+    #fbfaf6 !important;
+  color: #151515 !important;
+  box-shadow: 0 8px 20px rgba(21, 21, 21, 0.055) !important;
+}
+
+.shop-card .coin-spin svg,
+.shop-card [class*="bg-gradient"] svg {
+  color: #151515 !important;
+  stroke: #151515 !important;
+}
+
+.shop-card button[disabled],
+.shop-card button:disabled {
+  background: rgba(220, 252, 231, 0.72) !important;
+  color: #166534 !important;
+  border-color: rgba(34, 197, 94, 0.18) !important;
+}
+
+.shop-card button:not([disabled]) {
+  background: linear-gradient(135deg, #f8c34a, #f59e42) !important;
+  color: #151515 !important;
+  border-color: rgba(151, 118, 62, 0.24) !important;
+}
+
+.kk-skeleton-line,
+.kk-video-skeleton-box,
+.kk-video-skeleton-line,
+[class*="skeleton"] {
+  background: linear-gradient(90deg, rgba(216, 210, 200, 0.42), rgba(252, 251, 248, 0.92), rgba(216, 210, 200, 0.42)) !important;
+  background-size: 220% 100% !important;
+  color: transparent !important;
+  box-shadow: none !important;
+}
+
+.game-hero [class*="bg-white/"],
+.premium-card [class*="bg-white/"],
+.interactive-card [class*="bg-white/"] {
+  background: rgba(252, 251, 248, 0.84) !important;
+  color: #151515 !important;
+  border-color: #d8d2c8 !important;
+}
+
+.game-hero [class*="bg-white/"] svg,
+.premium-card [class*="bg-white/"] svg,
+.interactive-card [class*="bg-white/"] svg {
+  color: #151515 !important;
+  stroke: #151515 !important;
+}
