@@ -12862,3 +12862,46 @@ body::after,
     background: var(--kk-page-paper) !important;
   }
 }
+
+/* Paper/ink v7: keep active navigation stable on hover/focus. */
+.kk-app-shell .kk-sidebar-link[aria-current="page"],
+.kk-app-shell .kk-sidebar-link[aria-current="page"]:hover,
+.kk-app-shell .kk-sidebar-link[aria-current="page"]:focus,
+.kk-app-shell .kk-sidebar-link[aria-current="page"]:focus-visible,
+.kk-app-shell .kk-sidebar-link.active,
+.kk-app-shell .kk-sidebar-link.active:hover,
+.theme-light .kk-sidebar-link[aria-current="page"],
+.theme-light .kk-sidebar-link[aria-current="page"]:hover,
+.theme-light .kk-sidebar-link[aria-current="page"]:focus,
+.theme-light .kk-sidebar-link[aria-current="page"]:focus-visible,
+.theme-light .kk-sidebar-link.active,
+.theme-light .kk-sidebar-link.active:hover {
+  background: #151515 !important;
+  color: #ffffff !important;
+  border-color: #151515 !important;
+  box-shadow: none !important;
+}
+
+.kk-app-shell .kk-sidebar-link[aria-current="page"] *,
+.kk-app-shell .kk-sidebar-link[aria-current="page"]:hover *,
+.kk-app-shell .kk-sidebar-link.active *,
+.theme-light .kk-sidebar-link[aria-current="page"] *,
+.theme-light .kk-sidebar-link[aria-current="page"]:hover *,
+.theme-light .kk-sidebar-link.active * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.kk-app-shell .kk-sidebar-link[aria-current="page"]::before,
+.kk-app-shell .kk-sidebar-link[aria-current="page"]::after,
+.theme-light .kk-sidebar-link[aria-current="page"]::before,
+.theme-light .kk-sidebar-link[aria-current="page"]::after {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+.kk-app-shell .kk-sidebar-link:not([aria-current="page"]):not(.active):hover,
+.theme-light .kk-sidebar-link:not([aria-current="page"]):not(.active):hover {
+  background: rgba(21, 21, 21, 0.055) !important;
+  color: #151515 !important;
+}
