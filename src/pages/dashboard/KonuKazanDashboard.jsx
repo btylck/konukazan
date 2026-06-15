@@ -89,7 +89,7 @@ export function KonuKazanDashboard() {
   }, [game.state.userId, game.state.email, game.state.username, game.state.profileLink, game.state.xp]);
 
   return (
-    <section className="page-enter kk-dashboard kk-student-home min-h-[calc(100vh-7rem)] pb-8">
+    <section className="page-enter kk-dashboard kk-dashboard-editorial kk-student-home min-h-[calc(100vh-7rem)] pb-8">
       <div className="kk-dashboard-shell mx-auto grid w-full gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <main className="kk-dashboard-main min-w-0 space-y-5">
           <WelcomeHeader
