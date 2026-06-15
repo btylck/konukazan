@@ -3,12 +3,12 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  CheckCircle2,
+  ChevronDown,
   Flame,
-  HelpCircle,
   Menu,
   NotebookPen,
   PlayCircle,
-  ShieldCheck,
   Sparkles,
   Target,
   Trophy,
@@ -35,45 +35,46 @@ const navItems = [
   ["SSS", "#faq"],
 ];
 
-const stats = [
-  ["40 soru", "Günlük hedefini takip et.", Target],
-  ["%80 altı", "Zayıf konularını otomatik gör.", BarChart3],
-  ["7 gün", "Günlük serini koru.", Flame],
-  ["Derslit", "Ne çalışacağını sana önerir.", Bot],
+const trustItems = [
+  ["5 ana ders", "Türkçe, Matematik, Fen, İnkılap ve İngilizce."],
+  ["Konu + test + analiz", "Çalışma akışı tek yerde düzenlenir."],
+  ["Günlük hedef", "Her girişte ne yapacağını net gör."],
+  ["Derslit önerisi", "Eksiklerine göre sonraki adımı belirle."],
 ];
 
 const features = [
-  ["Konu takibi", "8. sınıf LGS konularını adım adım tamamla.", BookOpen],
-  ["Mini testler", "Kısa ve konuya bağlı testlerle hızlı kontrol yap.", Target],
-  ["Yanlış analizi", "Yanlışlarını tekrar planına dönüştür.", BarChart3],
-  ["Zayıf konu tespiti", "Başarı oranı düşük konuları önceliklendir.", ShieldCheck],
-  ["Derslit önerileri", "Bugün ne çalışacağını net bir öneriyle gör.", Bot],
-  ["Seri ve XP", "Çalışma temposunu oyunlaştırılmış hedeflerle koru.", Zap],
-  ["Video dersler", "Konuyu izle, ardından mini test çöz.", Video],
-  ["Haftalık rapor", "Gelişimini sade kartlarla takip et.", NotebookPen],
+  ["Konu anlatımları", "8. sınıf kazanımlarını kısa, odaklı ve okunabilir anlatımlarla tekrar et.", BookOpen],
+  ["Mini testler", "Konu bitince hemen ölç; sonucu beklemeden eksiklerini gör.", Target],
+  ["Yanlış analizi", "Yanlışların konu ve ders bazında ayrılır, tekrar planına dönüşür.", BarChart3],
+  ["Günlük seri", "Düzenli çalışmayı görünür hale getiren sakin bir motivasyon sistemi.", Flame],
+  ["XP sistemi", "Çalışma emeğin profile, lige ve ilerleme kartlarına yansır.", Zap],
+  ["Derslit önerileri", "Bugün hangi derse odaklanacağını veriye göre önerir.", Bot],
+  ["Video destek", "Konu videosunu izle, ardından bağlı mini testi çöz.", Video],
+  ["İlerleme takibi", "Haftalık performansını sade grafikler ve kartlarla takip et.", NotebookPen],
 ];
 
 const steps = [
-  ["Dersini ve konunu seç.", "Türkçe, Matematik, Fen ve diğer LGS derslerinden odak konunu belirle."],
-  ["Mini test çöz ve sonucunu gör.", "Kısa testlerle konuyu gerçekten anlayıp anlamadığını ölç."],
-  ["Derslit sana öneri versin.", "Yanlışlarına göre sıradaki en mantıklı çalışma adımını gör."],
+  ["Konunu seç", "Bugün çalışacağın dersi ve konuyu belirle."],
+  ["Kısa anlatımı öğren", "Önce ana fikri toparla, sonra soruya geç."],
+  ["Mini testi çöz", "Konuya bağlı sorularla seviyeni ölç."],
+  ["Eksiklerini kapat", "Derslit önerisiyle yanlışlarını tekrar planına bağla."],
 ];
 
 const lessonCards = [
-  ["Türkçe", "Paragraf, sözcükte anlam, fiilde çatı ve dil bilgisi tekrarları.", BookOpen],
-  ["Matematik", "Çarpanlar, üslü ifadeler, problemler ve yeni nesil sorular.", Target],
-  ["Fen Bilimleri", "DNA, basınç, madde, enerji ve deney yorumlama.", Sparkles],
-  ["T.C. İnkılap", "Kronoloji, kavram, neden-sonuç ve LGS yorum soruları.", Trophy],
-  ["İngilizce", "Kelime, okuma, diyalog ve ünite tekrarları.", UserRound],
+  ["Türkçe", "Paragraf, sözcükte anlam, fiilimsi, cümle türleri ve dil bilgisi.", BookOpen],
+  ["Matematik", "Çarpanlar, üslü ifadeler, problemler, denklemler ve geometri.", Target],
+  ["Fen Bilimleri", "Mevsimler, DNA, basınç, madde, basit makineler ve elektrik.", Sparkles],
+  ["T.C. İnkılap", "Kronoloji, kavram, neden-sonuç ve yorum odaklı tekrar.", Trophy],
+  ["İngilizce", "Ünite kelimeleri, diyalog, okuma ve anlam soruları.", UserRound],
 ];
 
 const faqs = [
-  ["KonuKazan kimler için?", "Özellikle 8. sınıf LGS hazırlığı yapan öğrenciler için tasarlandı."],
-  ["Ücretsiz kullanılabilir mi?", "Temel konu takibi, test ve profil akışları ücretsiz başlayacak şekilde kurgulandı."],
-  ["Hangi dersler var?", "Türkçe, Matematik, Fen Bilimleri, T.C. İnkılap Tarihi ve İngilizce ana dersleri desteklenir."],
-  ["Yanlış analizi nasıl çalışır?", "Test sonrası yanlış yaptığın konular belirlenir ve tekrar/test önerilerine bağlanır."],
-  ["Derslit nedir?", "Derslit, zayıf konularına göre bugün ne çalışacağını söyleyen akıllı öneri alanıdır."],
-  ["Mobilde çalışıyor mu?", "Evet. Landing ve uygulama ekranları mobil kullanım için responsive tasarlanır."],
+  ["KonuKazan kimler için uygundur?", "Özellikle 8. sınıf LGS hazırlığı yapan öğrenciler ve süreci takip etmek isteyen veliler için tasarlandı."],
+  ["Hangi dersler mevcut?", "Türkçe, Matematik, Fen Bilimleri, T.C. İnkılap Tarihi ve İngilizce ana dersleri desteklenir."],
+  ["Derslit nasıl çalışır?", "Çözdüğün testler, yanlışların ve zayıf konuların üzerinden bugünkü en mantıklı çalışma adımını önerir."],
+  ["Mini testler nasıl kullanılır?", "Her konu sonrasında kısa test çözerek başarı oranını ve yanlış konu dağılımını görebilirsin."],
+  ["Günlük seri sistemi nedir?", "Her gün küçük bir hedefi tamamlamanı görünür kılar; çalışmayı alışkanlığa çevirir."],
+  ["Video desteği nasıl kullanılır?", "Video dersleri ilgili konu ve mini testlerle eşleşir; izledikten sonra doğrudan test çözebilirsin."],
 ];
 
 export function Landing({ game }) {
@@ -89,28 +90,27 @@ export function Landing({ game }) {
 
   function scrollTo(target) {
     setMenuOpen(false);
-    const element = document.querySelector(target);
-    element?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
-    <main className="kk-premium-landing page-enter min-h-dvh overflow-hidden text-white" id="hero">
-      <BackgroundGlow />
+    <main className="kk-editorial-landing page-enter min-h-dvh overflow-hidden" id="hero">
       <LandingNavbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} go={go} scrollTo={scrollTo} navigate={navigate} />
 
-      <section className="kk-premium-hero mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.86fr)] lg:pb-20 lg:pt-16">
-        <div className="kk-premium-hero-copy">
-          <div className="kk-premium-badge">
+      <section className="kk-editorial-hero mx-auto grid max-w-7xl items-end gap-10 px-5 pb-14 pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(390px,0.82fr)] lg:pb-20 lg:pt-20">
+        <div className="kk-editorial-hero-copy">
+          <div className="kk-editorial-kicker">
             <Sparkles size={16} />
             8. sınıf öğrencileri için akıllı LGS platformu
           </div>
-          <h1>KonuKazan ile LGS yolculuğunu akıllıca yönet.</h1>
+          <h1>LGS yolculuğunu daha sakin ve akıllı yönet.</h1>
           <p>
-            KonuKazan; konu anlatımı, mini testler, yanlış analizi, günlük seri, XP sistemi ve Derslit önerileriyle LGS hazırlığını daha düzenli ve motive edici hale getirir.
+            KonuKazan; konu anlatımları, mini testler, yanlış analizi, günlük seri, XP sistemi,
+            video desteği ve Derslit önerileriyle hazırlığını daha planlı hale getirir.
           </p>
-          <div className="kk-premium-actions">
+          <div className="kk-editorial-actions">
             <LandingHeroAuthActions navigate={navigate} />
-            <button type="button" onClick={() => scrollTo("#how")} className="kk-premium-outline button-pop">
+            <button type="button" onClick={() => scrollTo("#how")} className="kk-editorial-outline">
               Nasıl Çalışır?
               <ArrowRight size={18} />
             </button>
@@ -120,22 +120,21 @@ export function Landing({ game }) {
         <HeroPreview state={state} levelInfo={levelInfo} />
       </section>
 
-      <section className="kk-premium-stats mx-auto grid max-w-7xl gap-4 px-5">
-        {stats.map(([value, detail, Icon]) => (
-          <article key={value} className="kk-premium-stat-card">
-            <Icon size={22} />
+      <section className="kk-editorial-trust mx-auto grid max-w-7xl px-5">
+        {trustItems.map(([value, detail]) => (
+          <article key={value}>
             <strong>{value}</strong>
             <span>{detail}</span>
           </article>
         ))}
       </section>
 
-      <section id="features" className="kk-premium-section mx-auto max-w-7xl px-5 py-16">
-        <SectionHeader eyebrow="Özellikler" title="LGS hazırlığını daha akıllı hale getir." subtitle="KonuKazan sadece test çözdürmez; yanlışlarını analiz eder, eksik konularını bulur ve sana çalışma yolu gösterir." />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="features" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
+        <SectionHeader eyebrow="Özellikler" title="LGS hazırlığını daha düzenli hale getiren araçlar" subtitle="Her özellik tek bir amaca hizmet eder: öğrencinin bugün ne çalışacağını netleştirmek ve gelişimini görünür kılmak." />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(([title, detail, Icon]) => (
-            <article key={title} className="kk-premium-feature-card button-pop">
-              <div><Icon size={22} /></div>
+            <article key={title} className="kk-editorial-feature-card">
+              <Icon size={21} />
               <h3>{title}</h3>
               <p>{detail}</p>
             </article>
@@ -143,53 +142,70 @@ export function Landing({ game }) {
         </div>
       </section>
 
-      <section id="how" className="kk-premium-section mx-auto max-w-7xl px-5 py-16">
-        <SectionHeader eyebrow="Nasıl çalışır?" title="Üç adımda net çalışma rotası." subtitle="KonuKazan her gün ne yapacağını sadeleştirir: konu seç, test çöz, eksiklerini gör." />
-        <div className="kk-premium-steps mt-8">
-          {steps.map(([title, detail], index) => (
-            <article key={title} className="kk-premium-step-card">
-              <span>{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="lessons" className="kk-premium-section mx-auto max-w-7xl px-5 py-16">
-        <SectionHeader eyebrow="Dersler" title="Ana LGS dersleri tek öğrenme rotasında." subtitle="Her ders; konu anlatımı, mini test, video çalışma ve yanlış analiziyle desteklenir." />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {lessonCards.map(([title, detail, Icon]) => (
-            <article key={title} className="kk-premium-lesson-card">
-              <Icon size={24} />
-              <h3>{title}</h3>
-              <p>{detail}</p>
-              <button type="button" onClick={() => navigate("/app/path")}>Derse Git</button>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="kk-premium-section mx-auto max-w-7xl px-5 py-16">
-        <div className="kk-premium-derslit">
+      <section className="kk-editorial-dark">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 lg:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.82fr)]">
           <div>
-            <div className="kk-premium-badge"><Bot size={16} /> Derslit öneriyor</div>
-            <h2>Derslit sana bugün ne çalışacağını söyler.</h2>
-            <p>Yanlışlarına, zayıf konularına ve günlük hedeflerine göre sana en mantıklı çalışma adımını önerir.</p>
-            <PrimaryButton onClick={() => navigate("/app/coach")} className="mt-6">Derslit’i dene</PrimaryButton>
+            <div className="kk-editorial-dark-kicker"><Bot size={16} /> Derslit akıllı öneri</div>
+            <h2>Sen ilerle, Derslit doğru yönü göstersin.</h2>
+            <p>
+              Çözdüğün testler, tekrarların ve eksik konuların analiz edilerek sana daha anlamlı bir çalışma önerisi sunulur.
+              Böylece bir sonraki adımı tahmin etmek yerine net bir rotayla ilerlersin.
+            </p>
           </div>
-          <div className="kk-premium-message-card">
-            <span>Bugünkü öneri</span>
-            <strong>Fen Bilimleri’nde DNA ve Genetik Kod konusunu tekrar et.</strong>
-            <p>Son testte bu konuda başarı oranın %62. Önce 6 dakikalık tekrar, sonra 10 soruluk mini test önerilir.</p>
+          <div className="kk-editorial-insight-grid">
+            <article>
+              <span>Çalışma akışı</span>
+              {["Konu tekrar edildi", "Mini test çözüldü", "Yanlış analiz edildi", "Öneri üretildi"].map((item) => (
+                <div key={item}><CheckCircle2 size={18} /> {item}</div>
+              ))}
+            </article>
+            <article>
+              <span>Bugünkü öneri</span>
+              <strong>Matematikte problem sorularına odaklan.</strong>
+              <p>Son sonuçlarına göre 20 soru ve kısa bir tekrar bugün en iyi hamle.</p>
+              <button type="button" onClick={() => navigate("/app/coach")}>Derslit’e Git</button>
+            </article>
           </div>
         </div>
       </section>
 
-      <section id="video-flow" className="kk-premium-section mx-auto max-w-7xl px-5 py-16">
-        <div className="kk-premium-flow">
-          <SectionHeader eyebrow="Video + test akışı" title="İzle, çöz, gelişimini gör." subtitle="Video dersi izle, mini test çöz, yanlışlarını incele ve dashboard’da ilerlemeni takip et." />
-          <div className="kk-premium-flow-grid">
+      <section id="how" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
+        <SectionHeader eyebrow="Nasıl çalışır?" title="Dört adımda sakin bir çalışma rotası" subtitle="KonuKazan, çok özellik göstermeye değil, öğrencinin bugün ne yapacağını sadeleştirmeye odaklanır." />
+        <div className="kk-editorial-steps mt-10">
+          {steps.map(([title, detail], index) => (
+            <article key={title}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="lessons" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
+        <SectionHeader eyebrow="Dersler" title="Ana LGS dersleri tek öğrenme rotasında" subtitle="Her ders; konu anlatımı, mini test, video çalışma ve yanlış analiziyle desteklenir." />
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          {lessonCards.map(([title, detail, Icon]) => (
+            <article key={title} className="kk-editorial-lesson-card">
+              <Icon size={23} />
+              <h3>{title}</h3>
+              <p>{detail}</p>
+              <button type="button" onClick={() => navigate("/app/path")}>İncele</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="video-flow" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
+        <div className="kk-editorial-flow">
+          <div>
+            <SectionHeader eyebrow="Video + test akışı" title="İzle, çöz, gelişimini gör" subtitle="Video dersleri yalnızca izleme alanı değildir. Her video, ilgili konu ve mini test akışıyla birlikte düşünülür." />
+            <button type="button" onClick={() => navigate("/app/videos")} className="kk-editorial-outline mt-8">
+              Video Dersleri Aç
+              <PlayCircle size={18} />
+            </button>
+          </div>
+          <div className="kk-editorial-flow-list">
             {["Video dersi izle", "Mini test çöz", "Yanlışlarını incele", "Dashboard’da takip et"].map((item, index) => (
               <div key={item}>
                 <span>{index + 1}</span>
@@ -197,35 +213,33 @@ export function Landing({ game }) {
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => navigate("/app/videos")} className="kk-premium-outline button-pop mt-6">
-            Video Dersleri Aç
-            <PlayCircle size={18} />
-          </button>
         </div>
       </section>
 
-      <section id="faq" className="kk-premium-section mx-auto max-w-7xl px-5 py-16">
-        <SectionHeader eyebrow="SSS" title="Kısa ve net cevaplar." subtitle="KonuKazan’ın kimler için olduğu ve nasıl çalıştığı hakkında temel bilgiler." />
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {faqs.map(([question, answer]) => (
-            <article key={question} className="kk-premium-faq-card">
-              <HelpCircle size={20} />
-              <h3>{question}</h3>
+      <section id="faq" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
+        <SectionHeader eyebrow="SSS" title="Kısa ve net cevaplar" subtitle="KonuKazan’ın kimler için olduğu ve nasıl çalıştığı hakkında temel bilgiler." />
+        <div className="kk-editorial-faq mt-10">
+          {faqs.map(([question, answer], index) => (
+            <details key={question} open={index === 0}>
+              <summary>
+                <span>{question}</span>
+                <ChevronDown size={18} />
+              </summary>
               <p>{answer}</p>
-            </article>
+            </details>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-12">
-        <div className="kk-premium-cta">
+      <section className="mx-auto max-w-7xl px-5 py-14">
+        <div className="kk-editorial-cta">
+          <p>Bugünkü çalışma rotanı netleştir.</p>
           <h2>Eksiklerini gör, test çöz, konularını kazan.</h2>
-          <p>Bugün ilk rotanı başlat ve LGS hazırlığını daha görünür hale getir.</p>
           <LandingBottomAuthActions navigate={navigate} />
         </div>
       </section>
 
-      <footer className="kk-premium-footer mx-auto flex max-w-7xl flex-col gap-5 px-5 pb-8 pt-4 md:flex-row md:items-center md:justify-between">
+      <footer className="kk-editorial-footer mx-auto flex max-w-7xl flex-col gap-5 px-5 pb-10 pt-6 md:flex-row md:items-center md:justify-between">
         <div>
           <Logo />
           <p>Konu takibi, mini testler, yanlış analizi ve Derslit önerileriyle modern LGS hazırlığı.</p>
@@ -239,35 +253,25 @@ export function Landing({ game }) {
   );
 }
 
-function BackgroundGlow() {
-  return (
-    <div className="kk-premium-bg" aria-hidden="true">
-      <div className="kk-premium-orb kk-premium-orb-one" />
-      <div className="kk-premium-orb kk-premium-orb-two" />
-      <div className="kk-premium-orb kk-premium-orb-three" />
-    </div>
-  );
-}
-
 function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
   return (
-    <nav className="kk-premium-nav sticky top-0 z-40">
+    <nav className="kk-editorial-nav sticky top-0 z-40">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
         <Logo />
-        <div className="kk-premium-nav-links">
+        <div className="kk-editorial-nav-links">
           {navItems.map(([label, target]) => (
             <button key={label} type="button" onClick={() => scrollTo(target)}>{label}</button>
           ))}
         </div>
-        <div className="kk-premium-nav-actions">
-          <button type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Menüyü aç" aria-expanded={menuOpen} className="kk-premium-menu-button">
+        <div className="kk-editorial-nav-actions">
+          <button type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Menüyü aç" aria-expanded={menuOpen} className="kk-editorial-menu-button">
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <PublicAuthHeaderActions navigate={navigate} />
         </div>
       </div>
       {menuOpen ? (
-        <div className="kk-premium-mobile-menu">
+        <div className="kk-editorial-mobile-menu">
           {navItems.map(([label, target]) => <button key={label} type="button" onClick={() => scrollTo(target)}>{label}</button>)}
           <PublicAuthMenuActions go={go} />
         </div>
@@ -290,7 +294,7 @@ function PublicAuthHeaderActions({ navigate }) {
 
   return (
     <>
-      <ClerkLoading><span className="hidden h-10 w-28 rounded-2xl bg-white/10 sm:inline-block" /></ClerkLoading>
+      <ClerkLoading><span className="hidden h-10 w-28 rounded-2xl bg-neutral-200 sm:inline-block" /></ClerkLoading>
       <ClerkLoaded>
         <SignedOut>
           <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
@@ -330,7 +334,7 @@ function LandingHeroAuthActions({ navigate }) {
   if (signedInFallback) return <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Dashboard’a Git</PrimaryButton>;
   return (
     <>
-      {clerkAuthReady ? <ClerkLoading><span className="h-12 w-36 rounded-2xl bg-white/10" /></ClerkLoading> : null}
+      {clerkAuthReady ? <ClerkLoading><span className="h-12 w-36 rounded-2xl bg-neutral-200" /></ClerkLoading> : null}
       {clerkAuthReady ? (
         <ClerkLoaded>
           <SignedIn><PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Dashboard’a Git</PrimaryButton></SignedIn>
@@ -345,23 +349,23 @@ function SignedOutHeroActions({ navigate }) {
   return (
     <>
       <PrimaryButton onClick={() => navigate("/sign-up")} icon={ArrowRight}>Ücretsiz Başla</PrimaryButton>
-      <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-premium-outline button-pop">Dashboard’u Gör</button>
+      <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-outline">Dashboard’u Gör</button>
     </>
   );
 }
 
 function LandingBottomAuthActions({ navigate }) {
-  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-white text-blue-700 hover:bg-white">Dashboard’a Git</PrimaryButton>;
+  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-neutral-950 text-white hover:bg-neutral-800">Dashboard’a Git</PrimaryButton>;
   const authButtons = (
     <>
-      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-white text-blue-700 hover:bg-white">Ücretsiz Başla</PrimaryButton>
-      <GhostButton onClick={() => navigate("/sign-in")} className="border-white/20 bg-white/10 text-white hover:bg-white/18">Giriş Yap</GhostButton>
+      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-neutral-950 text-white hover:bg-neutral-800">Ücretsiz Başla</PrimaryButton>
+      <GhostButton onClick={() => navigate("/sign-in")} className="border-neutral-300 bg-transparent text-neutral-900 hover:bg-white">Giriş Yap</GhostButton>
     </>
   );
   if (!clerkAuthReady) return hasAuthSession() ? appButton : authButtons;
   return (
     <>
-      <ClerkLoading><span className="h-12 w-36 rounded-2xl bg-white/20" /></ClerkLoading>
+      <ClerkLoading><span className="h-12 w-36 rounded-2xl bg-neutral-200" /></ClerkLoading>
       <ClerkLoaded>
         <SignedIn>{appButton}</SignedIn>
         <SignedOut>{authButtons}</SignedOut>
@@ -372,35 +376,28 @@ function LandingBottomAuthActions({ navigate }) {
 
 function HeroPreview({ state, levelInfo }) {
   return (
-    <div className="kk-premium-preview">
-      <div className="kk-premium-preview-shell">
-        <div className="kk-premium-preview-top">
-          <div>
-            <span>Bugünkü hedef</span>
-            <strong>18/40 soru</strong>
-          </div>
-          <div>
-            <span>Başarı</span>
-            <strong>%78</strong>
-          </div>
+    <div className="kk-editorial-preview" aria-label="KonuKazan ürün önizlemesi">
+      <div className="kk-editorial-preview-top">
+        <span>Öğrenci paneli</span>
+        <strong>Bugünkü plan hazır</strong>
+      </div>
+      <div className="kk-editorial-plan-card">
+        <img src={brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon} alt="KonuKazan marka görseli" />
+        <div>
+          <span>Derslit öneriyor</span>
+          <strong>Bugün 15 Matematik sorusu çöz.</strong>
+          <p>Zayıf konu: yeni nesil problem soruları</p>
         </div>
-        <div className="kk-premium-preview-main">
-          <div>
-            <img src={brandConfig.profileImage} alt="KonuKazan koçu" />
-            <div>
-              <span>Derslit öneriyor</span>
-              <strong>Bugün 15 Matematik sorusu çöz.</strong>
-              <p>Zayıf konu: Fiilde Çatı</p>
-            </div>
-          </div>
-          <XPBar xp={state.xp || 1240} levelInfo={levelInfo} />
-        </div>
-        <div className="kk-premium-preview-grid">
-          <PreviewMiniCard label="Günlük seri" value={`${state.streak || 3} gün`} icon={Flame} />
-          <PreviewMiniCard label="XP" value={state.xp || 1240} icon={Zap} />
-          <PreviewMiniCard label="Mini test" value="10 soru" icon={Target} />
-          <PreviewMiniCard label="Video" value="İzle + çöz" icon={PlayCircle} />
-        </div>
+      </div>
+      <div className="kk-editorial-preview-grid">
+        <PreviewMiniCard label="Günlük hedef" value="18/40" icon={Target} />
+        <PreviewMiniCard label="Seri" value={`${state.streak || 3} gün`} icon={Flame} />
+        <PreviewMiniCard label="XP" value={state.xp || 1240} icon={Zap} />
+        <PreviewMiniCard label="Video" value="İzle + çöz" icon={Video} />
+      </div>
+      <div className="kk-editorial-progress">
+        <span>Seviye ilerlemesi</span>
+        <XPBar xp={state.xp || 1240} levelInfo={levelInfo} />
       </div>
     </div>
   );
@@ -408,7 +405,7 @@ function HeroPreview({ state, levelInfo }) {
 
 function PreviewMiniCard({ label, value, icon: Icon }) {
   return (
-    <div className="kk-premium-preview-mini">
+    <div>
       <Icon size={18} />
       <span>{label}</span>
       <strong>{value}</strong>
@@ -418,7 +415,7 @@ function PreviewMiniCard({ label, value, icon: Icon }) {
 
 function SectionHeader({ eyebrow, title, subtitle }) {
   return (
-    <div className="kk-premium-section-header">
+    <div className="kk-editorial-section-header">
       <p>{eyebrow}</p>
       <h2>{title}</h2>
       <span>{subtitle}</span>
