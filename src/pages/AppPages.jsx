@@ -3403,12 +3403,22 @@ function LeagueAvatar({ player, className = "" }) {
   const [broken, setBroken] = useState(false);
   const rawAvatarUrl = String(player.avatarUrl || "").trim();
   const frameClass = player.profileFrame === "diamond" ? "kk-diamond-frame" : "";
+  const normalizedAvatarUrl = rawAvatarUrl.toLowerCase();
   const isOldBrandAvatar =
-    rawAvatarUrl.includes("/images/konukazan-profile") ||
-    rawAvatarUrl.includes("/icons/png/app/main-icon") ||
-    rawAvatarUrl.includes("/icons/svg/konukazan-") ||
-    rawAvatarUrl.includes("gravatar.com/avatar") ||
-    rawAvatarUrl.includes("ui-avatars.com");
+    normalizedAvatarUrl.includes("/images/konukazan-profile") ||
+    normalizedAvatarUrl.includes("/images/konukazan-coach-profile") ||
+    normalizedAvatarUrl.includes("/brand/konukazan-icon") ||
+    normalizedAvatarUrl.includes("/icons/png/app/main-icon") ||
+    normalizedAvatarUrl.includes("/icons/svg/konukazan-") ||
+    normalizedAvatarUrl.includes("profile-placeholder") ||
+    normalizedAvatarUrl.includes("default-profile") ||
+    normalizedAvatarUrl.includes("gravatar.com/avatar") ||
+    normalizedAvatarUrl.includes("ui-avatars.com") ||
+    normalizedAvatarUrl.includes("dicebear") ||
+    normalizedAvatarUrl.includes("avatar.vercel") ||
+    normalizedAvatarUrl.includes("initial") ||
+    normalizedAvatarUrl.includes("img.clerk.com") ||
+    normalizedAvatarUrl.includes("images.clerk.dev");
   const avatarUrl = rawAvatarUrl && !isOldBrandAvatar ? rawAvatarUrl : "";
   if (avatarUrl && !broken) {
     return (

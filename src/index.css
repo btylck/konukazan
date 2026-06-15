@@ -12784,6 +12784,62 @@ a.primary-button svg,
   border-color: rgba(151, 118, 62, 0.24) !important;
 }
 
+/* Paper/ink v8: profile images are static brand marks, never animated initials. */
+.profile-photo,
+.profile-avatar,
+.kk-profile-trigger .profile-photo,
+.kk-diamond-frame {
+  animation: none !important;
+  overflow: hidden !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.95), rgba(239, 234, 225, 0.78)),
+    var(--kk-paper-card, #fbfaf6) !important;
+  border-color: #d8d2c8 !important;
+  box-shadow: 0 8px 18px rgba(21, 21, 21, 0.08) !important;
+  filter: none !important;
+}
+
+.profile-photo::before,
+.profile-photo::after,
+.profile-avatar::before,
+.profile-avatar::after,
+.kk-diamond-frame::before,
+.kk-diamond-frame::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  background: none !important;
+}
+
+.profile-photo img,
+.profile-photo span,
+.profile-photo svg,
+.profile-avatar img,
+.profile-avatar span,
+.profile-avatar svg,
+.kk-diamond-frame > img,
+.kk-diamond-frame > span,
+.kk-diamond-frame > svg {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.kk-profile-trigger:hover .profile-photo,
+.profile-photo:hover,
+.profile-avatar:hover {
+  transform: translateY(-1px) !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.98), rgba(232, 225, 214, 0.82)),
+    var(--kk-paper-card, #fbfaf6) !important;
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.1) !important;
+}
+
+.profile-photo [class*="bg-gradient"],
+.profile-avatar [class*="bg-gradient"] {
+  background: transparent !important;
+}
+
 .kk-skeleton-line,
 .kk-video-skeleton-box,
 .kk-video-skeleton-line,

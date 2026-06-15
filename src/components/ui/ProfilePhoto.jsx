@@ -8,6 +8,27 @@ const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const CROP_SIZE = 512;
 const PREVIEW_SIZE = 240;
 
+function isGeneratedOrBrandAvatar(value = "") {
+  const url = String(value || "").toLowerCase();
+  return (
+    !url ||
+    url.includes("profile-placeholder") ||
+    url.includes("default-profile") ||
+    url.includes("/images/konukazan-profile") ||
+    url.includes("/images/konukazan-coach-profile") ||
+    url.includes("/brand/konukazan-icon") ||
+    url.includes("/icons/png/app/main-icon") ||
+    url.includes("/icons/svg/konukazan-") ||
+    url.includes("gravatar.com/avatar") ||
+    url.includes("ui-avatars.com") ||
+    url.includes("dicebear") ||
+    url.includes("avatar.vercel") ||
+    url.includes("initial") ||
+    url.includes("img.clerk.com") ||
+    url.includes("images.clerk.dev")
+  );
+}
+
 export function ProfilePhoto({ game, size = "md", editable = false, className = "", onClick, ariaLabel }) {
   const [broken, setBroken] = useState(false);
   const [error, setError] = useState("");
@@ -25,18 +46,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
     lg: "h-28 w-28",
   };
   const rawProfileImage = String(game.state.profileImage || "").trim();
-  const isOldPlaceholder =
-    !rawProfileImage ||
-    rawProfileImage.includes("profile-placeholder") ||
-    rawProfileImage.includes("default-profile") ||
-    rawProfileImage.includes("/images/konukazan-profile") ||
-    rawProfileImage.includes("/images/konukazan-coach-profile") ||
-    rawProfileImage.includes("/brand/konukazan-icon") ||
-    rawProfileImage.includes("/icons/png/app/main-icon") ||
-    rawProfileImage.includes("/icons/svg/konukazan-") ||
-    rawProfileImage.includes("gravatar.com/avatar") ||
-    rawProfileImage.includes("ui-avatars.com");
-  const avatarUrl = !broken && !isOldPlaceholder ? rawProfileImage : "";
+  const avatarUrl = !broken && !isGeneratedOrBrandAvatar(rawProfileImage) ? rawProfileImage : "";
   const hasDiamondFrame = game.state.profileFrame === "diamond" || game.state.topicMastery?.profileFrame === "diamond";
 
   async function pickImage(event) {

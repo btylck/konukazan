@@ -305,7 +305,7 @@ export async function ensureClerkProfile(rawUser) {
 }
 
 function isLegacyBrandAvatar(value = "") {
-  const url = String(value || "");
+  const url = String(value || "").toLowerCase();
   return !url ||
     url.includes("/images/konukazan-profile") ||
     url.includes("/images/konukazan-coach-profile") ||
@@ -315,7 +315,12 @@ function isLegacyBrandAvatar(value = "") {
     url.includes("profile-placeholder") ||
     url.includes("default-profile") ||
     url.includes("gravatar.com/avatar") ||
-    url.includes("ui-avatars.com");
+    url.includes("ui-avatars.com") ||
+    url.includes("dicebear") ||
+    url.includes("avatar.vercel") ||
+    url.includes("initial") ||
+    url.includes("img.clerk.com") ||
+    url.includes("images.clerk.dev");
 }
 
 function profileToLeaguePlayer(row = {}, currentProfileId = "") {
