@@ -67,7 +67,21 @@ export function currentSeason(date = new Date()) {
 export function primaryEmail(user) {
   const primaryId = user.primary_email_address_id;
   const email = user.email_addresses?.find((item) => item.id === primaryId) || user.email_addresses?.[0];
-  return email?.email_address || "";
+  return String(email?.email_address || "").trim().toLowerCase();
+}
+
+function cleanUsername(seed = "ogrenci") {
+  return String(seed || "ogrenci")
+    .replace("@", "")
+    .replace(/[^a-zA-Z0-9_]/g, "")
+    .slice(0, 24)
+    .toLowerCase() || "ogrenci";
+}
+
+function clerkDisplayName(user, email = "") {
+  const firstName = user.first_name || "";
+  const lastName = user.last_name || "";
+  return user.full_name || `${firstName} ${lastName}`.trim() || email.split("@")[0] || "KonuKazan ogrencisi";
 }
 
 export async function requestProfile(req) {
@@ -83,9 +97,62 @@ export async function requestProfile(req) {
   });
   if (!response.ok) return null;
   const user = await response.json();
-  const email = primaryEmail(user).toLowerCase();
+  const email = primaryEmail(user);
   const rowsByEmail = await supabase(`profiles?email=eq.${encodeURIComponent(email)}&select=${profileSelect}&limit=1`).catch(() => []);
-  return rowsByEmail?.[0] || null;
+  if (rowsByEmail?.[0]) {
+    const existing = rowsByEmail[0];
+    if (existing.clerk_user_id !== clerkUserId) {
+      const patched = await supabase(`profiles?id=eq.${encodeURIComponent(existing.id)}`, {
+        method: "PATCH",
+        prefer: "return=representation",
+        body: {
+          clerk_user_id: clerkUserId,
+          provider: "clerk",
+          last_login_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      }).catch(() => null);
+      return patched?.[0] || { ...existing, clerk_user_id: clerkUserId };
+    }
+    return existing;
+  }
+  if (!email) return null;
+  const username = cleanUsername(user.username || email.split("@")[0]);
+  const displayName = clerkDisplayName(user, email);
+  const profileBody = {
+    clerk_user_id: clerkUserId,
+    email,
+    username,
+    profile_link: `@${username}`,
+    first_name: user.first_name || "",
+    last_name: user.last_name || "",
+    display_name: displayName,
+    name: displayName,
+    full_name: displayName,
+    role: "student",
+    provider: "clerk",
+    avatar_url: user.image_url || null,
+    profile_completed: false,
+    xp: 0,
+    coins: 0,
+    streak: 0,
+    streak_count: 0,
+    last_login_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  const created = await supabase("profiles?on_conflict=clerk_user_id", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation",
+    body: profileBody,
+  }).catch(() => null);
+  if (created?.[0]) return created[0];
+  const retryUsername = cleanUsername(`${username}_${clerkUserId.replace(/^user_/, "").slice(-6)}`);
+  const retried = await supabase("profiles?on_conflict=clerk_user_id", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation",
+    body: { ...profileBody, username: retryUsername, profile_link: `@${retryUsername}` },
+  }).catch(() => null);
+  return retried?.[0] || null;
 }
 
 export function tierForXp(xp = 0) {

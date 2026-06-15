@@ -17,7 +17,26 @@ function stateStorageKey(userId) {
 
 function currentSessionUserId() {
   const session = getStoredSession();
+  if (session?.clerk && session?.user?.id) return session.user.id;
   return session?.profileId || session?.profile_id || session?.user?.profileId || session?.user?.profile_id || session?.user?.id || session?.session?.user?.id || "";
+}
+
+function currentStorageUserId(fallbackId = "") {
+  return currentSessionUserId() || fallbackId;
+}
+
+function sameProfileIdentity(current = {}, remote = {}) {
+  const currentEmail = String(current.email || "").trim().toLowerCase();
+  const remoteEmail = String(remote.email || "").trim().toLowerCase();
+  const currentUsername = String(current.username || current.profileLink || "").replace("@", "").trim().toLowerCase();
+  const remoteUsername = String(remote.username || remote.profile_link || "").replace("@", "").trim().toLowerCase();
+  return Boolean(
+    !current.userId ||
+    current.userId === remote.id ||
+    current.userId === remote.clerk_user_id ||
+    (currentEmail && remoteEmail && currentEmail === remoteEmail) ||
+    (currentUsername && remoteUsername && currentUsername === remoteUsername),
+  );
 }
 
 function clamp(value, min = 0, max = 100) {
@@ -229,7 +248,7 @@ function mergeExamResultState(current, result, { includeWrongs = true } = {}) {
 
 function readState() {
   try {
-    const sessionUserId = currentSessionUserId();
+    const sessionUserId = currentStorageUserId();
     const stored = sessionUserId ? localStorage.getItem(stateStorageKey(sessionUserId)) : localStorage.getItem(STORAGE_KEY);
     if (!stored) return applyLocalDailyActivity({ ...defaultUser });
     const parsed = JSON.parse(stored);
@@ -259,7 +278,7 @@ export function useGameState() {
   const initialStateRef = useRef(state);
 
   useEffect(() => {
-    const key = stateStorageKey(state.userId || currentSessionUserId());
+    const key = stateStorageKey(currentStorageUserId(state.userId));
     localStorage.setItem(key, JSON.stringify(state));
     if (!state.userId) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     initialStateRef.current = state;
@@ -350,7 +369,7 @@ export function useGameState() {
         });
         setState((current) => {
           const remoteUserId = storedProfile.id || current.userId;
-          const sameUser = !current.userId || current.userId === remoteUserId;
+          const sameUser = sameProfileIdentity(current, storedProfile);
           const baseState = sameUser ? current : { ...defaultUser };
           return {
             ...baseState,
@@ -700,7 +719,7 @@ export function useGameState() {
       const nextUserId = profile.userId || current.userId;
       let savedForUser;
       try {
-        const stored = nextUserId ? localStorage.getItem(stateStorageKey(nextUserId)) : null;
+        const stored = nextUserId ? localStorage.getItem(stateStorageKey(currentStorageUserId(nextUserId))) : null;
         savedForUser = stored ? JSON.parse(stored) : null;
       } catch {
         savedForUser = undefined;
@@ -769,7 +788,8 @@ export function useGameState() {
   }, [update]);
 
   const resetProgress = useCallback(() => {
-    localStorage.removeItem(stateStorageKey(state.userId || currentSessionUserId()));
+    localStorage.removeItem(stateStorageKey(currentStorageUserId(state.userId)));
+    if (state.userId) localStorage.removeItem(stateStorageKey(state.userId));
     if (!state.userId) localStorage.removeItem(STORAGE_KEY);
     setState(defaultUser);
   }, [state.userId]);

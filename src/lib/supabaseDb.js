@@ -520,6 +520,35 @@ export async function recordWatchedVideo(state = {}, video = {}) {
 }
 
 export async function saveProgressSnapshot(state) {
+  const token = getAccessToken();
+  const serverSync = token ? await fetch("/api/progress/sync", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      xp: state.xp,
+      coins: state.coins,
+      hearts: state.hearts,
+      streak: state.streak,
+      solvedQuestions: state.solvedQuestions,
+      correctAnswers: state.correctAnswers,
+      completedTopics: state.completedTopics,
+      completedTasks: state.completedTasks,
+      topicMastery: state.topicMastery,
+      profileFrame: state.profileFrame,
+      reviewQueue: state.reviewQueue,
+      weeklyActivity: state.weeklyActivity,
+      totalTests: state.totalTests,
+      dailyGoal: state.dailyGoal || 40,
+      solvedToday: state.solvedToday || 0,
+    }),
+  })
+    .then((response) => response.json().catch(() => ({ ok: false })))
+    .catch(() => null) : null;
+  if (serverSync?.ok) return serverSync;
+
   let userId = currentUserId(state.userId);
   if (!hasRemoteUser(userId)) {
     const profile = await upsertProfile(state).catch(() => null);
@@ -541,35 +570,6 @@ export async function saveProgressSnapshot(state) {
     weekly_activity: state.weeklyActivity,
     updated_at: new Date().toISOString(),
   };
-  const token = getAccessToken();
-  const serverSync = await fetch("/api/progress/sync", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify({
-      xp: state.xp,
-      coins: state.coins,
-      hearts: state.hearts,
-      streak: state.streak,
-      solvedQuestions: state.solvedQuestions,
-      correctAnswers: state.correctAnswers,
-      completedTopics: state.completedTopics,
-      completedTasks: state.completedTasks,
-      topicMastery: state.topicMastery,
-      profileFrame: state.profileFrame,
-      reviewQueue: state.reviewQueue,
-      weeklyActivity: state.weeklyActivity,
-      totalTests: state.totalTests,
-      dailyGoal: state.dailyGoal || 40,
-      solvedToday: state.solvedToday || 0,
-    }),
-  })
-    .then((response) => response.json().catch(() => ({ ok: false })))
-    .catch(() => null);
-  if (serverSync?.ok) return serverSync;
-
   const progress = await rest("student_progress", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=minimal",
@@ -653,18 +653,12 @@ export async function deleteUserNote(state = {}, noteId) {
 }
 
 export async function recordQuizAttempt(state, result) {
-  let userId = currentUserId(state.userId);
-  if (!hasRemoteUser(userId)) {
-    const profile = await upsertProfile(state).catch(() => null);
-    userId = currentUserId(profile?.data?.[0]?.id || profile?.id || state.userId);
-  }
-  if (!hasRemoteUser(userId)) return { ok: false, local: true };
   const token = getAccessToken();
-  const serverResult = await fetch("/api/quiz/result", {
+  const serverResult = token ? await fetch("/api/quiz/result", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
       grade: state.grade || "8. sınıf",
@@ -680,8 +674,15 @@ export async function recordQuizAttempt(state, result) {
     }),
   })
     .then((response) => response.json().catch(() => ({ ok: false })))
-    .catch(() => null);
+    .catch(() => null) : null;
   if (serverResult?.ok) return serverResult;
+
+  let userId = currentUserId(state.userId);
+  if (!hasRemoteUser(userId)) {
+    const profile = await upsertProfile(state).catch(() => null);
+    userId = currentUserId(profile?.data?.[0]?.id || profile?.id || state.userId);
+  }
+  if (!hasRemoteUser(userId)) return { ok: false, local: true };
 
   const rpcResult = await rpc("record_quiz_result", {
     p_grade: state.grade || "8. sınıf",
