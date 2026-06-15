@@ -12199,3 +12199,330 @@ h2 {
 .kk-sidebar-link:not([aria-current="page"]) {
   color: var(--kk-muted) !important;
 }
+
+/* Paper/ink v3 fixes: readable route templates, no blue page shells, full paper coverage. */
+html,
+body,
+#root {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(21, 21, 21, 0.028), transparent 24rem),
+    radial-gradient(circle at 90% 4%, rgba(93, 89, 83, 0.026), transparent 26rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    #f7f4ee !important;
+}
+
+body,
+.kk-app-shell,
+.app-stage,
+.app-stage > div,
+.page-enter,
+.kk-dashboard,
+.kk-dashboard-editorial,
+.kk-dashboard-shell,
+.kk-dashboard-main,
+.kk-dashboard-aside,
+.kk-tests-page,
+.kk-videos-page,
+.kk-learn-path,
+.kk-path-page,
+.kk-coach-page {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(21, 21, 21, 0.026), transparent 23rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.016) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    #f7f4ee !important;
+  color: #151515 !important;
+}
+
+.kk-dashboard-shell,
+.kk-dashboard-main,
+.kk-dashboard-aside {
+  min-width: 0 !important;
+}
+
+.kk-home-welcome,
+.kk-dashboard-hero,
+.kk-mission-hero,
+.kk-tests-hero,
+.kk-videos-hero,
+.kk-derslit-card,
+.kk-mission-coach,
+.game-hero,
+.kk-video-side-panel > div:first-child,
+.kk-tests-side-panel > div:first-child,
+section.page-enter > .relative.overflow-hidden:first-child {
+  border: 1px solid #d8d2c8 !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.96), rgba(242, 238, 231, 0.68)),
+    #fbfaf6 !important;
+  color: #151515 !important;
+  box-shadow: 0 18px 44px rgba(21, 21, 21, 0.08) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.kk-home-welcome *,
+.kk-dashboard-hero *,
+.kk-mission-hero *,
+.kk-tests-hero *,
+.kk-videos-hero *,
+.kk-derslit-card *,
+.kk-mission-coach *,
+.game-hero *,
+.kk-video-side-panel > div:first-child *,
+.kk-tests-side-panel > div:first-child *,
+section.page-enter > .relative.overflow-hidden:first-child * {
+  color: inherit !important;
+  text-shadow: none !important;
+}
+
+.kk-home-welcome h1,
+.kk-dashboard-hero h1,
+.kk-tests-hero h1,
+.kk-videos-hero h1,
+.kk-derslit-card h2,
+.kk-mission-coach h2,
+.game-hero h1,
+.game-hero h2,
+.game-hero h3,
+section.page-enter > .relative.overflow-hidden:first-child h1 {
+  color: #151515 !important;
+  font-family: Georgia, "Times New Roman", ui-serif, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.kk-home-welcome p,
+.kk-dashboard-hero p,
+.kk-tests-hero p,
+.kk-videos-hero p,
+.kk-derslit-card p,
+.kk-mission-coach p,
+.game-hero p,
+section.page-enter > .relative.overflow-hidden:first-child p {
+  color: #5d5953 !important;
+  font-family: Inter, Manrope, "Instrument Sans", ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+.kk-derslit-card [class*="bg-white/"],
+.kk-mission-coach [class*="bg-white/"],
+.kk-tests-hero [class*="bg-white/"],
+.kk-videos-hero [class*="bg-white/"],
+section.page-enter > .relative.overflow-hidden:first-child [class*="bg-white/"] {
+  border: 1px solid #d8d2c8 !important;
+  background: rgba(252, 251, 248, 0.86) !important;
+  color: #151515 !important;
+}
+
+.kk-dashboard-card,
+.kk-featured-video-card,
+.kk-video-search-panel,
+.kk-video-card,
+.kk-tests-side-panel,
+.kk-video-side-panel,
+.kk-ai-map-card,
+.kk-map-tip-card,
+.kk-reco-card,
+.level-map-panel,
+.test-card,
+.premium-card,
+.interactive-card,
+.kk-question-card,
+.kk-answer-option {
+  border: 1px solid #d8d2c8 !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.96), rgba(242, 238, 231, 0.62)),
+    #fbfaf6 !important;
+  color: #151515 !important;
+  box-shadow: 0 14px 34px rgba(21, 21, 21, 0.07) !important;
+}
+
+.kk-dashboard-card h2,
+.kk-dashboard-card h3,
+.kk-featured-video-card h2,
+.kk-video-card h3,
+.premium-card h2,
+.premium-card h3,
+.interactive-card h3 {
+  color: #151515 !important;
+}
+
+.kk-dashboard-card p,
+.kk-dashboard-card small,
+.kk-featured-video-card p,
+.kk-video-card p,
+.premium-card p,
+.interactive-card p {
+  color: #5d5953 !important;
+}
+
+.primary-button,
+button.primary-button,
+a.primary-button,
+.kk-card-cta,
+.kk-video-action.primary,
+.kk-video-searchbar button,
+.kk-video-filter-chip.is-active,
+.kk-video-topic-chip.is-active,
+.kk-sidebar-link[aria-current="page"],
+.kk-bottom-nav a[aria-current="page"],
+.kk-mobile-nav-link.is-active {
+  background: #151515 !important;
+  color: #ffffff !important;
+  border-color: #151515 !important;
+  box-shadow: 0 12px 26px rgba(21, 21, 21, 0.14) !important;
+}
+
+.primary-button *,
+button.primary-button *,
+a.primary-button *,
+.kk-card-cta *,
+.kk-video-action.primary *,
+.kk-video-searchbar button *,
+.kk-video-filter-chip.is-active *,
+.kk-video-topic-chip.is-active *,
+.kk-sidebar-link[aria-current="page"] *,
+.kk-bottom-nav a[aria-current="page"] *,
+.kk-mobile-nav-link.is-active * {
+  color: #ffffff !important;
+}
+
+.kk-chart-bar,
+.kk-progress-fill,
+.kk-node-progress,
+.kk-league-progress-shell [class*="bg-gradient"],
+.kk-dashboard-card [class*="bg-gradient-to-r"],
+.kk-dashboard-card [class*="bg-gradient-to-t"] {
+  background: linear-gradient(90deg, #151515, #5d5953) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.kk-subject-card,
+.kk-plan-row,
+.kk-quick-launch-option,
+.kk-hero-stat,
+.kk-daily-metric-grid > *,
+.kk-insight-grid > *,
+.kk-video-badge,
+.kk-video-count-badge,
+.kk-video-filter-chip,
+.kk-video-topic-chip,
+.kk-video-searchbar,
+.kk-video-select-grid label,
+.kk-tests-side-panel .rounded-\[1\.7rem\],
+.kk-video-side-panel .rounded-\[1\.7rem\] {
+  border-color: #d8d2c8 !important;
+  background: rgba(252, 251, 248, 0.84) !important;
+  color: #151515 !important;
+  box-shadow: 0 8px 20px rgba(21, 21, 21, 0.045) !important;
+}
+
+.kk-subject-card span:first-child,
+.kk-quick-launch-option span,
+.kk-video-channel-mark,
+.kk-play-orb,
+.kk-node-icon,
+.kk-video-thumb > div:first-child {
+  background: #151515 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.kk-video-thumb,
+.kk-video-thumb img {
+  border-color: #d8d2c8 !important;
+}
+
+.kk-sidebar-mini-card {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 5px),
+    #151515 !important;
+  color: #ffffff !important;
+}
+
+.kk-sidebar-mini-card,
+.kk-sidebar-mini-card *,
+.kk-sidebar-mini-card p,
+.kk-sidebar-mini-card span {
+  color: #ffffff !important;
+}
+
+.kk-sidebar-mini-card p:first-child,
+.kk-sidebar-mini-card .text-white\/68 {
+  color: #d8d2c8 !important;
+}
+
+body [class*="shadow-blue-"],
+body [class*="shadow-cyan-"],
+body [class*="shadow-violet-"],
+body [class*="shadow-purple-"],
+body [class*="shadow-indigo-"] {
+  box-shadow: 0 14px 34px rgba(21, 21, 21, 0.08) !important;
+}
+
+body [class*="text-blue-"],
+body [class*="text-cyan-"],
+body [class*="text-violet-"],
+body [class*="text-purple-"],
+body [class*="text-indigo-"] {
+  color: #151515 !important;
+}
+
+body [class*="border-blue-"],
+body [class*="border-cyan-"],
+body [class*="border-violet-"],
+body [class*="border-purple-"],
+body [class*="border-indigo-"],
+body [class*="ring-blue-"],
+body [class*="ring-cyan-"],
+body [class*="ring-violet-"],
+body [class*="ring-purple-"],
+body [class*="ring-indigo-"] {
+  border-color: #d8d2c8 !important;
+  --tw-ring-color: #d8d2c8 !important;
+}
+
+body [class*="bg-blue-"],
+body [class*="bg-cyan-"],
+body [class*="bg-violet-"],
+body [class*="bg-purple-"],
+body [class*="bg-indigo-"] {
+  background-color: #f2eee7 !important;
+  background-image: none !important;
+  color: #151515 !important;
+}
+
+.kk-home-welcome .primary-button,
+.kk-dashboard-hero .primary-button,
+.kk-tests-hero .primary-button,
+.kk-videos-hero .primary-button,
+.kk-derslit-card .primary-button,
+.kk-mission-coach .primary-button,
+section.page-enter > .relative.overflow-hidden:first-child .primary-button {
+  background: #151515 !important;
+  color: #ffffff !important;
+}
+
+.primary-button,
+button.primary-button,
+a.primary-button {
+  background: #151515 !important;
+  color: #ffffff !important;
+  border-color: #151515 !important;
+}
+
+.primary-button *,
+button.primary-button *,
+a.primary-button * {
+  color: #ffffff !important;
+}
+
+@media (min-width: 1280px) {
+  .kk-dashboard-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem) !important;
+  }
+}
