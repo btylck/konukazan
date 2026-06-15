@@ -12808,3 +12808,57 @@ a.primary-button svg,
   color: #151515 !important;
   stroke: #151515 !important;
 }
+
+/* Paper/ink v6: one viewport background for every gutter, edge and page. */
+:root {
+  --kk-page-paper:
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    linear-gradient(135deg, rgba(252, 251, 248, 0.96), rgba(242, 238, 231, 0.82)),
+    #f7f4ee;
+}
+
+html,
+body,
+body[class],
+body.theme-light,
+#root,
+#root > div,
+.kk-app-shell,
+.theme-light.kk-app-shell,
+main.app-stage,
+.app-stage,
+.app-stage > div,
+.page-enter {
+  background: var(--kk-page-paper) !important;
+  background-color: #f7f4ee !important;
+  background-attachment: fixed !important;
+}
+
+body::before,
+body::after,
+#root::before,
+#root::after,
+.kk-app-shell::before,
+.kk-app-shell::after,
+.app-stage::before,
+.app-stage::after {
+  background: transparent !important;
+  opacity: 0 !important;
+  content: none !important;
+  display: none !important;
+}
+
+.app-stage {
+  box-shadow: none !important;
+}
+
+.app-stage > div {
+  min-height: calc(100vh - 2rem);
+}
+
+@media (min-width: 1024px) {
+  .kk-app-shell {
+    background: var(--kk-page-paper) !important;
+  }
+}
