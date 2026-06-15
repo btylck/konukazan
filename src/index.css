@@ -11517,3 +11517,685 @@ main.theme-light {
 .theme-light .kk-video-page [class*="from-indigo-"] {
   background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #4a4a4a) !important;
 }
+
+/* Final brand lock: no blue, purple, cyan, violet, indigo, pink or fuchsia UI. */
+html,
+body {
+  color-scheme: light !important;
+  background:
+    radial-gradient(circle at 16% 8%, rgba(17, 17, 17, 0.035), transparent 22rem),
+    radial-gradient(circle at 92% 4%, rgba(93, 89, 83, 0.035), transparent 24rem),
+    repeating-radial-gradient(circle at 0 0, rgba(17, 17, 17, 0.014) 0 1px, transparent 1px 4px),
+    var(--kk-paper) !important;
+}
+
+body [class*="text-blue-"],
+body [class*="text-cyan-"],
+body [class*="text-sky-"],
+body [class*="text-indigo-"],
+body [class*="text-violet-"],
+body [class*="text-purple-"],
+body [class*="text-fuchsia-"],
+body [class*="text-pink-"] {
+  color: var(--kk-ink) !important;
+}
+
+body [class*="bg-blue-"],
+body [class*="bg-cyan-"],
+body [class*="bg-sky-"],
+body [class*="bg-indigo-"],
+body [class*="bg-violet-"],
+body [class*="bg-purple-"],
+body [class*="bg-fuchsia-"],
+body [class*="bg-pink-"] {
+  background-color: var(--kk-paper-soft) !important;
+  background-image: none !important;
+  color: var(--kk-ink) !important;
+}
+
+body [class*="from-blue-"],
+body [class*="from-cyan-"],
+body [class*="from-sky-"],
+body [class*="from-indigo-"],
+body [class*="from-violet-"],
+body [class*="from-purple-"],
+body [class*="from-fuchsia-"],
+body [class*="from-pink-"],
+body [class*="via-blue-"],
+body [class*="via-cyan-"],
+body [class*="via-sky-"],
+body [class*="via-indigo-"],
+body [class*="via-violet-"],
+body [class*="via-purple-"],
+body [class*="via-fuchsia-"],
+body [class*="via-pink-"],
+body [class*="to-blue-"],
+body [class*="to-cyan-"],
+body [class*="to-sky-"],
+body [class*="to-indigo-"],
+body [class*="to-violet-"],
+body [class*="to-purple-"],
+body [class*="to-fuchsia-"],
+body [class*="to-pink-"] {
+  background-image: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #4a4a4a) !important;
+}
+
+body [class*="border-blue-"],
+body [class*="border-cyan-"],
+body [class*="border-sky-"],
+body [class*="border-indigo-"],
+body [class*="border-violet-"],
+body [class*="border-purple-"],
+body [class*="border-fuchsia-"],
+body [class*="border-pink-"],
+body [class*="ring-blue-"],
+body [class*="ring-cyan-"],
+body [class*="ring-sky-"],
+body [class*="ring-indigo-"],
+body [class*="ring-violet-"],
+body [class*="ring-purple-"],
+body [class*="ring-fuchsia-"],
+body [class*="ring-pink-"] {
+  border-color: var(--kk-border) !important;
+  --tw-ring-color: var(--kk-border) !important;
+}
+
+body [class*="shadow-blue-"],
+body [class*="shadow-cyan-"],
+body [class*="shadow-sky-"],
+body [class*="shadow-indigo-"],
+body [class*="shadow-violet-"],
+body [class*="shadow-purple-"],
+body [class*="shadow-fuchsia-"],
+body [class*="shadow-pink-"] {
+  box-shadow: 0 18px 42px rgba(17, 17, 17, 0.1) !important;
+}
+
+body [class*="outline-blue-"],
+body [class*="outline-cyan-"],
+body [class*="outline-violet-"],
+body [class*="outline-purple-"],
+body [class*="focus:border-blue-"],
+body [class*="focus:ring-blue-"] {
+  outline-color: rgba(17, 17, 17, 0.34) !important;
+  border-color: var(--kk-border-strong) !important;
+  --tw-ring-color: rgba(17, 17, 17, 0.16) !important;
+}
+
+.kk-logo-mark,
+.brand-mark,
+.profile-photo img {
+  background: var(--kk-paper) !important;
+}
+
+.kk-app-shell,
+.kk-editorial-landing,
+.kk-public-page,
+.kk-clerk-auth-page,
+.page-enter {
+  background:
+    radial-gradient(circle at 16% 8%, rgba(17, 17, 17, 0.035), transparent 22rem),
+    radial-gradient(circle at 92% 4%, rgba(93, 89, 83, 0.035), transparent 24rem),
+    repeating-radial-gradient(circle at 0 0, rgba(17, 17, 17, 0.014) 0 1px, transparent 1px 4px),
+    var(--kk-paper) !important;
+}
+
+.kk-derslit-card,
+.kk-mission-coach,
+.hero-shine,
+.kk-clerk-side-panel {
+  background: linear-gradient(135deg, #151515, #242424 58%, #3f3f3f) !important;
+  color: #fff !important;
+}
+
+/* Paper/ink brand lock v2: removes legacy blue/purple visuals everywhere. */
+:root {
+  --color-primary: #151515;
+  --color-primary-hover: #2b2b2b;
+  --color-cyan: #2b2b2b;
+  --color-violet: #303030;
+  --color-purple: #303030;
+  --color-info: #151515;
+  --color-ink: #151515;
+  --color-soft: #f7f4ee;
+  --color-bg: #f7f4ee;
+  --color-card: #fbfaf6;
+  --color-text: #151515;
+  --color-muted: #5d5953;
+  --dark-bg: #151515;
+  --dark-card: #202020;
+  --dark-card-soft: #2b2b2b;
+  --dark-text: #f7f4ee;
+  --dark-muted: #d8d2c8;
+  --surface-light: rgba(252, 251, 248, 0.92);
+  --surface-light-strong: #fcfbf8;
+  --surface-border-light: #d8d2c8;
+  --text-muted-light: #5d5953;
+  --gradient-primary: linear-gradient(135deg, #151515, #2b2b2b 62%, #4a4a4a);
+  --gradient-ai: linear-gradient(135deg, #151515, #2b2b2b 62%, #4a4a4a);
+  --gradient-profile: linear-gradient(135deg, #151515, #2b2b2b 62%, #4a4a4a);
+  color: #151515;
+  background: #f7f4ee;
+}
+
+html,
+body,
+#root {
+  color: #151515 !important;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(21, 21, 21, 0.035), transparent 22rem),
+    radial-gradient(circle at 92% 5%, rgba(93, 89, 83, 0.032), transparent 24rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    #f7f4ee !important;
+}
+
+body::before,
+#root::before {
+  background-image:
+    linear-gradient(rgba(21, 21, 21, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 21, 21, 0.02) 1px, transparent 1px) !important;
+}
+
+body::after,
+#root::after,
+.premium-card::after,
+.hero-shine::after {
+  background: transparent !important;
+  filter: none !important;
+}
+
+body,
+.kk-app-shell,
+.app-stage,
+.page-enter,
+.kk-public-page,
+.kk-editorial-landing,
+.kk-clerk-auth-page,
+main,
+section {
+  color: #151515 !important;
+}
+
+.kk-app-shell,
+.app-stage,
+.page-enter,
+.kk-public-page,
+.kk-editorial-landing,
+.kk-clerk-auth-page,
+.kk-dashboard-editorial,
+.kk-videos-page,
+.kk-tests-page,
+.kk-profile-page,
+.kk-league-page,
+.kk-shop-page {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(21, 21, 21, 0.035), transparent 22rem),
+    radial-gradient(circle at 92% 5%, rgba(93, 89, 83, 0.032), transparent 24rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    #f7f4ee !important;
+}
+
+.theme-night,
+.theme-dark,
+.dark,
+[class*="theme-night"],
+[class*="theme-dark"] {
+  color-scheme: light !important;
+}
+
+.premium-card,
+.glass-card,
+.interactive-card,
+.test-card,
+.shop-card,
+.profile-card,
+.kk-video-card,
+.kk-featured-video-card,
+.kk-video-search-panel,
+.kk-tests-side-panel,
+.kk-question-card,
+.kk-progress-card,
+.kk-meta-card,
+.kk-action-bar,
+.kk-editorial-preview,
+.kk-editorial-feature-card,
+.kk-editorial-lesson-card,
+.kk-editorial-flow,
+.kk-editorial-faq details,
+.kk-editorial-cta,
+.kk-editorial-mobile-menu,
+.card-brand {
+  border-color: #d8d2c8 !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.92), rgba(242, 238, 231, 0.55)),
+    #fbfaf6 !important;
+  color: #151515 !important;
+  box-shadow: 0 18px 48px rgba(21, 21, 21, 0.08) !important;
+}
+
+.kk-editorial-dark,
+.kk-derslit-card,
+.kk-mission-coach,
+.kk-clerk-side-panel,
+.kk-videos-hero,
+.kk-tests-hero,
+.kk-dashboard-hero,
+[class*="hero"][class*="gradient"],
+[class*="bg-gradient"] {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 5px),
+    linear-gradient(135deg, #151515, #242424 58%, #3f3f3f) !important;
+  color: #fbfaf6 !important;
+  border-color: rgba(216, 210, 200, 0.18) !important;
+}
+
+.kk-editorial-dark *,
+.kk-derslit-card *,
+.kk-mission-coach *,
+.kk-clerk-side-panel *,
+.kk-videos-hero *,
+.kk-tests-hero *,
+.kk-dashboard-hero * {
+  color: inherit !important;
+}
+
+.primary-button,
+button.primary-button,
+a.primary-button,
+.btn-brand,
+.kk-card-cta,
+.kk-video-action.primary,
+.kk-cookie-button.primary,
+[class*="bg-blue-600"],
+[class*="bg-blue-700"],
+[class*="bg-cyan-500"],
+[class*="bg-sky-500"],
+[class*="bg-indigo-600"],
+[class*="bg-violet-600"],
+[class*="bg-purple-600"],
+[class*="from-blue-"],
+[class*="from-cyan-"],
+[class*="from-sky-"],
+[class*="from-indigo-"],
+[class*="from-violet-"],
+[class*="from-purple-"],
+[class*="via-blue-"],
+[class*="via-cyan-"],
+[class*="via-sky-"],
+[class*="via-indigo-"],
+[class*="via-violet-"],
+[class*="via-purple-"],
+[class*="to-blue-"],
+[class*="to-cyan-"],
+[class*="to-sky-"],
+[class*="to-indigo-"],
+[class*="to-violet-"],
+[class*="to-purple-"] {
+  background: linear-gradient(135deg, #151515, #2b2b2b 62%, #4a4a4a) !important;
+  color: #ffffff !important;
+  border-color: rgba(21, 21, 21, 0.16) !important;
+  box-shadow: 0 18px 38px rgba(21, 21, 21, 0.14) !important;
+}
+
+.secondary-button,
+.ghost-button,
+.btn-brand-outline,
+[class*="bg-blue-50"],
+[class*="bg-cyan-50"],
+[class*="bg-sky-50"],
+[class*="bg-indigo-50"],
+[class*="bg-violet-50"],
+[class*="bg-purple-50"],
+[class*="bg-blue-100"],
+[class*="bg-cyan-100"],
+[class*="bg-sky-100"],
+[class*="bg-indigo-100"],
+[class*="bg-violet-100"],
+[class*="bg-purple-100"] {
+  background: #f2eee7 !important;
+  color: #151515 !important;
+  border-color: #d8d2c8 !important;
+  box-shadow: none !important;
+}
+
+[class*="text-blue-"],
+[class*="text-cyan-"],
+[class*="text-sky-"],
+[class*="text-indigo-"],
+[class*="text-violet-"],
+[class*="text-purple-"],
+[class*="text-fuchsia-"],
+[class*="text-pink-"],
+.kk-editorial-kicker,
+.kk-editorial-section-header p,
+.kk-editorial-cta > p,
+.kk-editorial-preview-grid svg,
+.kk-editorial-feature-card svg,
+.kk-editorial-lesson-card svg,
+.kk-editorial-insight-grid svg,
+.kk-video-channel-mark svg,
+.kk-video-next-test {
+  color: #151515 !important;
+}
+
+[class*="border-blue-"],
+[class*="border-cyan-"],
+[class*="border-sky-"],
+[class*="border-indigo-"],
+[class*="border-violet-"],
+[class*="border-purple-"],
+[class*="ring-blue-"],
+[class*="ring-cyan-"],
+[class*="ring-sky-"],
+[class*="ring-indigo-"],
+[class*="ring-violet-"],
+[class*="ring-purple-"] {
+  border-color: #d8d2c8 !important;
+  --tw-ring-color: #d8d2c8 !important;
+}
+
+h1,
+h2,
+.kk-logo-brand,
+.kk-editorial-hero-copy h1,
+.kk-editorial-section-header h2,
+.kk-editorial-dark h2,
+.kk-editorial-cta h2 {
+  font-family: Georgia, "Times New Roman", ui-serif, serif !important;
+  letter-spacing: 0 !important;
+}
+
+p,
+span,
+small,
+label,
+li,
+input,
+select,
+textarea,
+button {
+  letter-spacing: 0 !important;
+}
+
+p,
+small,
+label,
+.kk-logo-subtitle,
+.text-slate-500,
+.text-slate-600,
+.text-slate-700,
+.text-gray-500,
+.text-gray-600,
+.text-neutral-500,
+.text-stone-500 {
+  color: #5d5953 !important;
+}
+
+input,
+select,
+textarea {
+  background-color: rgba(252, 251, 248, 0.94) !important;
+  border-color: #d8d2c8 !important;
+  color: #151515 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #7a756e !important;
+}
+
+.kk-logo-mark,
+.brand-mark,
+.profile-photo img,
+.profile-photo span,
+.profile-photo svg {
+  background: #f7f4ee !important;
+}
+
+.kk-logo-mark {
+  border: 1px solid #d8d2c8;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(21, 21, 21, 0.08);
+}
+
+body:not(.theme-night),
+body:not(.theme-dark),
+body.theme-light,
+body[class],
+html body {
+  color: #151515 !important;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(21, 21, 21, 0.035), transparent 22rem),
+    radial-gradient(circle at 92% 5%, rgba(93, 89, 83, 0.032), transparent 24rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    #f7f4ee !important;
+}
+
+/* Paper/ink product-wide lock: final guard against old neon, glass, gamer and blue/purple utilities. */
+:root {
+  --kk-paper: #f7f4ee;
+  --kk-paper-soft: #fbfaf6;
+  --kk-paper-line: #d8d2c8;
+  --kk-ink: #151515;
+  --kk-muted: #5d5953;
+}
+
+.kk-paper-page,
+.kk-app-shell,
+.app-stage,
+.page-enter,
+.kk-public-page,
+.kk-clerk-auth-page,
+.kk-dashboard-editorial,
+.kk-dashboard-page,
+.kk-tests-page,
+.kk-videos-page,
+.kk-profile-page,
+.kk-league-page,
+.kk-shop-page,
+.kk-exam-page,
+.kk-results-page,
+.kk-admin-page,
+.kk-teacher-page,
+.kk-institution-page,
+.kk-editor-page {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(21, 21, 21, 0.032), transparent 22rem),
+    radial-gradient(circle at 92% 2%, rgba(93, 89, 83, 0.03), transparent 26rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    var(--kk-paper) !important;
+  color: var(--kk-ink) !important;
+}
+
+.kk-premium-surface,
+.kk-premium-panel,
+.kk-sidebar-brand-card,
+.kk-sidebar-nav,
+.kk-mobile-nav-panel,
+.kk-bottom-nav,
+.kk-modal-surface,
+.kk-dashboard-card,
+.kk-home-welcome,
+.kk-featured-test-card,
+.kk-filter-console,
+.kk-premium-test-card,
+.kk-test-topbar,
+.kk-question-card,
+.kk-answer-option,
+.kk-leaderboard-row,
+.leaderboard-row,
+.kk-resource-counter,
+.premium-card,
+.glass-card,
+.interactive-card,
+.test-card,
+.shop-card,
+.profile-card,
+.card-brand,
+[class*="bg-white/"],
+[class*="border-white/"] {
+  border-color: var(--kk-paper-line) !important;
+  background:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.94), rgba(242, 238, 231, 0.58)),
+    var(--kk-paper-soft) !important;
+  color: var(--kk-ink) !important;
+  box-shadow: 0 14px 34px rgba(21, 21, 21, 0.075) !important;
+}
+
+.kk-sidebar-mini-card,
+.kk-ink-panel,
+.kk-dashboard-hero,
+.kk-tests-hero,
+.kk-videos-hero,
+.kk-editorial-dark,
+.kk-derslit-card,
+.kk-mission-coach,
+.kk-clerk-side-panel,
+.game-hero,
+[class*="bg-gradient-to-"],
+[class*="from-blue-"],
+[class*="from-cyan-"],
+[class*="from-sky-"],
+[class*="from-indigo-"],
+[class*="from-violet-"],
+[class*="from-purple-"],
+[class*="via-blue-"],
+[class*="via-cyan-"],
+[class*="via-sky-"],
+[class*="via-indigo-"],
+[class*="via-violet-"],
+[class*="via-purple-"],
+[class*="to-blue-"],
+[class*="to-cyan-"],
+[class*="to-sky-"],
+[class*="to-indigo-"],
+[class*="to-violet-"],
+[class*="to-purple-"] {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 5px),
+    linear-gradient(135deg, #151515, #242424 58%, #3f3f3f) !important;
+  color: #fbfaf6 !important;
+  border-color: rgba(216, 210, 200, 0.2) !important;
+  box-shadow: 0 18px 38px rgba(21, 21, 21, 0.16) !important;
+}
+
+.kk-sidebar-mini-card *,
+.kk-ink-panel *,
+.kk-dashboard-hero *,
+.kk-tests-hero *,
+.kk-videos-hero *,
+.kk-editorial-dark *,
+.kk-derslit-card *,
+.kk-mission-coach *,
+.kk-clerk-side-panel *,
+.game-hero *,
+[class*="bg-gradient-to-"] * {
+  color: inherit !important;
+}
+
+.kk-ink-action,
+.primary-button,
+button.primary-button,
+a.primary-button,
+.btn-brand,
+.kk-card-cta,
+.kk-video-action.primary,
+.kk-cookie-button.primary,
+[class*="bg-blue-"],
+[class*="bg-cyan-"],
+[class*="bg-sky-"],
+[class*="bg-indigo-"],
+[class*="bg-violet-"],
+[class*="bg-purple-"] {
+  background: #151515 !important;
+  color: #ffffff !important;
+  border-color: #151515 !important;
+  box-shadow: 0 14px 28px rgba(21, 21, 21, 0.14) !important;
+}
+
+.kk-success-action {
+  background: #1f3328 !important;
+  color: #ffffff !important;
+  border-color: #1f3328 !important;
+}
+
+.kk-danger-action {
+  background: #7f1d1d !important;
+  color: #ffffff !important;
+  border-color: #7f1d1d !important;
+}
+
+[class*="shadow-blue-"],
+[class*="shadow-cyan-"],
+[class*="shadow-sky-"],
+[class*="shadow-indigo-"],
+[class*="shadow-violet-"],
+[class*="shadow-purple-"],
+.soft-glow,
+.pulse-glow,
+.animate-glow-pulse,
+.kk-mockup-glow {
+  box-shadow: 0 14px 34px rgba(21, 21, 21, 0.08) !important;
+  animation: none !important;
+}
+
+[class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[class*="text-blue-"],
+[class*="text-cyan-"],
+[class*="text-sky-"],
+[class*="text-indigo-"],
+[class*="text-violet-"],
+[class*="text-purple-"],
+[class*="text-fuchsia-"],
+[class*="text-pink-"] {
+  color: var(--kk-ink) !important;
+}
+
+[class*="border-blue-"],
+[class*="border-cyan-"],
+[class*="border-sky-"],
+[class*="border-indigo-"],
+[class*="border-violet-"],
+[class*="border-purple-"],
+[class*="ring-blue-"],
+[class*="ring-cyan-"],
+[class*="ring-sky-"],
+[class*="ring-indigo-"],
+[class*="ring-violet-"],
+[class*="ring-purple-"] {
+  border-color: var(--kk-paper-line) !important;
+  --tw-ring-color: var(--kk-paper-line) !important;
+}
+
+.kk-header-copy p:nth-child(2),
+.kk-page-title,
+.kk-section-title,
+.kk-card-title,
+h1,
+h2 {
+  font-family: Georgia, "Times New Roman", ui-serif, serif !important;
+  letter-spacing: 0 !important;
+}
+
+.kk-mobile-nav-link.is-active,
+.kk-bottom-nav a[aria-current="page"],
+.kk-sidebar-link[aria-current="page"] {
+  background: var(--kk-ink) !important;
+  color: #ffffff !important;
+  border-color: var(--kk-ink) !important;
+  box-shadow: none !important;
+}
+
+.kk-mobile-nav-link:not(.is-active),
+.kk-bottom-nav a:not([aria-current="page"]),
+.kk-sidebar-link:not([aria-current="page"]) {
+  color: var(--kk-muted) !important;
+}

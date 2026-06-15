@@ -172,7 +172,7 @@ function PageLoading() {
   return (
     <section className="page-enter grid min-h-[420px] place-items-center">
       <div className="premium-card rounded-[2rem] p-6 text-center">
-        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-stone-200 border-t-neutral-950" />
         <p className="mt-4 text-lg font-black text-slate-950">Sayfa hazırlanıyor</p>
         <p className="mt-1 text-sm font-bold text-slate-500">KonuKazan çalışma alanı yükleniyor.</p>
       </div>
@@ -203,7 +203,7 @@ class AppErrorBoundary extends Component {
         <div className="premium-card max-w-xl rounded-[2rem] p-6 text-center">
           <p className="text-3xl font-black text-slate-950">Sayfa yüklenemedi</p>
           <p className="mt-2 font-semibold text-slate-500">Geçici bir sorun oluştu. Sayfayı yenileyebilir veya ana sayfaya dönebilirsin.</p>
-          <button type="button" onClick={() => window.location.assign("/app/dashboard")} className="button-pop mt-5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-3 font-black text-white shadow-lg shadow-blue-500/20">
+          <button type="button" onClick={() => window.location.assign("/app/dashboard")} className="button-pop mt-5 rounded-2xl bg-neutral-950 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20">
             Ana sayfaya dön
           </button>
         </div>

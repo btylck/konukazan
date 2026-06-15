@@ -5,7 +5,7 @@ export const brandConfig = {
   domainName: "KonuKazan.com",
   title: "KonuKazan | Konuları öğren, başarıyı kazan",
   description:
-    "KonuKazan ile ders çalışmayı oyunlaştır. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
+    "KonuKazan ile ders çalışmayı düzenle. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
   slogan: "Konuları öğren, başarıyı kazan.",
   shortSlogan: "Öğren, ilerle, kazan.",
   brandImage: BRAND_ICON,

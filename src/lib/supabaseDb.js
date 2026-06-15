@@ -233,6 +233,7 @@ export async function ensureClerkProfile(rawUser) {
   if (!clerkUser.id) return null;
   const now = new Date().toISOString();
   const usernameSeed = clerkUser.username || clerkUser.email.split("@")[0] || brandConfig.defaultUsername;
+  const defaultBrandAvatar = brandConfig.profileImage || brandConfig.appIcon || "/brand/konukazan-icon.png";
 
   const rpcProfile = await rpc("sync_clerk_profile", {
     p_clerk_user_id: clerkUser.id,
@@ -241,7 +242,7 @@ export async function ensureClerkProfile(rawUser) {
     p_first_name: clerkUser.firstName || "",
     p_last_name: clerkUser.lastName || "",
     p_full_name: clerkUser.fullName || "",
-    p_avatar_url: clerkUser.avatarUrl || "",
+    p_avatar_url: defaultBrandAvatar,
     p_role: clerkUser.role || "student",
   }).catch((error) => {
     console.error("KonuKazan Clerk profile RPC failed", error);
@@ -275,9 +276,9 @@ export async function ensureClerkProfile(rawUser) {
     full_name: displayName,
     role: clerkUser.role || existing?.role || "student",
     provider: "clerk",
-    avatar_url: clerkUser.avatarUrl || existing?.avatar_url || null,
+    avatar_url: isLegacyBrandAvatar(existing?.avatar_url) ? defaultBrandAvatar : (existing?.avatar_url || defaultBrandAvatar),
     profile_completed: Boolean(existing?.profile_completed),
-    theme: existing?.theme || "dark",
+    theme: "light",
     last_login_at: now,
     last_seen_at: now,
     login_count: (Number(existing?.login_count) || 0) + 1,
@@ -301,6 +302,20 @@ export async function ensureClerkProfile(rawUser) {
   });
 
   return upserted.data?.[0] || { ...existing, ...payload } || null;
+}
+
+function isLegacyBrandAvatar(value = "") {
+  const url = String(value || "");
+  return !url ||
+    url.includes("/images/konukazan-profile") ||
+    url.includes("/images/konukazan-coach-profile") ||
+    url.includes("/brand/konukazan-icon") ||
+    url.includes("/icons/png/app/main-icon") ||
+    url.includes("/icons/svg/konukazan-") ||
+    url.includes("profile-placeholder") ||
+    url.includes("default-profile") ||
+    url.includes("gravatar.com/avatar") ||
+    url.includes("ui-avatars.com");
 }
 
 function profileToLeaguePlayer(row = {}, currentProfileId = "") {

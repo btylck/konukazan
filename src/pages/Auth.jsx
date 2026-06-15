@@ -22,13 +22,13 @@ const genderOptions = [
     id: "male",
     title: "Erkek",
     description: "KonuKazan mavi/cyan renkleriyle devam eder.",
-    className: "from-blue-600 to-cyan-500",
+    className: "from-neutral-950 to-stone-600",
   },
   {
     id: "female",
     title: "Kız",
     description: "Ana vurgu rengi pembe/mor temaya döner.",
-    className: "from-pink-500 to-fuchsia-500",
+    className: "from-neutral-950 to-stone-600",
   },
 ];
 
