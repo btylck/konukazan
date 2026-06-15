@@ -12526,3 +12526,171 @@ a.primary-button * {
     grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem) !important;
   }
 }
+
+/* Paper/ink v4: replace remaining flat white panels and recover icon contrast. */
+:root {
+  --kk-paper-texture:
+    radial-gradient(circle at 14% 10%, rgba(21, 21, 21, 0.026), transparent 22rem),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 7px),
+    #f7f4ee;
+  --kk-paper-card:
+    linear-gradient(135deg, rgba(252, 251, 248, 0.9), rgba(242, 238, 231, 0.68)),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.014) 0 1px, transparent 1px 5px),
+    #fbfaf6;
+}
+
+html,
+body,
+#root,
+.kk-app-shell,
+.app-stage,
+.app-stage > div,
+.page-enter,
+.learning-path-page,
+.kk-public-page,
+.kk-clerk-auth-page {
+  background: var(--kk-paper-texture) !important;
+}
+
+body .bg-white,
+body [class~="bg-white"],
+body [class*="bg-white/"],
+body [class*="bg-white\\2f"],
+body [class*="from-white"],
+body [class*="via-white"],
+body [class*="to-white"] {
+  background: var(--kk-paper-card) !important;
+  color: #151515 !important;
+}
+
+.kk-path-header,
+.level-map-panel,
+.kk-path-route,
+.kk-path-header .rounded-\[1\.7rem\],
+.kk-path-header [class*="bg-gradient"],
+.level-map-panel [class*="bg-gradient"],
+.kk-tests-side-panel [class*="bg-gradient"],
+.kk-video-side-panel [class*="bg-gradient"],
+.kk-reco-card.dark,
+.kk-reco-card.light {
+  border: 1px solid #d8d2c8 !important;
+  background: var(--kk-paper-card) !important;
+  color: #151515 !important;
+  box-shadow: 0 16px 38px rgba(21, 21, 21, 0.075) !important;
+}
+
+.kk-path-header *,
+.level-map-panel *,
+.kk-reco-card *,
+.kk-tests-side-panel [class*="bg-gradient"] *,
+.kk-video-side-panel [class*="bg-gradient"] * {
+  text-shadow: none !important;
+}
+
+.kk-path-header h1,
+.level-map-panel h1,
+.level-map-panel h2,
+.kk-reco-card h2,
+.kk-reco-card h3 {
+  color: #151515 !important;
+}
+
+.kk-path-header p,
+.level-map-panel p,
+.kk-reco-card p {
+  color: #5d5953 !important;
+}
+
+body .bg-white svg,
+body [class*="bg-white/"] svg,
+body [class*="from-white"] svg,
+body [class*="via-white"] svg,
+body [class*="to-white"] svg,
+body [class*="text-white"] svg,
+.kk-path-header svg,
+.level-map-panel svg,
+.kk-dashboard-card svg,
+.premium-card svg,
+.interactive-card svg,
+.kk-video-card svg,
+.kk-featured-video-card svg,
+.kk-tests-side-panel svg,
+.kk-video-side-panel svg {
+  color: #151515 !important;
+  stroke: #151515 !important;
+}
+
+.primary-button svg,
+button.primary-button svg,
+a.primary-button svg,
+.kk-video-action.primary svg,
+.kk-sidebar-link[aria-current="page"] svg,
+.kk-bottom-nav a[aria-current="page"] svg,
+.kk-mobile-nav-link.is-active svg,
+.kk-sidebar-mini-card svg,
+.kk-ink-action svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.kk-subject-card span:first-child svg,
+.kk-quick-launch-option span svg,
+.kk-video-channel-mark svg,
+.kk-play-orb svg,
+.kk-node-icon svg,
+.level-map-panel .kk-node-icon svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.kk-path-filter.is-active,
+.kk-path-header .kk-path-filter.is-active,
+.kk-path-header button[class*="is-active"] {
+  background: #151515 !important;
+  color: #ffffff !important;
+  border-color: #151515 !important;
+}
+
+.kk-path-filter.is-active *,
+.kk-path-header .kk-path-filter.is-active *,
+.kk-path-header button[class*="is-active"] * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.kk-path-filter:not(.is-active),
+.kk-path-header button:not(.primary-button):not(.is-active),
+.kk-video-filter-chip:not(.is-active),
+.kk-video-topic-chip:not(.is-active) {
+  background: rgba(252, 251, 248, 0.78) !important;
+  color: #384152 !important;
+  border-color: #d8d2c8 !important;
+}
+
+.profile-photo,
+.kk-logo-mark,
+.brand-mark,
+.kk-video-thumb,
+.kk-video-thumb img,
+.kk-featured-video-card,
+.kk-auth-card,
+.chat-panel,
+.modal-backdrop [role="dialog"],
+.kk-modal-surface {
+  background: var(--kk-paper-card) !important;
+  border-color: #d8d2c8 !important;
+}
+
+.profile-photo img,
+.kk-logo-mark img,
+.brand-mark img {
+  background: transparent !important;
+}
+
+.kk-map-tip-card svg,
+.kk-ai-map-card svg,
+.kk-video-searchbar svg {
+  color: #151515 !important;
+  stroke: #151515 !important;
+}
