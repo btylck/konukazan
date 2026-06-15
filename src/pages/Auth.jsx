@@ -127,7 +127,8 @@ export function Auth({ game }) {
       avatarStyle: game.state.profileImage ? "photo" : "default",
       profileCompleted,
       displayName: metadata.displayName || metadata.display_name || metadata.name || metadata.full_name || "",
-      selectedTheme: game.state.selectedTheme || "gunduz",
+      selectedTheme: "gunduz",
+      theme: "light",
       authProvider: provider,
       gender,
     });

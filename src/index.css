@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-cyan: #06b6d4;
-  --color-violet: #7c3aed;
-  --color-purple: #7c3aed;
+  --color-primary: #151515;
+  --color-primary-hover: #2b2b2b;
+  --color-cyan: #4a4a4a;
+  --color-violet: #303030;
+  --color-purple: #303030;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
@@ -35,7 +35,7 @@
   --space-card-desktop: 20px;
   --shadow-soft: 0 12px 34px rgba(15, 23, 42, 0.075);
   --shadow-premium: 0 18px 54px rgba(15, 23, 42, 0.12);
-  --gradient-primary: linear-gradient(135deg, #2563eb 0%, #06b6d4 50%, #7c3aed 100%);
+  --gradient-primary: linear-gradient(135deg, #151515 0%, #2b2b2b 56%, #4a4a4a 100%);
   --gradient-success: linear-gradient(135deg, #22c55e, #14b8a6);
   --gradient-reward: linear-gradient(135deg, #facc15, #fb923c);
   --gradient-league: linear-gradient(135deg, #f59e0b, #ea580c);
@@ -6993,18 +6993,18 @@ body,
 }
 
 .kk-cookie-button.ghost:hover {
-  border-color: #2563eb;
-  color: #1d4ed8;
+  border-color: #151515;
+  color: #151515;
 }
 
 .kk-cookie-button.primary {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #151515;
+  background: #151515;
   color: #ffffff;
 }
 
 .kk-cookie-button.primary:hover {
-  background: #1d4ed8;
+  background: #2b2b2b;
 }
 
 @media (max-width: 767px) {
@@ -11305,4 +11305,215 @@ body.theme-night #root {
   .app-stage header .kk-coin-counter {
     display: none !important;
   }
+}
+
+/* Global monochrome editorial unification: light theme only, no dark-mode UI. */
+:root {
+  --kk-paper: #f7f4ee;
+  --kk-paper-soft: #f2eee7;
+  --kk-card: #fbfaf6;
+  --kk-card-elevated: #fcfbf8;
+  --kk-ink: #151515;
+  --kk-ink-soft: #5d5953;
+  --kk-muted: #7a756e;
+  --kk-border: #d8d2c8;
+  --kk-border-strong: #cfc8bc;
+  --kk-charcoal: #111111;
+}
+
+body,
+body.theme-light,
+.theme-light,
+.kk-app-shell.theme-light {
+  color: var(--kk-ink);
+}
+
+.theme-light.kk-app-shell,
+.theme-light .app-stage,
+.kk-clerk-auth-page,
+.theme-light.page-enter,
+main.theme-light {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(17, 17, 17, 0.045), transparent 22rem),
+    radial-gradient(circle at 92% 6%, rgba(93, 89, 83, 0.045), transparent 24rem),
+    repeating-radial-gradient(circle at 0 0, rgba(17, 17, 17, 0.015) 0 1px, transparent 1px 4px),
+    var(--kk-paper) !important;
+}
+
+.theme-light .primary-button,
+.theme-light button.primary-button,
+.theme-light a.primary-button,
+.theme-light .kk-video-action.primary,
+.theme-light .kk-card-cta,
+.kk-editorial-landing .primary-button,
+.kk-editorial-landing .kk-editorial-actions .primary-button {
+  border-color: rgba(17, 17, 17, 0.14) !important;
+  background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #414141) !important;
+  color: #fff !important;
+  box-shadow: 0 18px 36px rgba(17, 17, 17, 0.16) !important;
+}
+
+.theme-light .secondary-button,
+.theme-light .ghost-button,
+.kk-editorial-landing .secondary-button,
+.kk-editorial-landing .kk-editorial-outline {
+  border-color: var(--kk-border) !important;
+  background: rgba(252, 251, 248, 0.86) !important;
+  color: var(--kk-ink) !important;
+}
+
+.theme-light [class*="text-blue-"],
+.theme-light [class*="text-cyan-"],
+.theme-light [class*="text-sky-"],
+.theme-light [class*="text-indigo-"],
+.theme-light [class*="text-violet-"],
+.theme-light [class*="text-purple-"],
+.kk-editorial-landing [class*="text-blue-"],
+.kk-editorial-landing [class*="text-cyan-"],
+.kk-editorial-landing [class*="text-sky-"],
+.kk-editorial-landing [class*="text-indigo-"],
+.kk-editorial-landing [class*="text-violet-"],
+.kk-editorial-landing [class*="text-purple-"] {
+  color: var(--kk-ink) !important;
+}
+
+.theme-light [class*="bg-blue-50"],
+.theme-light [class*="bg-cyan-50"],
+.theme-light [class*="bg-sky-50"],
+.theme-light [class*="bg-indigo-50"],
+.theme-light [class*="bg-violet-50"],
+.theme-light [class*="bg-purple-50"],
+.theme-light [class*="bg-blue-100"],
+.theme-light [class*="bg-cyan-100"],
+.theme-light [class*="bg-sky-100"],
+.theme-light [class*="bg-indigo-100"],
+.theme-light [class*="bg-violet-100"],
+.theme-light [class*="bg-purple-100"] {
+  background: var(--kk-paper-soft) !important;
+}
+
+.theme-light [class*="bg-blue-600"],
+.theme-light [class*="bg-blue-700"],
+.theme-light [class*="bg-cyan-500"],
+.theme-light [class*="bg-sky-500"],
+.theme-light [class*="bg-indigo-600"],
+.theme-light [class*="bg-violet-600"],
+.theme-light [class*="bg-purple-600"] {
+  background: var(--kk-ink) !important;
+}
+
+.theme-light [class*="from-blue-"],
+.theme-light [class*="from-cyan-"],
+.theme-light [class*="from-sky-"],
+.theme-light [class*="from-indigo-"],
+.theme-light [class*="from-violet-"],
+.theme-light [class*="from-purple-"],
+.kk-editorial-landing [class*="from-blue-"],
+.kk-editorial-landing [class*="from-cyan-"],
+.kk-editorial-landing [class*="from-sky-"],
+.kk-editorial-landing [class*="from-indigo-"],
+.kk-editorial-landing [class*="from-violet-"],
+.kk-editorial-landing [class*="from-purple-"] {
+  background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #4a4a4a) !important;
+}
+
+.theme-light [class*="shadow-blue-"],
+.theme-light [class*="shadow-cyan-"],
+.theme-light [class*="shadow-violet-"],
+.theme-light [class*="shadow-purple-"],
+.kk-editorial-landing [class*="shadow-blue-"],
+.kk-editorial-landing [class*="shadow-cyan-"],
+.kk-editorial-landing [class*="shadow-violet-"],
+.kk-editorial-landing [class*="shadow-purple-"] {
+  box-shadow: 0 18px 42px rgba(17, 17, 17, 0.1) !important;
+}
+
+.theme-light input,
+.theme-light select,
+.theme-light textarea,
+.kk-clerk-auth-page input,
+.kk-clerk-auth-page select,
+.kk-clerk-auth-page textarea {
+  border-color: var(--kk-border) !important;
+  background-color: rgba(252, 251, 248, 0.9) !important;
+  color: var(--kk-ink) !important;
+  outline-color: rgba(17, 17, 17, 0.34) !important;
+}
+
+.theme-light .premium-card,
+.theme-light .glass-card,
+.theme-light .interactive-card,
+.theme-light .test-card,
+.theme-light .shop-card,
+.theme-light .profile-card,
+.theme-light .kk-video-card,
+.theme-light .kk-featured-video-card,
+.theme-light .kk-video-search-panel,
+.theme-light .kk-tests-side-panel,
+.theme-light .kk-question-card,
+.theme-light .kk-progress-card,
+.theme-light .kk-meta-card,
+.theme-light .kk-action-bar {
+  border-color: var(--kk-border) !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(242, 238, 231, 0.24)),
+    var(--kk-card) !important;
+  box-shadow: 0 18px 48px rgba(17, 17, 17, 0.07) !important;
+}
+
+.theme-light .kk-bottom-nav a[aria-current="page"],
+.theme-light .kk-bottom-nav a.active,
+.theme-light .kk-mobile-nav-link.is-active,
+.theme-light .kk-sidebar-link[aria-current="page"],
+.theme-light .kk-sidebar-link.active {
+  background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #414141) !important;
+  color: #fff !important;
+}
+
+.theme-light .kk-bottom-nav.is-light a[aria-current="page"],
+.theme-light .kk-bottom-nav.is-light a.active {
+  background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #414141) !important;
+  color: #fff !important;
+  box-shadow: 0 16px 28px rgba(17, 17, 17, 0.16) !important;
+}
+
+.kk-cookie-title svg {
+  color: var(--kk-ink) !important;
+}
+
+.theme-light .kk-dashboard-editorial .primary-button,
+.theme-light .kk-dashboard-editorial button.primary-button,
+.theme-light .kk-dashboard-editorial a.primary-button,
+.theme-light .kk-video-hero-primary,
+.theme-light .kk-cookie-button.primary {
+  border-color: rgba(17, 17, 17, 0.14) !important;
+  background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #414141) !important;
+  color: #fff !important;
+  box-shadow: 0 18px 36px rgba(17, 17, 17, 0.16) !important;
+}
+
+.theme-light .kk-dashboard-editorial [class*="text-blue-"],
+.theme-light .kk-dashboard-editorial [class*="text-cyan-"],
+.theme-light .kk-dashboard-editorial [class*="text-violet-"],
+.theme-light .kk-dashboard-editorial [class*="text-purple-"],
+.theme-light .kk-dashboard-editorial [class*="text-indigo-"],
+.theme-light .kk-video-page [class*="text-blue-"],
+.theme-light .kk-video-page [class*="text-cyan-"],
+.theme-light .kk-video-page [class*="text-violet-"],
+.theme-light .kk-video-page [class*="text-purple-"],
+.theme-light .kk-video-page [class*="text-indigo-"] {
+  color: var(--kk-ink) !important;
+}
+
+.theme-light .kk-dashboard-editorial [class*="from-blue-"],
+.theme-light .kk-dashboard-editorial [class*="from-cyan-"],
+.theme-light .kk-dashboard-editorial [class*="from-violet-"],
+.theme-light .kk-dashboard-editorial [class*="from-purple-"],
+.theme-light .kk-dashboard-editorial [class*="from-indigo-"],
+.theme-light .kk-video-page [class*="from-blue-"],
+.theme-light .kk-video-page [class*="from-cyan-"],
+.theme-light .kk-video-page [class*="from-violet-"],
+.theme-light .kk-video-page [class*="from-purple-"],
+.theme-light .kk-video-page [class*="from-indigo-"] {
+  background: linear-gradient(135deg, var(--kk-ink), #2b2b2b 62%, #4a4a4a) !important;
 }

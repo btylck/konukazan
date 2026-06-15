@@ -1144,7 +1144,6 @@ function FeedbackModal({ question, content, test, game, onClose }) {
   const [userSuggestion, setUserSuggestion] = useState("");
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
-  const dark = game.state.selectedTheme === "gece";
 
   async function submit(event) {
     event.preventDefault();
@@ -1159,7 +1158,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
         content,
         test,
         user: game.state,
-        theme: game.state.selectedTheme,
+        theme: "gunduz",
       });
       const result = await sendFeedback(payload);
       setStatus(result?.local ? "Geri bildirimin bu cihazda kaydedildi. İnceleme kuyruğuna alındı." : "Geri bildirimin gönderildi. Teşekkürler, en kısa sürede inceleyeceğiz.");
@@ -1173,26 +1172,26 @@ function FeedbackModal({ question, content, test, game, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[120] grid place-items-end bg-slate-950/50 p-4 backdrop-blur-sm md:place-items-center">
-      <form onSubmit={submit} className={`w-full max-w-2xl rounded-[2rem] border p-5 shadow-2xl ${dark ? "border-white/10 bg-slate-950 text-slate-50 shadow-blue-950/45" : "border-white/80 bg-white text-slate-950 shadow-slate-950/20"}`}>
+      <form onSubmit={submit} className="w-full max-w-2xl rounded-[2rem] border border-[#D8D2C8] bg-[#FBFAF6] p-5 text-slate-950 shadow-2xl shadow-slate-950/12">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-black">{content ? "Bu konu anlatımıyla ilgili geri bildirim gönder" : "Bu soruyla ilgili geri bildirim gönder"}</h2>
-            <p className={`mt-1 text-sm font-bold ${dark ? "text-slate-300" : "text-slate-500"}`}>
+            <p className="mt-1 text-sm font-bold text-slate-500">
               Yanlış cevap, yetersiz açıklama, yazım hatası veya konu anlatımı hatası gördüysen bize bildir.
             </p>
           </div>
-          <button type="button" onClick={onClose} className={`grid h-10 w-10 place-items-center rounded-2xl font-black ${dark ? "bg-white/10 text-white" : "bg-slate-100 text-slate-600"}`}>×</button>
+          <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-2xl bg-slate-100 font-black text-slate-600">×</button>
         </div>
 
         {question ? (
-          <div className={`mt-4 rounded-3xl p-4 text-sm font-bold ${dark ? "bg-white/8 text-slate-200" : "bg-blue-50 text-slate-700"}`}>
+          <div className="mt-4 rounded-3xl bg-stone-100 p-4 text-sm font-bold text-slate-700">
             <span className="font-black text-blue-600">{question.lesson} · {question.topic}</span>
             <p className="mt-1 line-clamp-2">{question.questionText}</p>
           </div>
         ) : null}
 
         {content ? (
-          <div className={`mt-4 rounded-3xl p-4 text-sm font-bold ${dark ? "bg-white/8 text-slate-200" : "bg-blue-50 text-slate-700"}`}>
+          <div className="mt-4 rounded-3xl bg-stone-100 p-4 text-sm font-bold text-slate-700">
             <span className="font-black text-blue-600">{content.lesson} · {content.topic}</span>
             <p className="mt-1 line-clamp-2">{content.summary || content.definition || "Konu anlatımı"}</p>
           </div>
@@ -1201,7 +1200,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
         <div className="mt-4 grid gap-3">
           <label className="grid gap-2 text-sm font-black">
             Sorun türü
-            <select value={type} onChange={(event) => setType(event.target.value)} className={`rounded-2xl border p-3 font-bold outline-blue-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}>
+            <select value={type} onChange={(event) => setType(event.target.value)} className="rounded-2xl border border-[#D8D2C8] bg-white p-3 font-bold text-slate-950 outline-neutral-400">
               {feedbackTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
@@ -1212,7 +1211,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setMessage(event.target.value)}
               maxLength={1200}
               rows={5}
-              className={`resize-none rounded-2xl border p-4 font-semibold outline-blue-400 placeholder:text-slate-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}
+              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-950 outline-neutral-400 placeholder:text-slate-400"
               placeholder="Bu soruda neyin hatalı olduğunu yaz..."
             />
           </label>
@@ -1223,7 +1222,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setUserSuggestion(event.target.value)}
               maxLength={500}
               rows={3}
-              className={`resize-none rounded-2xl border p-4 font-semibold outline-blue-400 placeholder:text-slate-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}
+              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-950 outline-neutral-400 placeholder:text-slate-400"
               placeholder="Doğru cevap şu olmalı bence..."
             />
           </label>
@@ -3548,7 +3547,6 @@ export function ProfilePage() {
     displayName: game.state.name || "",
     username: (game.state.username || game.state.profileLink || "").replace("@", ""),
     bio: game.state.bio || "",
-    theme: game.state.selectedTheme === "gunduz" ? "light" : "dark",
   });
   const totalWrong = Math.max(0, (game.state.solvedQuestions || 0) - (game.state.correctAnswers || 0));
   const providerLabel = game.state.authProvider === "google" ? "Google" : game.state.authProvider === "clerk" ? "Clerk / Google" : game.state.authProvider === "email" ? "Email" : game.state.email?.includes("@") ? "Email" : "Senkron bekliyor";
@@ -3581,15 +3579,15 @@ export function ProfilePage() {
           username,
           profileLink: `@${username}`,
           bio: form.bio,
-          selectedTheme: form.theme === "light" ? "gunduz" : "gece",
-          theme: form.theme,
+          selectedTheme: "gunduz",
+          theme: "light",
         });
       } else {
         const result = await updateProfileFields(game.state, {
           displayName,
           username,
           bio: form.bio,
-          theme: form.theme,
+          theme: "light",
         });
         const updated = result.data?.[0] || {};
         game.update({
@@ -3597,8 +3595,8 @@ export function ProfilePage() {
           username: updated.username || username,
           profileLink: updated.profile_link || `@${username}`,
           bio: updated.bio || form.bio,
-          selectedTheme: updated.theme === "light" ? "gunduz" : "gece",
-          theme: updated.theme || form.theme,
+          selectedTheme: "gunduz",
+          theme: "light",
         });
       }
       setMessage("Profil güncellendi.");
@@ -3730,10 +3728,6 @@ export function ProfilePage() {
             <ProfilePhoto game={game} size="md" editable />
             <input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Görünen ad" />
             <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="kullanici_adi" />
-            <select value={form.theme} onChange={(event) => setForm({ ...form, theme: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400">
-              <option value="dark">Karanlık tema</option>
-              <option value="light">Açık tema</option>
-            </select>
             <textarea value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} className="min-h-28 w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Kısa profil açıklaması" />
             <p className="text-sm font-bold text-slate-500">E-posta auth sistemi üzerinden yönetilir, buradan değiştirilemez.</p>
             {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{message}</p> : null}

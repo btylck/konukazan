@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Menu, Moon, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sun, Target, Trophy, User, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Target, Trophy, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -42,10 +42,10 @@ const bottomTabs = [
 ];
 
 function navClass({ isActive }) {
-  return `kk-sidebar-link button-pop relative isolate flex min-h-10 items-center gap-2.5 overflow-hidden rounded-[1rem] px-3 py-2.5 text-[0.92rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/45 ${
+  return `kk-sidebar-link button-pop relative isolate flex min-h-10 items-center gap-2.5 overflow-hidden rounded-[1rem] px-3 py-2.5 text-[0.92rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/35 ${
     isActive
-      ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-500/25"
-      : "text-slate-600 hover:bg-white/10 hover:text-blue-700"
+      ? "bg-neutral-950 text-white shadow-none"
+      : "text-slate-600 hover:bg-black/5 hover:text-neutral-950"
   }`;
 }
 
@@ -54,7 +54,6 @@ export function AppLayout({ game }) {
   const privilegedRoleVerified = Boolean(game.state.roleVerified && (game.state.role !== "admin" || isBtylckAdminIdentity(game.state)));
   const effectiveRole = !privilegedRoleVerified && game.state.role === "admin" ? "student" : game.state.role;
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
-  const dark = game.state.selectedTheme === "gece";
   const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -64,18 +63,21 @@ export function AppLayout({ game }) {
   }
 
   useEffect(() => {
-    document.documentElement.classList.toggle("theme-night-root", dark);
-    document.body.classList.toggle("theme-night", dark);
-    document.body.classList.toggle("theme-light", !dark);
+    document.documentElement.classList.remove("theme-night-root");
+    document.body.classList.remove("theme-night");
+    document.body.classList.add("theme-light");
+    if (game.state.selectedTheme !== "gunduz" || game.state.theme === "dark") {
+      game.saveProfile({ selectedTheme: "gunduz", theme: "light" });
+    }
     return () => {
       document.documentElement.classList.remove("theme-night-root");
       document.body.classList.remove("theme-night", "theme-light");
     };
-  }, [dark]);
+  }, [game, game.state.selectedTheme, game.state.theme]);
 
   return (
-    <div className={`${genderClass} ${dark ? "theme-night bg-[#050816] text-slate-50" : "theme-light bg-slate-50 text-slate-950"} kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
-      <aside className={`fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r p-3 shadow-2xl backdrop-blur-2xl lg:flex xl:w-64 ${dark ? "border-white/10 bg-slate-950/72 shadow-blue-950/35" : "border-white/70 bg-white/72 shadow-blue-950/10"}`}>
+    <div className={`${genderClass} theme-light bg-slate-50 text-slate-950 kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
+      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-white/70 bg-white/72 p-3 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl lg:flex xl:w-64">
         <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-white/60 bg-white/82 px-3 py-3 shadow-lg shadow-blue-500/8 backdrop-blur-xl">
           <Logo />
         </div>
@@ -101,7 +103,7 @@ export function AppLayout({ game }) {
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className={`button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border px-3 py-2 text-sm font-black ${dark ? "border-white/10 bg-white/6 text-slate-200 hover:bg-rose-500/12 hover:text-rose-100" : "border-slate-200 bg-white/72 text-slate-600 shadow-sm shadow-slate-100/70 hover:bg-rose-50 hover:text-rose-700"}`}>
+        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border border-slate-200 bg-white/72 px-3 py-2 text-sm font-black text-slate-600 shadow-sm shadow-slate-100/70 hover:bg-rose-50 hover:text-rose-700">
           <LogOut size={17} />
           Çıkış yap
         </button>
@@ -111,7 +113,7 @@ export function AppLayout({ game }) {
         <div className="mx-auto max-w-[1480px]">
           <TopHeader game={game} desktop onMenuClick={() => setMobileMenuOpen(true)} />
           <Outlet context={game} />
-          <footer className={`mt-8 pb-6 text-center text-xs font-semibold ${dark ? "text-slate-400" : "text-slate-500"}`}>
+          <footer className="mt-8 pb-6 text-center text-xs font-semibold text-slate-500">
             © 2026 KonuKazan.com. Tüm hakları saklıdır.
           </footer>
         </div>
@@ -120,7 +122,7 @@ export function AppLayout({ game }) {
       {mobileMenuOpen ? (
         <div className="kk-mobile-nav-layer lg:hidden">
           <button type="button" aria-label="Menüyü kapat" className="kk-mobile-nav-backdrop" onClick={() => setMobileMenuOpen(false)} />
-          <section className={`kk-mobile-nav-panel ${dark ? "is-dark" : "is-light"}`}>
+          <section className="kk-mobile-nav-panel is-light">
             <div className="kk-mobile-nav-head">
               <Logo />
               <button type="button" aria-label="Menüyü kapat" onClick={() => setMobileMenuOpen(false)} className="kk-mobile-nav-close button-pop">
@@ -158,7 +160,7 @@ export function AppLayout({ game }) {
         </div>
       ) : null}
 
-      <nav className={`kk-bottom-nav lg:hidden ${dark ? "is-dark" : "is-light"}`} aria-label="Mobil ana gezinme">
+      <nav className="kk-bottom-nav is-light lg:hidden" aria-label="Mobil ana gezinme">
         {bottomTabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -176,11 +178,7 @@ export function AppLayout({ game }) {
 function TopHeader({ game, desktop = false, onMenuClick }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const dark = game.state.selectedTheme === "gece";
   const greetingName = studentDisplayName(game.state);
-  function toggleTheme() {
-    game.saveProfile({ selectedTheme: dark ? "gunduz" : "gece", theme: dark ? "light" : "dark" });
-  }
 
   async function logout() {
     await clearAuthSession();
@@ -192,31 +190,28 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
       <div className="flex items-center gap-3">
         <ProfileMenu key={location.pathname} game={game} />
         <div className={`kk-header-copy ${desktop ? "lg:block" : ""}`}>
-          <p className={dark ? "text-sm font-black text-cyan-200" : "text-sm font-black text-blue-600"}>{brandConfig.appName}</p>
-          <p className={dark ? "text-xl font-black text-white" : "text-xl font-black text-slate-950"}>
+          <p className="text-sm font-black text-neutral-700">{brandConfig.appName}</p>
+          <p className="text-xl font-black text-slate-950">
             Merhaba {greetingName} 👋
           </p>
-          <p className={dark ? "text-sm font-bold text-slate-300" : "text-sm font-bold text-slate-500"}>Bugünkü rotan hazır.</p>
+          <p className="text-sm font-bold text-slate-500">Bugünkü rotan hazır.</p>
         </div>
         <div className={desktop ? "hidden" : ""}><Logo compact /></div>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg lg:hidden ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-white/70 bg-white/85 font-black text-neutral-900 shadow-lg shadow-blue-950/10 lg:hidden">
           <Menu size={20} />
         </button>
-        <button type="button" onClick={toggleTheme} aria-label="Tema değiştir" className={`button-pop grid h-12 w-12 place-items-center rounded-2xl border font-black shadow-lg ${dark ? "border-white/10 bg-white/8 text-yellow-200 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
-          {dark ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
-        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-white/70 bg-white/90 px-4 text-sm font-black text-blue-700 shadow-lg shadow-blue-950/10 sm:inline-flex">
+        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-white/70 bg-white/90 px-4 text-sm font-black text-neutral-900 shadow-lg shadow-blue-950/10 sm:inline-flex">
           Bloglar
           <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-500 px-1 text-[0.68rem] font-black leading-none text-white shadow-md shadow-red-500/30">1</span>
         </button>
-        <div className={`kk-header-streak-chip hidden rounded-2xl border px-4 py-3 text-sm font-black shadow-lg sm:block ${dark ? "border-white/10 bg-white/8 text-cyan-100 shadow-blue-950/20" : "border-white/70 bg-white/85 text-blue-700 shadow-blue-950/10"}`}>
+        <div className="kk-header-streak-chip hidden rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-sm font-black text-neutral-900 shadow-lg shadow-blue-950/10 sm:block">
           🔥 {game.state.streak || 0} günlük seri
         </div>
         <HeartCounter count={game.state.hearts} />
         <CoinCounter count={game.state.coins} />
-        <button type="button" onClick={logout} aria-label="Çıkış yap" className={`button-pop hidden h-12 items-center gap-2 rounded-2xl border px-3 text-sm font-black shadow-lg md:flex ${dark ? "border-rose-300/15 bg-rose-500/12 text-rose-100 shadow-blue-950/20" : "border-rose-100 bg-white/85 text-rose-600 shadow-blue-950/10"}`}>
+        <button type="button" onClick={logout} aria-label="Çıkış yap" className="button-pop hidden h-12 items-center gap-2 rounded-2xl border border-rose-100 bg-white/85 px-3 text-sm font-black text-rose-600 shadow-lg shadow-blue-950/10 md:flex">
           <LogOut size={18} />
           Çıkış
         </button>
@@ -277,7 +272,8 @@ function ProfileMenu({ game }) {
         name: displayName,
         displayName,
         profileLink: `@${username}`,
-        selectedTheme: game.state.selectedTheme,
+        selectedTheme: "gunduz",
+        theme: "light",
       });
       setMessage("Profil güncellendi.");
     } catch (error) {
@@ -320,29 +316,29 @@ function ProfileMenu({ game }) {
         ariaLabel="Profil menüsünü aç"
       />
       {open ? (
-        <div className="absolute left-0 top-16 w-[min(92vw,380px)] rounded-[1.8rem] border border-white/10 bg-slate-950/92 p-5 text-white shadow-2xl shadow-blue-950/45 backdrop-blur-2xl">
+        <div className="absolute left-0 top-16 w-[min(92vw,380px)] rounded-[1.8rem] border border-[#D8D2C8] bg-[#FBFAF6]/95 p-5 text-[#151515] shadow-2xl shadow-neutral-950/12 backdrop-blur-2xl">
           <div className="flex items-center gap-3">
             <ProfilePhoto game={game} size="md" editable className="border-cyan-200/70" />
             <div>
-              <p className="text-lg font-black">{studentDisplayName(game.state)}</p>
-              <p className="text-sm font-bold text-slate-400">{game.state.email || "E-posta bekleniyor"}</p>
+              <p className="text-lg font-black text-[#151515]">{studentDisplayName(game.state)}</p>
+              <p className="text-sm font-bold text-[#5D5953]">{game.state.email || "E-posta bekleniyor"}</p>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black">
             <Info label="Günlük seri" value={`🔥 ${game.state.streak || 0}`} />
             <Info label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
             <Info label="Son aktif gün" value={game.state.lastActiveDate || "Bugün"} />
-            <Info label="Tema" value={game.state.selectedTheme === "gece" ? "Karanlık" : "Beyaz"} />
+            <Info label="XP" value={game.state.xp || 0} />
           </div>
           <form onSubmit={saveProfile} className="mt-4 space-y-2">
-            <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border border-white/10 bg-white/8 p-3 font-bold text-white outline-blue-400" placeholder="Ad" />
-            <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border border-white/10 bg-white/8 p-3 font-bold text-white outline-blue-400" placeholder="İsim" />
-            <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border border-white/10 bg-white/8 p-3 font-bold text-white outline-blue-400" placeholder="Kullanıcı adı" />
-            {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-400/15 text-emerald-200" : "bg-rose-500/15 text-rose-200"}`}>{message}</p> : null}
-            <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-400 px-4 py-3 font-black text-white shadow-xl shadow-blue-950/25">
+            <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400" placeholder="Ad" />
+            <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400" placeholder="İsim" />
+            <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400" placeholder="Kullanıcı adı" />
+            {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>{message}</p> : null}
+            <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-[#151515] px-4 py-3 font-black text-white shadow-xl shadow-neutral-950/15">
               {saving ? "Kaydediliyor..." : "Profili Kaydet"}
             </button>
-            <button type="button" onClick={logout} className="button-pop w-full rounded-2xl border border-white/10 bg-white/8 px-4 py-3 font-black text-rose-100 hover:bg-rose-500/20">
+            <button type="button" onClick={logout} className="button-pop w-full rounded-2xl border border-[#D8D2C8] bg-white/70 px-4 py-3 font-black text-rose-700 hover:bg-rose-50">
               Çıkış yap
             </button>
           </form>
@@ -354,9 +350,9 @@ function ProfileMenu({ game }) {
 
 function Info({ label, value }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/8 p-3">
-      <p className="text-[11px] text-slate-400">{label}</p>
-      <p className="mt-1 text-white">{value}</p>
+    <div className="rounded-2xl border border-[#D8D2C8] bg-white/65 p-3">
+      <p className="text-[11px] text-[#7A756E]">{label}</p>
+      <p className="mt-1 text-[#151515]">{value}</p>
     </div>
   );
 }

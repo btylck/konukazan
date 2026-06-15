@@ -155,7 +155,7 @@ export async function upsertProfile(profile) {
       profile_completed: Boolean(profile.profileCompleted || profile.profile_completed),
       bio: profile.bio || null,
       profile_link: `@${username}`,
-      theme: profile.theme || (profile.selectedTheme === "gunduz" ? "light" : "dark"),
+      theme: "light",
       xp: profile.xp || 0,
       coins: profile.coins || 0,
       hearts: profile.hearts || 5,
