@@ -1,4 +1,24 @@
-import { BarChart3, BookOpen, Brain, CalendarCheck, Check, Flame, Play, Target, Trophy, Video } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Bot,
+  Brain,
+  Calculator,
+  CalendarCheck,
+  Check,
+  ClipboardCheck,
+  FlaskConical,
+  Flame,
+  Languages,
+  Landmark,
+  Lightbulb,
+  Play,
+  Sparkles,
+  Target,
+  Timer,
+  Trophy,
+  Video,
+} from "lucide-react";
 import { memo, useCallback, useMemo } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { dashboardSubjects, dashboardWeakTopics } from "../../data/dashboardMock";
@@ -50,15 +70,15 @@ export function KonuKazanDashboard() {
 function Hero({ name, stats }) {
   return (
     <header className="kk-workdesk-hero">
-      <div>
+      <div className="kk-workdesk-hero-copy">
         <p className="kk-workdesk-kicker">KonuKazan öğrenci çalışma masası</p>
-        <h1>Merhaba, {name}</h1>
+        <h1>Merhaba, {name}<span><Sparkles size={24} /></span></h1>
         <p>Bugünkü çalışma rotan hazır.</p>
       </div>
       <div className="kk-workdesk-hero-stats" aria-label="Özet durum">
-        <MiniStat label="XP" value={stats.xp} />
-        <MiniStat label="Seri" value={`${stats.streak} gün`} />
-        <MiniStat label="Seviye" value={stats.level} />
+        <MiniStat icon={Trophy} label="XP" value={stats.xp} />
+        <MiniStat icon={Flame} label="Seri" value={`${stats.streak} gün`} />
+        <MiniStat icon={Target} label="Lig" value={stats.level} />
       </div>
     </header>
   );
@@ -75,11 +95,20 @@ function TodayRouteCard({ plan, onStart, onVideo, onMiniTest }) {
         </div>
         <span>{plan.minutes} dk</span>
       </div>
-      <div className="kk-route-focus-grid">
+      <div className="kk-route-summary-grid">
         <InfoTile icon={BookOpen} label="Önerilen ders" value={plan.lesson} />
         <InfoTile icon={Target} label="Önerilen konu" value={plan.topic} />
-        <InfoTile icon={Check} label="Mini test" value={plan.miniTest} />
-        <InfoTile icon={Video} label="Video önerisi" value={plan.video} />
+      </div>
+      <div className="kk-route-steps" aria-label="Bugünkü çalışma akışı">
+        {plan.steps.map((step, index) => (
+          <article key={step.title} className="kk-route-step">
+            <span>{index + 1}</span>
+            <div>
+              <strong>{step.title}</strong>
+              <p>{step.detail}</p>
+            </div>
+          </article>
+        ))}
       </div>
       <div className="kk-workdesk-actions">
         <button type="button" className="kk-workdesk-primary" onClick={onStart}>
@@ -111,7 +140,7 @@ function DerslitPanel({ weakTopic, plan, onApply }) {
   return (
     <section className="kk-workdesk-derslit">
       <div className="kk-workdesk-panel-title">
-        <Brain size={20} />
+        <span className="kk-ai-orb"><Bot size={20} /></span>
         <div>
           <p className="kk-workdesk-kicker">Derslit Öneriyor</p>
           <h2>{topic}</h2>
@@ -138,9 +167,15 @@ function SubjectsPanel({ subjects, onOpen }) {
       </div>
       <div className="kk-subject-desk-grid">
         {subjects.map((subject) => (
-          <button key={subject.id} type="button" className="kk-subject-desk-card" onClick={() => onOpen(subject)}>
+          <button
+            key={subject.id}
+            type="button"
+            className="kk-subject-desk-card"
+            style={{ "--subject-accent": subject.accent, "--subject-soft": subject.soft }}
+            onClick={() => onOpen(subject)}
+          >
             <div>
-              <span>{subject.short}</span>
+              <span>{subject.icon ? <subject.icon size={18} /> : subject.short}</span>
               <strong>{subject.name}</strong>
             </div>
             <p>{subject.lastTopic}</p>
@@ -170,8 +205,8 @@ function ActivitiesPanel({ activities, onOpenAll }) {
       </div>
       <div className="kk-activity-list">
         {activities.slice(0, 5).map((item, index) => (
-          <article key={`${item.title}-${index}`} className="kk-activity-row">
-            <span>{index + 1}</span>
+          <article key={`${item.title}-${index}`} className={`kk-activity-row kk-activity-${item.kind || "test"}`}>
+            <span>{item.icon ? <item.icon size={17} /> : index + 1}</span>
             <div>
               <strong>{item.title}</strong>
               <p>{item.detail}</p>
@@ -184,11 +219,14 @@ function ActivitiesPanel({ activities, onOpenAll }) {
   );
 }
 
-function MiniStat({ label, value }) {
+function MiniStat({ icon: Icon, label, value }) {
   return (
     <div className="kk-mini-stat">
-      <span>{label}</span>
-      <strong>{value}</strong>
+      {Icon ? <Icon size={17} /> : null}
+      <div>
+        <span>{label}</span>
+        <strong>{value}</strong>
+      </div>
     </div>
   );
 }
@@ -240,6 +278,11 @@ function buildTodayPlan(state, route, focus, weakTopic, continueTarget) {
     miniTest: "10 soruluk odak testi",
     video: `${topic} kısa anlatım`,
     reason: weakTopic ? "Zorlandığın konudan başlayıp hızlı bir mini testle pekiştir." : "Bugün en yüksek verim alacağın kısa çalışma adımı burada.",
+    steps: [
+      { title: "Kısa konu tekrarı", detail: `${topic} için 8 dakikalık hızlı hazırlık` },
+      { title: "10 soruluk mini test", detail: "Zamanı kısa, odak seviyesi yüksek" },
+      { title: "Yanlış analizi ve video", detail: "Eksik kalan noktayı Derslit ile kapat" },
+    ],
   };
 }
 
@@ -253,11 +296,11 @@ function buildDashboardStats(state, subjects) {
     streak: Number(state.streak || 0),
     level: leagueNameForXp(xp),
     cards: [
-      { icon: Target, label: "Günlük hedef", value: `${solvedToday}/${dailyGoal}`, detail: `%${Math.round((solvedToday / dailyGoal) * 100)} tamamlandı` },
-      { icon: Trophy, label: "XP", value: xp, detail: leagueNameForXp(xp) },
-      { icon: Flame, label: "Seri", value: `${Number(state.streak || 0)} gün`, detail: "Düzenli çalışma" },
-      { icon: BarChart3, label: "Çözülen soru", value: Number(state.solvedQuestions || 0), detail: "Toplam" },
-      { icon: CalendarCheck, label: "Tamamlanan konu", value: completedTopics, detail: `${subjects.length} ders içinde` },
+      { icon: Target, label: "Günlük hedef", value: `${solvedToday}/${dailyGoal}`, detail: `%${Math.round((solvedToday / dailyGoal) * 100)} tamamlandı`, tone: "blue" },
+      { icon: Trophy, label: "XP", value: xp, detail: leagueNameForXp(xp), tone: "violet" },
+      { icon: Flame, label: "Seri", value: `${Number(state.streak || 0)} gün`, detail: "Düzenli çalışma", tone: "orange" },
+      { icon: BarChart3, label: "Çözülen soru", value: Number(state.solvedQuestions || 0), detail: "Toplam", tone: "green" },
+      { icon: CalendarCheck, label: "Tamamlanan konu", value: completedTopics, detail: `${subjects.length} ders içinde`, tone: "navy" },
     ],
   };
 }
@@ -272,6 +315,9 @@ function buildSubjectProgress(state) {
       progress: clampPercent(row.completion_percent),
       lastTopic: row.last_topic || "Yeni konu",
       topicId: row.last_topic_id || row.last_topic || "mixed",
+      icon: iconForSubject(row.subject),
+      accent: accentForSubject(row.subject).accent,
+      soft: accentForSubject(row.subject).soft,
     }));
   }
   return preferred.map((id) => {
@@ -286,6 +332,9 @@ function buildSubjectProgress(state) {
       progress,
       lastTopic: last?.name || subject.lastTopic || "Başlangıç",
       topicId: last?.id || subject.topicId || "mixed",
+      icon: iconForSubject(subject.id),
+      accent: accentForSubject(subject.id).accent,
+      soft: accentForSubject(subject.id).soft,
     };
   });
 }
@@ -342,11 +391,13 @@ function buildActivities(recentTests, plan, weakTopic) {
     title: test.title,
     detail: `${test.lesson} - ${test.correct} doğru, ${test.wrong} yanlış`,
     meta: `%${test.percent}`,
+    kind: "score",
+    icon: ClipboardCheck,
   }));
   return [
-    { title: `${plan.topic} mini testi`, detail: `${plan.lesson} için ${plan.miniTest}`, meta: `${plan.minutes} dk` },
-    { title: `${plan.topic} video tekrarı`, detail: plan.video, meta: "Video" },
-    ...(weakTopic ? [{ title: "Derslit odak önerisi", detail: weakTopic.reason || `${weakTopic.topic} konusu öncelikli`, meta: "Öneri" }] : []),
+    { title: `${plan.topic} mini testi`, detail: `${plan.lesson} için ${plan.miniTest}`, meta: `${plan.minutes} dk`, kind: "time", icon: Timer },
+    { title: `${plan.topic} video tekrarı`, detail: plan.video, meta: "Video", kind: "video", icon: Video },
+    ...(weakTopic ? [{ title: "Derslit odak önerisi", detail: weakTopic.reason || `${weakTopic.topic} konusu öncelikli`, meta: "Öneri", kind: "ai", icon: Lightbulb }] : []),
     ...tests,
   ].slice(0, 5);
 }
@@ -380,6 +431,24 @@ function readableLessonName(value = "LGS") {
     din: "Din Kültürü",
   };
   return map[value] || value;
+}
+
+function iconForSubject(value = "") {
+  const key = String(value).toLocaleLowerCase("tr");
+  if (key.includes("mat")) return Calculator;
+  if (key.includes("fen")) return FlaskConical;
+  if (key.includes("ink") || key.includes("tarih")) return Landmark;
+  if (key.includes("ing")) return Languages;
+  return BookOpen;
+}
+
+function accentForSubject(value = "") {
+  const key = String(value).toLocaleLowerCase("tr");
+  if (key.includes("mat")) return { accent: "#6d5dfc", soft: "rgba(109, 93, 252, 0.13)" };
+  if (key.includes("fen")) return { accent: "#00a7a7", soft: "rgba(0, 167, 167, 0.12)" };
+  if (key.includes("ink") || key.includes("tarih")) return { accent: "#ef7b45", soft: "rgba(239, 123, 69, 0.13)" };
+  if (key.includes("ing")) return { accent: "#2f7df6", soft: "rgba(47, 125, 246, 0.13)" };
+  return { accent: "#2563eb", soft: "rgba(37, 99, 235, 0.13)" };
 }
 
 function clampPercent(value, max = 100) {
