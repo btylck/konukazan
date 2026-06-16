@@ -4,7 +4,6 @@ import {
   Bot,
   Calculator,
   CalendarCheck,
-  Check,
   ClipboardCheck,
   FlaskConical,
   Flame,

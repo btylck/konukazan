@@ -22,8 +22,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { Logo } from "../components/ui/Logo";
-import { XPBar } from "../components/ui/Counters";
-import { brandConfig } from "../config/brand";
 import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
 
 const navItems = [
@@ -33,11 +31,10 @@ const navItems = [
   { label: "İletişim", target: "#contact" },
 ];
 
-const trustItems = [
-  ["5 ana ders", "Türkçe, Matematik, Fen, İnkılap ve İngilizce."],
-  ["Konu + test + analiz", "Çalışma akışı tek yerde düzenlenir."],
-  ["Günlük hedef", "Her girişte ne yapacağını net gör."],
-  ["Derslit önerisi", "Eksiklerine göre sonraki adımı belirle."],
+const editorialStats = [
+  ["5", "ana LGS dersi"],
+  ["40+", "odaklı konu ve test akışı"],
+  ["1", "sade çalışma rotası"],
 ];
 
 const features = [
@@ -75,11 +72,9 @@ const faqs = [
   ["Video desteği nasıl kullanılır?", "Video dersleri ilgili konu ve mini testlerle eşleşir; izledikten sonra doğrudan test çözebilirsin."],
 ];
 
-export function Landing({ game }) {
+export function Landing() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const levelInfo = game?.levelInfo || { current: 180, needed: 250, level: 2 };
-  const state = game?.state || { streak: 3, hearts: 5, coins: 120, xp: 1240 };
 
   function go(path) {
     setMenuOpen(false);
@@ -95,34 +90,39 @@ export function Landing({ game }) {
     <main className="kk-editorial-landing page-enter min-h-dvh overflow-hidden" id="hero">
       <LandingNavbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} go={go} scrollTo={scrollTo} navigate={navigate} />
 
-      <section className="kk-editorial-hero mx-auto grid max-w-7xl items-end gap-10 px-5 pb-14 pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(390px,0.82fr)] lg:pb-20 lg:pt-20">
+      <section className="kk-editorial-hero kk-editorial-centered-hero mx-auto px-5">
         <div className="kk-editorial-hero-copy">
           <div className="kk-editorial-kicker">
             <Sparkles size={16} />
-            8. sınıf öğrencileri için akıllı LGS platformu
+            8. sınıf öğrencileri için sakin LGS çalışma alanı
           </div>
-          <h1>LGS yolculuğunu daha sakin ve akıllı yönet.</h1>
+          <h1>
+            LGS çalışmasını
+            <em>daha sakin yönet.</em>
+          </h1>
           <p>
-            KonuKazan; konu anlatımları, mini testler, yanlış analizi, günlük seri, XP sistemi,
-            video desteği ve Derslit önerileriyle hazırlığını daha planlı hale getirir.
+            KonuKazan, Batu Yalçuk tarafından geliştirilen; konu takibi, mini test, yanlış analizi
+            ve günlük çalışma rotasını tek yerde toplayan modern bir LGS platformudur.
           </p>
           <div className="kk-editorial-actions">
             <button type="button" onClick={() => scrollTo("#about")} className="kk-editorial-story-button">
               Hakkında
               <ArrowRight size={18} />
             </button>
-            <button type="button" onClick={() => scrollTo("#how")} className="kk-editorial-outline">
+            <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-outline">
               Platformu İncele
               <ArrowRight size={18} />
             </button>
           </div>
+          <button type="button" onClick={() => scrollTo("#about")} className="kk-editorial-scroll-hint" aria-label="Hakkında bölümüne kaydır">
+            <span>SCROLL</span>
+            <i />
+          </button>
         </div>
-
-        <HeroPreview state={state} levelInfo={levelInfo} />
       </section>
 
-      <section className="kk-editorial-trust mx-auto grid max-w-7xl px-5">
-        {trustItems.map(([value, detail]) => (
+      <section className="kk-editorial-stats-strip" aria-label="KonuKazan özet istatistikleri">
+        {editorialStats.map(([value, detail]) => (
           <article key={value}>
             <strong>{value}</strong>
             <span>{detail}</span>
@@ -434,45 +434,6 @@ function LandingBottomAuthActions({ navigate }) {
         <SignedOut>{authButtons}</SignedOut>
       </ClerkLoaded>
     </>
-  );
-}
-
-function HeroPreview({ state, levelInfo }) {
-  return (
-    <div className="kk-editorial-preview" aria-label="KonuKazan ürün önizlemesi">
-      <div className="kk-editorial-preview-top">
-        <span>Öğrenci paneli</span>
-        <strong>Bugünkü plan hazır</strong>
-      </div>
-      <div className="kk-editorial-plan-card">
-        <img src={brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon} alt="KonuKazan marka görseli" />
-        <div>
-          <span>Derslit öneriyor</span>
-          <strong>Bugün 15 Matematik sorusu çöz.</strong>
-          <p>Zayıf konu: yeni nesil problem soruları</p>
-        </div>
-      </div>
-      <div className="kk-editorial-preview-grid">
-        <PreviewMiniCard label="Günlük hedef" value="18/40" icon={Target} />
-        <PreviewMiniCard label="Seri" value={`${state.streak || 3} gün`} icon={Flame} />
-        <PreviewMiniCard label="XP" value={state.xp || 1240} icon={Zap} />
-        <PreviewMiniCard label="Video" value="İzle + çöz" icon={Video} />
-      </div>
-      <div className="kk-editorial-progress">
-        <span>Seviye ilerlemesi</span>
-        <XPBar xp={state.xp || 1240} levelInfo={levelInfo} />
-      </div>
-    </div>
-  );
-}
-
-function PreviewMiniCard({ label, value, icon: Icon }) {
-  return (
-    <div>
-      <Icon size={18} />
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
   );
 }
 

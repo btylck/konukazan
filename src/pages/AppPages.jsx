@@ -1615,7 +1615,7 @@ export function VideosPage() {
   const [watchedIds, setWatchedIds] = useState(() => new Set());
   const [rawVideos, setRawVideos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [visibleCount, setVisibleCount] = useState(36);
+  const [visibleWindow, setVisibleWindow] = useState({ key: "", count: 36 });
   const weakTopic = buildWrongReviewPlan(game.state)[0];
   const videos = useMemo(() => rawVideos.map(normalizeVideoMeta), [rawVideos]);
   const aiVideo = videos.find((video) => weakTopic && video.topicId === weakTopic.topicId) || videos.find((video) => video.recommended) || videos[0];
@@ -1634,10 +1634,10 @@ export function VideosPage() {
     if (subject === "all") return [];
     return Array.from(new Set(videos.filter((video) => video.subject === subject).map((video) => video.topic).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr"));
   }, [subject, videos]);
+  const filterKey = useMemo(() => [deferredQuery, subject, topic, channel, difficultyFilter, watchFilter].join("|"), [deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     import("../data/videos")
       .then((module) => {
         if (active) setRawVideos(module.lessonVideos || []);
@@ -1650,10 +1650,6 @@ export function VideosPage() {
     };
   }, []);
 
-  useEffect(() => {
-    setVisibleCount(36);
-  }, [deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
-
   const filtered = useMemo(() => videos.filter((video) => {
     const isWatched = watchedIds.has(video.id) || watchedIds.has(video.youtubeId) || video.watchedProgress >= 100;
     const text = [video.title, video.channelName, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
@@ -1665,6 +1661,7 @@ export function VideosPage() {
       (difficultyFilter === "all" || video.difficulty === difficultyFilter) &&
       (watchFilter === "all" || (watchFilter === "watched" ? isWatched : !isWatched));
   }), [videos, watchedIds, deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
+  const visibleCount = visibleWindow.key === filterKey ? visibleWindow.count : 36;
   const visibleVideos = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
 
   function chooseSubject(nextSubject) {
@@ -1740,7 +1737,7 @@ export function VideosPage() {
             </div>
             {!loading && filtered.length > visibleVideos.length ? (
               <div className="mt-5 flex justify-center">
-                <button type="button" className="button-pop rounded-2xl border border-stone-300 bg-white/80 px-5 py-3 font-black text-neutral-900 shadow-sm" onClick={() => setVisibleCount((count) => count + 36)}>
+                <button type="button" className="button-pop rounded-2xl border border-stone-300 bg-white/80 px-5 py-3 font-black text-neutral-900 shadow-sm" onClick={() => setVisibleWindow({ key: filterKey, count: visibleCount + 36 })}>
                   Daha fazla video göster
                 </button>
               </div>
