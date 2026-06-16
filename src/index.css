@@ -17044,3 +17044,321 @@ a,
     width: 100% !important;
   }
 }
+
+/* Dashboard v25: compact FPS pass */
+.kk-workdesk.kk-student-home {
+  --desk-shadow: 0 8px 18px rgba(31, 29, 24, 0.055) !important;
+  --desk-shadow-soft: 0 4px 10px rgba(31, 29, 24, 0.035) !important;
+  padding: 12px clamp(10px, 1.5vw, 18px) 22px !important;
+  background:
+    linear-gradient(rgba(22, 22, 20, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 22, 20, 0.014) 1px, transparent 1px),
+    #f7f6f0 !important;
+  background-size: 20px 20px, 20px 20px, auto !important;
+  contain: layout style paint !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-grid {
+  gap: 10px !important;
+  max-width: 1220px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero {
+  min-height: 88px !important;
+  padding: 14px 16px !important;
+  border-radius: 18px !important;
+  box-shadow: var(--desk-shadow-soft) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero h1 {
+  font-size: clamp(2rem, 2.65vw, 2.85rem) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero p {
+  margin-top: 4px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero-stats {
+  grid-template-columns: repeat(3, minmax(92px, 1fr)) !important;
+  gap: 8px !important;
+  width: min(100%, 340px) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-mini-stat {
+  min-height: 50px !important;
+  padding: 8px 10px !important;
+  border-radius: 14px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-mini-stat svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-card {
+  grid-column: span 6 !important;
+  padding: 16px !important;
+  border-radius: 20px !important;
+  background: #fffefa !important;
+  box-shadow: var(--desk-shadow) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-status {
+  grid-column: span 3 !important;
+  gap: 8px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-derslit {
+  grid-column: span 3 !important;
+  padding: 16px !important;
+  border-radius: 20px !important;
+  box-shadow: var(--desk-shadow-soft) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-head,
+.kk-workdesk.kk-student-home .kk-workdesk-section-head {
+  margin-bottom: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-card h2 {
+  font-size: clamp(1.72rem, 2.2vw, 2.42rem) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-derslit h2,
+.kk-workdesk.kk-student-home .kk-workdesk-subjects h2,
+.kk-workdesk.kk-student-home .kk-workdesk-activities h2 {
+  font-size: clamp(1.08rem, 1.25vw, 1.32rem) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-head > span {
+  padding: 0.42rem 0.65rem !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-summary-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+  margin: 10px 0 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-info-tile {
+  min-height: 60px !important;
+  padding: 9px !important;
+  border-radius: 13px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-info-tile svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-info-tile strong {
+  font-size: 0.82rem !important;
+  line-height: 1.22 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-steps {
+  gap: 7px !important;
+  margin: 9px 0 12px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-step {
+  min-height: 76px !important;
+  padding: 10px !important;
+  border-radius: 14px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-step > span {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-step p {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-primary,
+.kk-workdesk.kk-student-home .kk-workdesk-secondary,
+.kk-workdesk.kk-student-home .kk-workdesk-link {
+  min-height: 38px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  transition: transform 110ms ease, opacity 110ms ease !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-primary {
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-status-card {
+  min-height: 68px !important;
+  padding: 10px !important;
+  border-radius: 15px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-status-card svg {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 7px !important;
+  border-radius: 11px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-status-card small {
+  display: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-panel-title {
+  margin-bottom: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-ai-orb {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy {
+  gap: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy p {
+  padding: 9px !important;
+  border-radius: 12px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy span {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-subjects,
+.kk-workdesk.kk-student-home .kk-workdesk-activities {
+  content-visibility: auto !important;
+  contain-intrinsic-size: 1px 260px !important;
+  padding: 16px !important;
+  border-radius: 20px !important;
+  box-shadow: var(--desk-shadow-soft) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-subjects {
+  grid-column: span 7 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-activities {
+  grid-column: span 5 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-card {
+  min-height: 118px !important;
+  padding: 11px !important;
+  border-radius: 15px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-card > div:first-child span {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-card p {
+  display: -webkit-box !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-progress {
+  height: 6px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-list {
+  gap: 6px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row {
+  min-height: 50px !important;
+  padding: 8px 10px !important;
+  border-radius: 14px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row > span {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row p {
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 1 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kk-workdesk.kk-student-home .kk-workdesk-primary:hover,
+  .kk-workdesk.kk-student-home .kk-workdesk-secondary:hover,
+  .kk-workdesk.kk-student-home .kk-workdesk-link:hover,
+  .kk-workdesk.kk-student-home .kk-subject-desk-card:hover,
+  .kk-workdesk.kk-student-home .kk-activity-row:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .kk-workdesk.kk-student-home .kk-workdesk-route-card,
+  .kk-workdesk.kk-student-home .kk-workdesk-status,
+  .kk-workdesk.kk-student-home .kk-workdesk-derslit,
+  .kk-workdesk.kk-student-home .kk-workdesk-subjects,
+  .kk-workdesk.kk-student-home .kk-workdesk-activities {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .kk-workdesk.kk-student-home {
+    contain: none !important;
+    padding: 8px 8px 82px !important;
+    background: #f7f6f0 !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-grid {
+    gap: 9px !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-hero,
+  .kk-workdesk.kk-student-home .kk-workdesk-route-card,
+  .kk-workdesk.kk-student-home .kk-workdesk-derslit,
+  .kk-workdesk.kk-student-home .kk-workdesk-subjects,
+  .kk-workdesk.kk-student-home .kk-workdesk-activities {
+    padding: 14px !important;
+    border-radius: 18px !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-hero h1 {
+    font-size: clamp(2rem, 11vw, 2.75rem) !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-route-summary-grid,
+  .kk-workdesk.kk-student-home .kk-route-steps,
+  .kk-workdesk.kk-student-home .kk-subject-desk-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-subjects,
+  .kk-workdesk.kk-student-home .kk-workdesk-activities {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+}

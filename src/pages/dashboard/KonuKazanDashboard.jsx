@@ -205,7 +205,7 @@ function ActivitiesPanel({ activities, onOpenAll }) {
         <button type="button" className="kk-workdesk-link" onClick={onOpenAll}>Tümünü gör</button>
       </div>
       <div className="kk-activity-list">
-        {activities.slice(0, 5).map((item, index) => (
+        {activities.slice(0, 4).map((item, index) => (
           <article key={`${item.title}-${index}`} className={`kk-activity-row kk-activity-${item.kind || "test"}`}>
             <span>{item.icon ? <item.icon size={17} /> : index + 1}</span>
             <div>
