@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   BarChart3,
   BookOpen,
   Bot,
@@ -11,7 +12,6 @@ import {
   Landmark,
   Lightbulb,
   Play,
-  Sparkles,
   Target,
   Timer,
   Trophy,
@@ -42,24 +42,30 @@ export function KonuKazanDashboard() {
   const todayPlan = useMemo(() => buildTodayPlan(game.state, route, focus, weakTopic, continueTarget), [game.state, route, focus, weakTopic, continueTarget]);
   const stats = useMemo(() => buildDashboardStats(game.state, subjects), [game.state, subjects]);
   const activities = useMemo(() => buildActivities(recentTests, todayPlan, weakTopic), [recentTests, todayPlan, weakTopic]);
+  const weekly = useMemo(() => buildWeeklySummary(game.state, recentTests), [game.state, recentTests]);
   const displayName = studentDisplayName(game.state, "Öğrenci");
 
   const openRoute = useCallback(() => navigate(todayPlan.path), [navigate, todayPlan.path]);
   const openVideo = useCallback(() => navigate("/app/videos"), [navigate]);
   const openMiniTest = useCallback(() => navigate(`/app/quiz/${todayPlan.topicId}?count=10&difficulty=all`), [navigate, todayPlan.topicId]);
+  const openNotes = useCallback(() => navigate(`/app/lesson/${todayPlan.topicId}/mini-anlatim`), [navigate, todayPlan.topicId]);
   const openDerslit = useCallback(() => navigate("/app/coach"), [navigate]);
   const openSubject = useCallback((subject) => navigate(`/app/topic/${subject.topicId}`), [navigate]);
   const openActivities = useCallback(() => navigate("/app/results"), [navigate]);
 
   return (
-    <section className="kk-workdesk kk-dashboard kk-dashboard-editorial kk-student-home">
-      <div className="kk-workdesk-grid">
+    <section className="kk-study-desk">
+      <div className="kk-study-desk-shell">
         <MemoHero name={displayName} stats={stats} />
-        <MemoTodayRouteCard plan={todayPlan} onStart={openRoute} onVideo={openVideo} onMiniTest={openMiniTest} />
-        <MemoStatusPanel stats={stats} />
-        <MemoDerslitPanel weakTopic={weakTopic} plan={todayPlan} onApply={openDerslit} />
-        <MemoSubjectsPanel subjects={subjects} onOpen={openSubject} />
-        <MemoActivitiesPanel activities={activities} onOpenAll={openActivities} />
+        <main className="kk-study-desk-primary">
+          <MemoTodayRouteCard plan={todayPlan} onStart={openRoute} onVideo={openVideo} onMiniTest={openMiniTest} onNotes={openNotes} />
+          <MemoDerslitPanel weakTopic={weakTopic} plan={todayPlan} onApply={openDerslit} />
+        </main>
+        <section className="kk-study-desk-secondary">
+          <MemoSubjectsPanel subjects={subjects} onOpen={openSubject} />
+          <MemoActivitiesPanel activities={activities} onOpenAll={openActivities} />
+        </section>
+        <MemoWeeklyPanel weekly={weekly} />
       </div>
     </section>
   );
@@ -67,69 +73,73 @@ export function KonuKazanDashboard() {
 
 function Hero({ name, stats }) {
   return (
-    <header className="kk-workdesk-hero">
-      <div className="kk-workdesk-hero-copy">
-        <p className="kk-workdesk-kicker">KonuKazan öğrenci çalışma masası</p>
-        <h1>Merhaba, {name}<span><Sparkles size={24} /></span></h1>
-        <p>Bugünkü çalışma rotan hazır.</p>
+    <header className="kk-study-hero">
+      <div className="kk-study-hero-copy">
+        <p className="kk-study-kicker">Premium Study Desk</p>
+        <h1>Merhaba {name}</h1>
+        <p>Bugünkü çalışma rotan hazır. Önerilen konuyu tamamla, mini testi çöz ve eksiklerini Derslit ile kapat.</p>
       </div>
-      <div className="kk-workdesk-hero-stats" aria-label="Özet durum">
-        <MiniStat icon={Trophy} label="XP" value={stats.xp} />
-        <MiniStat icon={Flame} label="Seri" value={`${stats.streak} gün`} />
-        <MiniStat icon={Target} label="Lig" value={stats.level} />
+      <div className="kk-study-status-strip" aria-label="Özet durum">
+        {stats.cards.slice(0, 4).map((item) => (
+          <StudyStat key={item.label} label={item.label} value={item.value} detail={item.detail} />
+        ))}
       </div>
     </header>
   );
 }
 
-function TodayRouteCard({ plan, onStart, onVideo, onMiniTest }) {
+function TodayRouteCard({ plan, onStart, onVideo, onMiniTest, onNotes }) {
   return (
-    <section className="kk-workdesk-route-card" aria-labelledby="today-route-title">
-      <div className="kk-workdesk-route-head">
+    <section className="kk-study-route-card" aria-labelledby="today-route-title">
+      <div className="kk-study-route-copy">
         <div>
-          <p className="kk-workdesk-kicker">Bugünün rotası</p>
+          <p className="kk-study-kicker">Bugünün Rotası</p>
           <h2 id="today-route-title">{plan.lesson} çalışması</h2>
           <p>{plan.reason}</p>
         </div>
-        <span>{plan.minutes} dk</span>
+        <dl className="kk-study-route-facts">
+          <div>
+            <dt>Önerilen ders</dt>
+            <dd>{plan.lesson}</dd>
+          </div>
+          <div>
+            <dt>Önerilen konu</dt>
+            <dd>{plan.topic}</dd>
+          </div>
+          <div>
+            <dt>Tahmini süre</dt>
+            <dd>{plan.minutes} dk</dd>
+          </div>
+          <div>
+            <dt>Mini test</dt>
+            <dd>10 soru</dd>
+          </div>
+        </dl>
       </div>
-      <div className="kk-route-summary-grid">
-        <InfoTile icon={BookOpen} label="Önerilen ders" value={plan.lesson} />
-        <InfoTile icon={Target} label="Önerilen konu" value={plan.topic} />
-        <InfoTile icon={ClipboardCheck} label="Mini test" value={plan.miniTest} />
-        <InfoTile icon={Video} label="Video önerisi" value={plan.video} />
-        <InfoTile icon={Timer} label="Tahmini süre" value={`${plan.minutes} dk`} />
+      <div className="kk-study-route-plan">
+        <p className="kk-study-kicker">Rota adımları</p>
+        <ol>
+          {plan.steps.map((step, index) => (
+            <li key={step.title}>
+              <span>{index + 1}</span>
+              <div>
+                <strong>{step.title}</strong>
+                <p>{step.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div className="kk-route-steps" aria-label="Bugünkü çalışma akışı">
-        {plan.steps.map((step, index) => (
-          <article key={step.title} className="kk-route-step">
-            <span>{index + 1}</span>
-            <div>
-              <strong>{step.title}</strong>
-              <p>{step.detail}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div className="kk-workdesk-actions">
-        <button type="button" className="kk-workdesk-primary" onClick={onStart}>
+      <div className="kk-study-actions">
+        <button type="button" className="kk-study-primary" onClick={onStart}>
           <Play size={18} fill="currentColor" />
           Çalışmaya Başla
         </button>
-        <button type="button" className="kk-workdesk-secondary" onClick={onMiniTest}>Mini Test</button>
-        <button type="button" className="kk-workdesk-secondary" onClick={onVideo}>Video</button>
+        <button type="button" className="kk-study-secondary" onClick={onMiniTest}>Mini Test</button>
+        <button type="button" className="kk-study-secondary" onClick={onVideo}>Video</button>
+        <button type="button" className="kk-study-secondary" onClick={onNotes}>Konu Notu</button>
       </div>
     </section>
-  );
-}
-
-function StatusPanel({ stats }) {
-  return (
-    <aside className="kk-workdesk-status" aria-label="Kompakt durum kartları">
-      {stats.cards.map((item) => (
-        <StatusCard key={item.label} {...item} />
-      ))}
-    </aside>
   );
 }
 
@@ -139,48 +149,55 @@ function DerslitPanel({ weakTopic, plan, onApply }) {
     ? `Son çalışmalarda ${topic} konusundaki başarı oranın %${weakTopic.success}.`
     : `${topic} bugünkü rotada en verimli başlangıç noktası.`;
   return (
-    <section className="kk-workdesk-derslit">
-      <div className="kk-workdesk-panel-title">
-        <span className="kk-ai-orb"><Bot size={20} /></span>
+    <section className="kk-study-derslit">
+      <div className="kk-study-panel-title">
+        <span><Bot size={20} /></span>
         <div>
-          <p className="kk-workdesk-kicker">Derslit Öneriyor</p>
+          <p className="kk-study-kicker">Derslit Öneriyor</p>
           <h2>{topic}</h2>
         </div>
       </div>
-      <div className="kk-derslit-copy">
-        <p><strong>Zayıf konu</strong><span>{topic}</span></p>
-        <p><strong>Neden önerildi?</strong><span>{reason}</span></p>
-        <p><strong>Sonraki adım</strong><span>{plan.miniTest} ve kısa konu tekrarı.</span></p>
+      <div className="kk-study-advice">
+        <div>
+          <span>Zayıf konu</span>
+          <strong>{topic}</strong>
+        </div>
+        <div>
+          <span>Neden önerildi?</span>
+          <p>{reason}</p>
+        </div>
+        <div>
+          <span>Sonraki adım</span>
+          <p>{plan.miniTest} çöz.</p>
+        </div>
       </div>
-      <button type="button" className="kk-workdesk-primary" onClick={onApply}>Öneriyi Uygula</button>
+      <button type="button" className="kk-study-primary" onClick={onApply}>Öneriyi Uygula <ArrowRight size={16} /></button>
     </section>
   );
 }
 
 function SubjectsPanel({ subjects, onOpen }) {
   return (
-    <section className="kk-workdesk-subjects">
-      <div className="kk-workdesk-section-head">
+    <section className="kk-study-subjects">
+      <div className="kk-study-section-head">
         <div>
-          <p className="kk-workdesk-kicker">Dersler</p>
-          <h2>Kaldığın yerden devam et</h2>
+          <p className="kk-study-kicker">Derslerdeki Durumun</p>
+          <h2>Kaldığın yerler</h2>
         </div>
       </div>
-      <div className="kk-subject-desk-grid">
+      <div className="kk-study-subject-grid">
         {subjects.map((subject) => (
           <button
             key={subject.id}
             type="button"
-            className="kk-subject-desk-card"
+            className="kk-study-subject-card"
             style={{ "--subject-accent": subject.accent, "--subject-soft": subject.soft }}
             onClick={() => onOpen(subject)}
           >
-            <div>
-              <span>{subject.icon ? <subject.icon size={18} /> : subject.short}</span>
-              <strong>{subject.name}</strong>
-            </div>
+            <span className="kk-study-subject-icon">{subject.icon ? <subject.icon size={17} /> : subject.short}</span>
+            <strong>{subject.name}</strong>
             <p>{subject.lastTopic}</p>
-            <div className="kk-subject-progress" aria-label={`${subject.name} ilerleme yüzde ${subject.progress}`}>
+            <div className="kk-study-progress" aria-label={`${subject.name} ilerleme yüzde ${subject.progress}`}>
               <span style={{ width: `${subject.progress}%` }} />
             </div>
             <footer>
@@ -196,17 +213,17 @@ function SubjectsPanel({ subjects, onOpen }) {
 
 function ActivitiesPanel({ activities, onOpenAll }) {
   return (
-    <section className="kk-workdesk-activities">
-      <div className="kk-workdesk-section-head">
+    <section className="kk-study-activities">
+      <div className="kk-study-section-head">
         <div>
-          <p className="kk-workdesk-kicker">Son aktiviteler</p>
-          <h2>Bugünkü görev akışı</h2>
+          <p className="kk-study-kicker">Son Aktiviteler</p>
+          <h2>Bugünün kısa özeti</h2>
         </div>
-        <button type="button" className="kk-workdesk-link" onClick={onOpenAll}>Tümünü gör</button>
+        <button type="button" className="kk-study-link" onClick={onOpenAll}>Tümünü Gör <ArrowRight size={15} /></button>
       </div>
-      <div className="kk-activity-list">
+      <div className="kk-study-activity-list">
         {activities.slice(0, 4).map((item, index) => (
-          <article key={`${item.title}-${index}`} className={`kk-activity-row kk-activity-${item.kind || "test"}`}>
+          <article key={`${item.title}-${index}`} className="kk-study-activity-row">
             <span>{item.icon ? <item.icon size={17} /> : index + 1}</span>
             <div>
               <strong>{item.title}</strong>
@@ -220,49 +237,45 @@ function ActivitiesPanel({ activities, onOpenAll }) {
   );
 }
 
-function MiniStat({ icon: Icon, label, value }) {
+function WeeklyPanel({ weekly }) {
   return (
-    <div className="kk-mini-stat">
-      {Icon ? <Icon size={17} /> : null}
-      <div>
-        <span>{label}</span>
-        <strong>{value}</strong>
+    <section className="kk-study-weekly">
+      <div className="kk-study-section-head">
+        <div>
+          <p className="kk-study-kicker">Haftalık İlerleme</p>
+          <h2>Çalışma ritmin</h2>
+        </div>
       </div>
-    </div>
+      <div className="kk-study-weekly-grid">
+        {weekly.map((item) => (
+          <article key={item.label}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+            <small>{item.detail}</small>
+            <i style={{ "--trend": item.trend }} />
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
-function StatusCard({ icon: Icon, label, value, detail, tone = "blue" }) {
+function StudyStat({ label, value, detail }) {
   return (
-    <article className={`kk-status-card kk-status-${tone}`}>
-      <Icon size={18} />
-      <div>
-        <span>{label}</span>
-        <strong>{value}</strong>
-        <small>{detail}</small>
-      </div>
-    </article>
-  );
-}
-
-function InfoTile({ icon: Icon, label, value }) {
-  return (
-    <article className="kk-info-tile">
-      <Icon size={18} />
-      <div>
-        <span>{label}</span>
-        <strong>{value}</strong>
-      </div>
+    <article>
+      <span>{label}</span>
+      <strong>{value}</strong>
+      <small>{detail}</small>
     </article>
   );
 }
 
 const MemoHero = memo(Hero);
 const MemoTodayRouteCard = memo(TodayRouteCard);
-const MemoStatusPanel = memo(StatusPanel);
 const MemoDerslitPanel = memo(DerslitPanel);
 const MemoSubjectsPanel = memo(SubjectsPanel);
 const MemoActivitiesPanel = memo(ActivitiesPanel);
+const MemoWeeklyPanel = memo(WeeklyPanel);
 
 function buildTodayPlan(state, route, focus, weakTopic, continueTarget) {
   const subject = subjectsById(route.focusLessonId || focus.topic.subjectId) || subjectFromTopic(route.focusTopic?.id || focus.topic.id);
@@ -300,10 +313,27 @@ function buildDashboardStats(state, subjects) {
       { icon: Target, label: "Günlük hedef", value: `${solvedToday}/${dailyGoal}`, detail: `%${Math.round((solvedToday / dailyGoal) * 100)} tamamlandı`, tone: "blue" },
       { icon: Trophy, label: "XP", value: xp, detail: leagueNameForXp(xp), tone: "violet" },
       { icon: Flame, label: "Seri", value: `${Number(state.streak || 0)} gün`, detail: "Düzenli çalışma", tone: "orange" },
+      { icon: Trophy, label: "Lig", value: leagueNameForXp(xp), detail: `${Math.max(0, 1200 - xp)} XP sonraki lige`, tone: "navy" },
       { icon: BarChart3, label: "Çözülen soru", value: Number(state.solvedQuestions || 0), detail: "Toplam", tone: "green" },
       { icon: CalendarCheck, label: "Tamamlanan konu", value: completedTopics, detail: `${subjects.length} ders içinde`, tone: "navy" },
     ],
   };
+}
+
+function buildWeeklySummary(state, recentTests) {
+  const solved = Number(state.weeklySolved || state.solvedQuestions || recentTests.reduce((sum, test) => sum + Number(test.correct || 0) + Number(test.wrong || 0), 0) || 128);
+  const correct = recentTests.reduce((sum, test) => sum + Number(test.correct || 0), 0);
+  const wrong = recentTests.reduce((sum, test) => sum + Number(test.wrong || 0), 0);
+  const total = correct + wrong;
+  const accuracy = total ? Math.round((correct / total) * 100) : Number(state.weeklyAccuracy || 68);
+  const minutes = Number(state.weeklyMinutes || state.studyMinutes || 525);
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [
+    { label: "Çözülen soru", value: solved, detail: "Geçen haftaya göre daha düzenli", trend: "linear-gradient(135deg, transparent 20%, #243554 22% 28%, transparent 30% 42%, #243554 44% 50%, transparent 52% 64%, #243554 66% 72%, transparent 74%)" },
+    { label: "Doğru oranı", value: `%${accuracy}`, detail: "Mini test ortalaması", trend: "linear-gradient(135deg, transparent 16%, #4d65a8 18% 25%, transparent 27% 45%, #4d65a8 47% 54%, transparent 56% 68%, #4d65a8 70% 76%, transparent 78%)" },
+    { label: "Çalışma süresi", value: `${hours} sa ${rest} dk`, detail: "Kısa ve sürdürülebilir tempo", trend: "linear-gradient(135deg, transparent 12%, #7b6da8 14% 20%, transparent 22% 38%, #7b6da8 40% 46%, transparent 48% 58%, #7b6da8 60% 68%, transparent 70%)" },
+  ];
 }
 
 function buildSubjectProgress(state) {
