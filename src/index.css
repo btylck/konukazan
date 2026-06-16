@@ -13955,3 +13955,125 @@ a,
   stroke: #151515 !important;
   fill: #151515 !important;
 }
+
+/* Paper/ink v15: dashboard scroll performance lock. */
+.kk-dashboard,
+.kk-dashboard-editorial,
+.kk-dashboard-shell,
+.kk-dashboard-main,
+.kk-dashboard-aside {
+  animation: none !important;
+  background-attachment: scroll !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.kk-dashboard-editorial .kk-dashboard-aside {
+  position: static !important;
+  top: auto !important;
+}
+
+.kk-dashboard-editorial .kk-home-welcome,
+.kk-dashboard-editorial .kk-dashboard-hero,
+.kk-dashboard-editorial .kk-mission-hero,
+.kk-dashboard-editorial .kk-dashboard-card,
+.kk-dashboard-editorial .kk-derslit-card,
+.kk-dashboard-editorial .kk-mission-coach,
+.kk-dashboard-editorial .kk-subject-card,
+.kk-dashboard-editorial .kk-quick-launch-option,
+.kk-dashboard-editorial .kk-hero-stat,
+.kk-dashboard-editorial .kk-plan-row,
+.kk-dashboard-editorial .kk-daily-metric-grid > *,
+.kk-dashboard-editorial .kk-insight-grid > *,
+.kk-dashboard-editorial .kk-league-progress-shell {
+  animation: none !important;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.97), rgba(241, 236, 227, 0.78)),
+    #fbfaf6 !important;
+  box-shadow: 0 5px 14px rgba(21, 21, 21, 0.045) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  contain: paint;
+  will-change: auto !important;
+}
+
+.kk-dashboard-editorial .kk-home-welcome::before,
+.kk-dashboard-editorial .kk-home-welcome::after,
+.kk-dashboard-editorial .kk-dashboard-card::before,
+.kk-dashboard-editorial .kk-dashboard-card::after,
+.kk-dashboard-editorial .kk-derslit-card::before,
+.kk-dashboard-editorial .kk-derslit-card::after,
+.kk-dashboard-editorial .kk-mission-coach::before,
+.kk-dashboard-editorial .kk-mission-coach::after,
+.kk-dashboard-editorial .kk-subject-card::before,
+.kk-dashboard-editorial .kk-subject-card::after,
+.kk-dashboard-editorial .kk-quick-launch-option::before,
+.kk-dashboard-editorial .kk-quick-launch-option::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+.kk-dashboard-editorial .kk-home-welcome:hover,
+.kk-dashboard-editorial .kk-dashboard-card:hover,
+.kk-dashboard-editorial .kk-derslit-card:hover,
+.kk-dashboard-editorial .kk-mission-coach:hover,
+.kk-dashboard-editorial .kk-subject-card:hover,
+.kk-dashboard-editorial .kk-quick-launch-option:hover,
+.kk-dashboard-editorial .button-pop:hover,
+.kk-dashboard-editorial button:hover {
+  transform: none !important;
+  box-shadow: 0 6px 16px rgba(21, 21, 21, 0.055) !important;
+}
+
+.kk-dashboard-editorial .button-pop,
+.kk-dashboard-editorial button,
+.kk-dashboard-editorial a,
+.kk-dashboard-editorial .kk-dashboard-card,
+.kk-dashboard-editorial .kk-subject-card,
+.kk-dashboard-editorial .kk-quick-launch-option,
+.kk-dashboard-editorial .kk-plan-row {
+  transition-duration: 90ms !important;
+  transition-property: color, background-color, border-color, opacity !important;
+  will-change: auto !important;
+}
+
+.kk-dashboard-editorial .kk-chart-bar,
+.kk-dashboard-editorial .kk-progress-fill,
+.kk-dashboard-editorial .kk-node-progress,
+.kk-dashboard-editorial [role="progressbar"] > span,
+.kk-dashboard-editorial .kk-dashboard-card [style*="width"],
+.kk-dashboard-editorial .kk-dashboard-card [style*="height"] {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.kk-dashboard-editorial .kk-skeleton-line,
+.kk-dashboard-editorial [class*="skeleton"] {
+  animation: none !important;
+  background-size: 100% 100% !important;
+}
+
+.kk-dashboard-editorial svg,
+.kk-dashboard-editorial img,
+.kk-dashboard-editorial .profile-photo,
+.kk-dashboard-editorial .profile-avatar {
+  filter: none !important;
+  will-change: auto !important;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .kk-dashboard-editorial .kk-home-welcome,
+  .kk-dashboard-editorial .kk-dashboard-card,
+  .kk-dashboard-editorial .kk-derslit-card,
+  .kk-dashboard-editorial .kk-mission-coach,
+  .kk-dashboard-editorial .kk-subject-card,
+  .kk-dashboard-editorial .kk-quick-launch-option {
+    box-shadow: 0 3px 10px rgba(21, 21, 21, 0.04) !important;
+    transform: none !important;
+  }
+}

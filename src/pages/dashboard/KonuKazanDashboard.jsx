@@ -17,7 +17,7 @@ import {
   Trophy,
   Video,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { ProfilePhoto } from "../../components/ui/ProfilePhoto";
 import { dashboardStudyFlow, dashboardSubjects, dashboardWeakTopics, dashboardWeeklyQuestions } from "../../data/dashboardMock";
@@ -34,8 +34,8 @@ function useGame() {
 export function KonuKazanDashboard() {
   const game = useGame();
   const navigate = useNavigate();
-  const focus = getAdaptiveFocus(game.state);
-  const route = buildDailyLearningRoute(game.state);
+  const focus = useMemo(() => getAdaptiveFocus(game.state), [game.state]);
+  const route = useMemo(() => buildDailyLearningRoute(game.state), [game.state]);
   const [league, setLeague] = useState({ rank: "-", weeklyXp: game.state.xp || 0, nextGap: null, tier: "Bronz Lig", loading: true });
   const displayName = studentDisplayName(game.state, "Öğrenci");
   const dailyGoal = Math.max(1, Number(game.state.dailyGoal || 40));
@@ -43,17 +43,32 @@ export function KonuKazanDashboard() {
   const dailyPercent = Math.round((solvedToday / dailyGoal) * 100);
   const subjects = useMemo(() => buildSubjectProgress(game.state), [game.state]);
   const weakTopics = useMemo(() => buildWeakTopics(game.state, focus), [game.state, focus]);
+  const weakTopic = weakTopics[0];
   const recentTests = useMemo(() => buildRecentTests(game.state), [game.state]);
   const weeklyData = useMemo(() => buildWeeklyData(game.state), [game.state]);
   const flow = useMemo(() => buildStudyFlow(route, focus), [route, focus]);
   const continueTarget = useMemo(() => buildContinueTarget(game.state, route, focus), [game.state, route, focus]);
-  const weeklySolved = weeklyData.reduce((sum, item) => sum + Number(item.value || 0), 0);
-  const averageSuccess = recentTests.length ? Math.round(recentTests.reduce((sum, test) => sum + Number(test.percent || 0), 0) / recentTests.length) : 0;
+  const weeklySolved = useMemo(() => weeklyData.reduce((sum, item) => sum + Number(item.value || 0), 0), [weeklyData]);
+  const averageSuccess = useMemo(() => recentTests.length ? Math.round(recentTests.reduce((sum, test) => sum + Number(test.percent || 0), 0) / recentTests.length) : 0, [recentTests]);
   const completedTasks = Math.min(3, Math.max(Number(game.state.dailyCompleted || 0), solvedToday > 0 ? 1 : 0));
   const studyMinutes = Math.max(0, Number(game.state.studyMinutesToday || game.state.todayMinutes || completedTasks * 12));
   const strongestSubject = useMemo(() => subjects.reduce((best, item) => (!best || item.progress > best.progress ? item : best), null), [subjects]);
   const weakestSubject = useMemo(() => subjects.reduce((weak, item) => (!weak || item.progress < weak.progress ? item : weak), null), [subjects]);
   const leagueProgress = useMemo(() => getLeagueProgress(game.state.xp || 0), [game.state.xp]);
+  const openContinue = useCallback(() => navigate(continueTarget.path), [navigate, continueTarget.path]);
+  const openPath = useCallback(() => navigate("/app/path"), [navigate]);
+  const openTests = useCallback(() => navigate("/app/tests"), [navigate]);
+  const openSuggestedTest = useCallback(() => navigate(`/app/quiz/${weakTopic?.topicId || focus.topic.id}?count=15`), [navigate, weakTopic?.topicId, focus.topic.id]);
+  const openQuickTest = useCallback(() => navigate(`/app/quiz/${weakTopic?.topicId || focus.topic.id}?count=10&difficulty=all`), [navigate, weakTopic?.topicId, focus.topic.id]);
+  const openVideos = useCallback(() => navigate("/app/videos"), [navigate]);
+  const openSummary = useCallback(() => navigate(`/app/lesson/${focus.topic.id}/mini-anlatim`), [navigate, focus.topic.id]);
+  const openCoach = useCallback(() => navigate("/app/coach"), [navigate]);
+  const openSubject = useCallback((subject) => navigate(`/app/topic/${subject.topicId}`), [navigate]);
+  const openPractice = useCallback((topic) => navigate(`/app/quiz/${topic.topicId}?count=10`), [navigate]);
+  const openFlowStep = useCallback((step) => navigate(step.path), [navigate]);
+  const openResult = useCallback((test) => navigate(test.resultPath || "/app/results"), [navigate]);
+  const openLeague = useCallback(() => navigate("/app/league"), [navigate]);
+  const openFocusTest = useCallback(() => navigate(`/app/quiz/${focus.topic.id}?count=10`), [navigate, focus.topic.id]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -92,7 +107,7 @@ export function KonuKazanDashboard() {
     <section className="page-enter kk-dashboard kk-dashboard-editorial kk-student-home min-h-[calc(100vh-7rem)] pb-8">
       <div className="kk-dashboard-shell mx-auto grid w-full gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <main className="kk-dashboard-main min-w-0 space-y-5">
-          <WelcomeHeader
+          <MemoWelcomeHeader
             game={game}
             displayName={displayName}
             focus={focus}
@@ -101,47 +116,47 @@ export function KonuKazanDashboard() {
             dailyPercent={dailyPercent}
             league={league}
             flow={flow}
-            weakTopic={weakTopics[0]}
+            weakTopic={weakTopic}
             continueTarget={continueTarget}
-            onContinue={() => navigate(continueTarget.path)}
-            onPlan={() => navigate("/app/path")}
+            onContinue={openContinue}
+            onPlan={openPath}
           />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-            <DailyGoalCard dailyGoal={dailyGoal} solvedToday={solvedToday} progress={dailyPercent} completedTasks={completedTasks} studyMinutes={studyMinutes} onStart={() => navigate("/app/tests")} />
-            <DerslitSuggestionCard focus={focus} weakTopic={weakTopics[0]} onTest={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=15`)} onPlan={() => navigate("/app/path")} />
+            <MemoDailyGoalCard dailyGoal={dailyGoal} solvedToday={solvedToday} progress={dailyPercent} completedTasks={completedTasks} studyMinutes={studyMinutes} onStart={openTests} />
+            <MemoDerslitSuggestionCard focus={focus} weakTopic={weakTopic} onTest={openSuggestedTest} onPlan={openPath} />
           </div>
 
-          <QuickTestLaunchCard
+          <MemoQuickTestLaunchCard
             focus={focus}
-            weakTopic={weakTopics[0]}
-            onTest={() => navigate(`/app/quiz/${weakTopics[0]?.topicId || focus.topic.id}?count=10&difficulty=all`)}
-            onVideo={() => navigate("/app/videos")}
-            onSummary={() => navigate(`/app/lesson/${focus.topic.id}/mini-anlatim`)}
-            onCoach={() => navigate("/app/coach")}
+            weakTopic={weakTopic}
+            onTest={openQuickTest}
+            onVideo={openVideos}
+            onSummary={openSummary}
+            onCoach={openCoach}
           />
 
-          <SubjectProgressGrid subjects={subjects} onOpen={(subject) => navigate(`/app/topic/${subject.topicId}`)} />
+          <MemoSubjectProgressGrid subjects={subjects} onOpen={openSubject} />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            <WeakTopicsCard topics={weakTopics} onPractice={(topic) => navigate(`/app/quiz/${topic.topicId}?count=10`)} />
-            <StudyFlowCard steps={flow} onOpen={(step) => navigate(step.path)} />
+            <MemoWeakTopicsCard topics={weakTopics} onPractice={openPractice} />
+            <MemoStudyFlowCard steps={flow} onOpen={openFlowStep} />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <RecentTestsCard tests={recentTests} onOpen={(test) => navigate(test.resultPath || "/app/results")} />
-            <WeeklyProgressChart data={weeklyData} />
+            <MemoRecentTestsCard tests={recentTests} onOpen={openResult} />
+            <MemoWeeklyProgressChart data={weeklyData} />
           </div>
         </main>
 
-        <aside className="kk-dashboard-aside space-y-5 xl:sticky xl:top-5">
-          <StreakCard game={game} onStart={() => navigate("/app/tests")} />
-          <LeagueMiniCard game={game} league={league} leagueProgress={leagueProgress} onOpen={() => navigate("/app/league")} />
-          <QuickStatsCard game={game} dailyPercent={dailyPercent} weeklySolved={weeklySolved} averageSuccess={averageSuccess} strongestSubject={strongestSubject} weakestSubject={weakestSubject} />
-          <LgsCountdownCard />
-          <QuickTestCard focus={focus} onStart={() => navigate(`/app/quiz/${focus.topic.id}?count=10`)} />
-          <WeeklyTargetCard weeklySolved={weeklySolved} target={180} />
-          <DerslitMiniMessageCard focus={focus} weakTopic={weakTopics[0]} />
+        <aside className="kk-dashboard-aside space-y-5">
+          <MemoStreakCard game={game} onStart={openTests} />
+          <MemoLeagueMiniCard game={game} league={league} leagueProgress={leagueProgress} onOpen={openLeague} />
+          <MemoQuickStatsCard game={game} dailyPercent={dailyPercent} weeklySolved={weeklySolved} averageSuccess={averageSuccess} strongestSubject={strongestSubject} weakestSubject={weakestSubject} />
+          <MemoLgsCountdownCard />
+          <MemoQuickTestCard focus={focus} onStart={openFocusTest} />
+          <MemoWeeklyTargetCard weeklySolved={weeklySolved} target={180} />
+          <MemoDerslitMiniMessageCard focus={focus} weakTopic={weakTopic} />
         </aside>
       </div>
     </section>
@@ -618,6 +633,23 @@ function subjectIconTone(index) {
   ];
   return tones[index % tones.length];
 }
+
+const MemoWelcomeHeader = memo(WelcomeHeader);
+const MemoDailyGoalCard = memo(DailyGoalCard);
+const MemoSubjectProgressGrid = memo(SubjectProgressGrid);
+const MemoWeakTopicsCard = memo(WeakTopicsCard);
+const MemoDerslitSuggestionCard = memo(DerslitSuggestionCard);
+const MemoQuickTestLaunchCard = memo(QuickTestLaunchCard);
+const MemoStreakCard = memo(StreakCard);
+const MemoRecentTestsCard = memo(RecentTestsCard);
+const MemoLeagueMiniCard = memo(LeagueMiniCard);
+const MemoWeeklyProgressChart = memo(WeeklyProgressChart);
+const MemoStudyFlowCard = memo(StudyFlowCard);
+const MemoQuickStatsCard = memo(QuickStatsCard);
+const MemoLgsCountdownCard = memo(LgsCountdownCard);
+const MemoQuickTestCard = memo(QuickTestCard);
+const MemoWeeklyTargetCard = memo(WeeklyTargetCard);
+const MemoDerslitMiniMessageCard = memo(DerslitMiniMessageCard);
 
 function buildSubjectProgress(state) {
   if (Array.isArray(state.subjectProgress) && state.subjectProgress.length) {
