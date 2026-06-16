@@ -176,6 +176,8 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
             src={avatarUrl}
             alt="Profil"
             className="h-full w-full rounded-full object-cover"
+            loading="lazy"
+            decoding="async"
             onError={() => {
               if (avatarUrl !== brandConfig.profileImage) setBroken(true);
             }}
@@ -271,6 +273,8 @@ export function DefaultProfileIcon() {
           src={brandConfig.profileImage}
           alt=""
           className="h-full w-full rounded-full object-cover shadow-sm"
+          loading="lazy"
+          decoding="async"
           onError={() => setBroken(true)}
         />
       </span>

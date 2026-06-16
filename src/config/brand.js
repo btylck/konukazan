@@ -1,4 +1,4 @@
-export const BRAND_ICON = "/brand/konukazan-icon.png";
+export const BRAND_ICON = "/brand/konukazan-icon-256.png";
 
 export const brandConfig = {
   appName: "KonuKazan",
@@ -16,12 +16,12 @@ export const brandConfig = {
     "192": "/brand/konukazan-icon-192.png",
     "256": "/brand/konukazan-icon-256.png",
     "512": "/brand/konukazan-icon-512.png",
-    "1024": "/brand/konukazan-icon.png",
+    "1024": "/brand/konukazan-icon-1024.png",
   },
   appIcon: "/brand/konukazan-icon-512.png",
   appIconSvg: BRAND_ICON,
   faviconSvg: "/brand/favicon-32x32.png",
-  ogImage: BRAND_ICON,
+  ogImage: "/brand/konukazan-icon-512.png",
   defaultStudentName: "KonuKazan Öğrencisi",
   defaultFirstName: "Konu",
   defaultLastName: "Kazan",

@@ -13522,7 +13522,7 @@ select:focus,
   height: 40px !important;
   object-fit: cover !important;
   border-radius: 10px !important;
-  content: url("/brand/konukazan-icon.png") !important;
+  content: url("/brand/konukazan-icon-256.png") !important;
   filter: none !important;
 }
 
@@ -13530,7 +13530,7 @@ select:focus,
 .kk-clerk-card img[src*="konukazan-coach"],
 .kk-clerk-card img[src*="main-icon"],
 .kk-clerk-card img[src*="clerk"] {
-  content: url("/brand/konukazan-icon.png") !important;
+  content: url("/brand/konukazan-icon-256.png") !important;
 }
 
 /* Paper/ink v11: high-refresh performance pass for smooth scrolling. */
@@ -13690,5 +13690,166 @@ a[role="button"]:hover,
   .kk-league-row-action,
   .kk-league-podium {
     box-shadow: 0 6px 16px rgba(21, 21, 21, 0.055) !important;
+  }
+}
+
+/* Paper/ink v13: render-performance pass without changing the editorial system. */
+:root {
+  --kk-motion-fast: 160ms;
+  --kk-motion-medium: 320ms;
+  --kk-shadow-subtle: 0 8px 22px rgba(21, 21, 21, 0.06);
+  --kk-shadow-lift: 0 12px 30px rgba(21, 21, 21, 0.08);
+  --kk-page-paper:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.94), rgba(239, 234, 225, 0.82)),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.014) 0 1px, transparent 1px 9px) !important;
+  --kk-paper-card:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(240, 235, 226, 0.76)),
+    repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.012) 0 1px, transparent 1px 8px) !important;
+}
+
+html,
+body,
+#root,
+.kk-app-shell,
+.app-stage,
+.page-enter {
+  background-image: var(--kk-page-paper) !important;
+  background-size: auto !important;
+  scroll-behavior: auto !important;
+}
+
+.premium-card,
+.interactive-card,
+.shop-card,
+.kk-dashboard-card,
+.kk-video-card,
+.kk-featured-video-card,
+.kk-progress-card,
+.kk-test-topbar,
+.kk-notes-panel-card,
+.kk-note-list-card,
+.kk-doc-editor,
+.kk-doc-page,
+.kk-league-side-card,
+.kk-league-podium,
+.level-map-panel,
+.kk-auth-card,
+.kk-clerk-card,
+.kk-app-shell > aside,
+.kk-sidebar-brand-card,
+.kk-sidebar-nav,
+.kk-bottom-nav,
+.app-stage > div > header {
+  box-shadow: var(--kk-shadow-subtle) !important;
+  background-image: var(--kk-paper-card) !important;
+  background-color: #fbfaf6 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  contain: paint;
+}
+
+.kk-dashboard-card:hover,
+.premium-card:hover,
+.interactive-card:hover,
+.shop-card:hover,
+.kk-video-card:hover,
+.kk-featured-video-card:hover,
+.kk-note-list-card:hover,
+.kk-league-row-action:hover,
+.kk-league-podium:hover {
+  box-shadow: var(--kk-shadow-lift) !important;
+}
+
+.button-pop,
+.primary-button,
+button,
+a,
+[role="button"],
+.premium-card,
+.interactive-card,
+.shop-card,
+.kk-dashboard-card,
+.kk-video-card,
+.kk-featured-video-card,
+.kk-note-list-card,
+.kk-league-row-action,
+.kk-league-podium,
+.kk-sidebar-link,
+.kk-bottom-nav a {
+  transition-duration: var(--kk-motion-fast) !important;
+  transition-property: color, background-color, border-color, opacity, transform !important;
+  will-change: auto !important;
+}
+
+.kk-progress-fill,
+.kk-node-progress,
+.kk-editorial-progress span,
+[role="progressbar"] > span,
+.kk-progress-card [style*="width"],
+.kk-league-progress-shell [style*="width"] {
+  transition: width var(--kk-motion-medium) var(--kk-motion-ease, ease) !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+.kk-skeleton-line,
+.kk-video-skeleton-box,
+.kk-video-skeleton-line,
+[class*="skeleton"] {
+  animation: none !important;
+  background-size: 100% 100% !important;
+}
+
+.kk-video-thumb img,
+.kk-featured-video-card img,
+.profile-photo img,
+.profile-avatar img,
+.kk-logo-mark {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.kk-video-thumb::after,
+.hero-shine::before,
+.hero-shine::after,
+.premium-card::before,
+.interactive-card::before,
+.kk-dashboard-card::before,
+.kk-video-card::before,
+.kk-featured-video-card::before {
+  animation: none !important;
+  filter: none !important;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .premium-card,
+  .interactive-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-progress-card,
+  .kk-test-topbar,
+  .kk-notes-panel-card,
+  .kk-note-list-card,
+  .kk-league-podium,
+  .level-map-panel {
+    box-shadow: 0 4px 12px rgba(21, 21, 21, 0.045) !important;
+    contain: paint;
+  }
+
+  .button-pop:hover,
+  .primary-button:hover,
+  button:hover,
+  .premium-card:hover,
+  .interactive-card:hover,
+  .shop-card:hover,
+  .kk-dashboard-card:hover,
+  .kk-video-card:hover,
+  .kk-featured-video-card:hover,
+  .kk-note-list-card:hover {
+    transform: none !important;
   }
 }

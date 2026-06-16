@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import {
   Activity,
@@ -69,7 +69,6 @@ import { clearAuthSession } from "../lib/supabaseAuth";
 import { fetchAdminOverview, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
 import { shopItems } from "../data/shop";
-import { lessonVideos } from "../data/videos";
 import { contentPipeline, contentStatuses, institutionSummary, mockAssignments, mockClasses, mockStudents, platformRoles, trialHistory, trustCards } from "../data/platform";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { CoinCounter, HeartCounter } from "../components/ui/Counters";
@@ -1605,6 +1604,7 @@ export function VideosPage() {
   const game = useGame();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [subject, setSubject] = useState("all");
   const [topic, setTopic] = useState("all");
   const [channel, setChannel] = useState("all");
@@ -1613,9 +1613,11 @@ export function VideosPage() {
   const [activeVideo, setActiveVideo] = useState(null);
   const [watchedVideo, setWatchedVideo] = useState(null);
   const [watchedIds, setWatchedIds] = useState(() => new Set());
-  const [loading] = useState(false);
+  const [rawVideos, setRawVideos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(36);
   const weakTopic = buildWrongReviewPlan(game.state)[0];
-  const videos = useMemo(() => lessonVideos.map(normalizeVideoMeta), []);
+  const videos = useMemo(() => rawVideos.map(normalizeVideoMeta), [rawVideos]);
   const aiVideo = videos.find((video) => weakTopic && video.topicId === weakTopic.topicId) || videos.find((video) => video.recommended) || videos[0];
   const lgsSubjects = useMemo(() => [
     { id: "all", label: "Tüm Videolar", value: "all" },
@@ -1633,17 +1635,37 @@ export function VideosPage() {
     return Array.from(new Set(videos.filter((video) => video.subject === subject).map((video) => video.topic).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr"));
   }, [subject, videos]);
 
-  const filtered = videos.filter((video) => {
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    import("../data/videos")
+      .then((module) => {
+        if (active) setRawVideos(module.lessonVideos || []);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setVisibleCount(36);
+  }, [deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
+
+  const filtered = useMemo(() => videos.filter((video) => {
     const isWatched = watchedIds.has(video.id) || watchedIds.has(video.youtubeId) || video.watchedProgress >= 100;
     const text = [video.title, video.channelName, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
-    const q = query.trim().toLocaleLowerCase("tr");
+    const q = deferredQuery.trim().toLocaleLowerCase("tr");
     return (!q || text.includes(q)) &&
       (subject === "all" || video.subject === subject) &&
       (topic === "all" || video.topic === topic) &&
       (channel === "all" || video.channelName === channel || video.channel === channel) &&
       (difficultyFilter === "all" || video.difficulty === difficultyFilter) &&
       (watchFilter === "all" || (watchFilter === "watched" ? isWatched : !isWatched));
-  });
+  }), [videos, watchedIds, deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
+  const visibleVideos = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
 
   function chooseSubject(nextSubject) {
     setSubject(nextSubject);
@@ -1651,6 +1673,7 @@ export function VideosPage() {
   }
 
   function openVideo(video) {
+    if (!video) return;
     setActiveVideo(video);
     recordWatchedVideo(game.state, video).catch(() => {});
   }
@@ -1665,7 +1688,7 @@ export function VideosPage() {
 
   return (
     <section className="page-enter kk-videos-page mx-auto max-w-[1240px] pb-8">
-      <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} />
+      {aiVideo ? <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} /> : <VideoSkeletonCard />}
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
         <main className="min-w-0 space-y-6">
           <VideoSearchPanel
@@ -1705,7 +1728,7 @@ export function VideosPage() {
               <span className="kk-video-count-badge rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
             </div>
             <div className="kk-video-grid grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {loading ? Array.from({ length: 6 }).map((_, index) => <VideoSkeletonCard key={index} />) : filtered.map((video) => (
+              {loading ? Array.from({ length: 6 }).map((_, index) => <VideoSkeletonCard key={index} />) : visibleVideos.map((video) => (
                 <VideoCard
                   key={video.id}
                   video={video}
@@ -1715,6 +1738,13 @@ export function VideosPage() {
                 />
               ))}
             </div>
+            {!loading && filtered.length > visibleVideos.length ? (
+              <div className="mt-5 flex justify-center">
+                <button type="button" className="button-pop rounded-2xl border border-stone-300 bg-white/80 px-5 py-3 font-black text-neutral-900 shadow-sm" onClick={() => setVisibleCount((count) => count + 36)}>
+                  Daha fazla video göster
+                </button>
+              </div>
+            ) : null}
             {!loading && !filtered.length ? (
               <div className="kk-video-empty">
                 <Search size={34} />
@@ -1724,7 +1754,7 @@ export function VideosPage() {
             ) : null}
           </section>
         </main>
-        <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} />
+        {aiVideo ? <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} /> : null}
       </div>
       {activeVideo ? <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} onComplete={() => completeVideo(activeVideo)} /> : null}
     </section>
@@ -1822,7 +1852,7 @@ function VideoSearchPanel({ query, onQuery, subject, onSubject, subjects: subjec
   );
 }
 
-function VideoCard({ video, watched, onPlay, onQuiz }) {
+const VideoCard = memo(function VideoCard({ video, watched, onPlay, onQuiz }) {
   const channelInitial = String(video.channelName || video.channel || video.subject || "K").trim().charAt(0).toLocaleUpperCase("tr-TR");
   return (
     <article className="kk-video-card">
@@ -1853,7 +1883,7 @@ function VideoCard({ video, watched, onPlay, onQuiz }) {
       </div>
     </article>
   );
-}
+});
 
 function VideoSkeletonCard() {
   return (
@@ -1868,7 +1898,7 @@ function VideoSkeletonCard() {
   );
 }
 
-function VideoThumbnail({ video }) {
+const VideoThumbnail = memo(function VideoThumbnail({ video }) {
   const [broken, setBroken] = useState(false);
   if (broken || !video.thumbnailUrl) {
     return (
@@ -1877,8 +1907,8 @@ function VideoThumbnail({ video }) {
       </div>
     );
   }
-  return <img src={video.thumbnailUrl} alt={video.title} onError={() => setBroken(true)} />;
-}
+  return <img src={video.thumbnailUrl} alt={video.title} loading="lazy" decoding="async" onError={() => setBroken(true)} />;
+});
 
 function VideoSidePanel({ video, weakTopic, onPlay }) {
   return (
