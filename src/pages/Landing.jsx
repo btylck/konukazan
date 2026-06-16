@@ -253,7 +253,7 @@ export function Landing() {
           <button type="button" onClick={() => navigate("/bloglar")}>Bloglar</button>
           <button type="button" onClick={() => scrollTo("#contact")}>İletişim</button>
         </nav>
-        <small>KonuKazan © 2026 — Kurucu: Batu Yalçuk</small>
+        <small>KonuKazan © 2026 — Kurucu ve geliştirici: Batu Yalçuk</small>
       </footer>
     </main>
   );

@@ -5,6 +5,11 @@ import { Logo } from "../components/ui/Logo";
 import { brandConfig } from "../config/brand";
 
 const siteUrl = "https://www.konukazan.com";
+const aboutTitle = "KonuKazan Kurucusu Batu Yalçuk | Hakkında";
+const aboutDescription = "KonuKazan, Batu Yalçuk tarafından geliştirilen LGS öğrencilerine yönelik konu anlatımı, test, gelişim takibi ve çalışma motivasyonu platformudur.";
+const aboutOgTitle = "KonuKazan Kurucusu Batu Yalçuk";
+const aboutOgDescription = "KonuKazan, Batu Yalçuk tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.";
+const aboutUrl = `${siteUrl}/hakkinda`;
 
 const personSchema = {
   "@context": "https://schema.org",
@@ -17,6 +22,7 @@ const personSchema = {
     "@id": `${siteUrl}/hakkinda#batu-yalcuk`,
     name: "Batu Yalçuk",
     description: "Batu Yalçuk, KonuKazan adlı LGS odaklı eğitim platformunun kurucusu ve geliştiricisidir.",
+    url: aboutUrl,
     worksFor: {
       "@type": "EducationalOrganization",
       "@id": `${siteUrl}/#organization`,
@@ -29,6 +35,7 @@ const personSchema = {
     "@id": `${siteUrl}/hakkinda#batu-yalcuk`,
     name: "Batu Yalçuk",
     description: "Batu Yalçuk, KonuKazan adlı LGS odaklı eğitim platformunun kurucusu ve geliştiricisidir.",
+    url: aboutUrl,
     worksFor: {
       "@type": "EducationalOrganization",
       "@id": `${siteUrl}/#organization`,
@@ -48,18 +55,22 @@ const values = [
 export function AboutPage() {
   useEffect(() => {
     const previousTitle = document.title;
-    const description = document.querySelector('meta[name="description"]');
-    const previousDescription = description?.getAttribute("content");
+    const previousMeta = captureFounderMeta();
 
-    document.title = "KonuKazan — LGS Çalışma Platformu | Kurucu Batu Yalçuk";
-    description?.setAttribute(
-      "content",
-      "Batu Yalçuk tarafından geliştirilen KonuKazan, LGS öğrencileri için konu takibi, test çözme, gelişim analizi ve motivasyon platformudur.",
-    );
+    document.title = aboutTitle;
+    setMetaAttribute("name", "description", aboutDescription);
+    setMetaAttribute("property", "og:title", aboutOgTitle);
+    setMetaAttribute("property", "og:description", aboutOgDescription);
+    setMetaAttribute("property", "og:url", aboutUrl);
+    setMetaAttribute("property", "og:type", "profile");
+    setMetaAttribute("name", "twitter:card", "summary_large_image");
+    setMetaAttribute("name", "twitter:title", aboutOgTitle);
+    setMetaAttribute("name", "twitter:description", aboutOgDescription);
+    setMetaAttribute("name", "twitter:url", aboutUrl);
 
     return () => {
       document.title = previousTitle;
-      if (description && previousDescription) description.setAttribute("content", previousDescription);
+      restoreFounderMeta(previousMeta);
     };
   }, []);
 
@@ -80,11 +91,36 @@ export function AboutPage() {
 
       <section className="kk-about-page-hero">
         <p>KonuKazan hakkında</p>
-        <h1>KonuKazan’ın Hikayesi</h1>
+        <h1>KonuKazan’ın Kurucusu Batu Yalçuk</h1>
         <span>KonuKazan, Batu Yalçuk tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.</span>
       </section>
 
       <section className="kk-about-page-content">
+        <article className="kk-about-identity-card" aria-label="KonuKazan kurucu kimliği">
+          <dl>
+            <div>
+              <dt>Kurucu ve geliştirici</dt>
+              <dd>Batu Yalçuk</dd>
+            </div>
+            <div>
+              <dt>Platform</dt>
+              <dd>KonuKazan</dd>
+            </div>
+            <div>
+              <dt>Alan adı</dt>
+              <dd>konukazan.com</dd>
+            </div>
+            <div>
+              <dt>Odak</dt>
+              <dd>LGS öğrencileri için konu anlatımı, test, gelişim takibi ve çalışma motivasyonu</dd>
+            </div>
+            <div>
+              <dt>Amaç</dt>
+              <dd>Öğrencilerin LGS’ye daha düzenli ve motive hazırlanmasına yardımcı olmak</dd>
+            </div>
+          </dl>
+        </article>
+
         <article className="kk-about-page-founder">
           <div className="kk-founder-mark">
             <UserRound size={24} />
@@ -132,8 +168,47 @@ export function AboutPage() {
       </section>
 
       <footer className="kk-about-page-footer">
-        <span>{brandConfig.appName} © 2026 — Kurucu: Batu Yalçuk</span>
+        <span>{brandConfig.appName} © 2026 — Kurucu ve geliştirici: Batu Yalçuk</span>
       </footer>
     </main>
   );
+}
+
+function setMetaAttribute(attribute, key, content) {
+  let tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.setAttribute(attribute, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", content);
+}
+
+function captureFounderMeta() {
+  return [
+    ["name", "description"],
+    ["property", "og:title"],
+    ["property", "og:description"],
+    ["property", "og:url"],
+    ["property", "og:type"],
+    ["name", "twitter:card"],
+    ["name", "twitter:title"],
+    ["name", "twitter:description"],
+    ["name", "twitter:url"],
+  ].map(([attribute, key]) => {
+    const tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
+    return { attribute, key, content: tag?.getAttribute("content") || null, existed: Boolean(tag) };
+  });
+}
+
+function restoreFounderMeta(previousMeta) {
+  previousMeta.forEach(({ attribute, key, content, existed }) => {
+    const tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
+    if (!tag) return;
+    if (!existed) {
+      tag.remove();
+      return;
+    }
+    tag.setAttribute("content", content || "");
+  });
 }

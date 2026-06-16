@@ -15991,6 +15991,45 @@ a,
   gap: 1rem;
 }
 
+.kk-about-identity-card {
+  border: 1px solid rgba(217, 212, 204, 0.92);
+  border-radius: 1.45rem;
+  background: rgba(255, 254, 249, 0.86);
+  padding: 1.25rem;
+  box-shadow: 0 12px 28px rgba(23, 23, 23, 0.045);
+}
+
+.kk-about-identity-card dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.kk-about-identity-card div {
+  border: 1px solid rgba(217, 212, 204, 0.72);
+  border-radius: 1rem;
+  background: #fffefa;
+  padding: 0.95rem;
+}
+
+.kk-about-identity-card dt {
+  margin: 0 0 0.35rem;
+  color: #77716a;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kk-about-identity-card dd {
+  margin: 0;
+  color: #171717;
+  font-size: 0.94rem;
+  font-weight: 820;
+  line-height: 1.4;
+}
+
 .kk-about-page-values svg {
   color: #3158e8;
 }
@@ -16010,9 +16049,29 @@ a,
   font-weight: 760;
 }
 
+.kk-public-founder-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  border-top: 1px solid rgba(217, 212, 204, 0.9);
+  padding-bottom: 2rem;
+  color: #66625d;
+  font-size: 0.86rem;
+  font-weight: 760;
+  text-align: center;
+}
+
+.kk-public-founder-footer a {
+  color: #171717;
+  font-weight: 860;
+  text-decoration: none;
+}
+
 @media (max-width: 900px) {
   .kk-about-page-grid,
-  .kk-about-page-values {
+  .kk-about-page-values,
+  .kk-about-identity-card dl {
     grid-template-columns: 1fr;
   }
 
@@ -16029,6 +16088,10 @@ a,
 
   .kk-about-page-nav div div {
     flex-wrap: wrap;
+  }
+
+  .kk-public-founder-footer {
+    flex-direction: column;
   }
 }
 
