@@ -14077,3 +14077,39 @@ a,
     transform: none !important;
   }
 }
+
+/* Paper/ink v16: dashboard coach-card contrast repair. */
+.kk-dashboard-editorial .kk-mission-coach,
+.kk-dashboard-editorial .kk-mission-coach * {
+  text-shadow: none !important;
+}
+
+.kk-dashboard-editorial .kk-mission-coach {
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.98), rgba(241, 236, 227, 0.82)),
+    #fbfaf6 !important;
+  border-color: var(--kk-border, #d8d2c8) !important;
+  color: #151515 !important;
+}
+
+.kk-dashboard-editorial .kk-mission-coach h2,
+.kk-dashboard-editorial .kk-mission-coach .text-neutral-950,
+.kk-dashboard-editorial .kk-mission-coach .font-black {
+  color: #151515 !important;
+}
+
+.kk-dashboard-editorial .kk-mission-coach p,
+.kk-dashboard-editorial .kk-mission-coach .text-stone-700,
+.kk-dashboard-editorial .kk-mission-coach .text-neutral-700 {
+  color: #4f4a43 !important;
+}
+
+.kk-dashboard-editorial .kk-mission-coach .text-stone-500,
+.kk-dashboard-editorial .kk-mission-coach [class*="uppercase"] {
+  color: #6f685f !important;
+}
+
+.kk-dashboard-editorial .kk-mission-coach .rounded-2xl {
+  background: rgba(255, 253, 248, 0.82) !important;
+  border: 1px solid var(--kk-border, #d8d2c8) !important;
+}

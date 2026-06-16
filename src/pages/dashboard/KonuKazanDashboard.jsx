@@ -199,20 +199,20 @@ function WelcomeHeader({ game, displayName, focus, dailyGoal, solvedToday, daily
             </button>
           </div>
         </div>
-        <div className="kk-mission-coach rounded-[1.7rem] border border-white/70 bg-slate-950 p-5 text-white shadow-xl shadow-blue-950/20">
+        <div className="kk-mission-coach rounded-[1.7rem] border border-white/70 bg-slate-950 p-5 shadow-xl shadow-blue-950/20">
           <div className="flex items-center gap-3">
             <ProfilePhoto game={game} size="md" editable={false} className="border-cyan-100" />
             <div className="min-w-0">
-              <p className="text-xs font-black uppercase text-cyan-200">Derslit önerisi</p>
-              <h2 className="truncate text-xl font-black">{primaryTopic}</h2>
+              <p className="text-xs font-black uppercase text-neutral-700">Derslit önerisi</p>
+              <h2 className="truncate text-xl font-black text-neutral-950">{primaryTopic}</h2>
             </div>
           </div>
-          <p className="mt-4 text-sm font-bold leading-6 text-white/78">
+          <p className="mt-4 text-sm font-bold leading-6 text-stone-700">
             {weakTopic ? `Bu konuda başarı oranın %${weakTopic.success}. Önce kısa tekrar, sonra 15 soru çöz.` : "Bugün kısa tekrar ve mini testle günlük serini koru."}
           </p>
           <div className="mt-4 rounded-2xl bg-white/10 p-3">
-            <p className="text-xs font-black uppercase text-white/55">Devam hedefi</p>
-            <p className="mt-1 truncate font-black">{continueTarget.label}</p>
+            <p className="text-xs font-black uppercase text-stone-500">Devam hedefi</p>
+            <p className="mt-1 truncate font-black text-neutral-950">{continueTarget.label}</p>
           </div>
         </div>
       </div>
