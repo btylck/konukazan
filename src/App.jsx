@@ -9,6 +9,7 @@ import { ClerkSessionBridge } from "./integrations/ClerkSessionBridge";
 import { clerkAuthReady, hasAuthSession } from "./lib/supabaseAuth";
 import { useGameState } from "./store/useGameState";
 import { Auth } from "./pages/Auth";
+import { AboutPage } from "./pages/About";
 import { Blog } from "./pages/Blog";
 import { Landing } from "./pages/Landing";
 import { Onboarding } from "./pages/Onboarding";
@@ -61,6 +62,8 @@ export default function App() {
         <Route path="/sign-up" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/forgot-password" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/blog" element={<Blog />} />
+        <Route path="/bloglar" element={<Blog />} />
+        <Route path="/hakkinda" element={<AboutPage />} />
         <Route path="/profile" element={<RequireAuth><Navigate to="/app/profile" replace /></RequireAuth>} />
         <Route path="/exams" element={<RequireAuth><Navigate to="/app/exams" replace /></RequireAuth>} />
         <Route path="/exam/:examId" element={<RequireAuth><NavigateToAppExam /></RequireAuth>} />

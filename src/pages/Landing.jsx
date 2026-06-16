@@ -28,8 +28,8 @@ import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
 
 const navItems = [
   { label: "Ana Sayfa", target: "#hero" },
-  { label: "Hakkında", target: "#about", featured: true },
-  { label: "Bloglar", path: "/blog" },
+  { label: "Hakkında", path: "/hakkinda", featured: true },
+  { label: "Bloglar", path: "/bloglar" },
   { label: "İletişim", target: "#contact" },
 ];
 
@@ -249,11 +249,11 @@ export function Landing({ game }) {
         </div>
         <nav>
           <button type="button" onClick={() => scrollTo("#hero")}>Ana Sayfa</button>
-          <button type="button" onClick={() => scrollTo("#about")}>Hakkında</button>
-          <button type="button" onClick={() => navigate("/blog")}>Bloglar</button>
+          <button type="button" onClick={() => navigate("/hakkinda")}>Hakkında</button>
+          <button type="button" onClick={() => navigate("/bloglar")}>Bloglar</button>
           <button type="button" onClick={() => scrollTo("#contact")}>İletişim</button>
         </nav>
-        <small>© 2026 KonuKazan</small>
+        <small>KonuKazan © 2026 — Kurucu: Batu Yalçuk</small>
       </footer>
     </main>
   );
@@ -320,6 +320,7 @@ function AboutSection() {
             KonuKazan, LGS öğrencilerinin daha düzenli, daha bilinçli ve daha motive çalışması için geliştirilen
             bir eğitim platformudur.
           </p>
+          <p>KonuKazan’ın kurucusu ve geliştiricisi Batu Yalçuk’tur.</p>
         </div>
 
         <div className="kk-about-founder">

@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://konukazan.vercel.app/sitemap.xml
+User-agent: OAI-SearchBot
+Allow: /
+
+Sitemap: https://www.konukazan.com/sitemap.xml
