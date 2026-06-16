@@ -13492,3 +13492,43 @@ select:focus,
     transition-duration: 1ms !important;
   }
 }
+
+/* Paper/ink v10: replace Clerk-hosted legacy auth logo with the current brand mark. */
+.kk-clerk-header {
+  text-align: center !important;
+}
+
+.kk-clerk-brand-logo-box,
+.kk-clerk-card [class*="logoBox"],
+.kk-clerk-card [class*="LogoBox"] {
+  display: grid !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 auto 1rem !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  border: 1px solid var(--kk-border, #d8d2c8) !important;
+  border-radius: 14px !important;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(232, 225, 214, 0.72)),
+    var(--kk-paper-card, #fbfaf6) !important;
+  box-shadow: 0 8px 18px rgba(21, 21, 21, 0.07) !important;
+}
+
+.kk-clerk-brand-logo,
+.kk-clerk-card img[class*="logoImage"],
+.kk-clerk-card img[class*="LogoImage"] {
+  width: 40px !important;
+  height: 40px !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  content: url("/brand/konukazan-icon.png") !important;
+  filter: none !important;
+}
+
+.kk-clerk-card img[src*="konukazan-profile"],
+.kk-clerk-card img[src*="konukazan-coach"],
+.kk-clerk-card img[src*="main-icon"],
+.kk-clerk-card img[src*="clerk"] {
+  content: url("/brand/konukazan-icon.png") !important;
+}

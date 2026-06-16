@@ -345,13 +345,16 @@ function ClerkAuthPage({ mode }) {
   const signInFallback = import.meta.env.VITE_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL || signInRedirect;
   const signUpFallback = import.meta.env.VITE_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL || signUpRedirect;
   const clerkAppearance = {
+    layout: {
+      logoImageUrl: brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon,
+    },
     variables: {
-      colorPrimary: "#2563eb",
-      colorText: "#0f172a",
-      colorTextSecondary: "#475569",
-      colorBackground: "#ffffff",
-      colorInputBackground: "#ffffff",
-      colorInputText: "#0f172a",
+      colorPrimary: "#151515",
+      colorText: "#151515",
+      colorTextSecondary: "#68635b",
+      colorBackground: "#fbfaf6",
+      colorInputBackground: "#fffdf8",
+      colorInputText: "#151515",
       borderRadius: "1.1rem",
       fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
     },
@@ -359,6 +362,9 @@ function ClerkAuthPage({ mode }) {
       rootBox: "kk-clerk-root",
       cardBox: "kk-clerk-card-box",
       card: "kk-clerk-card",
+      header: "kk-clerk-header",
+      logoBox: "kk-clerk-brand-logo-box",
+      logoImage: "kk-clerk-brand-logo",
       headerTitle: "kk-clerk-title",
       headerSubtitle: "kk-clerk-subtitle",
       socialButtonsBlockButton: "kk-clerk-social-button",
