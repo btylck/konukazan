@@ -105,8 +105,8 @@ export function Landing() {
             ve günlük çalışma rotasını tek yerde toplayan modern bir LGS platformudur.
           </p>
           <div className="kk-editorial-actions">
-            <button type="button" onClick={() => scrollTo("#about")} className="kk-editorial-story-button">
-              Hakkında
+            <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-story-button">
+              Dashboard’a Git
               <ArrowRight size={18} />
             </button>
             <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-outline">
