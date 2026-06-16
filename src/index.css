@@ -18196,11 +18196,18 @@ a,
 
 .kk-study-weekly-grid i {
   display: block;
-  height: 36px;
+  height: 8px;
   margin-top: 12px;
-  border-bottom: 1px solid rgba(216, 210, 200, 0.82);
-  background: var(--trend);
-  background-size: 100% 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ede7de;
+}
+
+.kk-study-weekly-grid i b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #151515, #4d65a8);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -18282,4 +18289,97 @@ a,
     content-visibility: visible;
     contain-intrinsic-size: auto;
   }
+}
+
+/* Global paper background lock: keep app pages unified and remove flat white gutters. */
+:root {
+  --kk-paper-bg: #f7f4ee;
+  --kk-paper-bg-soft: #f5f1ea;
+  --kk-paper-surface: #fbfaf6;
+  --kk-paper-line: rgba(86, 73, 56, 0.032);
+  --kk-paper-line-soft: rgba(86, 73, 56, 0.022);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--kk-paper-bg) !important;
+}
+
+body.theme-light,
+body:not(.theme-night),
+#root,
+.theme-light,
+.kk-paper-page,
+.kk-app-shell,
+.app-stage {
+  background:
+    radial-gradient(circle at 14% 8%, rgba(77, 101, 168, 0.08), transparent 30rem),
+    radial-gradient(circle at 86% 16%, rgba(123, 109, 168, 0.06), transparent 32rem),
+    linear-gradient(var(--kk-paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kk-paper-line-soft) 1px, transparent 1px),
+    linear-gradient(135deg, var(--kk-paper-bg) 0%, var(--kk-paper-bg-soft) 100%) !important;
+  background-size: auto, auto, 34px 34px, 34px 34px, auto !important;
+  color: #151515;
+}
+
+body.theme-light::before,
+body:not(.theme-night)::before {
+  background:
+    linear-gradient(var(--kk-paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kk-paper-line-soft) 1px, transparent 1px) !important;
+  background-size: 34px 34px !important;
+  opacity: 0.45;
+  mask-image: none;
+}
+
+body.theme-light::after,
+body:not(.theme-night)::after {
+  display: none !important;
+}
+
+.kk-app-shell > aside,
+.theme-light .kk-app-shell > aside {
+  background:
+    linear-gradient(var(--kk-paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kk-paper-line-soft) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(247, 244, 238, 0.98), rgba(245, 241, 234, 0.96)) !important;
+  background-size: 34px 34px, 34px 34px, auto !important;
+}
+
+.theme-light .kk-sidebar-brand-card,
+.theme-light .kk-sidebar-nav,
+.theme-light .kk-sidebar-mini-card + button,
+.theme-light header,
+.theme-light .premium-card,
+.theme-light .glass-card,
+.theme-light .quest-card,
+.theme-light .test-card,
+.theme-light .shop-card,
+.theme-light .kk-topic-node,
+.theme-light .kk-video-card,
+.theme-light .kk-featured-video-card,
+.theme-light .kk-premium-test-card,
+.theme-light .kk-question-card,
+.theme-light .kk-meta-card,
+.theme-light .kk-progress-card,
+.theme-light .kk-action-bar,
+.theme-light .chat-panel,
+.theme-light .level-map-panel {
+  border-color: #d8d2c8 !important;
+  background-color: var(--kk-paper-surface) !important;
+}
+
+.theme-light [class~="bg-white"]:not(.kk-study-primary):not(.primary-button),
+.theme-light [class*="bg-white/"]:not(.kk-study-primary):not(.primary-button),
+.kk-app-shell [class~="bg-white"]:not(.kk-study-primary):not(.primary-button),
+.kk-app-shell [class*="bg-white/"]:not(.kk-study-primary):not(.primary-button) {
+  background-color: rgba(251, 250, 246, 0.86) !important;
+}
+
+.theme-light [class*="from-white"]:not(.kk-study-primary):not(.primary-button),
+.theme-light [class*="to-white"]:not(.kk-study-primary):not(.primary-button) {
+  --tw-gradient-from: #fbfaf6 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: #f5f1ea var(--tw-gradient-to-position) !important;
 }

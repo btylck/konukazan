@@ -252,7 +252,7 @@ function WeeklyPanel({ weekly }) {
             <span>{item.label}</span>
             <strong>{item.value}</strong>
             <small>{item.detail}</small>
-            <i style={{ "--trend": item.trend }} />
+            <i aria-hidden="true"><b style={{ width: `${item.percent}%` }} /></i>
           </article>
         ))}
       </div>
@@ -321,18 +321,32 @@ function buildDashboardStats(state, subjects) {
 }
 
 function buildWeeklySummary(state, recentTests) {
-  const solved = Number(state.weeklySolved || state.solvedQuestions || recentTests.reduce((sum, test) => sum + Number(test.correct || 0) + Number(test.wrong || 0), 0) || 128);
+  const weeklyActivity = Array.isArray(state.weeklyActivity) ? state.weeklyActivity.map((value) => Number(value || 0)) : [];
+  const weeklySolved = weeklyActivity.reduce((sum, value) => sum + value, 0);
+  const recentSolved = recentTests.reduce((sum, test) => sum + Number(test.correct || 0) + Number(test.wrong || 0), 0);
+  const solved = Number(state.weeklySolved || weeklySolved || recentSolved || 0);
   const correct = recentTests.reduce((sum, test) => sum + Number(test.correct || 0), 0);
   const wrong = recentTests.reduce((sum, test) => sum + Number(test.wrong || 0), 0);
   const total = correct + wrong;
-  const accuracy = total ? Math.round((correct / total) * 100) : Number(state.weeklyAccuracy || 68);
-  const minutes = Number(state.weeklyMinutes || state.studyMinutes || 525);
+  const overallSolved = Number(state.solvedQuestions || 0);
+  const overallCorrect = Number(state.correctAnswers || 0);
+  const accuracy = total
+    ? Math.round((correct / total) * 100)
+    : overallSolved
+      ? Math.round((overallCorrect / overallSolved) * 100)
+      : null;
+  const minutes = Number(state.weeklyMinutes || state.studyMinutes || 0);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
+  const activeDays = weeklyActivity.filter((value) => value > 0).length;
+  const weeklyTarget = Math.max(1, Number(state.dailyGoal || 3) * 7);
+  const rhythmValue = minutes ? `${hours} sa ${rest} dk` : `${activeDays}/7 gün`;
+  const rhythmDetail = minutes ? "Gerçek çalışma süresi" : "Bu haftaki aktif gün";
+  const rhythmPercent = minutes ? Math.min(100, Math.round((minutes / 600) * 100)) : Math.round((activeDays / 7) * 100);
   return [
-    { label: "Çözülen soru", value: solved, detail: "Geçen haftaya göre daha düzenli", trend: "linear-gradient(135deg, transparent 20%, #243554 22% 28%, transparent 30% 42%, #243554 44% 50%, transparent 52% 64%, #243554 66% 72%, transparent 74%)" },
-    { label: "Doğru oranı", value: `%${accuracy}`, detail: "Mini test ortalaması", trend: "linear-gradient(135deg, transparent 16%, #4d65a8 18% 25%, transparent 27% 45%, #4d65a8 47% 54%, transparent 56% 68%, #4d65a8 70% 76%, transparent 78%)" },
-    { label: "Çalışma süresi", value: `${hours} sa ${rest} dk`, detail: "Kısa ve sürdürülebilir tempo", trend: "linear-gradient(135deg, transparent 12%, #7b6da8 14% 20%, transparent 22% 38%, #7b6da8 40% 46%, transparent 48% 58%, #7b6da8 60% 68%, transparent 70%)" },
+    { label: "Çözülen soru", value: solved, detail: solved ? "Haftalık gerçek aktivite" : "Bu hafta test bekleniyor", percent: Math.min(100, Math.round((solved / weeklyTarget) * 100)) },
+    { label: "Doğru oranı", value: accuracy === null ? "Veri yok" : `%${accuracy}`, detail: total ? "Son test ortalaması" : overallSolved ? "Toplam test ortalaması" : "Test sonrası hesaplanır", percent: accuracy ?? 0 },
+    { label: minutes ? "Çalışma süresi" : "Aktif gün", value: rhythmValue, detail: rhythmDetail, percent: rhythmPercent },
   ];
 }
 
