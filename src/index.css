@@ -13853,3 +13853,105 @@ a,
     transform: none !important;
   }
 }
+
+/* Paper/ink v14: video readability lock. */
+.kk-videos-page .kk-videos-hero {
+  border: 1px solid var(--kk-border, #d8d2c8) !important;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(235, 229, 219, 0.84)),
+    var(--kk-page-paper, #f7f4ee) !important;
+  box-shadow: var(--kk-shadow-subtle, 0 8px 22px rgba(21, 21, 21, 0.06)) !important;
+}
+
+.kk-videos-page .kk-videos-hero *,
+.kk-videos-page .kk-featured-video-card *,
+.kk-videos-page .kk-video-card *,
+.kk-videos-page .kk-video-side-panel * {
+  text-shadow: none !important;
+}
+
+.kk-videos-page .kk-videos-hero h1,
+.kk-videos-page .kk-videos-hero h2,
+.kk-videos-page .kk-videos-hero h3,
+.kk-videos-page .kk-featured-video-card h2,
+.kk-videos-page .kk-video-card h3,
+.kk-videos-page .kk-video-next-test {
+  color: #151515 !important;
+}
+
+.kk-videos-page .kk-videos-hero p,
+.kk-videos-page .kk-featured-video-card p,
+.kk-videos-page .kk-video-card p,
+.kk-videos-page .kk-video-card .text-slate-500,
+.kk-videos-page .kk-video-card .text-slate-600 {
+  color: #4f4a43 !important;
+}
+
+.kk-videos-page .kk-videos-hero .rounded-full,
+.kk-videos-page .kk-video-count-badge,
+.kk-videos-page .kk-video-badge,
+.kk-videos-page .kk-video-next-test {
+  border: 1px solid rgba(216, 210, 200, 0.92) !important;
+  background: rgba(255, 253, 248, 0.9) !important;
+  color: #151515 !important;
+  box-shadow: none !important;
+}
+
+.kk-videos-page .kk-featured-video-card,
+.kk-videos-page .kk-video-card,
+.kk-videos-page .kk-video-side-panel > * {
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.98), rgba(241, 236, 227, 0.82)),
+    var(--kk-paper-card, #fbfaf6) !important;
+  border-color: var(--kk-border, #d8d2c8) !important;
+  color: #151515 !important;
+}
+
+.kk-videos-page .kk-video-channel-mark,
+.kk-videos-page .kk-play-orb,
+.kk-videos-page .kk-play-orb.small {
+  background: #151515 !important;
+  color: #ffffff !important;
+}
+
+.kk-videos-page .kk-video-channel-mark *,
+.kk-videos-page .kk-play-orb *,
+.kk-videos-page .kk-play-orb.small * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+.kk-videos-page .kk-video-action,
+.kk-videos-page .kk-video-action.primary,
+.kk-videos-page .kk-video-hero-primary,
+.kk-videos-page .kk-videos-hero .primary-button {
+  border: 1px solid #151515 !important;
+  background: #151515 !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  box-shadow: 0 8px 18px rgba(21, 21, 21, 0.12) !important;
+}
+
+.kk-videos-page .kk-video-action *,
+.kk-videos-page .kk-video-action.primary *,
+.kk-videos-page .kk-video-hero-primary *,
+.kk-videos-page .kk-videos-hero .primary-button * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+.kk-videos-page .kk-videos-hero button:not(.primary-button):not(.kk-video-hero-primary),
+.kk-videos-page .kk-video-action:not(.primary) {
+  border-color: var(--kk-border, #d8d2c8) !important;
+  background: rgba(255, 253, 248, 0.92) !important;
+  color: #151515 !important;
+}
+
+.kk-videos-page .kk-videos-hero button:not(.primary-button):not(.kk-video-hero-primary) *,
+.kk-videos-page .kk-video-action:not(.primary) * {
+  color: #151515 !important;
+  stroke: #151515 !important;
+  fill: #151515 !important;
+}
