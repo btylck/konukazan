@@ -14113,3 +14113,495 @@ a,
   background: rgba(255, 253, 248, 0.82) !important;
   border: 1px solid var(--kk-border, #d8d2c8) !important;
 }
+
+/* Paper/ink v17: fast premium LGS workdesk dashboard. */
+.kk-workdesk,
+.kk-workdesk * {
+  text-shadow: none !important;
+}
+
+.kk-workdesk {
+  --workdesk-ink: #151515;
+  --workdesk-muted: #5f584f;
+  --workdesk-soft: #7a7268;
+  --workdesk-line: rgba(196, 187, 174, 0.78);
+  --workdesk-card: rgba(255, 253, 248, 0.94);
+  --workdesk-card-strong: rgba(251, 249, 243, 0.98);
+  --workdesk-button: #171717;
+  --workdesk-accent: #245fd7;
+  color: var(--workdesk-ink);
+  background: transparent !important;
+  animation: none !important;
+  filter: none !important;
+  contain: layout paint;
+}
+
+.kk-workdesk-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 0 28px;
+}
+
+.kk-workdesk-hero,
+.kk-workdesk-route-card,
+.kk-workdesk-derslit,
+.kk-workdesk-subjects,
+.kk-workdesk-activities {
+  border: 1px solid var(--workdesk-line);
+  border-radius: 24px;
+  background: var(--workdesk-card);
+  box-shadow: 0 6px 16px rgba(21, 21, 21, 0.045);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  animation: none !important;
+  contain: paint;
+}
+
+.kk-workdesk-hero {
+  grid-column: 1 / -1;
+  min-height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(244, 239, 231, 0.9));
+}
+
+.kk-workdesk-kicker {
+  margin: 0 0 8px;
+  color: #334155;
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.kk-workdesk-hero h1,
+.kk-workdesk-route-card h2,
+.kk-workdesk-derslit h2,
+.kk-workdesk-subjects h2,
+.kk-workdesk-activities h2 {
+  margin: 0;
+  color: var(--workdesk-ink);
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0;
+}
+
+.kk-workdesk-hero h1 {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: 0.95;
+}
+
+.kk-workdesk-hero p,
+.kk-workdesk-route-card p,
+.kk-workdesk-derslit p,
+.kk-workdesk-activities p,
+.kk-subject-desk-card p {
+  color: var(--workdesk-muted);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.kk-workdesk-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(92px, 1fr));
+  gap: 10px;
+  min-width: min(100%, 360px);
+}
+
+.kk-mini-stat,
+.kk-status-card,
+.kk-info-tile,
+.kk-subject-desk-card,
+.kk-activity-row {
+  border: 1px solid var(--workdesk-line);
+  background: var(--workdesk-card-strong);
+  box-shadow: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.kk-mini-stat {
+  border-radius: 18px;
+  padding: 13px 14px;
+}
+
+.kk-mini-stat span,
+.kk-status-card span,
+.kk-info-tile span,
+.kk-activity-row small,
+.kk-subject-desk-card footer span:first-child {
+  display: block;
+  color: var(--workdesk-soft);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.kk-mini-stat strong,
+.kk-status-card strong,
+.kk-info-tile strong,
+.kk-activity-row strong,
+.kk-subject-desk-card strong {
+  color: var(--workdesk-ink);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 900;
+}
+
+.kk-workdesk-route-card {
+  grid-column: span 8;
+  padding: 24px;
+}
+
+.kk-workdesk-route-head,
+.kk-workdesk-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.kk-workdesk-route-head > span {
+  flex: 0 0 auto;
+  border: 1px solid var(--workdesk-line);
+  border-radius: 999px;
+  padding: 10px 14px;
+  color: var(--workdesk-ink);
+  background: rgba(255, 253, 248, 0.82);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.kk-route-focus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.kk-info-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.kk-info-tile svg,
+.kk-status-card svg,
+.kk-workdesk-panel-title svg {
+  color: var(--workdesk-accent);
+  stroke-width: 2.1;
+}
+
+.kk-workdesk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kk-workdesk-primary,
+.kk-workdesk-secondary,
+.kk-workdesk-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--workdesk-line);
+  padding: 0 18px;
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+  transition: transform 120ms ease, opacity 120ms ease;
+  will-change: auto;
+}
+
+.kk-workdesk-primary {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.kk-workdesk-primary *,
+.kk-workdesk-primary svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+.kk-workdesk-secondary,
+.kk-workdesk-link {
+  background: rgba(255, 253, 248, 0.9);
+  color: var(--workdesk-ink);
+}
+
+.kk-workdesk-status {
+  grid-column: span 4;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-content: start;
+}
+
+.kk-status-card {
+  display: flex;
+  gap: 12px;
+  min-height: 86px;
+  align-items: center;
+  border-radius: 20px;
+  padding: 15px;
+  background: rgba(255, 253, 248, 0.91);
+}
+
+.kk-status-card small {
+  color: var(--workdesk-muted);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.kk-workdesk-derslit {
+  grid-column: span 4;
+  padding: 22px;
+}
+
+.kk-workdesk-panel-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kk-derslit-copy {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.kk-derslit-copy p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  border: 1px solid var(--workdesk-line);
+  border-radius: 16px;
+  padding: 13px;
+  background: rgba(255, 253, 248, 0.74);
+}
+
+.kk-derslit-copy strong {
+  color: var(--workdesk-soft);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.kk-derslit-copy span {
+  color: var(--workdesk-ink);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.kk-workdesk-subjects {
+  grid-column: span 8;
+  padding: 22px;
+}
+
+.kk-subject-desk-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kk-subject-desk-card {
+  display: flex;
+  min-height: 168px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 18px;
+  padding: 15px;
+  text-align: left;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.kk-subject-desk-card > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kk-subject-desk-card > div:first-child span {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 12px;
+  background: #171717;
+  color: #fff;
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 900;
+}
+
+.kk-subject-desk-card p {
+  min-height: 34px;
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.kk-subject-progress {
+  overflow: hidden;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(21, 21, 21, 0.08);
+}
+
+.kk-subject-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #171717;
+  transition: none !important;
+}
+
+.kk-subject-desk-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kk-subject-desk-card footer span:last-child {
+  color: var(--workdesk-accent);
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.kk-workdesk-activities {
+  grid-column: 1 / -1;
+  padding: 22px;
+}
+
+.kk-activity-list {
+  display: grid;
+  gap: 10px;
+}
+
+.kk-activity-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 66px;
+  border-radius: 18px;
+  padding: 12px;
+}
+
+.kk-activity-row > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 12px;
+  background: #171717;
+  color: #fff;
+  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-weight: 900;
+}
+
+.kk-activity-row p {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kk-workdesk-primary:hover,
+  .kk-workdesk-secondary:hover,
+  .kk-workdesk-link:hover,
+  .kk-subject-desk-card:hover {
+    transform: translateY(-1px) !important;
+    opacity: 0.94;
+    box-shadow: none !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .kk-workdesk-route-card,
+  .kk-workdesk-derslit,
+  .kk-workdesk-subjects,
+  .kk-workdesk-status {
+    grid-column: 1 / -1;
+  }
+
+  .kk-workdesk-status {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .kk-workdesk-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .kk-workdesk-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+  }
+
+  .kk-workdesk-hero-stats,
+  .kk-workdesk-status,
+  .kk-route-focus-grid,
+  .kk-subject-desk-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kk-workdesk-route-card,
+  .kk-workdesk-derslit,
+  .kk-workdesk-subjects,
+  .kk-workdesk-activities {
+    padding: 18px;
+  }
+
+  .kk-workdesk-route-head,
+  .kk-workdesk-section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kk-workdesk-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .kk-activity-row {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .kk-activity-row small {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .kk-workdesk *,
+  .kk-workdesk *::before,
+  .kk-workdesk *::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
