@@ -2,7 +2,6 @@ import {
   BarChart3,
   BookOpen,
   Bot,
-  Brain,
   Calculator,
   CalendarCheck,
   Check,
@@ -231,9 +230,9 @@ function MiniStat({ icon: Icon, label, value }) {
   );
 }
 
-function StatusCard({ icon: Icon, label, value, detail }) {
+function StatusCard({ icon: Icon, label, value, detail, tone = "blue" }) {
   return (
-    <article className="kk-status-card">
+    <article className={`kk-status-card kk-status-${tone}`}>
       <Icon size={18} />
       <div>
         <span>{label}</span>

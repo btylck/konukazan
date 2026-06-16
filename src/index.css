@@ -15116,3 +15116,613 @@ a,
     justify-self: start;
   }
 }
+
+/* Paper/ink v19: professional student workspace reset. */
+.kk-app-shell.theme-light,
+.theme-light .app-stage {
+  background:
+    radial-gradient(circle at 18% -6%, rgba(60, 104, 255, 0.08), transparent 30%),
+    radial-gradient(circle at 88% 2%, rgba(124, 58, 237, 0.055), transparent 24%),
+    linear-gradient(180deg, #f7f8fc 0%, #f5f7fb 48%, #f7f4ee 100%) !important;
+}
+
+.kk-top-header.is-dashboard .kk-header-copy {
+  display: none !important;
+}
+
+.kk-top-header.is-dashboard {
+  margin-bottom: 14px !important;
+}
+
+.kk-workdesk {
+  --dash-bg: #f7f8fc;
+  --dash-surface: rgba(255, 255, 255, 0.88);
+  --dash-surface-solid: #ffffff;
+  --dash-ink: #111827;
+  --dash-muted: #5b667a;
+  --dash-soft: #7a8496;
+  --dash-line: rgba(148, 163, 184, 0.26);
+  --dash-line-strong: rgba(99, 102, 241, 0.18);
+  --dash-blue: #3158e8;
+  --dash-indigo: #4f46e5;
+  --dash-purple: #7357d8;
+  --dash-shadow: 0 12px 30px rgba(15, 23, 42, 0.075);
+  --dash-shadow-soft: 0 8px 20px rgba(15, 23, 42, 0.055);
+  color: var(--dash-ink) !important;
+  font-family: Inter, Manrope, "Instrument Sans", system-ui, sans-serif !important;
+}
+
+.kk-workdesk-grid {
+  max-width: 1280px !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  padding-bottom: 26px !important;
+}
+
+.kk-workdesk-hero,
+.kk-workdesk-route-card,
+.kk-workdesk-derslit,
+.kk-workdesk-subjects,
+.kk-workdesk-activities,
+.kk-status-card,
+.kk-mini-stat,
+.kk-info-tile,
+.kk-route-step,
+.kk-subject-desk-card,
+.kk-activity-row {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+.kk-workdesk-hero,
+.kk-workdesk-route-card,
+.kk-workdesk-derslit,
+.kk-workdesk-subjects,
+.kk-workdesk-activities {
+  border: 1px solid var(--dash-line) !important;
+  border-radius: 24px !important;
+  background: var(--dash-surface) !important;
+  box-shadow: var(--dash-shadow-soft) !important;
+}
+
+.kk-workdesk-hero::before,
+.kk-workdesk-route-card::before,
+.kk-workdesk-derslit::before {
+  content: none !important;
+  display: none !important;
+}
+
+.kk-workdesk-kicker {
+  margin: 0 0 8px !important;
+  color: var(--dash-blue) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+}
+
+.kk-workdesk-hero {
+  grid-column: 1 / -1 !important;
+  min-height: 126px !important;
+  padding: 24px 26px !important;
+  overflow: hidden !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.92)),
+    #fff !important;
+}
+
+.kk-workdesk-hero-copy {
+  max-width: 720px;
+}
+
+.kk-workdesk-hero h1,
+.kk-workdesk-route-card h2,
+.kk-workdesk-derslit h2,
+.kk-workdesk-subjects h2,
+.kk-workdesk-activities h2 {
+  color: var(--dash-ink) !important;
+  font-family: Inter, Manrope, "Instrument Sans", system-ui, sans-serif !important;
+  font-weight: 880 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.kk-workdesk-hero h1 {
+  gap: 12px !important;
+  font-size: clamp(2.15rem, 3.4vw, 3.55rem) !important;
+  line-height: 1.04 !important;
+}
+
+.kk-workdesk-hero h1 span {
+  width: 38px !important;
+  height: 38px !important;
+  border: 1px solid rgba(49, 88, 232, 0.16) !important;
+  border-radius: 14px !important;
+  background: #f2f5ff !important;
+  color: var(--dash-indigo) !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk-hero p,
+.kk-workdesk-route-card p,
+.kk-workdesk-derslit p,
+.kk-workdesk-activities p,
+.kk-subject-desk-card p {
+  color: var(--dash-muted) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-weight: 650 !important;
+}
+
+.kk-workdesk-hero-stats {
+  grid-template-columns: repeat(3, minmax(108px, 1fr)) !important;
+  min-width: min(100%, 430px) !important;
+}
+
+.kk-mini-stat {
+  min-height: 66px !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.kk-mini-stat svg {
+  color: var(--dash-indigo) !important;
+}
+
+.kk-mini-stat span,
+.kk-status-card span,
+.kk-info-tile span,
+.kk-activity-row small,
+.kk-subject-desk-card footer span:first-child {
+  color: var(--dash-soft) !important;
+  font-size: 0.7rem !important;
+  font-weight: 820 !important;
+  letter-spacing: 0.02em !important;
+}
+
+.kk-mini-stat strong,
+.kk-status-card strong,
+.kk-info-tile strong,
+.kk-activity-row strong,
+.kk-subject-desk-card strong {
+  color: var(--dash-ink) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-weight: 850 !important;
+}
+
+.kk-workdesk-route-card {
+  position: relative !important;
+  grid-column: span 7 !important;
+  padding: 24px !important;
+  overflow: hidden !important;
+  border-color: rgba(49, 88, 232, 0.18) !important;
+  background:
+    linear-gradient(135deg, #ffffff 0%, #f7f9ff 62%, #f3f1ff 100%),
+    #fff !important;
+}
+
+.kk-workdesk-route-card::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  width: 96px;
+  height: 96px;
+  border-radius: 32px;
+  border: 1px solid rgba(49, 88, 232, 0.08);
+  background: rgba(49, 88, 232, 0.045);
+  pointer-events: none;
+}
+
+.kk-workdesk-route-card .kk-workdesk-kicker,
+.kk-workdesk-route-card h2,
+.kk-workdesk-route-card p,
+.kk-workdesk-route-card .kk-info-tile span,
+.kk-workdesk-route-card .kk-info-tile strong {
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+.kk-workdesk-route-card h2 {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem) !important;
+  line-height: 1.06 !important;
+}
+
+.kk-workdesk-route-head {
+  margin-bottom: 16px !important;
+  padding-right: 92px !important;
+}
+
+.kk-workdesk-route-head > span {
+  border: 1px solid rgba(49, 88, 232, 0.18) !important;
+  background: #fff !important;
+  color: var(--dash-indigo) !important;
+  box-shadow: none !important;
+}
+
+.kk-route-summary-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.kk-route-summary-grid .kk-info-tile,
+.kk-info-tile {
+  min-height: 70px !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  box-shadow: none !important;
+}
+
+.kk-info-tile svg {
+  color: var(--dash-blue) !important;
+}
+
+.kk-route-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 14px 0 18px !important;
+}
+
+.kk-route-step {
+  min-height: 98px !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.76) !important;
+  box-shadow: none !important;
+}
+
+.kk-route-step > span {
+  background: #eef2ff !important;
+  color: var(--dash-indigo) !important;
+}
+
+.kk-route-step strong {
+  color: var(--dash-ink) !important;
+  font-size: 0.9rem !important;
+}
+
+.kk-route-step p {
+  color: var(--dash-muted) !important;
+  opacity: 1 !important;
+}
+
+.kk-workdesk-actions {
+  gap: 9px !important;
+}
+
+.kk-workdesk-primary,
+.kk-workdesk-secondary,
+.kk-workdesk-link {
+  min-height: 44px !important;
+  border-radius: 14px !important;
+  font-weight: 850 !important;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease !important;
+}
+
+.kk-workdesk-primary {
+  border: 1px solid #283fb5 !important;
+  background: #3047d8 !important;
+  color: #fff !important;
+  box-shadow: 0 10px 22px rgba(48, 71, 216, 0.22) !important;
+}
+
+.kk-workdesk-secondary,
+.kk-workdesk-route-card .kk-workdesk-secondary,
+.kk-workdesk-link {
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: var(--dash-ink) !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk-status {
+  grid-column: span 5 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.kk-status-card {
+  min-height: 88px !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.kk-status-card:nth-child(5) {
+  grid-column: 1 / -1 !important;
+}
+
+.kk-status-card svg {
+  width: 38px !important;
+  height: 38px !important;
+  padding: 9px !important;
+  border-radius: 14px !important;
+  background: #f2f5ff !important;
+  color: var(--dash-blue) !important;
+}
+
+.kk-status-violet svg {
+  background: #f5f3ff !important;
+  color: var(--dash-purple) !important;
+}
+
+.kk-status-orange svg {
+  background: #fff7ed !important;
+  color: #ea7b26 !important;
+}
+
+.kk-status-green svg {
+  background: #ecfdf5 !important;
+  color: #08916f !important;
+}
+
+.kk-status-navy svg {
+  background: #f1f5f9 !important;
+  color: #172033 !important;
+}
+
+.kk-workdesk-derslit {
+  position: relative !important;
+  grid-column: span 4 !important;
+  padding: 22px !important;
+  border-color: rgba(79, 70, 229, 0.18) !important;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fbfbff 100%),
+    #fff !important;
+}
+
+.kk-workdesk-panel-title {
+  align-items: center !important;
+}
+
+.kk-ai-orb {
+  width: 44px !important;
+  height: 44px !important;
+  border: 1px solid rgba(79, 70, 229, 0.16) !important;
+  border-radius: 16px !important;
+  background: #f3f4ff !important;
+  color: var(--dash-indigo) !important;
+  box-shadow: none !important;
+}
+
+.kk-ai-orb svg {
+  color: var(--dash-indigo) !important;
+  stroke: var(--dash-indigo) !important;
+}
+
+.kk-derslit-copy {
+  gap: 9px !important;
+}
+
+.kk-derslit-copy p {
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 16px !important;
+  background: rgba(248, 250, 252, 0.82) !important;
+}
+
+.kk-derslit-copy strong {
+  color: var(--dash-soft) !important;
+}
+
+.kk-workdesk-subjects {
+  grid-column: span 8 !important;
+  padding: 22px !important;
+}
+
+.kk-subject-desk-grid {
+  grid-template-columns: repeat(5, minmax(132px, 1fr)) !important;
+  gap: 11px !important;
+}
+
+.kk-subject-desk-card {
+  min-height: 160px !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.kk-subject-desk-card > div:first-child span {
+  width: 36px !important;
+  height: 36px !important;
+  border: 1px solid color-mix(in srgb, var(--subject-accent, #3158e8) 22%, transparent) !important;
+  border-radius: 14px !important;
+  background: var(--subject-soft, #eef2ff) !important;
+  color: var(--subject-accent, #3158e8) !important;
+}
+
+.kk-subject-desk-card > div:first-child span svg {
+  color: var(--subject-accent, #3158e8) !important;
+  stroke: var(--subject-accent, #3158e8) !important;
+}
+
+.kk-subject-desk-card p {
+  min-height: 38px !important;
+}
+
+.kk-subject-progress {
+  height: 8px !important;
+  background: #eef2f7 !important;
+}
+
+.kk-subject-progress span {
+  background: var(--subject-accent, #3158e8) !important;
+}
+
+.kk-workdesk-activities {
+  grid-column: span 8 !important;
+  padding: 22px !important;
+}
+
+.kk-activity-list {
+  gap: 8px !important;
+}
+
+.kk-activity-row {
+  min-height: 62px !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.kk-activity-row > span {
+  background: #f2f5ff !important;
+  color: var(--dash-indigo) !important;
+}
+
+.kk-activity-row > span svg {
+  color: var(--dash-indigo) !important;
+  stroke: var(--dash-indigo) !important;
+}
+
+.kk-activity-row small {
+  border: 1px solid rgba(49, 88, 232, 0.12) !important;
+  background: #f2f5ff !important;
+  color: var(--dash-indigo) !important;
+}
+
+.kk-workdesk-link {
+  color: var(--dash-indigo) !important;
+}
+
+.kk-app-shell.theme-light .kk-sidebar-brand-card,
+.theme-light .kk-sidebar-brand-card,
+.kk-app-shell.theme-light .kk-sidebar-nav,
+.theme-light .kk-sidebar-nav,
+.kk-app-shell.theme-light .app-stage > div > header,
+.app-stage > div > header {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: var(--dash-shadow-soft) !important;
+}
+
+.kk-app-shell.theme-light .kk-sidebar-link,
+.theme-light .kk-sidebar-link {
+  min-height: 42px !important;
+  border-radius: 14px !important;
+  color: #475569 !important;
+  font-weight: 820 !important;
+}
+
+.kk-app-shell.theme-light .kk-sidebar-link[aria-current="page"],
+.kk-app-shell.theme-light .kk-sidebar-link.active,
+.theme-light .kk-sidebar-link[aria-current="page"],
+.theme-light .kk-sidebar-link.active {
+  background: #111827 !important;
+  color: #fff !important;
+  box-shadow: 0 10px 18px rgba(15, 23, 42, 0.16) !important;
+}
+
+.kk-app-shell.theme-light .kk-sidebar-link[aria-current="page"] *,
+.kk-app-shell.theme-light .kk-sidebar-link.active *,
+.theme-light .kk-sidebar-link[aria-current="page"] *,
+.theme-light .kk-sidebar-link.active * {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+.kk-app-shell.theme-light .kk-sidebar-link:not([aria-current="page"]):not(.active):hover,
+.theme-light .kk-sidebar-link:not([aria-current="page"]):not(.active):hover {
+  background: #f2f5ff !important;
+  color: var(--dash-indigo) !important;
+  transform: translateX(2px) !important;
+}
+
+.kk-app-shell.theme-light .kk-sidebar-mini-card,
+.theme-light .kk-sidebar-mini-card {
+  border: 1px solid rgba(49, 88, 232, 0.18) !important;
+  background: #111827 !important;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16) !important;
+}
+
+.kk-app-shell.theme-light .kk-bottom-nav,
+.theme-light .kk-bottom-nav {
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+}
+
+.kk-app-shell.theme-light .kk-bottom-nav a[aria-current="page"],
+.theme-light .kk-bottom-nav a[aria-current="page"] {
+  background: #111827 !important;
+  color: #fff !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kk-workdesk-primary:hover,
+  .kk-workdesk-secondary:hover,
+  .kk-workdesk-link:hover,
+  .kk-subject-desk-card:hover,
+  .kk-activity-row:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--dash-shadow) !important;
+  }
+
+  .kk-workdesk-primary:hover {
+    background: #253dcc !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .kk-workdesk-route-card,
+  .kk-workdesk-status,
+  .kk-workdesk-derslit,
+  .kk-workdesk-subjects,
+  .kk-workdesk-activities {
+    grid-column: 1 / -1 !important;
+  }
+
+  .kk-workdesk-status {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .kk-status-card:nth-child(5) {
+    grid-column: auto !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .kk-workdesk-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .kk-workdesk-hero,
+  .kk-workdesk-route-card,
+  .kk-workdesk-derslit,
+  .kk-workdesk-subjects,
+  .kk-workdesk-activities {
+    border-radius: 20px !important;
+    padding: 18px !important;
+  }
+
+  .kk-workdesk-hero h1 {
+    font-size: clamp(1.9rem, 9vw, 2.55rem) !important;
+  }
+
+  .kk-workdesk-hero-stats,
+  .kk-workdesk-status,
+  .kk-route-summary-grid,
+  .kk-route-steps,
+  .kk-subject-desk-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kk-workdesk-route-head {
+    padding-right: 0 !important;
+  }
+
+  .kk-workdesk-route-card::after {
+    content: none !important;
+  }
+
+  .kk-workdesk-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -179,6 +179,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const greetingName = studentDisplayName(game.state);
+  const isDashboard = location.pathname === "/app" || location.pathname === "/app/dashboard";
 
   async function logout() {
     await clearAuthSession();
@@ -186,7 +187,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
   }
 
   return (
-    <header className={`relative z-30 mb-6 flex items-center justify-between gap-3 ${desktop ? "" : "lg:hidden"}`}>
+    <header className={`kk-top-header ${isDashboard ? "is-dashboard" : ""} relative z-30 mb-6 flex items-center justify-between gap-3 ${desktop ? "" : "lg:hidden"}`}>
       <div className="flex items-center gap-3">
         <ProfileMenu key={location.pathname} game={game} />
         <div className={`kk-header-copy ${desktop ? "lg:block" : ""}`}>
@@ -207,7 +208,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
           <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-500 px-1 text-[0.68rem] font-black leading-none text-white shadow-md shadow-red-500/30">1</span>
         </button>
         <div className="kk-header-streak-chip hidden rounded-2xl border border-stone-200 bg-[#fbfaf6] px-4 py-3 text-sm font-black text-neutral-900 shadow-sm shadow-neutral-950/5 sm:block">
-          🔥 {game.state.streak || 0} günlük seri
+          {game.state.streak || 0} günlük seri
         </div>
         <HeartCounter count={game.state.hearts} />
         <CoinCounter count={game.state.coins} />
