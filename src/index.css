@@ -13680,18 +13680,6 @@ a[role="button"]:hover,
   will-change: auto !important;
 }
 
-.premium-card,
-.interactive-card,
-.shop-card,
-.kk-video-card,
-.kk-featured-video-card,
-.kk-note-list-card,
-.kk-league-row-action,
-.kk-league-podium {
-  content-visibility: auto;
-  contain-intrinsic-size: 280px;
-}
-
 @media (max-width: 768px) {
   .premium-card,
   .interactive-card,
@@ -13703,70 +13691,4 @@ a[role="button"]:hover,
   .kk-league-podium {
     box-shadow: 0 6px 16px rgba(21, 21, 21, 0.055) !important;
   }
-}
-
-/* Paper/ink v12: scroll turbo mode, temporarily drops paint-heavy decoration. */
-body.kk-is-scrolling *,
-body.kk-is-scrolling *::before,
-body.kk-is-scrolling *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-
-body.kk-is-scrolling .premium-card,
-body.kk-is-scrolling .interactive-card,
-body.kk-is-scrolling .shop-card,
-body.kk-is-scrolling .kk-video-card,
-body.kk-is-scrolling .kk-featured-video-card,
-body.kk-is-scrolling .kk-progress-card,
-body.kk-is-scrolling .kk-test-topbar,
-body.kk-is-scrolling .kk-notes-hero,
-body.kk-is-scrolling .kk-notes-panel-card,
-body.kk-is-scrolling .kk-note-list-card,
-body.kk-is-scrolling .kk-doc-editor,
-body.kk-is-scrolling .kk-league-side-card,
-body.kk-is-scrolling .kk-league-podium,
-body.kk-is-scrolling .level-map-panel,
-body.kk-is-scrolling .kk-auth-card,
-body.kk-is-scrolling .kk-clerk-card,
-body.kk-is-scrolling .app-stage > div > header,
-body.kk-is-scrolling .kk-app-shell > aside,
-body.kk-is-scrolling .kk-sidebar-brand-card,
-body.kk-is-scrolling .kk-sidebar-nav,
-body.kk-is-scrolling .kk-bottom-nav {
-  background: var(--kk-paper-card, #fbfaf6) !important;
-  box-shadow: none !important;
-  filter: none !important;
-  transform: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-body.kk-is-scrolling .premium-card::before,
-body.kk-is-scrolling .premium-card::after,
-body.kk-is-scrolling .interactive-card::before,
-body.kk-is-scrolling .interactive-card::after,
-body.kk-is-scrolling .shop-card::before,
-body.kk-is-scrolling .shop-card::after,
-body.kk-is-scrolling .kk-video-card::before,
-body.kk-is-scrolling .kk-video-card::after,
-body.kk-is-scrolling .kk-featured-video-card::before,
-body.kk-is-scrolling .kk-featured-video-card::after {
-  content: none !important;
-  display: none !important;
-}
-
-body.kk-is-scrolling .kk-video-thumb::after,
-body.kk-is-scrolling .kk-video-thumb img,
-body.kk-is-scrolling .profile-photo,
-body.kk-is-scrolling .profile-avatar,
-body.kk-is-scrolling .kk-logo-mark,
-body.kk-is-scrolling .brand-mark,
-body.kk-is-scrolling button,
-body.kk-is-scrolling a,
-body.kk-is-scrolling [role="button"] {
-  box-shadow: none !important;
-  filter: none !important;
-  transform: none !important;
 }

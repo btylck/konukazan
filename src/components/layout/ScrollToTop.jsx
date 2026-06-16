@@ -17,37 +17,5 @@ export function ScrollToTop() {
     });
   }, [pathname, search]);
 
-  useEffect(() => {
-    let timeoutId = 0;
-    let frameId = 0;
-
-    const markScrolling = () => {
-      if (!frameId) {
-        frameId = window.requestAnimationFrame(() => {
-          document.body.classList.add("kk-is-scrolling");
-          frameId = 0;
-        });
-      }
-      window.clearTimeout(timeoutId);
-      timeoutId = window.setTimeout(() => {
-        document.body.classList.remove("kk-is-scrolling");
-      }, 140);
-    };
-
-    const options = { passive: true, capture: true };
-    window.addEventListener("scroll", markScrolling, options);
-    window.addEventListener("wheel", markScrolling, options);
-    window.addEventListener("touchmove", markScrolling, options);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-      if (frameId) window.cancelAnimationFrame(frameId);
-      document.body.classList.remove("kk-is-scrolling");
-      window.removeEventListener("scroll", markScrolling, options);
-      window.removeEventListener("wheel", markScrolling, options);
-      window.removeEventListener("touchmove", markScrolling, options);
-    };
-  }, []);
-
   return null;
 }
