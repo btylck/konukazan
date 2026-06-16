@@ -96,6 +96,9 @@ function TodayRouteCard({ plan, onStart, onVideo, onMiniTest }) {
       <div className="kk-route-summary-grid">
         <InfoTile icon={BookOpen} label="Önerilen ders" value={plan.lesson} />
         <InfoTile icon={Target} label="Önerilen konu" value={plan.topic} />
+        <InfoTile icon={ClipboardCheck} label="Mini test" value={plan.miniTest} />
+        <InfoTile icon={Video} label="Video önerisi" value={plan.video} />
+        <InfoTile icon={Timer} label="Tahmini süre" value={`${plan.minutes} dk`} />
       </div>
       <div className="kk-route-steps" aria-label="Bugünkü çalışma akışı">
         {plan.steps.map((step, index) => (

@@ -16419,3 +16419,565 @@ a,
     border-bottom: 0 !important;
   }
 }
+
+/* Dashboard v24: quiet luxury LGS workdesk */
+.kk-workdesk.kk-student-home {
+  --desk-paper: #f7f6f0;
+  --desk-paper-deep: #efede4;
+  --desk-surface: rgba(255, 254, 249, 0.92);
+  --desk-surface-solid: #fffefa;
+  --desk-ink: #151515;
+  --desk-charcoal: #2a2a28;
+  --desk-muted: #64625d;
+  --desk-soft: #868178;
+  --desk-border: #ded8cb;
+  --desk-border-soft: rgba(124, 116, 100, 0.18);
+  --desk-blue: #243a5e;
+  --desk-blue-soft: #eef3f8;
+  --desk-violet: #5f5685;
+  --desk-shadow: 0 14px 32px rgba(31, 29, 24, 0.07);
+  --desk-shadow-soft: 0 8px 18px rgba(31, 29, 24, 0.045);
+  width: 100% !important;
+  min-height: 100dvh !important;
+  padding: 18px clamp(12px, 2vw, 24px) 32px !important;
+  background:
+    linear-gradient(rgba(22, 22, 20, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 22, 20, 0.02) 1px, transparent 1px),
+    radial-gradient(circle at 10% 0%, rgba(199, 210, 216, 0.26), transparent 30rem),
+    var(--desk-paper) !important;
+  background-size: 18px 18px, 18px 18px, auto, auto !important;
+  color: var(--desk-ink) !important;
+  font-family: Inter, Manrope, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.kk-workdesk.kk-student-home,
+.kk-workdesk.kk-student-home * {
+  scroll-behavior: auto !important;
+}
+
+.kk-workdesk.kk-student-home *,
+.kk-workdesk.kk-student-home *::before,
+.kk-workdesk.kk-student-home *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-grid {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: min(100%, 1260px) !important;
+  max-width: 1260px !important;
+  margin: 0 auto !important;
+  padding: 0 0 12px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero,
+.kk-workdesk.kk-student-home .kk-workdesk-route-card,
+.kk-workdesk.kk-student-home .kk-workdesk-derslit,
+.kk-workdesk.kk-student-home .kk-workdesk-subjects,
+.kk-workdesk.kk-student-home .kk-workdesk-activities,
+.kk-workdesk.kk-student-home .kk-status-card,
+.kk-workdesk.kk-student-home .kk-mini-stat,
+.kk-workdesk.kk-student-home .kk-info-tile,
+.kk-workdesk.kk-student-home .kk-route-step,
+.kk-workdesk.kk-student-home .kk-subject-desk-card,
+.kk-workdesk.kk-student-home .kk-activity-row {
+  border: 1px solid var(--desk-border-soft) !important;
+  background: var(--desk-surface) !important;
+  box-shadow: var(--desk-shadow-soft) !important;
+  color: var(--desk-ink) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero::before,
+.kk-workdesk.kk-student-home .kk-workdesk-hero::after,
+.kk-workdesk.kk-student-home .kk-workdesk-route-card::before,
+.kk-workdesk.kk-student-home .kk-workdesk-route-card::after,
+.kk-workdesk.kk-student-home .kk-workdesk-derslit::before,
+.kk-workdesk.kk-student-home .kk-workdesk-derslit::after,
+.kk-workdesk.kk-student-home .kk-workdesk-subjects::before,
+.kk-workdesk.kk-student-home .kk-workdesk-activities::before {
+  content: none !important;
+  display: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-kicker {
+  margin: 0 0 7px !important;
+  color: var(--desk-blue) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.08em !important;
+  line-height: 1.2 !important;
+  text-transform: uppercase !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  min-height: 112px !important;
+  border-color: rgba(124, 116, 100, 0.2) !important;
+  border-radius: 22px !important;
+  padding: 20px 22px !important;
+  background: rgba(255, 254, 249, 0.9) !important;
+  box-shadow: var(--desk-shadow-soft) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero-copy {
+  max-width: 620px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero h1 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  color: var(--desk-ink) !important;
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif !important;
+  font-size: clamp(2.35rem, 3.2vw, 3.55rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 0.98 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero h1 span {
+  display: inline-flex !important;
+  width: 36px !important;
+  height: 36px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(36, 58, 94, 0.12) !important;
+  border-radius: 12px !important;
+  background: var(--desk-blue-soft) !important;
+  color: var(--desk-blue) !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero p,
+.kk-workdesk.kk-student-home .kk-workdesk-route-card p,
+.kk-workdesk.kk-student-home .kk-workdesk-derslit p,
+.kk-workdesk.kk-student-home .kk-workdesk-activities p,
+.kk-workdesk.kk-student-home .kk-subject-desk-card p {
+  color: var(--desk-muted) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-size: 0.94rem !important;
+  font-weight: 620 !important;
+  line-height: 1.48 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-hero-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(104px, 1fr)) !important;
+  gap: 10px !important;
+  width: min(100%, 390px) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-mini-stat {
+  min-height: 58px !important;
+  border-radius: 16px !important;
+  padding: 10px 12px !important;
+  background: #fffefa !important;
+}
+
+.kk-workdesk.kk-student-home .kk-mini-stat svg {
+  color: var(--desk-blue) !important;
+  stroke: var(--desk-blue) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-mini-stat span,
+.kk-workdesk.kk-student-home .kk-status-card span,
+.kk-workdesk.kk-student-home .kk-info-tile span,
+.kk-workdesk.kk-student-home .kk-subject-desk-card footer span:first-child,
+.kk-workdesk.kk-student-home .kk-activity-row small {
+  color: var(--desk-soft) !important;
+  font-size: 0.68rem !important;
+  font-weight: 820 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+.kk-workdesk.kk-student-home .kk-mini-stat strong,
+.kk-workdesk.kk-student-home .kk-status-card strong,
+.kk-workdesk.kk-student-home .kk-info-tile strong,
+.kk-workdesk.kk-student-home .kk-subject-desk-card strong,
+.kk-workdesk.kk-student-home .kk-activity-row strong {
+  color: var(--desk-ink) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-weight: 820 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-card {
+  grid-column: span 8 !important;
+  border-color: rgba(36, 58, 94, 0.18) !important;
+  border-radius: 24px !important;
+  padding: 22px !important;
+  background: linear-gradient(180deg, #fffefa 0%, #f8f6ef 100%) !important;
+  box-shadow: var(--desk-shadow) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-head,
+.kk-workdesk.kk-student-home .kk-workdesk-section-head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin-bottom: 14px !important;
+  padding: 0 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-card h2 {
+  margin: 0 !important;
+  color: var(--desk-ink) !important;
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif !important;
+  font-size: clamp(2rem, 2.8vw, 3.05rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 0.98 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-derslit h2,
+.kk-workdesk.kk-student-home .kk-workdesk-subjects h2,
+.kk-workdesk.kk-student-home .kk-workdesk-activities h2 {
+  margin: 0 !important;
+  color: var(--desk-ink) !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-size: clamp(1.25rem, 1.65vw, 1.62rem) !important;
+  font-weight: 850 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-route-head > span {
+  flex: 0 0 auto !important;
+  border: 1px solid rgba(36, 58, 94, 0.14) !important;
+  border-radius: 999px !important;
+  background: var(--desk-blue-soft) !important;
+  color: var(--desk-blue) !important;
+  padding: 0.55rem 0.8rem !important;
+  font-weight: 850 !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-summary-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  margin: 14px 0 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-info-tile {
+  min-height: 74px !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  background: rgba(255, 254, 250, 0.84) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-info-tile svg {
+  color: var(--desk-blue) !important;
+  stroke: var(--desk-blue) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-steps {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 12px 0 16px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-step {
+  min-height: 92px !important;
+  border-radius: 17px !important;
+  padding: 13px !important;
+  background: #fffefa !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-step > span {
+  background: var(--desk-blue) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-route-step strong {
+  color: var(--desk-charcoal) !important;
+  font-weight: 850 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-actions {
+  display: flex !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-primary,
+.kk-workdesk.kk-student-home .kk-workdesk-secondary,
+.kk-workdesk.kk-student-home .kk-workdesk-link {
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  font-family: Inter, Manrope, system-ui, sans-serif !important;
+  font-weight: 820 !important;
+  transition: transform 140ms ease, opacity 140ms ease, border-color 140ms ease, background-color 140ms ease !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-primary {
+  border: 1px solid #17243b !important;
+  background: #17243b !important;
+  color: #fff !important;
+  box-shadow: 0 10px 20px rgba(23, 36, 59, 0.14) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-secondary,
+.kk-workdesk.kk-student-home .kk-workdesk-link {
+  border: 1px solid var(--desk-border-soft) !important;
+  background: #fffefa !important;
+  color: var(--desk-charcoal) !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-status {
+  grid-column: span 4 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-status-card {
+  min-height: 86px !important;
+  border-radius: 18px !important;
+  padding: 13px !important;
+  background: #fffefa !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-status-card:nth-child(5) {
+  grid-column: 1 / -1 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-status-card svg {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 9px !important;
+  border: 1px solid rgba(36, 58, 94, 0.1) !important;
+  border-radius: 13px !important;
+  background: var(--desk-blue-soft) !important;
+  color: var(--desk-blue) !important;
+  stroke: var(--desk-blue) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-derslit {
+  grid-column: span 4 !important;
+  border-color: rgba(95, 86, 133, 0.18) !important;
+  border-radius: 22px !important;
+  padding: 20px !important;
+  background: #fffefa !important;
+  box-shadow: var(--desk-shadow-soft) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-panel-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-ai-orb {
+  width: 42px !important;
+  height: 42px !important;
+  border: 1px solid rgba(95, 86, 133, 0.16) !important;
+  border-radius: 15px !important;
+  background: #f3f0fa !important;
+  color: var(--desk-violet) !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-ai-orb svg {
+  color: var(--desk-violet) !important;
+  stroke: var(--desk-violet) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy {
+  display: grid !important;
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy p {
+  display: grid !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  border: 1px solid var(--desk-border-soft) !important;
+  border-radius: 15px !important;
+  padding: 11px !important;
+  background: #faf8f2 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy strong {
+  color: var(--desk-soft) !important;
+  font-size: 0.68rem !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+.kk-workdesk.kk-student-home .kk-derslit-copy span {
+  color: var(--desk-charcoal) !important;
+  font-weight: 720 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-subjects {
+  grid-column: span 8 !important;
+  border-radius: 22px !important;
+  padding: 20px !important;
+  background: rgba(255, 254, 249, 0.9) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-card {
+  min-height: 150px !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+  background: #fffefa !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-card > div:first-child span {
+  width: 34px !important;
+  height: 34px !important;
+  border: 1px solid color-mix(in srgb, var(--subject-accent, #243a5e) 18%, transparent) !important;
+  border-radius: 12px !important;
+  background: var(--subject-soft, var(--desk-blue-soft)) !important;
+  color: var(--subject-accent, var(--desk-blue)) !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-progress {
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: #ece8dd !important;
+  overflow: hidden !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-progress span {
+  border-radius: inherit !important;
+  background: var(--subject-accent, var(--desk-blue)) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-subject-desk-card footer span:last-child {
+  color: var(--desk-blue) !important;
+  font-weight: 850 !important;
+}
+
+.kk-workdesk.kk-student-home .kk-workdesk-activities {
+  grid-column: 1 / -1 !important;
+  border-radius: 22px !important;
+  padding: 20px !important;
+  background: rgba(255, 254, 249, 0.9) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-list {
+  display: grid !important;
+  gap: 8px !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row {
+  min-height: 58px !important;
+  border-radius: 16px !important;
+  padding: 10px 12px !important;
+  background: #fffefa !important;
+  box-shadow: none !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row > span {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 12px !important;
+  background: var(--desk-blue-soft) !important;
+  color: var(--desk-blue) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row > span svg {
+  color: var(--desk-blue) !important;
+  stroke: var(--desk-blue) !important;
+}
+
+.kk-workdesk.kk-student-home .kk-activity-row small {
+  border: 1px solid rgba(36, 58, 94, 0.12) !important;
+  border-radius: 999px !important;
+  background: var(--desk-blue-soft) !important;
+  color: var(--desk-blue) !important;
+  padding: 0.35rem 0.55rem !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kk-workdesk.kk-student-home .kk-workdesk-primary:hover,
+  .kk-workdesk.kk-student-home .kk-workdesk-secondary:hover,
+  .kk-workdesk.kk-student-home .kk-workdesk-link:hover,
+  .kk-workdesk.kk-student-home .kk-subject-desk-card:hover,
+  .kk-workdesk.kk-student-home .kk-activity-row:hover {
+    transform: translateY(-2px) !important;
+    opacity: 0.96 !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .kk-workdesk.kk-student-home .kk-workdesk-route-card,
+  .kk-workdesk.kk-student-home .kk-workdesk-status,
+  .kk-workdesk.kk-student-home .kk-workdesk-derslit,
+  .kk-workdesk.kk-student-home .kk-workdesk-subjects,
+  .kk-workdesk.kk-student-home .kk-workdesk-activities {
+    grid-column: 1 / -1 !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-route-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .kk-workdesk.kk-student-home {
+    padding: 10px 10px 86px !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-hero {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    padding: 18px !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-hero h1 {
+    font-size: clamp(2.2rem, 13vw, 3.1rem) !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-hero-stats,
+  .kk-workdesk.kk-student-home .kk-workdesk-status,
+  .kk-workdesk.kk-student-home .kk-route-summary-grid,
+  .kk-workdesk.kk-student-home .kk-route-steps,
+  .kk-workdesk.kk-student-home .kk-subject-desk-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .kk-workdesk.kk-student-home .kk-workdesk-primary,
+  .kk-workdesk.kk-student-home .kk-workdesk-secondary {
+    width: 100% !important;
+  }
+}
