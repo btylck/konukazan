@@ -27,12 +27,10 @@ import { brandConfig } from "../config/brand";
 import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
 
 const navItems = [
-  ["Ana Sayfa", "#hero"],
-  ["Özellikler", "#features"],
-  ["Dersler", "#lessons"],
-  ["Videolar", "#video-flow"],
-  ["Nasıl Çalışır?", "#how"],
-  ["SSS", "#faq"],
+  { label: "Ana Sayfa", target: "#hero" },
+  { label: "Hakkında", target: "#about", featured: true },
+  { label: "Bloglar", path: "/blog" },
+  { label: "İletişim", target: "#contact" },
 ];
 
 const trustItems = [
@@ -109,9 +107,12 @@ export function Landing({ game }) {
             video desteği ve Derslit önerileriyle hazırlığını daha planlı hale getirir.
           </p>
           <div className="kk-editorial-actions">
-            <LandingHeroAuthActions navigate={navigate} />
+            <button type="button" onClick={() => scrollTo("#about")} className="kk-editorial-story-button">
+              Hakkında
+              <ArrowRight size={18} />
+            </button>
             <button type="button" onClick={() => scrollTo("#how")} className="kk-editorial-outline">
-              Nasıl Çalışır?
+              Platformu İncele
               <ArrowRight size={18} />
             </button>
           </div>
@@ -128,6 +129,8 @@ export function Landing({ game }) {
           </article>
         ))}
       </section>
+
+      <AboutSection />
 
       <section id="features" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
         <SectionHeader eyebrow="Özellikler" title="LGS hazırlığını daha düzenli hale getiren araçlar" subtitle="Her özellik tek bir amaca hizmet eder: öğrencinin bugün ne çalışacağını netleştirmek ve gelişimini görünür kılmak." />
@@ -231,10 +234,10 @@ export function Landing({ game }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-14">
+      <section id="contact" className="mx-auto max-w-7xl px-5 py-14">
         <div className="kk-editorial-cta">
-          <p>Bugünkü çalışma rotanı netleştir.</p>
-          <h2>Eksiklerini gör, test çöz, konularını kazan.</h2>
+          <p>Uygulamaya geçiş</p>
+          <h2>KonuKazan’ı denemek istersen hesabınla devam edebilirsin.</h2>
           <LandingBottomAuthActions navigate={navigate} />
         </div>
       </section>
@@ -245,7 +248,10 @@ export function Landing({ game }) {
           <p>Konu takibi, mini testler, yanlış analizi ve Derslit önerileriyle modern LGS hazırlığı.</p>
         </div>
         <nav>
-          {["Ana Sayfa", "Dersler", "Testler", "Videolar", "Gizlilik", "İletişim"].map((item) => <span key={item}>{item}</span>)}
+          <button type="button" onClick={() => scrollTo("#hero")}>Ana Sayfa</button>
+          <button type="button" onClick={() => scrollTo("#about")}>Hakkında</button>
+          <button type="button" onClick={() => navigate("/blog")}>Bloglar</button>
+          <button type="button" onClick={() => scrollTo("#contact")}>İletişim</button>
         </nav>
         <small>© 2026 KonuKazan</small>
       </footer>
@@ -259,8 +265,15 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
         <Logo />
         <div className="kk-editorial-nav-links">
-          {navItems.map(([label, target]) => (
-            <button key={label} type="button" onClick={() => scrollTo(target)}>{label}</button>
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className={item.featured ? "is-featured" : ""}
+              onClick={() => item.path ? go(item.path) : scrollTo(item.target)}
+            >
+              {item.label}
+            </button>
           ))}
         </div>
         <div className="kk-editorial-nav-actions">
@@ -272,11 +285,89 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
       </div>
       {menuOpen ? (
         <div className="kk-editorial-mobile-menu">
-          {navItems.map(([label, target]) => <button key={label} type="button" onClick={() => scrollTo(target)}>{label}</button>)}
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className={item.featured ? "is-featured" : ""}
+              onClick={() => item.path ? go(item.path) : scrollTo(item.target)}
+            >
+              {item.label}
+            </button>
+          ))}
           <PublicAuthMenuActions go={go} />
         </div>
       ) : null}
     </nav>
+  );
+}
+
+function AboutSection() {
+  const values = [
+    ["Öğrenci odaklı", "KonuKazan, çalışma akışını öğrencinin günlük ihtiyacına göre sadeleştirir."],
+    ["Sade ve anlaşılır", "Karmaşık ekranlar yerine neye çalışacağını net gösteren bir yapı hedefler."],
+    ["Gelişim takibi", "Konu, test, yanlış ve ilerleme verilerini tek çalışma düzeninde toplar."],
+    ["Motive edici çalışma", "Günlük hedef, seri ve gelişim hissiyle çalışmayı sürdürülebilir hale getirir."],
+  ];
+
+  return (
+    <section id="about" className="kk-about-section mx-auto max-w-7xl px-5 py-20">
+      <div className="kk-about-shell">
+        <div className="kk-about-intro">
+          <p className="kk-about-eyebrow">Hakkında</p>
+          <h2>KonuKazan’ın Hikayesi</h2>
+          <p>
+            KonuKazan, LGS öğrencilerinin daha düzenli, daha bilinçli ve daha motive çalışması için geliştirilen
+            bir eğitim platformudur.
+          </p>
+        </div>
+
+        <div className="kk-about-founder">
+          <div className="kk-founder-mark">
+            <UserRound size={24} />
+          </div>
+          <div>
+            <span>Kurucu / geliştirici</span>
+            <h3>Ben Batu Yalçuk.</h3>
+            <p>
+              KonuKazan’ı, öğrencilerin sadece test çözdüğü sıradan bir site olarak değil; hangi konuda zorlandığını
+              görebildiği, gelişimini takip edebildiği ve her gün neye çalışması gerektiğini anlayabildiği modern
+              bir çalışma sistemi olarak tasarlıyorum.
+            </p>
+            <p>
+              Amacım, LGS’ye hazırlanan öğrenciler için sade, hızlı, anlaşılır ve gerçekten işe yarayan bir platform
+              oluşturmak. KonuKazan’da öğrenciler konu çalışabilir, test çözebilir, yanlışlarını görebilir, ilerlemesini
+              takip edebilir ve çalışma düzenini daha motive edici hale getirebilir.
+            </p>
+            <p>
+              KonuKazan, öğrenci gözüyle düşünülmüş bir projedir. Çünkü iyi bir eğitim platformu sadece bilgi vermemeli;
+              öğrencinin ne yapacağını netleştirmeli, gelişimini göstermeli ve çalışmayı daha kolay hale getirmelidir.
+            </p>
+          </div>
+        </div>
+
+        <div className="kk-about-mission-grid">
+          <article>
+            <span>Amacımız</span>
+            <p>KonuKazan’ın amacı, LGS öğrencilerine daha planlı, daha anlaşılır ve daha motive edici bir çalışma deneyimi sunmak.</p>
+          </article>
+          <article>
+            <span>Hedefimiz</span>
+            <p>KonuKazan’ı öğrencilerin her gün girip gelişimini takip ettiği, konu eksiklerini gördüğü ve çalışmaya motive olduğu güçlü bir eğitim platformuna dönüştürmek.</p>
+          </article>
+        </div>
+
+        <div className="kk-about-values">
+          {values.map(([title, detail]) => (
+            <article key={title}>
+              <CheckCircle2 size={18} />
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -285,10 +376,7 @@ function PublicAuthHeaderActions({ navigate }) {
     return hasAuthSession() ? (
       <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Dashboard’a Git</PrimaryButton>
     ) : (
-      <>
-        <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
-        <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Başla</PrimaryButton>
-      </>
+      <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
     );
   }
 
@@ -297,8 +385,7 @@ function PublicAuthHeaderActions({ navigate }) {
       <ClerkLoading><span className="hidden h-10 w-28 rounded-2xl bg-neutral-200 sm:inline-block" /></ClerkLoading>
       <ClerkLoaded>
         <SignedOut>
-          <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
-          <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Başla</PrimaryButton>
+          <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
         </SignedOut>
         <SignedIn>
           <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Dashboard’a Git</PrimaryButton>
@@ -325,31 +412,6 @@ function PublicAuthMenuActions({ go }) {
           <button type="button" onClick={() => go("/app/dashboard")}>Dashboard’a Git</button>
         </SignedIn>
       </ClerkLoaded>
-    </>
-  );
-}
-
-function LandingHeroAuthActions({ navigate }) {
-  const signedInFallback = !clerkAuthReady && hasAuthSession();
-  if (signedInFallback) return <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Dashboard’a Git</PrimaryButton>;
-  return (
-    <>
-      {clerkAuthReady ? <ClerkLoading><span className="h-12 w-36 rounded-2xl bg-neutral-200" /></ClerkLoading> : null}
-      {clerkAuthReady ? (
-        <ClerkLoaded>
-          <SignedIn><PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Dashboard’a Git</PrimaryButton></SignedIn>
-          <SignedOut><SignedOutHeroActions navigate={navigate} /></SignedOut>
-        </ClerkLoaded>
-      ) : <SignedOutHeroActions navigate={navigate} />}
-    </>
-  );
-}
-
-function SignedOutHeroActions({ navigate }) {
-  return (
-    <>
-      <PrimaryButton onClick={() => navigate("/sign-up")} icon={ArrowRight}>Ücretsiz Başla</PrimaryButton>
-      <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-outline">Dashboard’u Gör</button>
     </>
   );
 }
