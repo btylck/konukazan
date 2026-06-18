@@ -26,6 +26,7 @@ import {
   Mail,
   Medal,
   MessageCircle,
+  GripVertical,
   Bold,
   Heading1,
   Heading2,
@@ -63,6 +64,7 @@ import { lessons, topicTasks } from "../data/lessons";
 import { topicContents } from "../data/topicContents";
 import { courseReviewHierarchy, courseReviewStats, getCourseReviewTopicContent } from "../data/courseReviews";
 import { allQuestions, selectQuestions } from "../data/questions";
+import { lgsPreferenceSchools } from "../data/lgsPreferenceSchools";
 import { turkeyLocations } from "../data/turkeyLocations";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
@@ -4445,11 +4447,114 @@ function ObpHeroIllustration() {
   );
 }
 
+const LGS_PREFERENCE_STORAGE_KEY = "konukazan:lgs-preferences:v1";
+const PREFERENCE_PAGE_SIZE = 25;
+
+function parseStoredPreferenceList() {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(LGS_PREFERENCE_STORAGE_KEY);
+    if (!raw) return [];
+    const ids = JSON.parse(raw);
+    return Array.isArray(ids) ? ids.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistPreferenceList(ids) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(LGS_PREFERENCE_STORAGE_KEY, JSON.stringify(ids));
+}
+
+function estimateAdmissionChance(score, school) {
+  const diff = Number(score) - Number(school.taban_puan);
+  const percentileBoost = Math.max(0, 6 - Number((school.clean_percentile ?? school.yuzdelik_dilim) || 0));
+  const chance = Math.max(8, Math.min(96, Math.round(50 + diff * 3.4 - percentileBoost * 1.8)));
+  const tone = chance >= 70 ? "safe" : chance >= 40 ? "balanced" : "risky";
+  const summary = tone === "safe" ? "Bu okul güvenli tercih." : tone === "balanced" ? "Bu okul sınırda tercih." : "Puanına göre bu okul riskli.";
+  return { chance, tone, summary };
+}
+
+function moveItem(list, fromIndex, toIndex) {
+  const next = [...list];
+  const [item] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, item);
+  return next;
+}
+
+function normalizePreferenceSchools(list) {
+  const sorted = [...list].sort(
+    (a, b) => b.taban_puan - a.taban_puan || a.yuzdelik_dilim - b.yuzdelik_dilim || a.okul_adi.localeCompare(b.okul_adi, "tr"),
+  );
+  const rawPercentiles = sorted.map((item) => {
+    const raw = Number(item.yuzdelik_dilim);
+    return Number.isFinite(raw) && raw >= 0.01 && raw <= 100 ? raw : null;
+  });
+  const cleanedPercentiles = [...rawPercentiles];
+
+  const interpolatePercentile = (prevIndex, nextIndex, currentIndex) => {
+    const prevValue = prevIndex >= 0 ? cleanedPercentiles[prevIndex] : null;
+    const nextValue = nextIndex >= 0 ? rawPercentiles[nextIndex] : null;
+    if (prevValue != null && nextValue != null) {
+      const prevScore = Number(sorted[prevIndex].taban_puan || 0);
+      const nextScore = Number(sorted[nextIndex].taban_puan || 0);
+      const currentScore = Number(sorted[currentIndex].taban_puan || 0);
+      const denominator = prevScore - nextScore;
+      const progress = denominator > 0 ? (prevScore - currentScore) / denominator : 0.5;
+      return prevValue + (nextValue - prevValue) * Math.max(0, Math.min(1, progress));
+    }
+    if (prevValue != null) return prevValue;
+    if (nextValue != null) return nextValue;
+    return 99.99;
+  };
+
+  for (let index = 0; index < cleanedPercentiles.length; index += 1) {
+    let prevIndex = index - 1;
+    let nextIndex = index + 1;
+
+    while (prevIndex >= 0 && cleanedPercentiles[prevIndex] == null) prevIndex -= 1;
+    while (nextIndex < rawPercentiles.length && rawPercentiles[nextIndex] == null) nextIndex += 1;
+
+    const currentValue = cleanedPercentiles[index];
+    const prevValue = prevIndex >= 0 ? cleanedPercentiles[prevIndex] : null;
+    const nextValue = nextIndex < rawPercentiles.length ? rawPercentiles[nextIndex] : null;
+    const isBelowPrev = currentValue != null && prevValue != null && currentValue < prevValue;
+    const isAboveNext = currentValue != null && nextValue != null && currentValue > nextValue;
+
+    if (currentValue == null || isBelowPrev || isAboveNext) {
+      cleanedPercentiles[index] = interpolatePercentile(prevIndex, nextIndex < rawPercentiles.length ? nextIndex : -1, index);
+    }
+  }
+
+  return sorted.map((item, index) => ({
+    ...item,
+    clean_percentile: Number((cleanedPercentiles[index] ?? 99.99).toFixed(2)),
+  }));
+}
+
 export function ObpCalculatorPage({ standalone = false }) {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("obp");
   const [scores, setScores] = useState({ grade6: "", grade7: "", grade8: "" });
   const [hasCalculated, setHasCalculated] = useState(false);
   const [animatedProgress, setAnimatedProgress] = useState(0);
+  const [filters, setFilters] = useState({
+    score: 420,
+    province: "",
+    district: "",
+    types: [],
+    query: "",
+    program: "",
+    language: "",
+    minPoint: 0,
+    maxPoint: 500,
+    minPercentile: 0,
+    maxPercentile: 100,
+  });
+  const [preferenceList, setPreferenceList] = useState(() => parseStoredPreferenceList());
+  const [draggedSchoolId, setDraggedSchoolId] = useState("");
+  const [preferencePage, setPreferencePage] = useState(1);
   const obpAnimationTimer = useRef(null);
 
   const computed = useMemo(() => {
@@ -4475,10 +4580,72 @@ export function ObpCalculatorPage({ standalone = false }) {
   const level = getObpLevel(computed.average);
   const recommendation = getObpRecommendation(computed, computed.average);
   const allFilled = Object.values(scores).every((value) => String(value).trim() !== "");
+  const preferenceSchoolsData = useMemo(() => normalizePreferenceSchools(lgsPreferenceSchools), []);
+  const provinceOptions = useMemo(
+    () => [...new Set(preferenceSchoolsData.map((item) => item.il))].sort((a, b) => a.localeCompare(b, "tr")),
+    [preferenceSchoolsData],
+  );
+  const schoolsInProvince = useMemo(
+    () => preferenceSchoolsData.filter((item) => !filters.province || item.il === filters.province),
+    [filters.province, preferenceSchoolsData],
+  );
+  const districtOptions = useMemo(
+    () => [...new Set(schoolsInProvince.map((item) => item.ilce))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
+    [schoolsInProvince],
+  );
+  const activeDistrict = districtOptions.includes(filters.district) ? filters.district : "";
+  const schoolsInRegion = useMemo(
+    () => schoolsInProvince.filter((item) => !activeDistrict || item.ilce === activeDistrict),
+    [activeDistrict, schoolsInProvince],
+  );
+  const schoolTypeOptions = useMemo(
+    () => [...new Set(schoolsInRegion.map((item) => item.okul_turu))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
+    [schoolsInRegion],
+  );
+  const programOptions = useMemo(
+    () => [...new Set(schoolsInRegion.map((item) => item.program_adi))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
+    [schoolsInRegion],
+  );
+  const languageOptions = useMemo(
+    () => [...new Set(schoolsInRegion.map((item) => item.dil))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
+    [schoolsInRegion],
+  );
+  const filteredSchools = useMemo(() => {
+    return preferenceSchoolsData
+      .filter((item) => !filters.province || item.il === filters.province)
+      .filter((item) => !activeDistrict || item.ilce === activeDistrict)
+      .filter((item) => !filters.types.length || filters.types.includes(item.okul_turu))
+      .filter((item) => !filters.program || item.program_adi === filters.program)
+      .filter((item) => !filters.language || item.dil === filters.language)
+      .filter((item) => !filters.query || item.okul_adi.toLocaleLowerCase("tr").includes(filters.query.toLocaleLowerCase("tr")) || String(item.okul_kodu || "").includes(filters.query))
+      .filter((item) => item.taban_puan >= Number(filters.minPoint) && item.taban_puan <= Number(filters.maxPoint))
+      .filter((item) => item.clean_percentile >= Number(filters.minPercentile) && item.clean_percentile <= Number(filters.maxPercentile))
+      .sort((a, b) => b.taban_puan - a.taban_puan || a.clean_percentile - b.clean_percentile || a.okul_adi.localeCompare(b.okul_adi, "tr"));
+  }, [activeDistrict, filters, preferenceSchoolsData]);
+  const totalPreferencePages = Math.max(1, Math.ceil(filteredSchools.length / PREFERENCE_PAGE_SIZE));
+  const currentPreferencePage = Math.min(preferencePage, totalPreferencePages);
+  const pagedSchools = useMemo(() => {
+    const start = (currentPreferencePage - 1) * PREFERENCE_PAGE_SIZE;
+    return filteredSchools.slice(start, start + PREFERENCE_PAGE_SIZE);
+  }, [currentPreferencePage, filteredSchools]);
+  const preferenceSchools = useMemo(() => {
+    return preferenceList
+      .map((id) => preferenceSchoolsData.find((item) => item.id === id))
+      .filter(Boolean);
+  }, [preferenceList, preferenceSchoolsData]);
+  const preferenceSummarySchools = useMemo(() => preferenceSchools.slice(0, 3), [preferenceSchools]);
+  const averagePreferencePoint = useMemo(() => {
+    if (!preferenceSchools.length) return 0;
+    return Number((preferenceSchools.reduce((sum, school) => sum + Number(school.taban_puan || 0), 0) / preferenceSchools.length).toFixed(4));
+  }, [preferenceSchools]);
 
   useEffect(() => () => {
     if (obpAnimationTimer.current) window.clearTimeout(obpAnimationTimer.current);
   }, []);
+
+  useEffect(() => {
+    persistPreferenceList(preferenceList);
+  }, [preferenceList]);
 
   useEffect(() => {
     const faqSchema = {
@@ -4567,27 +4734,87 @@ export function ObpCalculatorPage({ standalone = false }) {
     obpAnimationTimer.current = window.setTimeout(() => setAnimatedProgress(computed.average), 60);
   };
 
+  const addSchoolToPreferences = (schoolId) => {
+    setPreferenceList((current) => (current.includes(schoolId) ? current : [...current, schoolId]));
+  };
+
+  const removeSchoolFromPreferences = (schoolId) => {
+    setPreferenceList((current) => current.filter((item) => item !== schoolId));
+  };
+
+  const toggleType = (type) => {
+    setPreferencePage(1);
+    setFilters((current) => {
+      const hasType = current.types.includes(type);
+      const nextTypes = hasType ? current.types.filter((item) => item !== type) : [...current.types, type];
+      return { ...current, types: nextTypes };
+    });
+  };
+
+  const updatePreferenceFilters = (updater) => {
+    setPreferencePage(1);
+    setFilters((current) => (typeof updater === "function" ? updater(current) : updater));
+  };
+
+  const resetPreferenceFilters = () => {
+    setPreferencePage(1);
+    setFilters({
+      score: 420,
+      province: "",
+      district: "",
+      types: [],
+      query: "",
+      program: "",
+      language: "",
+      minPoint: 0,
+      maxPoint: 500,
+      minPercentile: 0,
+      maxPercentile: 100,
+    });
+  };
+
   return (
     <section className={`kk-obp-page ${standalone ? "kk-obp-page-standalone" : "page-enter"}`}>
       <div className="kk-obp-bg" aria-hidden="true" />
       <div className="kk-obp-shell">
         <section className="kk-obp-hero">
           <div className="kk-obp-copy">
-            <span className="kk-obp-chip"><Brain size={16} /> KonuKazan ile OBP’ni anla</span>
-            <h1>OBP Hesaplama</h1>
+            <span className="kk-obp-chip"><Brain size={16} /> KonuKazan LGS Tercih Merkezi</span>
+            <h1>LGS Tercih Merkezi</h1>
             <p className="kk-obp-lead">
-              6, 7 ve 8. sınıf yıl sonu başarı puanlarını gir, tahmini OBP puanını hemen öğren.
+              OBP hesapla, puanına göre okul filtrele, tercih listeni sırala ve Derslit AI ile risk analizini gör.
             </p>
             <p className="kk-obp-note">
-              OBP, ortaokul başarı puanını gösterir. LGS puanına doğrudan eklenmez; ancak yerel yerleştirmelerde ve puan eşitliği durumlarında önemli rol oynar.
+              OBP sekmesinde akademik ortalamanı gör. Tercihlerim sekmesinde il, ilçe ve okul türüne göre hedef listenı oluştur.
             </p>
+            <div className="kk-obp-tabs" role="tablist" aria-label="LGS tercih merkezi sekmeleri">
+              <button type="button" role="tab" aria-selected={activeTab === "obp"} className={`kk-obp-tab ${activeTab === "obp" ? "is-active" : ""}`} onClick={() => setActiveTab("obp")}>
+                OBP Hesaplama
+              </button>
+              <button type="button" role="tab" aria-selected={activeTab === "preferences"} className={`kk-obp-tab ${activeTab === "preferences" ? "is-active" : ""}`} onClick={() => setActiveTab("preferences")}>
+                Tercihlerim
+              </button>
+            </div>
             <div className="kk-obp-actions">
               <button
                 type="button"
-                onClick={() => document.getElementById("obp-calculator")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                onClick={() => {
+                  setActiveTab("obp");
+                  document.getElementById("obp-calculator")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
                 className="kk-obp-primary"
               >
                 OBP'yi Hesapla
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("preferences");
+                  document.getElementById("kk-preferences")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="kk-obp-secondary"
+              >
+                Tercihleri Aç
               </button>
               <button
                 type="button"
@@ -4614,6 +4841,8 @@ export function ObpCalculatorPage({ standalone = false }) {
           <ObpHeroIllustration />
         </section>
 
+        {activeTab === "obp" ? (
+        <>
         <section className="kk-obp-section">
           <div className="kk-obp-section-head">
             <span>Önce mantık</span>
@@ -4813,6 +5042,303 @@ export function ObpCalculatorPage({ standalone = false }) {
             Bu araç bilgilendirme amaçlı tahmini hesaplama yapar. Resmi yerleştirme süreçlerinde MEB tarafından açıklanan güncel kılavuzlar esas alınır.
           </p>
         </section>
+        </>
+        ) : (
+        <>
+        <section id="kk-preferences" className="kk-obp-section">
+          <div className="kk-obp-section-head">
+            <span>Tercihlerim</span>
+            <h2>Tum illerde okul ara, filtrele ve tercih listeni sırala</h2>
+            <p>Tum il, ilce, okul turu, program ve dil alanlarinda arama yap. Sonuclar cihazinda saklanir ve mobilde de duzenlenir.</p>
+          </div>
+
+          <div className="kk-preference-layout">
+            <aside className="kk-preference-sidebar">
+              <section className="kk-preference-summary kk-obp-light-card">
+                <div className="kk-preference-panel-head">
+                  <strong>Hedefine ne kadar yakin?</strong>
+                  <span>{preferenceSchools.length} tercih</span>
+                </div>
+                <div className="kk-preference-score-block">
+                  <span>Giris puanin</span>
+                  <strong>{formatDecimal(filters.score, 4)}</strong>
+                  <p>Bu puan yerel yerlestirmede dogrudan eklenmez; esitlik senaryolarinda ve tercih riskini okumada yardimci olur.</p>
+                </div>
+                <div className="kk-preference-summary-list">
+                  {preferenceSummarySchools.length ? preferenceSummarySchools.map((school, index) => {
+                    const analysis = estimateAdmissionChance(filters.score, school);
+                    return (
+                      <div key={school.id} className="kk-preference-summary-item">
+                        <div>
+                          <span>TERCIH {index + 1}</span>
+                          <strong>{school.okul_adi}</strong>
+                        </div>
+                        <div className={`kk-preference-badge is-${analysis.tone}`}>%{analysis.chance}</div>
+                      </div>
+                    );
+                  }) : (
+                    <p className="kk-preference-empty">Okul ekledikce burada tercih riskini toplu gorursun.</p>
+                  )}
+                </div>
+                {preferenceSchools.length ? (
+                  <div className="kk-preference-sidebar-stats">
+                    <div>
+                      <span>Ortalama taban</span>
+                      <strong>{formatDecimal(averagePreferencePoint, 4)}</strong>
+                    </div>
+                    <div>
+                      <span>Liste</span>
+                      <strong>{preferenceSchools.length} okul</strong>
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+
+              <section className="kk-preference-list kk-obp-light-card">
+                <div className="kk-preference-panel-head">
+                  <strong>Tercih Listem</strong>
+                  <span>Surukle birak</span>
+                </div>
+                {preferenceSchools.length ? (
+                  <div className="kk-preference-ranked">
+                    {preferenceSchools.map((school, index) => (
+                      <div
+                        key={school.id}
+                        draggable
+                        onDragStart={() => setDraggedSchoolId(school.id)}
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={() => {
+                          if (!draggedSchoolId || draggedSchoolId === school.id) return;
+                          const fromIndex = preferenceList.indexOf(draggedSchoolId);
+                          const toIndex = preferenceList.indexOf(school.id);
+                          if (fromIndex < 0 || toIndex < 0) return;
+                          setPreferenceList(moveItem(preferenceList, fromIndex, toIndex));
+                          setDraggedSchoolId("");
+                        }}
+                        className="kk-preference-rank-item"
+                      >
+                        <div className="kk-preference-rank-order">{index + 1}</div>
+                        <div className="kk-preference-rank-copy">
+                          <strong>{school.okul_adi}</strong>
+                          <span>{school.il} · {school.ilce} · {school.okul_turu}</span>
+                        </div>
+                        <GripVertical size={18} className="kk-preference-grip" />
+                        <button type="button" className="kk-preference-remove" onClick={() => removeSchoolFromPreferences(school.id)}>Sil</button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="kk-preference-empty">Henuz okul eklenmedi. Tablodan okul secerek kendi tercih sirani olustur.</p>
+                )}
+              </section>
+            </aside>
+
+            <div className="kk-preference-main">
+              <section className="kk-preference-filters kk-obp-light-card">
+                <div className="kk-preference-panel-head">
+                  <strong><Filter size={16} /> Tercih Robotu</strong>
+                  <span>{filteredSchools.length.toLocaleString("tr-TR")} sonuc bulundu</span>
+                </div>
+
+                <div className="kk-preference-filters-grid">
+                  <label className="kk-preference-field">
+                    <span>LGS Puanin</span>
+                    <div className="kk-preference-score-input">
+                      <input
+                        type="range"
+                        min="100"
+                        max="500"
+                        step="1"
+                        value={filters.score}
+                        onChange={(event) => updatePreferenceFilters((current) => ({ ...current, score: Number(event.target.value) }))}
+                      />
+                      <strong>{filters.score}</strong>
+                    </div>
+                  </label>
+
+                  <label className="kk-preference-field">
+                    <span>Okul veya Kod Ara</span>
+                    <div className="kk-preference-search">
+                      <Search size={16} />
+                      <input
+                        type="text"
+                        placeholder="Okul adi veya okul kodu"
+                        value={filters.query}
+                        onChange={(event) => updatePreferenceFilters((current) => ({ ...current, query: event.target.value }))}
+                      />
+                    </div>
+                  </label>
+
+                  <label className="kk-preference-field">
+                    <span>Il Sec</span>
+                    <select value={filters.province} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, province: event.target.value, district: "", program: "", language: "", types: [] }))}>
+                      <option value="">Tum iller</option>
+                      {provinceOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </label>
+
+                  <label className="kk-preference-field">
+                    <span>Ilce Sec</span>
+                    <select value={activeDistrict} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, district: event.target.value, program: "", language: "", types: [] }))}>
+                      <option value="">Tum ilceler</option>
+                      {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </label>
+
+                  <label className="kk-preference-field">
+                    <span>Okul Turu</span>
+                    <select value={filters.types[0] || ""} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, types: event.target.value ? [event.target.value] : [] }))}>
+                      <option value="">Tum okul turleri</option>
+                      {schoolTypeOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </label>
+
+                  <label className="kk-preference-field">
+                    <span>Program Adi</span>
+                    <select value={filters.program} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, program: event.target.value }))}>
+                      <option value="">Tum programlar</option>
+                      {programOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </label>
+
+                  <label className="kk-preference-field">
+                    <span>Dil</span>
+                    <select value={filters.language} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, language: event.target.value }))}>
+                      <option value="">Tum diller</option>
+                      {languageOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </label>
+
+                  <div className="kk-preference-field">
+                    <span>Taban Puani</span>
+                    <div className="kk-preference-range-grid">
+                      <input type="number" min="0" max="500" value={filters.minPoint} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, minPoint: Number(event.target.value || 0) }))} />
+                      <input type="number" min="0" max="500" value={filters.maxPoint} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, maxPoint: Number(event.target.value || 0) }))} />
+                    </div>
+                  </div>
+
+                  <div className="kk-preference-field">
+                    <span>Yuzdelik Dilim</span>
+                    <div className="kk-preference-range-grid">
+                      <input type="number" min="0" max="100" step="0.01" value={filters.minPercentile} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, minPercentile: Number(event.target.value || 0) }))} />
+                      <input type="number" min="0" max="100" step="0.01" value={filters.maxPercentile} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, maxPercentile: Number(event.target.value || 0) }))} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="kk-preference-type-list">
+                  {schoolTypeOptions.slice(0, 8).map((type) => (
+                    <label key={type} className={`kk-preference-check ${filters.types.includes(type) ? "is-active" : ""}`}>
+                      <input type="checkbox" checked={filters.types.includes(type)} onChange={() => toggleType(type)} />
+                      <span>{type}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="kk-preference-toolbar">
+                  <button type="button" className="kk-obp-secondary" onClick={resetPreferenceFilters}>
+                    <RotateCcw size={16} /> Filtreleri Temizle
+                  </button>
+                  <div className="kk-preference-ai-inline">
+                    <Sparkles size={16} />
+                    <span>Derslit AI risk analizi puanin ile taban puani birlikte degerlendirir.</span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="kk-preference-results kk-obp-light-card">
+                <div className="kk-preference-table-head">
+                  <strong>Sonuclar</strong>
+                  <span>Sayfa {currentPreferencePage} / {totalPreferencePages}</span>
+                </div>
+
+                <div className="kk-preference-table-wrap">
+                  <table className="kk-preference-table">
+                    <thead>
+                      <tr>
+                        <th />
+                        <th>No</th>
+                        <th>Sehir</th>
+                        <th>Ilce</th>
+                        <th>Okul Adi</th>
+                        <th>Okul Turu</th>
+                        <th>Program</th>
+                        <th>Dil</th>
+                        <th>Taban Puani</th>
+                        <th>Yuzdelik</th>
+                        <th>Kontenjan</th>
+                        <th>Derslit AI</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedSchools.map((school, index) => {
+                        const rowNumber = (currentPreferencePage - 1) * PREFERENCE_PAGE_SIZE + index + 1;
+                        const analysis = estimateAdmissionChance(filters.score, school);
+                        const added = preferenceList.includes(school.id);
+                        return (
+                          <tr key={school.id}>
+                            <td>
+                              <button type="button" className="kk-preference-row-add" disabled={added} onClick={() => addSchoolToPreferences(school.id)} aria-label={`${school.okul_adi} okulunu tercih listesine ekle`}>
+                                {added ? <Check size={15} /> : <Plus size={15} />}
+                              </button>
+                            </td>
+                            <td>{rowNumber}</td>
+                            <td>{school.il}</td>
+                            <td>{school.ilce}</td>
+                            <td>
+                              <div className="kk-preference-school-cell">
+                                <strong>{school.okul_adi}</strong>
+                                <span>Kod: {school.okul_kodu}</span>
+                              </div>
+                            </td>
+                            <td>{school.okul_turu}</td>
+                            <td>{school.program_adi}</td>
+                            <td>{school.dil || "-"}</td>
+                            <td>{formatDecimal(school.taban_puan, 4)}</td>
+                            <td>% {formatDecimal(school.clean_percentile, 2)}</td>
+                            <td>{school.kontenjan || "-"}</td>
+                            <td>
+                              <div className={`kk-preference-table-ai is-${analysis.tone}`}>
+                                <strong>%{analysis.chance}</strong>
+                                <span>{analysis.summary}</span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="kk-preference-pagination">
+                  <button type="button" className="kk-preference-page-button" disabled={currentPreferencePage === 1} onClick={() => setPreferencePage((current) => Math.max(1, current - 1))}>
+                    Onceki
+                  </button>
+                  {Array.from({ length: Math.min(5, totalPreferencePages) }, (_, index) => {
+                    const startPage = Math.min(Math.max(1, currentPreferencePage - 2), Math.max(1, totalPreferencePages - 4));
+                    const pageNumber = startPage + index;
+                    if (pageNumber > totalPreferencePages) return null;
+                    return (
+                      <button
+                        key={pageNumber}
+                        type="button"
+                        className={`kk-preference-page-button ${pageNumber === currentPreferencePage ? "is-active" : ""}`}
+                        onClick={() => setPreferencePage(pageNumber)}
+                      >
+                        {pageNumber}
+                      </button>
+                    );
+                  })}
+                  <button type="button" className="kk-preference-page-button" disabled={currentPreferencePage === totalPreferencePages} onClick={() => setPreferencePage((current) => Math.min(totalPreferencePages, current + 1))}>
+                    Sonraki
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+        </>
+        )}
       </div>
     </section>
   );

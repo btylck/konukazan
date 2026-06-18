@@ -3,11 +3,11 @@ export const BRAND_ICON = "/brand/konukazan-icon-256.png";
 export const brandConfig = {
   appName: "KonuKazan",
   domainName: "KonuKazan.com",
-  title: "KonuKazan | Konuları öğren, başarıyı kazan",
+  title: "KonuKazan | LGS Calisma Platformu",
   description:
-    "KonuKazan ile ders çalışmayı düzenle. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
-  slogan: "Konuları öğren, başarıyı kazan.",
-  shortSlogan: "Öğren, ilerle, kazan.",
+    "KonuKazan ile ders calismayi duzenle. Gorevleri tamamla, ilerlemeni takip et ve basariya ulas.",
+  slogan: "KonuKazan | By Yalcuk",
+  shortSlogan: "Ogret, ilerle, kazan.",
   brandImage: BRAND_ICON,
   profileImage: BRAND_ICON,
   profileImageSet: {
@@ -22,7 +22,7 @@ export const brandConfig = {
   appIconSvg: BRAND_ICON,
   faviconSvg: "/brand/favicon-32x32.png",
   ogImage: "/brand/konukazan-icon-512.png",
-  defaultStudentName: "KonuKazan Öğrencisi",
+  defaultStudentName: "KonuKazan Ogrencisi",
   defaultFirstName: "Konu",
   defaultLastName: "Kazan",
   defaultUsername: "konukazan",

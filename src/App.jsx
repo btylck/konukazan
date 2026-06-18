@@ -154,9 +154,9 @@ function SeoController() {
 
   if (pathname === "/obp-hesaplama" || pathname === "/obp-hesapla") {
     applySeo({
-      title: "OBP Hesaplama | OBP Nedir, OBP Nasil Hesaplanir? | KonuKazan",
+      title: "LGS Tercih Merkezi | OBP Hesaplama ve Tercihlerim | KonuKazan",
       description:
-        "OBP hesaplama araci ile 6, 7 ve 8. sinif ortalamalarindan tahmini ogrenci basari puanini hesapla. OBP nedir, obp nasil hesaplanir ve ortaogretim basari puani neden onemlidir sorularina yanit bul.",
+        "KonuKazan LGS Tercih Merkezi ile OBP hesapla, il ve ilceye gore okullari filtrele, tercih listeni olustur ve Derslit AI ile tercih risk analizini gor.",
       pathname,
       canonicalPath: "/obp-hesaplama",
     });

@@ -1,9 +1,9 @@
 export const BRAND = {
   name: "KonuKazan",
   domain: "KonuKazan.com",
-  tagline: "Konuları öğren, başarıyı kazan.",
+  tagline: "KonuKazan | By Yalcuk",
   description:
-    "KonuKazan ile ders çalışmayı oyunlaştır. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
+    "KonuKazan ile ders calismayi oyunlastir. Gorevleri tamamla, ilerlemeni takip et ve basariya ulas.",
   colors: {
     primary: {
       ink: "#151515",
@@ -163,7 +163,7 @@ export function updateMetaTags(options = {}) {
   if (typeof window === "undefined") return;
 
   const defaults = {
-    title: `${BRAND.name} | Konuları öğren, başarıyı kazan`,
+    title: `${BRAND.name} | LGS Calisma Platformu`,
     description: BRAND.description,
     image: BRAND.icons.social.ogImage,
     url: window.location.href,
