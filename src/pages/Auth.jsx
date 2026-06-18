@@ -121,6 +121,8 @@ export function Auth({ game }) {
       name: metadata.name || metadata.full_name || payload.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName,
       grade: metadata.grade || payload.grade || form.grade,
       goal: metadata.goal || payload.goal || form.goal,
+      city: metadata.city || payload.city || game.state.city || "",
+      district: metadata.district || payload.district || game.state.district || "",
       role: user?.id === "demo-admin" && import.meta.env.DEV ? "admin" : normalizeRoleForBtylck(metadata.role || payload.role, { email: user?.email || payload.email, username }),
       email: user?.email || payload.email,
       profileImage: game.state.profileImage || "",

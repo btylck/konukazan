@@ -388,6 +388,8 @@ export function useGameState() {
             avatarStyle: storedProfile.avatar_url || baseState.profileImage ? "photo" : "default",
             grade: storedProfile.grade || baseState.grade,
             goal: storedProfile.goal || baseState.goal,
+            city: storedProfile.city || baseState.city || "",
+            district: storedProfile.district || baseState.district || "",
             googleAvatarUrl: baseState.googleAvatarUrl || metadata.avatar_url || metadata.picture || "",
             bio: storedProfile.bio || baseState.bio,
             createdAt: storedProfile.created_at || baseState.createdAt,

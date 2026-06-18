@@ -63,6 +63,7 @@ import { lessons, topicTasks } from "../data/lessons";
 import { topicContents } from "../data/topicContents";
 import { courseReviewHierarchy, courseReviewStats, getCourseReviewTopicContent } from "../data/courseReviews";
 import { allQuestions, selectQuestions } from "../data/questions";
+import { turkeyLocations } from "../data/turkeyLocations";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
@@ -3584,7 +3585,13 @@ export function ProfilePage() {
     displayName: game.state.name || "",
     username: (game.state.username || game.state.profileLink || "").replace("@", ""),
     bio: game.state.bio || "",
+    city: game.state.city || "",
+    district: game.state.district || "",
   });
+  const districtOptions = useMemo(
+    () => turkeyLocations.find((item) => item.name === form.city)?.districts || [],
+    [form.city],
+  );
   const totalWrong = Math.max(0, (game.state.solvedQuestions || 0) - (game.state.correctAnswers || 0));
   const providerLabel = game.state.authProvider === "google" ? "Google" : game.state.authProvider === "clerk" ? "Clerk / Google" : game.state.authProvider === "email" ? "Email" : game.state.email?.includes("@") ? "Email" : "Senkron bekliyor";
   const profileName = studentDisplayName(game.state);
@@ -3616,6 +3623,8 @@ export function ProfilePage() {
           username,
           profileLink: `@${username}`,
           bio: form.bio,
+          city: form.city,
+          district: form.district,
           selectedTheme: "gunduz",
           theme: "light",
         });
@@ -3624,6 +3633,8 @@ export function ProfilePage() {
           displayName,
           username,
           bio: form.bio,
+          city: form.city,
+          district: form.district,
           theme: "light",
         });
         const updated = result.data?.[0] || {};
@@ -3632,6 +3643,8 @@ export function ProfilePage() {
           username: updated.username || username,
           profileLink: updated.profile_link || `@${username}`,
           bio: updated.bio || form.bio,
+          city: updated.city || form.city,
+          district: updated.district || form.district,
           selectedTheme: "gunduz",
           theme: "light",
         });
@@ -3678,6 +3691,7 @@ export function ProfilePage() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <ProfileInfo icon={Mail} label="E-posta" value={game.state.email || "E-posta senkronize ediliyor"} truncate />
               <ProfileInfo icon={ShieldCheck} label="Giriş yöntemi" value={providerLabel} />
+              <ProfileInfo icon={UserRound} label="Konum" value={game.state.city && game.state.district ? `${game.state.district}, ${game.state.city}` : "İl ve ilçe seçilmedi"} />
               <ProfileInfo icon={UserRound} label="Hesap tarihi" value={createdDate || "İlk girişte oluşturulur"} hint={!createdDate ? "Örnek: 01/01/2026" : "İlk girişte oluşturuldu"} />
               <ProfileInfo icon={Flame} label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
             </div>
@@ -3765,6 +3779,16 @@ export function ProfilePage() {
             <ProfilePhoto game={game} size="md" editable />
             <input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Görünen ad" />
             <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="kullanici_adi" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <select value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value, district: "" })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400">
+                <option value="">İl seç</option>
+                {turkeyLocations.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </select>
+              <select value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} disabled={!form.city} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400 disabled:cursor-not-allowed disabled:opacity-60">
+                <option value="">{form.city ? "İlçe seç" : "Önce il seç"}</option>
+                {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
             <textarea value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} className="min-h-28 w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Kısa profil açıklaması" />
             <p className="text-sm font-bold text-slate-500">E-posta auth sistemi üzerinden yönetilir, buradan değiştirilemez.</p>
             {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{message}</p> : null}

@@ -3,6 +3,7 @@ import { BarChart3, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home,
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
+import { turkeyLocations } from "../../data/turkeyLocations";
 import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAuth";
 import { updateProfileFields } from "../../lib/supabaseDb";
 import { studentDisplayName } from "../../utils/displayName";
@@ -232,7 +233,10 @@ function ProfileMenu({ game }) {
     firstName: game.state.firstName || brandConfig.defaultFirstName,
     lastName: game.state.lastName || brandConfig.defaultLastName,
     username: game.state.username || "",
+    city: game.state.city || "",
+    district: game.state.district || "",
   });
+  const districtOptions = turkeyLocations.find((item) => item.name === form.city)?.districts || [];
 
   async function saveProfile(event) {
     event.preventDefault();
@@ -253,6 +257,8 @@ function ProfileMenu({ game }) {
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
           username,
+          city: form.city,
+          district: form.district,
         });
       }
       const displayName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
@@ -266,11 +272,15 @@ function ProfileMenu({ game }) {
         displayName,
         display_name: displayName,
         username,
+        city: form.city,
+        district: form.district,
       });
       game.saveProfile({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         username,
+        city: form.city,
+        district: form.district,
         name: displayName,
         displayName,
         profileLink: `@${username}`,
@@ -336,6 +346,16 @@ function ProfileMenu({ game }) {
             <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400" placeholder="Ad" />
             <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400" placeholder="İsim" />
             <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400" placeholder="Kullanıcı adı" />
+            <div className="grid grid-cols-2 gap-2">
+              <select value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value, district: "" })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400">
+                <option value="">İl seç</option>
+                {turkeyLocations.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </select>
+              <select value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} disabled={!form.city} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-[#151515] outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60">
+                <option value="">{form.city ? "İlçe seç" : "Önce il seç"}</option>
+                {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
             {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>{message}</p> : null}
             <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-[#151515] px-4 py-3 font-black text-white shadow-xl shadow-neutral-950/15">
               {saving ? "Kaydediliyor..." : "Profili Kaydet"}

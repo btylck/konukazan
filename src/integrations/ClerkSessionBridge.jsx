@@ -101,6 +101,8 @@ export function ClerkSessionBridge({ game }) {
         avatarStyle: profile.avatar_url || currentGame.state.profileImage ? "photo" : "default",
         grade: profile.grade || currentGame.state.grade,
         goal: profile.goal || currentGame.state.goal,
+        city: profile.city || currentGame.state.city || "",
+        district: profile.district || currentGame.state.district || "",
         role: effectiveRole,
         roleVerified: PRIVILEGED_ROLES.has(effectiveRole),
         profileCompleted: Boolean(profile.profile_completed),
