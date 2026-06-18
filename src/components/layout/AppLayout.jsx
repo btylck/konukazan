@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Target, Trophy, User, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Target, Trophy, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -23,6 +23,7 @@ const mainTabs = [
 
 const sideTabs = [
   ...mainTabs,
+  { to: "/app/obp", label: "OBP Hesapla", icon: Calculator },
   { to: "/app/profile", label: "Profil", icon: User },
   { to: "/app/wrongs", label: "Yanlışlarım", icon: BarChart3 },
   { to: "/app/stats", label: "İstatistik", icon: BarChart3 },

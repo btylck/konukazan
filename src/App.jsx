@@ -1,12 +1,13 @@
 import { Component, lazy, Suspense } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { ScrollToTop } from "./components/layout/ScrollToTop";
 import { CookieBanner } from "./components/ui/CookieBanner";
 import { isBtylckAdminIdentity } from "./config/adminAccess";
 import { ClerkSessionBridge } from "./integrations/ClerkSessionBridge";
 import { clerkAuthReady, hasAuthSession } from "./lib/supabaseAuth";
+import { applySeo } from "./lib/seo";
 import { useGameState } from "./store/useGameState";
 import { Auth } from "./pages/Auth";
 import { AboutPage } from "./pages/About";
@@ -37,6 +38,7 @@ const ResultsPage = lazyPage("ResultsPage");
 const ShopPage = lazyPage("ShopPage");
 const StatsPage = lazyPage("StatsPage");
 const NotesPage = lazyPage("SummariesPage");
+const ObpCalculatorPage = lazyPage("ObpCalculatorPage");
 const TeacherPanelPage = lazyPage("TeacherPanelPage");
 const TestsPage = lazyPage("TestsPage");
 const TopicDetailPage = lazyPage("TopicDetailPage");
@@ -52,6 +54,7 @@ export default function App() {
 
   return (
     <>
+      <SeoController />
       {clerkAuthReady ? <ClerkSessionBridge game={game} /> : null}
       <ScrollToTop />
       <Routes>
@@ -61,8 +64,10 @@ export default function App() {
         <Route path="/sign-in" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/sign-up" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/forgot-password" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
-        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog" element={<Navigate to="/bloglar" replace />} />
         <Route path="/bloglar" element={<Blog />} />
+        <Route path="/obp-hesapla" element={<Navigate to="/obp-hesaplama" replace />} />
+        <Route path="/obp-hesaplama" element={<PageShell><ObpCalculatorPage standalone /></PageShell>} />
         <Route path="/hakkinda" element={<AboutPage />} />
         <Route path="/profile" element={<RequireAuth><Navigate to="/app/profile" replace /></RequireAuth>} />
         <Route path="/exams" element={<RequireAuth><Navigate to="/app/exams" replace /></RequireAuth>} />
@@ -86,6 +91,7 @@ export default function App() {
           <Route path="exam/:examId/leaderboard" element={<PageShell><WeeklyExamLeaderboardPage /></PageShell>} />
           <Route path="videos" element={<PageShell><VideosPage /></PageShell>} />
           <Route path="notes" element={<PageShell><NotesPage /></PageShell>} />
+          <Route path="obp" element={<PageShell><ObpCalculatorPage /></PageShell>} />
           <Route path="summaries" element={<Navigate to="/app/notes" replace />} />
           <Route path="league" element={<PageShell><LeaguePage /></PageShell>} />
           <Route path="profile" element={<PageShell><ProfilePage /></PageShell>} />
@@ -107,6 +113,93 @@ export default function App() {
       <CookieBanner />
     </>
   );
+}
+
+function SeoController() {
+  const location = useLocation();
+  const pathname = location.pathname;
+
+  if (pathname === "/") {
+    applySeo({
+      title: "KonuKazan | LGS Konu Anlatimi, Mini Test ve Calisma Takibi",
+      description:
+        "KonuKazan, 8. sinif ve LGS ogrencileri icin konu anlatimi, mini test, gelisim takibi ve gunluk calisma rotasi sunan egitim platformudur.",
+      pathname,
+      canonicalPath: "/",
+    });
+    return null;
+  }
+
+  if (pathname === "/hakkinda") {
+    applySeo({
+      title: "KonuKazan Kurucusu Batu Yalcuk | Hakkinda",
+      description:
+        "KonuKazan kurucusu Batu Yalcuk hakkinda bilgi alin. Platformun amaci, ogrenci odakli yapi ve LGS hazirlik vizyonunu inceleyin.",
+      pathname,
+      canonicalPath: "/hakkinda",
+    });
+    return null;
+  }
+
+  if (pathname === "/bloglar" || pathname === "/blog") {
+    applySeo({
+      title: "KonuKazan Blog | 2026 LGS Kaynaklari, Duyurular ve Rehberler",
+      description:
+        "2026 LGS kaynaklari, soru kitapciklari, duyurular ve calisma rehberleri KonuKazan Blog sayfasinda bir arada.",
+      pathname,
+      canonicalPath: "/bloglar",
+    });
+    return null;
+  }
+
+  if (pathname === "/obp-hesaplama" || pathname === "/obp-hesapla") {
+    applySeo({
+      title: "OBP Hesaplama | OBP Nedir, OBP Nasil Hesaplanir? | KonuKazan",
+      description:
+        "OBP hesaplama araci ile 6, 7 ve 8. sinif ortalamalarindan tahmini ogrenci basari puanini hesapla. OBP nedir, obp nasil hesaplanir ve ortaogretim basari puani neden onemlidir sorularina yanit bul.",
+      pathname,
+      canonicalPath: "/obp-hesaplama",
+    });
+    return null;
+  }
+
+  if (
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/sign-in" ||
+    pathname === "/sign-up" ||
+    pathname === "/forgot-password" ||
+    pathname === "/onboarding" ||
+    pathname === "/profile-complete"
+  ) {
+    applySeo({
+      title: "KonuKazan Giris",
+      description: "KonuKazan hesabina giris yapin veya yeni hesap olusturun.",
+      pathname,
+      canonicalPath: pathname,
+      robots: "noindex,nofollow",
+    });
+    return null;
+  }
+
+  if (pathname.startsWith("/app")) {
+    applySeo({
+      title: "KonuKazan Uygulamasi",
+      description: "KonuKazan ogrenci uygulama alani.",
+      pathname,
+      canonicalPath: pathname,
+      robots: "noindex,nofollow",
+    });
+    return null;
+  }
+
+  applySeo({
+    title: "KonuKazan | LGS Calisma Platformu",
+    description: "KonuKazan ile LGS konu anlatimi, mini test ve ogrenci gelisim takibi yapin.",
+    pathname,
+    canonicalPath: pathname,
+  });
+  return null;
 }
 
 function RequireAuth({ children }) {

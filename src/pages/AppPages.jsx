@@ -4347,6 +4347,483 @@ function LgsScoreCalculator({ lastResult }) {
   );
 }
 
+function clampObpInput(value) {
+  const parsed = Number(String(value).replace(",", "."));
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.min(100, Math.max(0, parsed));
+}
+
+function formatDecimal(value, digits = 1) {
+  return new Intl.NumberFormat("tr-TR", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(Number(value) || 0);
+}
+
+function getObpLevel(score) {
+  if (score > 90) {
+    return {
+      label: "Cok iyi",
+      description: "Akademik basarin oldukca yuksek. Bu ritmi koruman, lise gecis surecinde sana guclu bir avantaj saglar.",
+      badge: "Guclu ritim",
+      tone: "green",
+    };
+  }
+  if (score >= 80) {
+    return {
+      label: "Iyi",
+      description: "Basarili bir seviyedesin. Duzenli tekrar ve deneme disipliniyle daha da yukari cikabilirsin.",
+      badge: "Saglam temel",
+      tone: "yellow",
+    };
+  }
+  if (score >= 70) {
+    return {
+      label: "Orta",
+      description: "Biraz daha planli calisarak OBP gorunumunu belirgin bicimde yukseltebilirsin.",
+      badge: "Yukselmeye acik",
+      tone: "orange",
+    };
+  }
+  return {
+    label: "Gelistirilebilir",
+    description: "Duzenli calisma, gunluk plan ve konu eksiklerini kapatma ile daha iyi sonuclar elde edebilirsin.",
+    badge: "Destek gerekli",
+    tone: "red",
+  };
+}
+
+function getObpRecommendation(scores, average) {
+  const entries = [
+    { key: "grade6", label: "6. sinif", value: scores.grade6 },
+    { key: "grade7", label: "7. sinif", value: scores.grade7 },
+    { key: "grade8", label: "8. sinif", value: scores.grade8 },
+  ].sort((a, b) => a.value - b.value);
+
+  const lowest = entries[0];
+  if (average > 90) {
+    return `Derslit AI Tavsiyesi: ${lowest.label} temelini korurken Matematik ve Fen tekrarlarini haftalik plana sabitle. Bu seviye, XP sisteminde istikrar odakli calismayla korunur.`;
+  }
+  if (average >= 80) {
+    return `Derslit AI Tavsiyesi: En dusuk gorunen alan ${lowest.label}. Bu donem icin gunluk planina 20 dakikalik tekrar blogu ekle, liglerde istikrari koru ve konu kapanislarina odaklan.`;
+  }
+  if (average >= 70) {
+    return `Derslit AI Tavsiyesi: ${lowest.label} ortalaman diger siniflara gore daha zayif. Haftada en az 3 gun konu tekrari ve mini testle bu farki kapat. Derslit, sana uygun tempo ve XP akisi kurabilir.`;
+  }
+  return `Derslit AI Tavsiyesi: Onceligi ${lowest.label} notlarina ver. Kucuk ama duzenli adimlar, gunluk planlar ve konu bazli tekrarlar ile OBP gorunumun kisa surede toparlanabilir.`;
+}
+
+function ObpHeroIllustration() {
+  return (
+    <div className="kk-obp-visual-shell">
+      <div className="kk-obp-visual-grid">
+        <div className="kk-obp-visual-card is-student">
+          <div className="kk-obp-visual-icon"><UserRound size={34} /></div>
+          <div>
+            <span>Ogrenci</span>
+            <strong>Calisma ritmi</strong>
+            <p>Duzenli not takibi, mini test ve gunluk plan.</p>
+          </div>
+        </div>
+        <div className="kk-obp-visual-card is-book">
+          <div className="kk-obp-visual-icon"><BookOpen size={30} /></div>
+          <div>
+            <span>Dersler</span>
+            <strong>6-7-8. sinif</strong>
+            <p>Temel kuvvetlendikce ortalama daha dengeli ilerler.</p>
+          </div>
+        </div>
+        <div className="kk-obp-visual-chart">
+          <div className="kk-obp-visual-kicker"><BarChart3 size={16} /> Basari grafigi</div>
+          <div className="kk-obp-bars" aria-hidden="true">
+            <span style={{ height: "44%" }} />
+            <span style={{ height: "62%" }} />
+            <span style={{ height: "82%" }} />
+            <span style={{ height: "100%" }} />
+          </div>
+          <div className="kk-obp-visual-foot">
+            <strong>Yukselen ortalama</strong>
+            <p>Not ortalaman arttikca tahmini OBP gorunumu de guclenir.</p>
+          </div>
+        </div>
+      </div>
+      <div className="kk-obp-visual-floating is-left"><Sparkles size={18} /> Derslit AI</div>
+      <div className="kk-obp-visual-floating is-right"><Trophy size={18} /> Lig hedefi</div>
+    </div>
+  );
+}
+
+export function ObpCalculatorPage({ standalone = false }) {
+  const navigate = useNavigate();
+  const [scores, setScores] = useState({ grade6: "", grade7: "", grade8: "" });
+  const [hasCalculated, setHasCalculated] = useState(false);
+  const [animatedProgress, setAnimatedProgress] = useState(0);
+  const obpAnimationTimer = useRef(null);
+
+  const computed = useMemo(() => {
+    const grade6 = clampObpInput(scores.grade6);
+    const grade7 = clampObpInput(scores.grade7);
+    const grade8 = clampObpInput(scores.grade8);
+    const average = Number(((grade6 + grade7 + grade8) / 3).toFixed(1));
+    const lowest = Math.min(grade6, grade7, grade8);
+    const highest = Math.max(grade6, grade7, grade8);
+    return {
+      grade6,
+      grade7,
+      grade8,
+      average,
+      lowest,
+      highest,
+      spread: Number((highest - lowest).toFixed(1)),
+    };
+  }, [scores]);
+
+  const level = getObpLevel(computed.average);
+  const recommendation = getObpRecommendation(computed, computed.average);
+  const allFilled = Object.values(scores).every((value) => String(value).trim() !== "");
+
+  useEffect(() => () => {
+    if (obpAnimationTimer.current) window.clearTimeout(obpAnimationTimer.current);
+  }, []);
+
+  useEffect(() => {
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "OBP nedir?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "OBP, ortaogretim basari puani ifadesiyle anilan ve okul basarisini ozetleyen puandir. Bu sayfa, 6, 7 ve 8. sinif ortalamalarindan tahmini bir basari gorunumu sunar.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "OBP nasil hesaplanir?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Bu sayfadaki hesaplama, 6. sinif, 7. sinif ve 8. sinif ortalamalarinin toplanip 3'e bolunmesiyle elde edilir.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "6, 7 ve 8. sinif notlari neden onemlidir?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Bu notlar ogrencinin duzenli ders performansini, konu takibini ve calisma istikrarini gosterir. Erken donemde yukselen ortalama, lise gecis hazirliginda guclu bir temel olusturur.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Bu sonuc resmi OBP yerine gecer mi?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Hayir. Bu arac, resmi sonucun yerine gecen bir belge uretmez. Kullaniciya not ortalamasina dayali tahmini bir gorunum ve yorum sunar.",
+          },
+        },
+      ],
+    };
+
+    const scriptId = "kk-obp-faq-schema";
+    let script = document.getElementById(scriptId);
+    if (!script) {
+      script = document.createElement("script");
+      script.id = scriptId;
+      script.type = "application/ld+json";
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(faqSchema);
+    return () => {
+      if (script?.parentNode) script.parentNode.removeChild(script);
+    };
+  }, []);
+
+  const infoCards = [
+    {
+      icon: Award,
+      title: "OBP Ne Ise Yarar?",
+      description: "Okul basarini izlemene yardimci olur ve egitim hayatin boyunca duzenli ilerleyip ilerlemedigini gosteren guclu bir sinyaldir.",
+    },
+    {
+      icon: Calculator,
+      title: "Nasil Hesaplanir?",
+      description: "Bu sayfada 6, 7 ve 8. sinif yil sonu ortalamalari bir araya getirilir, ortalamasi alinarak tahmini OBP gorunumu uretilir.",
+    },
+    {
+      icon: Target,
+      title: "Neden Onemlidir?",
+      description: "Tek bir sinav yerine uzun vadeli performansi gosterir. Bu da calisma disiplini ve konu takibi hakkinda daha dengeli bir resim sunar.",
+    },
+  ];
+
+  const faqItems = [
+    {
+      question: "OBP hesaplama araci neyi gosteriyor?",
+      answer: "Bu sayfa, 6, 7 ve 8. sinif ortalamalarina gore ogrencinin genel okul basari gorunumunu anlamaya yardimci olur. Hesaplanan deger, resmi evrak niteliginde degil; planlama ve hedef takibi icin kullanilan pratik bir tahmindir.",
+    },
+    {
+      question: "OBP nedir ve neden arastiriliyor?",
+      answer: "Bir cok veli ve ogrenci, obp nedir sorusunu lise ve universite gecis sureclerinde arastirir. Bunun nedeni, okul basarisinin tek gunluk sinav sonucundan farkli olarak uzun vadeli disiplin ve performansi yansitmasidir.",
+    },
+    {
+      question: "Dusuk bir ortalama yukselebilir mi?",
+      answer: "Evet. Duzenli tekrar, eksik konu tamamlama, haftalik deneme analizi ve gunluk planlar ile ogrencinin not ortalamasi asama asama yukselebilir. En etkili yontem, en zayif sinifi once guclendirmektir.",
+    },
+    {
+      question: "Bu araci nasil daha dogru kullanirim?",
+      answer: "Guncel karne ortalamalarini gir, sonucu yorum karti ile oku ve Derslit AI tavsiyesini haftalik plana cevir. Sonra notlar degistikce yeniden hesapla ve ilerlemeyi karsilastir.",
+    },
+  ];
+
+  const handleCalculate = () => {
+    if (!allFilled) return;
+    if (obpAnimationTimer.current) window.clearTimeout(obpAnimationTimer.current);
+    setHasCalculated(true);
+    setAnimatedProgress(0);
+    obpAnimationTimer.current = window.setTimeout(() => setAnimatedProgress(computed.average), 60);
+  };
+
+  return (
+    <section className={`kk-obp-page ${standalone ? "kk-obp-page-standalone" : "page-enter"}`}>
+      <div className="kk-obp-bg" aria-hidden="true" />
+      <div className="kk-obp-shell">
+        <section className="kk-obp-hero">
+          <div className="kk-obp-copy">
+            <span className="kk-obp-chip"><Brain size={16} /> KonuKazan ile okul basarisini anla</span>
+            <h1>OBP Nedir?</h1>
+            <p className="kk-obp-lead">
+              OBP (Ortaogretim Basari Puani), ogrencinin okul basarisini gosteren puandir. Not ortalaman yukseldikce OBP gorunumun de guclenir. Ancak bircok ogrenci bu kavrami ilk kez arastirdigi icin, once mantigi anlamak sonra hesap yapmak daha dogru olur.
+            </p>
+            <p className="kk-obp-note">
+              Onemli not: Teknik olarak resmi OBP, daha ileri egitim basamaklarinda netlesen bir puanlama mantigina dayanir. Bu sayfa ise 6, 7 ve 8. sinif notlarindan hareketle erken donem icin tahmini bir ogrenci basari puani gorunumu sunar.
+            </p>
+            <div className="kk-obp-actions">
+              <button
+                type="button"
+                onClick={() => document.getElementById("obp-calculator")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="kk-obp-primary"
+              >
+                OBP'yi Hesapla
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(standalone ? "/register" : "/app/dashboard")}
+                className="kk-obp-secondary"
+              >
+                {standalone ? "KonuKazan'a Basla" : "Panele Don"}
+              </button>
+            </div>
+            <div className="kk-obp-mini-stats" aria-label="KonuKazan ozellikleri">
+              {[
+                ["Derslit AI", "Kisisel tavsiye"],
+                ["XP Sistemi", "Istikrar takibi"],
+                ["Ligler", "Motivasyon akisi"],
+                ["Gunluk Planlar", "Duzenli ilerleme"],
+              ].map(([title, detail]) => (
+                <div key={title}>
+                  <strong>{title}</strong>
+                  <span>{detail}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <ObpHeroIllustration />
+        </section>
+
+        <section className="kk-obp-section">
+          <div className="kk-obp-section-head">
+            <span>Kisa aciklama</span>
+            <h2>Hesaplamadan once mantigi bilmek daha onemli</h2>
+            <p>
+              Bu bolum, obp hesaplama aracina gecmeden once puanin neden takip edildigini ve okul ortalamasinin ne anlattigini kisa kartlarla aciklar.
+            </p>
+          </div>
+          <div className="kk-obp-info-grid">
+            {infoCards.map((card) => (
+              <article key={card.title} className="kk-obp-info-card">
+                <div className="kk-obp-info-icon"><card.icon size={22} /></div>
+                <h3>{card.title}</h3>
+                <p>{card.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="obp-calculator" className="kk-obp-section">
+          <div className="kk-obp-section-head">
+            <span>OBP Hesaplama Araci</span>
+            <h2>Not ortalamanla tahmini sonucu saniyeler icinde gor</h2>
+            <p>Asagidaki bilgileri girerek tahmini OBP puanini hesaplayabilirsin. Her alan 0 ile 100 arasinda bir ortalama kabul eder.</p>
+          </div>
+
+          <div className="kk-obp-calculator-grid">
+            <div className="kk-obp-calculator-panel">
+              <div className="kk-obp-input-grid">
+                {[
+                  { key: "grade6", label: "6. Sinif Ortalama" },
+                  { key: "grade7", label: "7. Sinif Ortalama" },
+                  { key: "grade8", label: "8. Sinif Ortalama" },
+                ].map((field) => (
+                  <label key={field.key} className="kk-obp-input-card">
+                    <span>{field.label}</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      placeholder="0 - 100"
+                      value={scores[field.key]}
+                      onChange={(event) => setScores((current) => ({ ...current, [field.key]: event.target.value }))}
+                    />
+                  </label>
+                ))}
+              </div>
+
+              <div className="kk-obp-calculator-meta">
+                <div>
+                  <span>Formul</span>
+                  <strong>OBP = (6. sinif + 7. sinif + 8. sinif) / 3</strong>
+                </div>
+                <div>
+                  <span>Yorumlama</span>
+                  <strong>Sonuc, okul basari ritmini hizli anlaman icin yorumlanir.</strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="kk-obp-primary kk-obp-primary-wide"
+                disabled={!allFilled}
+                onClick={handleCalculate}
+              >
+                OBP'yi Hesapla
+              </button>
+            </div>
+
+            <aside className={`kk-obp-result-panel ${hasCalculated ? "is-visible" : ""}`}>
+              <div className="kk-obp-result-head">
+                <span>Tahmini sonuc</span>
+                <strong>{hasCalculated ? "Hesap tamamlandi" : "Ortalamalarini gir"}</strong>
+                <p>{hasCalculated ? "Sonucu yorum karti ve Derslit tavsiyesi ile birlikte goruyorsun." : "Uc sinif ortalaman girildiginde sonuc burada canlanir."}</p>
+              </div>
+
+              <div className="kk-obp-ring-wrap">
+                <div
+                  className="kk-obp-ring"
+                  style={{ background: `conic-gradient(#facc15 0 ${animatedProgress}%, rgba(255,255,255,0.12) ${animatedProgress}% 100%)` }}
+                >
+                  <div className="kk-obp-ring-center">
+                    <span>Tahmini OBP</span>
+                    <strong>{hasCalculated ? formatDecimal(computed.average) : "--"}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div className="kk-obp-result-stats">
+                <div>
+                  <span>En yuksek sinif</span>
+                  <strong>{hasCalculated ? formatDecimal(computed.highest) : "--"}</strong>
+                </div>
+                <div>
+                  <span>En dusuk sinif</span>
+                  <strong>{hasCalculated ? formatDecimal(computed.lowest) : "--"}</strong>
+                </div>
+                <div>
+                  <span>Fark</span>
+                  <strong>{hasCalculated ? formatDecimal(computed.spread) : "--"}</strong>
+                </div>
+              </div>
+
+              {hasCalculated ? (
+                <>
+                  <div className={`kk-obp-level-card tone-${level.tone}`}>
+                    <span>{level.badge}</span>
+                    <h3>{level.label}</h3>
+                    <p>{level.description}</p>
+                  </div>
+                  <div className="kk-obp-derslit-card">
+                    <div className="kk-obp-derslit-head"><Sparkles size={16} /> Derslit AI Tavsiyesi</div>
+                    <p>{recommendation}</p>
+                  </div>
+                </>
+              ) : null}
+            </aside>
+          </div>
+        </section>
+
+        <section className="kk-obp-section">
+          <div className="kk-obp-section-head">
+            <span>SEO Rehberi</span>
+            <h2>OBP nedir, OBP nasil hesaplanir ve notlar neden onemlidir?</h2>
+            <p>Asagidaki uzun icerik; obp hesaplama, ortaogretim basari puani, obp nedir ve obp nasil hesaplanir aramalarina yanit vermek icin hazirlandi.</p>
+          </div>
+
+          <article className="kk-obp-article">
+            <h3>OBP Nedir?</h3>
+            <p>
+              OBP nedir sorusu, ozellikle sinav ve yerlestirme sureclerine yaklasan ogrenci ve veliler tarafindan cok sik aratilir. OBP, en basit anlatimla ogrencinin okul basarisini tek bir gunun sonucuna degil, daha uzun bir doneme yayilan performansina bakarak degerlendiren mantigin adidir. Bu nedenle obp hesaplama araci kullanan biri yalnizca sayisal bir sonuc gormez; ayni zamanda ders duzeni, tekrar aliskanligi ve not istikrari hakkinda da fikir edinir. KonuKazan icin bu sayfanin amaci, resmi bir evrak uretmekten cok, ogrencinin akademik ritmini erken donemde gorunur hale getirmektir.
+            </p>
+            <p>
+              Ortaogretim basari puani ifadesi bazen farkli egitim basamaklariyla karistirilir. Bu nedenle burada acik olmak gerekir: bu sayfa, 6, 7 ve 8. sinif ortalamalarina bakarak tahmini bir ogrenci basari puani yorumu sunar. Yani kullanicinin girdigi veriler, okul hayati boyunca nasil bir akademik ivme yakaladigini anlamak icin kullanilir. Bir ogrenci 6. sinifta dusuk baslayip 8. sinifta ciddi bir yukselis gostermisse, bu tablo onun duzenli ve bilincli calismaya adapte oldugunu gosterir. Tersi durumda ise, ortalamalarin duzensiz dagilimi daha planli bir destek gerektigini anlatir.
+            </p>
+            <p>
+              Ogrenci basari puani takibi, sadece puan toplama mantigiyla ele alinmamali. Bu tip hesaplama sayfalari, hangi donemde motivasyon kaybi yasandigini, hangi sinifta konu eksiklerinin birikmeye basladigini ve hangi derslerde daha fazla tekrar gerektigini anlamak icin kullanisli olur. KonuKazan tarafinda Derslit AI, XP sistemi, ligler ve gunluk planlar gibi ozelliklerin sebebi de budur: puani sadece gostermek degil, puani gelistirecek davranis duzenini ogrenciye kazandirmak.
+            </p>
+
+            <h3>OBP Nasil Hesaplanir?</h3>
+            <p>
+              Bu sayfadaki obp hesaplama modeli bilerek sade tutuldu. Cunku hedef kitlemiz, kavramla yeni tanisan ortaokul ogrencileri ve veliler. Hesaplama su formulle yapilir: 6. sinif ortalamasi + 7. sinif ortalamasi + 8. sinif ortalamasi toplanir ve sonuc 3'e bolunur. Boylece uc yillik akademik performansi temsil eden tek bir ortalama ortaya cikar. Bu ortalama resmi yerleştirme sistemlerindeki her teknik ayrintiyi temsil etmese de, ogrencinin genel calisma cizgisini anlamak icin cok guclu bir gostergedir.
+            </p>
+            <p>
+              Ornek verelim. Bir ogrencinin 6. sinif ortalamasi 88, 7. sinif ortalamasi 92 ve 8. sinif ortalamasi 96 ise, bu uc degerin toplami 276 olur. 276'nin 3'e bolunmesiyle 92 sonucuna ulasilir. Bu sonuc, ogrencinin oldukca guclu bir okul basari ritmine sahip oldugunu gosterir. Baska bir ogrencinin puanlari 72, 78 ve 81 ise ortaya 77 civarinda bir ortalama cikar. Bu tablo da kotu degildir; ancak eksiklerin duzenli calismayla daha yukari tasinabilecegini anlatir.
+            </p>
+            <p>
+              Obp nasil hesaplanir sorusunun ikinci boyutu yorumlamadir. Sadece sayiyi bilmek yetmez; sayinin hangi aralikta oldugunu da bilmek gerekir. Bu sayfada 90 ustu sonuc cok iyi, 80-90 arasi iyi, 70-80 arasi orta, 70 alti ise gelistirilebilir olarak yorumlanir. Bu yorumlama, ogrencinin moralini bozmak icin degil; sonraki adimi netlestirmek icin vardir. Yani sonuc ne olursa olsun, sayfanin hemen altinda neden boyle oldugunu aciklayan kisa analiz ve Derslit AI tavsiyesi sunulur.
+            </p>
+
+            <h3>6, 7 ve 8. Sinif Notlari Nasil Etkiler?</h3>
+            <p>
+              6, 7 ve 8. sinif notlari bir ogrencinin sadece bilgi duzeyini degil, ders aliskanligini da ortaya koyar. 6. sinif genellikle temel davranislarin oturdugu donemdir. Defter tutma, konu tekrari, odak suresi ve ogretmen geri bildirimiyle ilerleme gibi beceriler ilk olarak burada belirginlesir. Eger 6. sinif ortalamasi dusukse, bu durum cogu zaman ogrencinin temelden gelen duzen eksikligini gosterir. Boyle bir tabloda cozum, yalnizca daha cok soru cozdurmek degil; once calisma rutini kurmaktir.
+            </p>
+            <p>
+              7. sinif, ortaokul akademik tempolarinin daha da yogunlastigi yildir. Bu nedenle ogrenci basari puani acisindan 7. sinif verileri cok sey soyler. Ogrenci bu yilda notlarini yukari cekmisse, uyum ve disiplin gucu artmis demektir. Eger 7. sinifta belirgin bir dusus varsa, konu yogunlugu veya sinav kaygisi kaynakli bir kirilma noktasi oldugu dusunulebilir. Bu tarz kirilmalar erken fark edilirse, 8. sinifa daha saglam giris yapmak mumkundur.
+            </p>
+            <p>
+              8. sinif ise ogrencinin hem okul notlari hem de sinav stresiyle ayni anda basa ciktigi kritik donemdir. Bu nedenle 8. sinif ortalamasi, calisma istikrarinin gercek sinavi gibidir. Ogrenci 8. sinifta notlarini koruyabiliyor veya yukseltebiliyorsa, bu durum planli tekrar ve hedef odakli calismaya adapte oldugunu gosterir. KonuKazan burada gunluk plan, mini test, analiz ve lig sistemini bir arada kullanarak ogrencinin notlardaki dalgalanmayi azaltmasini hedefler.
+            </p>
+            <p>
+              Uc sinifin notlarini birlikte dusunmek cok daha saglikli bir resim verir. Tek bir yildaki yuksek sonuc bazen gecici olabilir; ama uc yila yayilan dengeli tablo, gercek okul basarisi hakkinda daha kuvvetli sinyal uretir. Bu yuzden obp hesaplama mantigi, sadece son doneme bakmak yerine genis bir zaman araligini esas alir. Ogrenci ve veli icin en dogru kullanim sekli de budur: sonucu tek bir etiket gibi degil, bir ilerleme gostergesi gibi okumak.
+            </p>
+
+            <h3>Sik Sorulan Sorular</h3>
+            <p>
+              Soru 1: Bu aractaki sonuc resmi belge yerine gecer mi? Hayir. Bu sayfa resmi bir belge veya resmi yerlestirme puani uretmez. Sadece not ortalamalari uzerinden tahmini bir gorunum sunar. Soru 2: Dusuk sonuc gorursem ne yapmaliyim? Once en zayif sinif ortalamasini tespit etmelisin. Ardindan duzenli konu tekrari, kisa testler ve haftalik ilerleme takibi ile toparlanma plani kurmalisin. Soru 3: Yuksek sonuc gorursem calismayi azaltmali miyim? Hayir. Yuksek ortalama koruma gerektirir. Ozellikle 8. sinifta istikrar, yeni konu birikimini ve deneme performansini etkiler. Soru 4: Neden ogrenci basari puani onemli? Cunku uzun vadeli calisma disiplinini gosterir. Tek bir sinav sonucu dalgalanabilir; ama duzenli not akisi daha saglam bir akademik tablo cizer.
+            </p>
+            <p>
+              Son olarak sunu vurgulamak gerekir: obp nedir, obp nasil hesaplanir ve ortaogretim basari puani neden onemlidir sorularinin cevabi sadece formullerle sinirli degildir. Ogrencinin okul hayati boyunca kurdugu duzen, notlarindan daha guclu bir hikaye anlatir. KonuKazan, bu hikayeyi gorunur kilmak ve ogrenciye bir sonraki adimi gostermek icin tasarlandi. Bu nedenle sayfadaki hesaplama butonu bir bitis noktasi degil; konu eksiklerini gorme, Derslit AI ile tavsiye alma, XP sistemiyle istikrar kurma ve ligler icinde motivasyon kazanma yolculugunun baslangicidir.
+            </p>
+          </article>
+
+          <div className="kk-obp-faq-grid">
+            {faqItems.map((item) => (
+              <article key={item.question} className="kk-obp-faq-item">
+                <div className="kk-obp-faq-icon"><Check size={18} /></div>
+                <div>
+                  <h3>{item.question}</h3>
+                  <p>{item.answer}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
 export function ExamsPage() {
   const game = useGame();
   const navigate = useNavigate();

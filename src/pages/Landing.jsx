@@ -277,7 +277,13 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
           ))}
         </div>
         <div className="kk-editorial-nav-actions">
-          <button type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Menüyü aç" aria-expanded={menuOpen} className="kk-editorial-menu-button">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((value) => !value)}
+            aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
+            aria-expanded={menuOpen}
+            className="kk-editorial-menu-button"
+          >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <PublicAuthHeaderActions navigate={navigate} />
@@ -375,7 +381,10 @@ function AboutSection() {
 function PublicAuthHeaderActions({ navigate }) {
   if (!clerkAuthReady) {
     return hasAuthSession() ? (
-      <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Dashboard’a Git</PrimaryButton>
+      <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
+        <span className="sm:hidden">Panele Git</span>
+        <span className="hidden sm:inline">Dashboard’a Git</span>
+      </PrimaryButton>
     ) : (
       <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
     );
@@ -389,7 +398,10 @@ function PublicAuthHeaderActions({ navigate }) {
           <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
         </SignedOut>
         <SignedIn>
-          <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Dashboard’a Git</PrimaryButton>
+          <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
+            <span className="sm:hidden">Panele Git</span>
+            <span className="hidden sm:inline">Dashboard’a Git</span>
+          </PrimaryButton>
           <UserButton afterSignOutUrl="/" />
         </SignedIn>
       </ClerkLoaded>
