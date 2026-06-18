@@ -19363,6 +19363,7 @@ body:not(.theme-night) main.app-stage {
 .kk-preference-list {
   border-radius: 1.5rem;
   padding: 1.1rem;
+  min-width: 0;
 }
 
 .kk-preference-panel-head {
@@ -19643,6 +19644,7 @@ body:not(.theme-night) main.app-stage {
 
 .kk-preference-main {
   min-width: 0;
+  overflow: hidden;
 }
 
 .kk-preference-score-input {
@@ -19701,6 +19703,11 @@ body:not(.theme-night) main.app-stage {
   font-size: 0.82rem;
   font-weight: 800;
   line-height: 1.45;
+}
+
+.kk-preference-ai-inline span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .kk-preference-table-head {
@@ -19905,7 +19912,7 @@ body:not(.theme-night) main.app-stage {
   }
 
   .kk-preference-layout {
-    grid-template-columns: minmax(17rem, 19rem) minmax(0, 1fr);
+    grid-template-columns: minmax(15.5rem, 17rem) minmax(0, 1fr);
     align-items: start;
   }
 
@@ -19918,6 +19925,10 @@ body:not(.theme-night) main.app-stage {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .kk-preference-type-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .kk-obp-input-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -19928,6 +19939,20 @@ body:not(.theme-night) main.app-stage {
 
   .kk-obp-cta-card {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1220px) {
+  .kk-preference-layout {
+    grid-template-columns: minmax(15rem, 16.25rem) minmax(0, 1fr);
+  }
+
+  .kk-preference-filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kk-preference-type-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
