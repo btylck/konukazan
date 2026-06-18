@@ -4361,56 +4361,24 @@ function formatDecimal(value, digits = 1) {
 }
 
 function getObpLevel(score) {
-  if (score > 90) {
-    return {
-      label: "Cok iyi",
-      description: "Akademik basarin oldukca yuksek. Bu ritmi koruman, lise gecis surecinde sana guclu bir avantaj saglar.",
-      badge: "Guclu ritim",
-      tone: "green",
-    };
-  }
-  if (score >= 80) {
-    return {
-      label: "Iyi",
-      description: "Basarili bir seviyedesin. Duzenli tekrar ve deneme disipliniyle daha da yukari cikabilirsin.",
-      badge: "Saglam temel",
-      tone: "yellow",
-    };
-  }
-  if (score >= 70) {
-    return {
-      label: "Orta",
-      description: "Biraz daha planli calisarak OBP gorunumunu belirgin bicimde yukseltebilirsin.",
-      badge: "Yukselmeye acik",
-      tone: "orange",
-    };
-  }
-  return {
-    label: "Gelistirilebilir",
-    description: "Duzenli calisma, gunluk plan ve konu eksiklerini kapatma ile daha iyi sonuclar elde edebilirsin.",
-    badge: "Destek gerekli",
-    tone: "red",
-  };
+  if (score >= 90) return { label: "Çok iyi", description: "Akademik başarın oldukça yüksek.", badge: "Yüksek seviye", tone: "green" };
+  if (score >= 80) return { label: "İyi", description: "Başarılı bir seviyedesin.", badge: "Dengeli görünüm", tone: "yellow" };
+  if (score >= 70) return { label: "Geliştirilebilir", description: "Biraz daha planlı çalışmayla yukarı çıkabilirsin.", badge: "Gelişim alanı", tone: "orange" };
+  return { label: "Düzenli çalışmayla yükseltilebilir", description: "Düzenli çalışmayla daha iyi bir ortalama yakalayabilirsin.", badge: "Destek gerekli", tone: "red" };
 }
 
 function getObpRecommendation(scores, average) {
   const entries = [
-    { key: "grade6", label: "6. sinif", value: scores.grade6 },
-    { key: "grade7", label: "7. sinif", value: scores.grade7 },
-    { key: "grade8", label: "8. sinif", value: scores.grade8 },
+    { key: "grade6", label: "6. sınıf", value: scores.grade6 },
+    { key: "grade7", label: "7. sınıf", value: scores.grade7 },
+    { key: "grade8", label: "8. sınıf", value: scores.grade8 },
   ].sort((a, b) => a.value - b.value);
 
   const lowest = entries[0];
-  if (average > 90) {
-    return `Derslit AI Tavsiyesi: ${lowest.label} temelini korurken Matematik ve Fen tekrarlarini haftalik plana sabitle. Bu seviye, XP sisteminde istikrar odakli calismayla korunur.`;
-  }
-  if (average >= 80) {
-    return `Derslit AI Tavsiyesi: En dusuk gorunen alan ${lowest.label}. Bu donem icin gunluk planina 20 dakikalik tekrar blogu ekle, liglerde istikrari koru ve konu kapanislarina odaklan.`;
-  }
-  if (average >= 70) {
-    return `Derslit AI Tavsiyesi: ${lowest.label} ortalaman diger siniflara gore daha zayif. Haftada en az 3 gun konu tekrari ve mini testle bu farki kapat. Derslit, sana uygun tempo ve XP akisi kurabilir.`;
-  }
-  return `Derslit AI Tavsiyesi: Onceligi ${lowest.label} notlarina ver. Kucuk ama duzenli adimlar, gunluk planlar ve konu bazli tekrarlar ile OBP gorunumun kisa surede toparlanabilir.`;
+  if (average >= 90) return `Derslit AI Tavsiyesi: ${lowest.label} puanını korurken Matematik ve Fen tekrarlarını düzenli sürdür. Günlük plan ve seri takibi bu seviyeyi korumaya yardımcı olur.`;
+  if (average >= 80) return `Derslit AI Tavsiyesi: En düşük görünen alan ${lowest.label}. Kısa tekrar blokları ve konu testleri ile ortalamanı daha dengeli hale getirebilirsin.`;
+  if (average >= 70) return `Derslit AI Tavsiyesi: ${lowest.label} puanın diğer sınıflara göre biraz geride. Haftalık tekrar ve mini testlerle bu farkı azaltmaya odaklan.`;
+  return `Derslit AI Tavsiyesi: Önceliği ${lowest.label} puanına ver. Düzenli çalışma planı, konu videoları ve testlerle ortalaman zaman içinde yükseltilebilir.`;
 }
 
 function ObpHeroIllustration() {
@@ -4420,21 +4388,21 @@ function ObpHeroIllustration() {
         <div className="kk-obp-visual-card is-student">
           <div className="kk-obp-visual-icon"><UserRound size={34} /></div>
           <div>
-            <span>Ogrenci</span>
-            <strong>Calisma ritmi</strong>
-            <p>Duzenli not takibi, mini test ve gunluk plan.</p>
+            <span>Öğrenci</span>
+            <strong>Çalışma ritmi</strong>
+            <p>Düzenli not takibi, mini test ve günlük plan.</p>
           </div>
         </div>
         <div className="kk-obp-visual-card is-book">
           <div className="kk-obp-visual-icon"><BookOpen size={30} /></div>
           <div>
             <span>Dersler</span>
-            <strong>6-7-8. sinif</strong>
-            <p>Temel kuvvetlendikce ortalama daha dengeli ilerler.</p>
+            <strong>6, 7 ve 8. sınıf</strong>
+            <p>Yıl sonu başarı puanları ortalamayı birlikte oluşturur.</p>
           </div>
         </div>
         <div className="kk-obp-visual-chart">
-          <div className="kk-obp-visual-kicker"><BarChart3 size={16} /> Basari grafigi</div>
+          <div className="kk-obp-visual-kicker"><BarChart3 size={16} /> Başarı grafiği</div>
           <div className="kk-obp-bars" aria-hidden="true">
             <span style={{ height: "44%" }} />
             <span style={{ height: "62%" }} />
@@ -4442,13 +4410,13 @@ function ObpHeroIllustration() {
             <span style={{ height: "100%" }} />
           </div>
           <div className="kk-obp-visual-foot">
-            <strong>Yukselen ortalama</strong>
-            <p>Not ortalaman arttikca tahmini OBP gorunumu de guclenir.</p>
+            <strong>Yükselen ortalama</strong>
+            <p>Notların arttıkça tahmini OBP puanın da güçlenir.</p>
           </div>
         </div>
       </div>
       <div className="kk-obp-visual-floating is-left"><Sparkles size={18} /> Derslit AI</div>
-      <div className="kk-obp-visual-floating is-right"><Trophy size={18} /> Lig hedefi</div>
+      <div className="kk-obp-visual-floating is-right"><Trophy size={18} /> LGS 2027</div>
     </div>
   );
 }
@@ -4464,17 +4432,19 @@ export function ObpCalculatorPage({ standalone = false }) {
     const grade6 = clampObpInput(scores.grade6);
     const grade7 = clampObpInput(scores.grade7);
     const grade8 = clampObpInput(scores.grade8);
-    const average = Number(((grade6 + grade7 + grade8) / 3).toFixed(1));
+    const total = grade6 + grade7 + grade8;
+    const average = Number((total / 3).toFixed(4));
     const lowest = Math.min(grade6, grade7, grade8);
     const highest = Math.max(grade6, grade7, grade8);
     return {
       grade6,
       grade7,
       grade8,
+      total,
       average,
       lowest,
       highest,
-      spread: Number((highest - lowest).toFixed(1)),
+      spread: Number((highest - lowest).toFixed(4)),
     };
   }, [scores]);
 
@@ -4496,31 +4466,23 @@ export function ObpCalculatorPage({ standalone = false }) {
           name: "OBP nedir?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "OBP, ortaogretim basari puani ifadesiyle anilan ve okul basarisini ozetleyen puandir. Bu sayfa, 6, 7 ve 8. sinif ortalamalarindan tahmini bir basari gorunumu sunar.",
+            text: "OBP, ortaokul başarı puanını gösteren ortalama değerdir. Bu sayfa 6, 7 ve 8. sınıf yıl sonu başarı puanlarına göre tahmini bir sonuç üretir.",
           },
         },
         {
           "@type": "Question",
-          name: "OBP nasil hesaplanir?",
+          name: "OBP nasıl hesaplanır?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Bu sayfadaki hesaplama, 6. sinif, 7. sinif ve 8. sinif ortalamalarinin toplanip 3'e bolunmesiyle elde edilir.",
+            text: "Bu araçta OBP, 6. sınıf, 7. sınıf ve 8. sınıf yıl sonu başarı puanlarının toplanıp 3'e bölünmesiyle hesaplanır.",
           },
         },
         {
           "@type": "Question",
-          name: "6, 7 ve 8. sinif notlari neden onemlidir?",
+          name: "OBP LGS puanına eklenir mi?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Bu notlar ogrencinin duzenli ders performansini, konu takibini ve calisma istikrarini gosterir. Erken donemde yukselen ortalama, lise gecis hazirliginda guclu bir temel olusturur.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Bu sonuc resmi OBP yerine gecer mi?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Hayir. Bu arac, resmi sonucun yerine gecen bir belge uretmez. Kullaniciya not ortalamasina dayali tahmini bir gorunum ve yorum sunar.",
+            text: "Hayır. OBP merkezi LGS puanına doğrudan eklenmez. Ancak yerel yerleştirmelerde ve puan eşitliği durumlarında önemli olabilir.",
           },
         },
       ],
@@ -4543,37 +4505,33 @@ export function ObpCalculatorPage({ standalone = false }) {
   const infoCards = [
     {
       icon: Award,
-      title: "OBP Ne Ise Yarar?",
-      description: "Okul basarini izlemene yardimci olur ve egitim hayatin boyunca duzenli ilerleyip ilerlemedigini gosteren guclu bir sinyaldir.",
+      title: "OBP Nedir?",
+      description: "OBP, öğrencinin 6, 7 ve 8. sınıf yıl sonu başarı puanlarının ortalamasını gösteren değerdir.",
     },
     {
       icon: Calculator,
-      title: "Nasil Hesaplanir?",
-      description: "Bu sayfada 6, 7 ve 8. sinif yil sonu ortalamalari bir araya getirilir, ortalamasi alinarak tahmini OBP gorunumu uretilir.",
+      title: "OBP Nasıl Hesaplanır?",
+      description: "Üç sınıfın yıl sonu başarı puanı toplanır ve 3'e bölünür. Sonuç 4 basamaklı gösterilir.",
     },
     {
       icon: Target,
-      title: "Neden Onemlidir?",
-      description: "Tek bir sinav yerine uzun vadeli performansi gosterir. Bu da calisma disiplini ve konu takibi hakkinda daha dengeli bir resim sunar.",
+      title: "LGS’de Nerede Önemlidir?",
+      description: "Merkezi puana eklenmez; ancak yerel yerleştirmelerde ve puan eşitliğinde önemli olabilir.",
     },
   ];
 
-  const faqItems = [
+  const infoPanels = [
     {
-      question: "OBP hesaplama araci neyi gosteriyor?",
-      answer: "Bu sayfa, 6, 7 ve 8. sinif ortalamalarina gore ogrencinin genel okul basari gorunumunu anlamaya yardimci olur. Hesaplanan deger, resmi evrak niteliginde degil; planlama ve hedef takibi icin kullanilan pratik bir tahmindir.",
+      title: "OBP LGS Puanına Eklenir mi?",
+      body: "Hayır. OBP, merkezi LGS puanına doğrudan eklenmez. LGS puanı sınavdaki doğru ve yanlışlara göre hesaplanır.",
     },
     {
-      question: "OBP nedir ve neden arastiriliyor?",
-      answer: "Bir cok veli ve ogrenci, obp nedir sorusunu lise ve universite gecis sureclerinde arastirir. Bunun nedeni, okul basarisinin tek gunluk sinav sonucundan farkli olarak uzun vadeli disiplin ve performansi yansitmasidir.",
+      title: "OBP Nerede Kullanılır?",
+      body: "OBP özellikle sınavsız yerel yerleştirmelerde önemlidir. Aynı zamanda merkezi yerleştirmede LGS puanı eşit olan öğrenciler arasında öncelik belirlemede kullanılır.",
     },
     {
-      question: "Dusuk bir ortalama yukselebilir mi?",
-      answer: "Evet. Duzenli tekrar, eksik konu tamamlama, haftalik deneme analizi ve gunluk planlar ile ogrencinin not ortalamasi asama asama yukselebilir. En etkili yontem, en zayif sinifi once guclendirmektir.",
-    },
-    {
-      question: "Bu araci nasil daha dogru kullanirim?",
-      answer: "Guncel karne ortalamalarini gir, sonucu yorum karti ile oku ve Derslit AI tavsiyesini haftalik plana cevir. Sonra notlar degistikce yeniden hesapla ve ilerlemeyi karsilastir.",
+      title: "Puan Eşitliğinde Nelere Bakılır?",
+      body: "LGS puanı eşit olduğunda sırasıyla OBP, 8. sınıf yıl sonu başarı puanı, 7. sınıf yıl sonu başarı puanı, 6. sınıf yıl sonu başarı puanı ve devamsızlık gibi kriterler dikkate alınabilir.",
     },
   ];
 
@@ -4591,13 +4549,13 @@ export function ObpCalculatorPage({ standalone = false }) {
       <div className="kk-obp-shell">
         <section className="kk-obp-hero">
           <div className="kk-obp-copy">
-            <span className="kk-obp-chip"><Brain size={16} /> KonuKazan ile okul basarisini anla</span>
-            <h1>OBP Nedir?</h1>
+            <span className="kk-obp-chip"><Brain size={16} /> KonuKazan ile OBP’ni anla</span>
+            <h1>OBP Hesaplama</h1>
             <p className="kk-obp-lead">
-              OBP (Ortaogretim Basari Puani), ogrencinin okul basarisini gosteren puandir. Not ortalaman yukseldikce OBP gorunumun de guclenir. Ancak bircok ogrenci bu kavrami ilk kez arastirdigi icin, once mantigi anlamak sonra hesap yapmak daha dogru olur.
+              6, 7 ve 8. sınıf yıl sonu başarı puanlarını gir, tahmini OBP puanını hemen öğren.
             </p>
             <p className="kk-obp-note">
-              Onemli not: Teknik olarak resmi OBP, daha ileri egitim basamaklarinda netlesen bir puanlama mantigina dayanir. Bu sayfa ise 6, 7 ve 8. sinif notlarindan hareketle erken donem icin tahmini bir ogrenci basari puani gorunumu sunar.
+              OBP, ortaokul başarı puanını gösterir. LGS puanına doğrudan eklenmez; ancak yerel yerleştirmelerde ve puan eşitliği durumlarında önemli rol oynar.
             </p>
             <div className="kk-obp-actions">
               <button
@@ -4612,15 +4570,15 @@ export function ObpCalculatorPage({ standalone = false }) {
                 onClick={() => navigate(standalone ? "/register" : "/app/dashboard")}
                 className="kk-obp-secondary"
               >
-                {standalone ? "KonuKazan'a Basla" : "Panele Don"}
+                {standalone ? "KonuKazan’a Başla" : "Panele Dön"}
               </button>
             </div>
-            <div className="kk-obp-mini-stats" aria-label="KonuKazan ozellikleri">
+            <div className="kk-obp-mini-stats" aria-label="KonuKazan özellikleri">
               {[
-                ["Derslit AI", "Kisisel tavsiye"],
-                ["XP Sistemi", "Istikrar takibi"],
-                ["Ligler", "Motivasyon akisi"],
-                ["Gunluk Planlar", "Duzenli ilerleme"],
+                ["Derslit AI", "Kişisel tavsiye"],
+                ["XP Sistemi", "İstikrar takibi"],
+                ["Ligler", "Motivasyon"],
+                ["Günlük Plan", "Düzenli ilerleme"],
               ].map(([title, detail]) => (
                 <div key={title}>
                   <strong>{title}</strong>
@@ -4634,15 +4592,15 @@ export function ObpCalculatorPage({ standalone = false }) {
 
         <section className="kk-obp-section">
           <div className="kk-obp-section-head">
-            <span>Kisa aciklama</span>
-            <h2>Hesaplamadan once mantigi bilmek daha onemli</h2>
+            <span>Önce mantık</span>
+            <h2>OBP’yi hesaplamadan önce neyi ifade ettiğini bil</h2>
             <p>
-              Bu bolum, obp hesaplama aracina gecmeden once puanin neden takip edildigini ve okul ortalamasinin ne anlattigini kisa kartlarla aciklar.
+              Aşağıdaki kartlar, OBP’nin ne olduğunu ve LGS 2027 sürecinde neden takip edildiğini kısa ve anlaşılır şekilde özetler.
             </p>
           </div>
           <div className="kk-obp-info-grid">
             {infoCards.map((card) => (
-              <article key={card.title} className="kk-obp-info-card">
+              <article key={card.title} className="kk-obp-info-card kk-obp-light-card">
                 <div className="kk-obp-info-icon"><card.icon size={22} /></div>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
@@ -4653,18 +4611,18 @@ export function ObpCalculatorPage({ standalone = false }) {
 
         <section id="obp-calculator" className="kk-obp-section">
           <div className="kk-obp-section-head">
-            <span>OBP Hesaplama Araci</span>
-            <h2>Not ortalamanla tahmini sonucu saniyeler icinde gor</h2>
-            <p>Asagidaki bilgileri girerek tahmini OBP puanini hesaplayabilirsin. Her alan 0 ile 100 arasinda bir ortalama kabul eder.</p>
+            <span>OBP Hesaplama Aracı</span>
+            <h2>6, 7 ve 8. sınıf puanlarını gir, ortalamanı hemen gör</h2>
+            <p>Aşağıdaki üç alana yıl sonu başarı puanlarını gir. Her input 0 ile 100 arasında değer kabul eder.</p>
           </div>
 
           <div className="kk-obp-calculator-grid">
-            <div className="kk-obp-calculator-panel">
+            <div className="kk-obp-calculator-panel kk-obp-light-card">
               <div className="kk-obp-input-grid">
                 {[
-                  { key: "grade6", label: "6. Sinif Ortalama" },
-                  { key: "grade7", label: "7. Sinif Ortalama" },
-                  { key: "grade8", label: "8. Sinif Ortalama" },
+                  { key: "grade6", label: "6. Sınıf Yıl Sonu Başarı Puanı" },
+                  { key: "grade7", label: "7. Sınıf Yıl Sonu Başarı Puanı" },
+                  { key: "grade8", label: "8. Sınıf Yıl Sonu Başarı Puanı" },
                 ].map((field) => (
                   <label key={field.key} className="kk-obp-input-card">
                     <span>{field.label}</span>
@@ -4684,12 +4642,12 @@ export function ObpCalculatorPage({ standalone = false }) {
 
               <div className="kk-obp-calculator-meta">
                 <div>
-                  <span>Formul</span>
-                  <strong>OBP = (6. sinif + 7. sinif + 8. sinif) / 3</strong>
+                  <span>Formül</span>
+                  <strong>OBP = (6. sınıf YBP + 7. sınıf YBP + 8. sınıf YBP) / 3</strong>
                 </div>
                 <div>
-                  <span>Yorumlama</span>
-                  <strong>Sonuc, okul basari ritmini hizli anlaman icin yorumlanir.</strong>
+                  <span>Örnek</span>
+                  <strong>85 + 90 + 95 = 270, ardından 270 / 3 = 90,0000</strong>
                 </div>
               </div>
 
@@ -4703,11 +4661,11 @@ export function ObpCalculatorPage({ standalone = false }) {
               </button>
             </div>
 
-            <aside className={`kk-obp-result-panel ${hasCalculated ? "is-visible" : ""}`}>
+            <aside className={`kk-obp-result-panel kk-obp-light-card ${hasCalculated ? "is-visible" : ""}`}>
               <div className="kk-obp-result-head">
-                <span>Tahmini sonuc</span>
-                <strong>{hasCalculated ? "Hesap tamamlandi" : "Ortalamalarini gir"}</strong>
-                <p>{hasCalculated ? "Sonucu yorum karti ve Derslit tavsiyesi ile birlikte goruyorsun." : "Uc sinif ortalaman girildiginde sonuc burada canlanir."}</p>
+                <span>Sonuç kartı</span>
+                <strong>{hasCalculated ? "Tahmini OBP Puanın" : "Önce puanlarını gir"}</strong>
+                <p>{hasCalculated ? "Bu puan, 6, 7 ve 8. sınıf yıl sonu başarı puanlarının aritmetik ortalamasıdır." : "Hesaplama sonrası sonuç kartı burada görünür."}</p>
               </div>
 
               <div className="kk-obp-ring-wrap">
@@ -4717,23 +4675,23 @@ export function ObpCalculatorPage({ standalone = false }) {
                 >
                   <div className="kk-obp-ring-center">
                     <span>Tahmini OBP</span>
-                    <strong>{hasCalculated ? formatDecimal(computed.average) : "--"}</strong>
+                    <strong>{hasCalculated ? formatDecimal(computed.average, 4) : "--"}</strong>
                   </div>
                 </div>
               </div>
 
               <div className="kk-obp-result-stats">
                 <div>
-                  <span>En yuksek sinif</span>
-                  <strong>{hasCalculated ? formatDecimal(computed.highest) : "--"}</strong>
+                  <span>Toplam</span>
+                  <strong>{hasCalculated ? formatDecimal(computed.total, 4) : "--"}</strong>
                 </div>
                 <div>
-                  <span>En dusuk sinif</span>
-                  <strong>{hasCalculated ? formatDecimal(computed.lowest) : "--"}</strong>
+                  <span>Ortalama</span>
+                  <strong>{hasCalculated ? formatDecimal(computed.average, 4) : "--"}</strong>
                 </div>
                 <div>
-                  <span>Fark</span>
-                  <strong>{hasCalculated ? formatDecimal(computed.spread) : "--"}</strong>
+                  <span>8. sınıf</span>
+                  <strong>{hasCalculated ? formatDecimal(computed.grade8, 4) : "--"}</strong>
                 </div>
               </div>
 
@@ -4756,68 +4714,80 @@ export function ObpCalculatorPage({ standalone = false }) {
 
         <section className="kk-obp-section">
           <div className="kk-obp-section-head">
-            <span>SEO Rehberi</span>
-            <h2>OBP nedir, OBP nasil hesaplanir ve notlar neden onemlidir?</h2>
-            <p>Asagidaki uzun icerik; obp hesaplama, ortaogretim basari puani, obp nedir ve obp nasil hesaplanir aramalarina yanit vermek icin hazirlandi.</p>
+            <span>Bilgilendirme</span>
+            <h2>LGS 2027 için OBP hakkında bilinmesi gerekenler</h2>
+            <p>Bu bölüm, öğrenciler ve veliler için OBP’nin LGS sürecindeki rolünü sade ve güvenilir bir dille açıklar.</p>
           </div>
 
-          <article className="kk-obp-article">
-            <h3>OBP Nedir?</h3>
-            <p>
-              OBP nedir sorusu, ozellikle sinav ve yerlestirme sureclerine yaklasan ogrenci ve veliler tarafindan cok sik aratilir. OBP, en basit anlatimla ogrencinin okul basarisini tek bir gunun sonucuna degil, daha uzun bir doneme yayilan performansina bakarak degerlendiren mantigin adidir. Bu nedenle obp hesaplama araci kullanan biri yalnizca sayisal bir sonuc gormez; ayni zamanda ders duzeni, tekrar aliskanligi ve not istikrari hakkinda da fikir edinir. KonuKazan icin bu sayfanin amaci, resmi bir evrak uretmekten cok, ogrencinin akademik ritmini erken donemde gorunur hale getirmektir.
-            </p>
-            <p>
-              Ortaogretim basari puani ifadesi bazen farkli egitim basamaklariyla karistirilir. Bu nedenle burada acik olmak gerekir: bu sayfa, 6, 7 ve 8. sinif ortalamalarina bakarak tahmini bir ogrenci basari puani yorumu sunar. Yani kullanicinin girdigi veriler, okul hayati boyunca nasil bir akademik ivme yakaladigini anlamak icin kullanilir. Bir ogrenci 6. sinifta dusuk baslayip 8. sinifta ciddi bir yukselis gostermisse, bu tablo onun duzenli ve bilincli calismaya adapte oldugunu gosterir. Tersi durumda ise, ortalamalarin duzensiz dagilimi daha planli bir destek gerektigini anlatir.
-            </p>
-            <p>
-              Ogrenci basari puani takibi, sadece puan toplama mantigiyla ele alinmamali. Bu tip hesaplama sayfalari, hangi donemde motivasyon kaybi yasandigini, hangi sinifta konu eksiklerinin birikmeye basladigini ve hangi derslerde daha fazla tekrar gerektigini anlamak icin kullanisli olur. KonuKazan tarafinda Derslit AI, XP sistemi, ligler ve gunluk planlar gibi ozelliklerin sebebi de budur: puani sadece gostermek degil, puani gelistirecek davranis duzenini ogrenciye kazandirmak.
-            </p>
-
-            <h3>OBP Nasil Hesaplanir?</h3>
-            <p>
-              Bu sayfadaki obp hesaplama modeli bilerek sade tutuldu. Cunku hedef kitlemiz, kavramla yeni tanisan ortaokul ogrencileri ve veliler. Hesaplama su formulle yapilir: 6. sinif ortalamasi + 7. sinif ortalamasi + 8. sinif ortalamasi toplanir ve sonuc 3'e bolunur. Boylece uc yillik akademik performansi temsil eden tek bir ortalama ortaya cikar. Bu ortalama resmi yerleştirme sistemlerindeki her teknik ayrintiyi temsil etmese de, ogrencinin genel calisma cizgisini anlamak icin cok guclu bir gostergedir.
-            </p>
-            <p>
-              Ornek verelim. Bir ogrencinin 6. sinif ortalamasi 88, 7. sinif ortalamasi 92 ve 8. sinif ortalamasi 96 ise, bu uc degerin toplami 276 olur. 276'nin 3'e bolunmesiyle 92 sonucuna ulasilir. Bu sonuc, ogrencinin oldukca guclu bir okul basari ritmine sahip oldugunu gosterir. Baska bir ogrencinin puanlari 72, 78 ve 81 ise ortaya 77 civarinda bir ortalama cikar. Bu tablo da kotu degildir; ancak eksiklerin duzenli calismayla daha yukari tasinabilecegini anlatir.
-            </p>
-            <p>
-              Obp nasil hesaplanir sorusunun ikinci boyutu yorumlamadir. Sadece sayiyi bilmek yetmez; sayinin hangi aralikta oldugunu da bilmek gerekir. Bu sayfada 90 ustu sonuc cok iyi, 80-90 arasi iyi, 70-80 arasi orta, 70 alti ise gelistirilebilir olarak yorumlanir. Bu yorumlama, ogrencinin moralini bozmak icin degil; sonraki adimi netlestirmek icin vardir. Yani sonuc ne olursa olsun, sayfanin hemen altinda neden boyle oldugunu aciklayan kisa analiz ve Derslit AI tavsiyesi sunulur.
-            </p>
-
-            <h3>6, 7 ve 8. Sinif Notlari Nasil Etkiler?</h3>
-            <p>
-              6, 7 ve 8. sinif notlari bir ogrencinin sadece bilgi duzeyini degil, ders aliskanligini da ortaya koyar. 6. sinif genellikle temel davranislarin oturdugu donemdir. Defter tutma, konu tekrari, odak suresi ve ogretmen geri bildirimiyle ilerleme gibi beceriler ilk olarak burada belirginlesir. Eger 6. sinif ortalamasi dusukse, bu durum cogu zaman ogrencinin temelden gelen duzen eksikligini gosterir. Boyle bir tabloda cozum, yalnizca daha cok soru cozdurmek degil; once calisma rutini kurmaktir.
-            </p>
-            <p>
-              7. sinif, ortaokul akademik tempolarinin daha da yogunlastigi yildir. Bu nedenle ogrenci basari puani acisindan 7. sinif verileri cok sey soyler. Ogrenci bu yilda notlarini yukari cekmisse, uyum ve disiplin gucu artmis demektir. Eger 7. sinifta belirgin bir dusus varsa, konu yogunlugu veya sinav kaygisi kaynakli bir kirilma noktasi oldugu dusunulebilir. Bu tarz kirilmalar erken fark edilirse, 8. sinifa daha saglam giris yapmak mumkundur.
-            </p>
-            <p>
-              8. sinif ise ogrencinin hem okul notlari hem de sinav stresiyle ayni anda basa ciktigi kritik donemdir. Bu nedenle 8. sinif ortalamasi, calisma istikrarinin gercek sinavi gibidir. Ogrenci 8. sinifta notlarini koruyabiliyor veya yukseltebiliyorsa, bu durum planli tekrar ve hedef odakli calismaya adapte oldugunu gosterir. KonuKazan burada gunluk plan, mini test, analiz ve lig sistemini bir arada kullanarak ogrencinin notlardaki dalgalanmayi azaltmasini hedefler.
-            </p>
-            <p>
-              Uc sinifin notlarini birlikte dusunmek cok daha saglikli bir resim verir. Tek bir yildaki yuksek sonuc bazen gecici olabilir; ama uc yila yayilan dengeli tablo, gercek okul basarisi hakkinda daha kuvvetli sinyal uretir. Bu yuzden obp hesaplama mantigi, sadece son doneme bakmak yerine genis bir zaman araligini esas alir. Ogrenci ve veli icin en dogru kullanim sekli de budur: sonucu tek bir etiket gibi degil, bir ilerleme gostergesi gibi okumak.
-            </p>
-
-            <h3>Sik Sorulan Sorular</h3>
-            <p>
-              Soru 1: Bu aractaki sonuc resmi belge yerine gecer mi? Hayir. Bu sayfa resmi bir belge veya resmi yerlestirme puani uretmez. Sadece not ortalamalari uzerinden tahmini bir gorunum sunar. Soru 2: Dusuk sonuc gorursem ne yapmaliyim? Once en zayif sinif ortalamasini tespit etmelisin. Ardindan duzenli konu tekrari, kisa testler ve haftalik ilerleme takibi ile toparlanma plani kurmalisin. Soru 3: Yuksek sonuc gorursem calismayi azaltmali miyim? Hayir. Yuksek ortalama koruma gerektirir. Ozellikle 8. sinifta istikrar, yeni konu birikimini ve deneme performansini etkiler. Soru 4: Neden ogrenci basari puani onemli? Cunku uzun vadeli calisma disiplinini gosterir. Tek bir sinav sonucu dalgalanabilir; ama duzenli not akisi daha saglam bir akademik tablo cizer.
-            </p>
-            <p>
-              Son olarak sunu vurgulamak gerekir: obp nedir, obp nasil hesaplanir ve ortaogretim basari puani neden onemlidir sorularinin cevabi sadece formullerle sinirli degildir. Ogrencinin okul hayati boyunca kurdugu duzen, notlarindan daha guclu bir hikaye anlatir. KonuKazan, bu hikayeyi gorunur kilmak ve ogrenciye bir sonraki adimi gostermek icin tasarlandi. Bu nedenle sayfadaki hesaplama butonu bir bitis noktasi degil; konu eksiklerini gorme, Derslit AI ile tavsiye alma, XP sistemiyle istikrar kurma ve ligler icinde motivasyon kazanma yolculugunun baslangicidir.
-            </p>
-          </article>
-
           <div className="kk-obp-faq-grid">
-            {faqItems.map((item) => (
-              <article key={item.question} className="kk-obp-faq-item">
+            {infoPanels.map((item) => (
+              <article key={item.title} className="kk-obp-faq-item kk-obp-light-card">
                 <div className="kk-obp-faq-icon"><Check size={18} /></div>
                 <div>
-                  <h3>{item.question}</h3>
-                  <p>{item.answer}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
                 </div>
               </article>
             ))}
           </div>
+
+          <article className="kk-obp-article kk-obp-light-card">
+            <h3>OBP Nedir?</h3>
+            <p>
+              OBP, öğrencinin 6, 7 ve 8. sınıfta elde ettiği yıl sonu başarı puanlarının genel görünümünü anlamaya yardımcı olan ortalama değerdir. Öğrenciler ve veliler genelde OBP’yi, lise tercih sürecinde başarı durumunu daha net görmek için takip eder.
+            </p>
+
+            <h3>OBP Nasıl Hesaplanır?</h3>
+            <p>
+              Bu araçta formül şöyledir: 6. sınıf yıl sonu başarı puanı + 7. sınıf yıl sonu başarı puanı + 8. sınıf yıl sonu başarı puanı toplanır ve sonuç 3’e bölünür. Örneğin 85, 90 ve 95 girildiğinde toplam 270 olur; 270 / 3 işlemi sonucunda 90,0000 değeri görülür.
+            </p>
+
+            <h3>OBP LGS Puanına Eklenir mi?</h3>
+            <p>
+              Hayır. OBP merkezi LGS puanına doğrudan eklenmez. Merkezi LGS puanı sınavdaki doğru ve yanlışlara göre hesaplanır. Ancak OBP’nin değeri özellikle yerel yerleştirmelerde ve puan eşitliği durumlarında ortaya çıkar.
+            </p>
+
+            <h3>OBP Lise Tercihlerinde Ne İşe Yarar?</h3>
+            <p>
+              OBP özellikle sınavsız yerel yerleştirmelerde önemlidir. Aynı zamanda merkezi yerleştirmede LGS puanı eşit olan öğrenciler arasında öncelik belirlemede kullanılabilir. Bu yüzden öğrencinin sadece sınav performansı değil, okul içindeki düzenli başarısı da izlenir.
+            </p>
+
+            <h3>6, 7 ve 8. Sınıf Notları OBP’yi Nasıl Etkiler?</h3>
+            <p>
+              Bu üç sınıfın notları birlikte değerlendirildiği için tek bir yılın sonucu tüm tabloyu tek başına belirlemez. Dengeli bir yükseliş, daha güçlü bir OBP görünümü oluşturur. Özellikle 8. sınıf notu, öğrencinin sınav yılı içindeki düzenini gösterdiği için dikkatle takip edilir.
+            </p>
+          </article>
+
+          <div className="kk-obp-cta-card kk-obp-light-card">
+            <div>
+              <span className="kk-obp-cta-kicker">KonuKazan</span>
+              <h3>LGS’ye daha planlı hazırlan</h3>
+              <p>KonuKazan; Derslit AI, günlük çalışma planı, XP sistemi, seri takibi, ligler, konu videoları ve testlerle LGS hazırlığını daha düzenli hale getirir.</p>
+            </div>
+            <button type="button" className="kk-obp-primary" onClick={() => navigate("/register")}>KonuKazan’a Başla</button>
+          </div>
+
+          <div className="kk-obp-faq-grid kk-obp-footer-facts">
+            {[
+              "OBP Nedir?",
+              "OBP Nasıl Hesaplanır?",
+              "OBP LGS Puanına Eklenir mi?",
+              "OBP Lise Tercihlerinde Ne İşe Yarar?",
+              "6, 7 ve 8. Sınıf Notları OBP’yi Nasıl Etkiler?",
+            ].map((title) => (
+              <article key={title} className="kk-obp-faq-item kk-obp-light-card">
+                <div className="kk-obp-faq-icon"><FileText size={18} /></div>
+                <div>
+                  <h3>{title}</h3>
+                  <p>Bu başlık, sayfadaki açıklama bölümünde öğrenci ve veli için sade biçimde ele alınır.</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className="kk-obp-warning">
+            Bu araç bilgilendirme amaçlı tahmini hesaplama yapar. Resmi yerleştirme süreçlerinde MEB tarafından açıklanan güncel kılavuzlar esas alınır.
+          </p>
         </section>
       </div>
     </section>
