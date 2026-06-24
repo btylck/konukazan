@@ -147,6 +147,8 @@ def make_native_icon(size: int = 1024) -> Image.Image:
 
 
 def load_source() -> Image.Image:
+    if SOURCE.exists():
+        return Image.open(SOURCE).convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS)
     return make_native_icon(1024)
 
 
@@ -174,8 +176,8 @@ def save_logo(source: Image.Image, path: Path, *, dark: bool) -> None:
     icon = resize_icon(source, 220)
     img.alpha_composite(icon, (28, 40))
     draw = ImageDraw.Draw(img)
-    title = (255, 255, 255) if dark else (15, 23, 42)
-    subtitle = (196, 222, 255) if dark else (71, 85, 105)
+    title = (247, 244, 238) if dark else (21, 21, 21)
+    subtitle = (216, 210, 200) if dark else (93, 89, 83)
     draw.text((298, 72), "KonuKazan", font=font(78, True), fill=title)
     draw.text((304, 166), "Konuları öğren, başarıyı kazan.", font=font(30, True), fill=subtitle)
     img.save(path)
@@ -183,19 +185,21 @@ def save_logo(source: Image.Image, path: Path, *, dark: bool) -> None:
 
 def save_og(source: Image.Image) -> None:
     w, h = 1200, 630
-    img = Image.new("RGB", (w, h), "#F8FBFF")
+    img = Image.new("RGB", (w, h), "#F7F4EE")
     draw = ImageDraw.Draw(img)
     for y in range(h):
         t = y / h
-        r = round(236 + (246 - 236) * t)
-        g = round(249 + (239 - 249) * t)
-        b = round(255 + (255 - 255) * t)
+        r = round(247 + (251 - 247) * t)
+        g = round(244 + (250 - 244) * t)
+        b = round(238 + (246 - 238) * t)
         draw.line((0, y, w, y), fill=(r, g, b))
+    for x in range(0, w, 18):
+        draw.line((x, 0, x + 180, h), fill=(232, 226, 216), width=1)
     icon = resize_icon(source, 310)
     img.paste(icon, (765, 140), icon)
     draw.text((80, 145), "KonuKazan", font=font(86, True), fill=(15, 23, 42))
     draw.text((86, 255), "Konuları öğren,\nbaşarıyı kazan.", font=font(48, True), fill=(30, 41, 59), spacing=8)
-    draw.rounded_rectangle((86, 442, 612, 512), radius=28, fill=(37, 99, 235))
+    draw.rounded_rectangle((86, 442, 612, 512), radius=28, fill=(21, 21, 21))
     draw.text((128, 459), "LGS için oyunlaştırılmış öğrenme", font=font(25, True), fill=(255, 255, 255))
     img.save(PUBLIC / "og-image.png", quality=94)
 

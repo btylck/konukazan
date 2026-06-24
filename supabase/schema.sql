@@ -15,6 +15,8 @@ create table if not exists public.profiles (
   role text not null default 'student' check (role in ('student', 'teacher', 'parent', 'institution', 'editor', 'admin')),
   grade text,
   goal text,
+  city text,
+  district text,
   provider text not null default 'email' check (provider in ('email', 'google', 'supabase')),
   avatar_url text,
   profile_completed boolean not null default false,
@@ -47,6 +49,8 @@ alter table public.profiles add column if not exists longest_streak integer not 
 alter table public.profiles add column if not exists last_active_date date;
 alter table public.profiles add column if not exists theme text not null default 'dark';
 alter table public.profiles add column if not exists provider text not null default 'email';
+alter table public.profiles add column if not exists city text;
+alter table public.profiles add column if not exists district text;
 alter table public.profiles add column if not exists profile_completed boolean not null default false;
 alter table public.profiles add column if not exists xp integer not null default 0;
 alter table public.profiles add column if not exists coins integer not null default 0;
@@ -463,7 +467,7 @@ begin
     new.raw_user_meta_data->>'grade',
     new.raw_user_meta_data->>'goal',
     case when v_provider = 'google' then 'google' else 'email' end,
-    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', '/images/konukazan-profile.png'),
+    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', '/brand/konukazan-icon.png'),
     1,
     1,
     current_date,

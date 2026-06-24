@@ -8,6 +8,27 @@ const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const CROP_SIZE = 512;
 const PREVIEW_SIZE = 240;
 
+function isGeneratedOrBrandAvatar(value = "") {
+  const url = String(value || "").toLowerCase();
+  return (
+    !url ||
+    url.includes("profile-placeholder") ||
+    url.includes("default-profile") ||
+    url.includes("/images/konukazan-profile") ||
+    url.includes("/images/konukazan-coach-profile") ||
+    url.includes("/brand/konukazan-icon") ||
+    url.includes("/icons/png/app/main-icon") ||
+    url.includes("/icons/svg/konukazan-") ||
+    url.includes("gravatar.com/avatar") ||
+    url.includes("ui-avatars.com") ||
+    url.includes("dicebear") ||
+    url.includes("avatar.vercel") ||
+    url.includes("initial") ||
+    url.includes("img.clerk.com") ||
+    url.includes("images.clerk.dev")
+  );
+}
+
 export function ProfilePhoto({ game, size = "md", editable = false, className = "", onClick, ariaLabel }) {
   const [broken, setBroken] = useState(false);
   const [error, setError] = useState("");
@@ -25,18 +46,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
     lg: "h-28 w-28",
   };
   const rawProfileImage = String(game.state.profileImage || "").trim();
-  const isOldPlaceholder =
-    !rawProfileImage ||
-    rawProfileImage.includes("profile-placeholder") ||
-    rawProfileImage.includes("default-profile") ||
-    rawProfileImage.includes("/images/konukazan-profile") ||
-    rawProfileImage.includes("/images/konukazan-coach-profile") ||
-    rawProfileImage.includes("/brand/konukazan-icon") ||
-    rawProfileImage.includes("/icons/png/app/main-icon") ||
-    rawProfileImage.includes("/icons/svg/konukazan-") ||
-    rawProfileImage.includes("gravatar.com/avatar") ||
-    rawProfileImage.includes("ui-avatars.com");
-  const avatarUrl = !broken && !isOldPlaceholder ? rawProfileImage : "";
+  const avatarUrl = !broken && !isGeneratedOrBrandAvatar(rawProfileImage) ? rawProfileImage : "";
   const hasDiamondFrame = game.state.profileFrame === "diamond" || game.state.topicMastery?.profileFrame === "diamond";
 
   async function pickImage(event) {
@@ -154,7 +164,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
     <>
       <button
         type="button"
-        className={`profile-photo group relative grid ${sizes[size]} shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-blue-950/10 outline-none ring-1 ring-blue-100/80 transition focus-visible:ring-2 focus-visible:ring-blue-300 ${hasDiamondFrame ? "kk-diamond-frame" : ""} ${editable || onClick ? "cursor-pointer" : ""} ${className}`}
+        className={`profile-photo group relative grid ${sizes[size]} shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white bg-white shadow-md shadow-neutral-950/10 outline-none ring-1 ring-stone-200 transition focus-visible:ring-2 focus-visible:ring-neutral-400 ${hasDiamondFrame ? "kk-diamond-frame" : ""} ${editable || onClick ? "cursor-pointer" : ""} ${className}`}
         onClick={() => {
           if (editable) inputRef.current?.click();
           onClick?.();
@@ -166,6 +176,8 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
             src={avatarUrl}
             alt="Profil"
             className="h-full w-full rounded-full object-cover"
+            loading="lazy"
+            decoding="async"
             onError={() => {
               if (avatarUrl !== brandConfig.profileImage) setBroken(true);
             }}
@@ -184,18 +196,18 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
       </button>
       {error && editable ? <p className="mt-2 text-sm font-bold text-rose-600">{error}</p> : null}
       {cropSrc ? createPortal(
-        <div className="fixed inset-0 z-[120] grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
-          <div className="w-full max-w-lg rounded-[2rem] border border-white/50 bg-white/95 p-5 shadow-2xl shadow-slate-950/25 dark:border-slate-700 dark:bg-slate-900/95">
+        <div className="fixed inset-0 z-[120] grid place-items-center bg-neutral-950/45 p-4" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
+          <div className="w-full max-w-lg rounded-[1.35rem] border border-stone-200 bg-[#fbfaf6] p-5 text-neutral-950 shadow-xl shadow-neutral-950/12">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-xl font-black text-slate-950 dark:text-white">Profil fotoğrafını ayarla</h3>
-                <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-300">Fotoğrafı sürükle, yakınlaştır ve yuvarlak avatar olarak kaydet.</p>
+                <h3 className="font-serif text-xl font-bold tracking-normal text-neutral-950">Profil fotoğrafını ayarla</h3>
+                <p className="mt-1 text-sm font-bold text-stone-600">Fotoğrafı sürükle, yakınlaştır ve yuvarlak avatar olarak kaydet.</p>
               </div>
-              <button type="button" className="rounded-full bg-slate-100 px-3 py-2 font-black text-slate-700 dark:bg-slate-800 dark:text-slate-100" onClick={closeCropper}>Kapat</button>
+              <button type="button" className="rounded-full border border-stone-200 bg-stone-100 px-3 py-2 font-black text-stone-700" onClick={closeCropper}>Kapat</button>
             </div>
             <div className="mt-5 grid place-items-center">
               <div
-                className="relative h-[240px] w-[240px] overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-xl shadow-blue-900/20 ring-4 ring-blue-200 dark:border-slate-800 dark:bg-slate-950 dark:ring-blue-500/40"
+                className="relative h-[240px] w-[240px] overflow-hidden rounded-full border-4 border-white bg-stone-100 shadow-xl shadow-neutral-950/15 ring-4 ring-stone-200"
                 onMouseDown={startDrag}
                 onTouchStart={startDrag}
               >
@@ -215,7 +227,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
                 />
               </div>
             </div>
-            <label className="mt-5 block text-sm font-black text-slate-700 dark:text-slate-200">
+            <label className="mt-5 block text-sm font-black text-stone-700">
               Yakınlaştır
               <input
                 type="range"
@@ -224,23 +236,23 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
                 step="0.05"
                 value={zoom}
                 onChange={(event) => setZoom(Number(event.target.value))}
-                className="mt-2 w-full accent-blue-600"
+                className="mt-2 w-full accent-neutral-950"
               />
             </label>
             {error ? <p className="mt-3 rounded-2xl bg-rose-50 p-3 text-sm font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
             <div className="mt-5 flex flex-wrap justify-end gap-3">
               {game.state.googleAvatarUrl ? (
-                <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-cyan-700 shadow-sm ring-1 ring-cyan-100 transition hover:bg-cyan-50 dark:bg-slate-900 dark:text-cyan-200 dark:ring-cyan-500/30" onClick={useGooglePhoto} disabled={saving}>
+                <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-neutral-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={useGooglePhoto} disabled={saving}>
                   Google fotoğrafı
                 </button>
               ) : null}
-              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-blue-700 shadow-sm ring-1 ring-blue-100 transition hover:bg-blue-50 dark:bg-slate-900 dark:text-blue-200 dark:ring-blue-500/30" onClick={useDefaultAvatar} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-neutral-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={useDefaultAvatar} disabled={saving}>
                 KonuKazan avatarı
               </button>
-              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-blue-700 shadow-sm ring-1 ring-blue-100 transition hover:bg-blue-50 dark:bg-slate-900 dark:text-blue-200 dark:ring-blue-500/30" onClick={() => inputRef.current?.click()} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-neutral-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={() => inputRef.current?.click()} disabled={saving}>
                 Fotoğraf seç
               </button>
-              <button type="button" className="rounded-2xl bg-gradient-to-r from-blue-600 via-cyan-500 to-violet-600 px-5 py-3 font-black text-white shadow-lg shadow-blue-500/25 transition hover:-translate-y-0.5 disabled:opacity-60" onClick={saveCroppedPhoto} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-neutral-950 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20 transition hover:-translate-y-0.5 disabled:opacity-60" onClick={saveCroppedPhoto} disabled={saving}>
                 {saving ? "Kaydediliyor..." : "Kırp ve kaydet"}
               </button>
             </div>
@@ -256,22 +268,25 @@ export function DefaultProfileIcon() {
   const [broken, setBroken] = useState(false);
   if (!broken) {
     return (
-      <span className="grid h-full w-full place-items-center rounded-full bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-[12%]">
+      <span className="grid h-full w-full place-items-center rounded-full bg-[#f7f4ee] p-[6%]">
         <img
           src={brandConfig.profileImage}
           alt=""
-          className="h-full w-full rounded-[28%] object-cover shadow-sm"
+          className="h-full w-full rounded-full object-cover shadow-sm"
+          loading="lazy"
+          decoding="async"
           onError={() => setBroken(true)}
         />
       </span>
     );
   }
   return (
-    <svg viewBox="0 0 120 120" className="h-full w-full rounded-full bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5" aria-hidden="true">
-      <rect x="20" y="20" width="80" height="80" rx="24" fill="#061033" opacity="0.82" />
-      <path d="M35 47 60 35l25 12-25 12-25-12Z" fill="#22d3ee" />
-      <path d="M44 58c2 15 10 23 24 23 8 0 15-3 20-8" fill="none" stroke="#ffffff" strokeWidth="8" strokeLinecap="round" />
-      <path d="M83 59v17h17" fill="none" stroke="#d946ef" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 120 120" className="h-full w-full rounded-full bg-[#f7f4ee] p-5" aria-hidden="true">
+      <rect x="18" y="18" width="84" height="84" rx="26" fill="#f7f4ee" />
+      <path d="M60 24 94 44 60 64 26 44 60 24Z" fill="#151515" />
+      <path d="M30 58 56 73v32L30 90V58Z" fill="#151515" />
+      <path d="M90 58 64 73v32L90 90V58Z" fill="#151515" />
+      <path d="M60 64v35" stroke="#f7f4ee" strokeWidth="8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -332,3 +347,4 @@ function getPoint(event) {
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
+

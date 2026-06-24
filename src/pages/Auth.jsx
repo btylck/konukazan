@@ -22,13 +22,13 @@ const genderOptions = [
     id: "male",
     title: "Erkek",
     description: "KonuKazan mavi/cyan renkleriyle devam eder.",
-    className: "from-blue-600 to-cyan-500",
+    className: "from-neutral-950 to-stone-600",
   },
   {
     id: "female",
     title: "Kız",
     description: "Ana vurgu rengi pembe/mor temaya döner.",
-    className: "from-pink-500 to-fuchsia-500",
+    className: "from-neutral-950 to-stone-600",
   },
 ];
 
@@ -121,13 +121,16 @@ export function Auth({ game }) {
       name: metadata.name || metadata.full_name || payload.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName,
       grade: metadata.grade || payload.grade || form.grade,
       goal: metadata.goal || payload.goal || form.goal,
+      city: metadata.city || payload.city || game.state.city || "",
+      district: metadata.district || payload.district || game.state.district || "",
       role: user?.id === "demo-admin" && import.meta.env.DEV ? "admin" : normalizeRoleForBtylck(metadata.role || payload.role, { email: user?.email || payload.email, username }),
       email: user?.email || payload.email,
       profileImage: game.state.profileImage || "",
       avatarStyle: game.state.profileImage ? "photo" : "default",
       profileCompleted,
       displayName: metadata.displayName || metadata.display_name || metadata.name || metadata.full_name || "",
-      selectedTheme: game.state.selectedTheme || "gunduz",
+      selectedTheme: "gunduz",
+      theme: "light",
       authProvider: provider,
       gender,
     });
@@ -344,13 +347,16 @@ function ClerkAuthPage({ mode }) {
   const signInFallback = import.meta.env.VITE_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL || signInRedirect;
   const signUpFallback = import.meta.env.VITE_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL || signUpRedirect;
   const clerkAppearance = {
+    layout: {
+      logoImageUrl: brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon,
+    },
     variables: {
-      colorPrimary: "#2563eb",
-      colorText: "#0f172a",
-      colorTextSecondary: "#475569",
-      colorBackground: "#ffffff",
-      colorInputBackground: "#ffffff",
-      colorInputText: "#0f172a",
+      colorPrimary: "#151515",
+      colorText: "#151515",
+      colorTextSecondary: "#68635b",
+      colorBackground: "#fbfaf6",
+      colorInputBackground: "#fffdf8",
+      colorInputText: "#151515",
       borderRadius: "1.1rem",
       fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
     },
@@ -358,6 +364,9 @@ function ClerkAuthPage({ mode }) {
       rootBox: "kk-clerk-root",
       cardBox: "kk-clerk-card-box",
       card: "kk-clerk-card",
+      header: "kk-clerk-header",
+      logoBox: "kk-clerk-brand-logo-box",
+      logoImage: "kk-clerk-brand-logo",
       headerTitle: "kk-clerk-title",
       headerSubtitle: "kk-clerk-subtitle",
       socialButtonsBlockButton: "kk-clerk-social-button",

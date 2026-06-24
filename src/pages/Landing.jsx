@@ -22,24 +22,19 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { Logo } from "../components/ui/Logo";
-import { XPBar } from "../components/ui/Counters";
-import { brandConfig } from "../config/brand";
 import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
 
 const navItems = [
-  ["Ana Sayfa", "#hero"],
-  ["Özellikler", "#features"],
-  ["Dersler", "#lessons"],
-  ["Videolar", "#video-flow"],
-  ["Nasıl Çalışır?", "#how"],
-  ["SSS", "#faq"],
+  { label: "Ana Sayfa", target: "#hero" },
+  { label: "Hakkında", path: "/hakkinda", featured: true },
+  { label: "Bloglar", path: "/bloglar" },
+  { label: "İletişim", target: "#contact" },
 ];
 
-const trustItems = [
-  ["5 ana ders", "Türkçe, Matematik, Fen, İnkılap ve İngilizce."],
-  ["Konu + test + analiz", "Çalışma akışı tek yerde düzenlenir."],
-  ["Günlük hedef", "Her girişte ne yapacağını net gör."],
-  ["Derslit önerisi", "Eksiklerine göre sonraki adımı belirle."],
+const editorialStats = [
+  ["5", "ana LGS dersi"],
+  ["40+", "odaklı konu ve test akışı"],
+  ["1", "sade çalışma rotası"],
 ];
 
 const features = [
@@ -77,11 +72,9 @@ const faqs = [
   ["Video desteği nasıl kullanılır?", "Video dersleri ilgili konu ve mini testlerle eşleşir; izledikten sonra doğrudan test çözebilirsin."],
 ];
 
-export function Landing({ game }) {
+export function Landing() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const levelInfo = game?.levelInfo || { current: 180, needed: 250, level: 2 };
-  const state = game?.state || { streak: 3, hearts: 5, coins: 120, xp: 1240 };
 
   function go(path) {
     setMenuOpen(false);
@@ -97,37 +90,47 @@ export function Landing({ game }) {
     <main className="kk-editorial-landing page-enter min-h-dvh overflow-hidden" id="hero">
       <LandingNavbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} go={go} scrollTo={scrollTo} navigate={navigate} />
 
-      <section className="kk-editorial-hero mx-auto grid max-w-7xl items-end gap-10 px-5 pb-14 pt-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(390px,0.82fr)] lg:pb-20 lg:pt-20">
+      <section className="kk-editorial-hero kk-editorial-centered-hero mx-auto px-5">
         <div className="kk-editorial-hero-copy">
           <div className="kk-editorial-kicker">
             <Sparkles size={16} />
-            8. sınıf öğrencileri için akıllı LGS platformu
+            8. sınıf öğrencileri için sakin LGS çalışma alanı
           </div>
-          <h1>LGS yolculuğunu daha sakin ve akıllı yönet.</h1>
+          <h1>
+            LGS çalışmasını
+            <em>daha sakin yönet.</em>
+          </h1>
           <p>
-            KonuKazan; konu anlatımları, mini testler, yanlış analizi, günlük seri, XP sistemi,
-            video desteği ve Derslit önerileriyle hazırlığını daha planlı hale getirir.
+            KonuKazan, Batu Yalçuk tarafından geliştirilen; konu takibi, mini test, yanlış analizi
+            ve günlük çalışma rotasını tek yerde toplayan modern bir LGS platformudur.
           </p>
           <div className="kk-editorial-actions">
-            <LandingHeroAuthActions navigate={navigate} />
-            <button type="button" onClick={() => scrollTo("#how")} className="kk-editorial-outline">
-              Nasıl Çalışır?
+            <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-story-button">
+              Dashboard’a Git
+              <ArrowRight size={18} />
+            </button>
+            <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-outline">
+              Platformu İncele
               <ArrowRight size={18} />
             </button>
           </div>
+          <button type="button" onClick={() => scrollTo("#about")} className="kk-editorial-scroll-hint" aria-label="Hakkında bölümüne kaydır">
+            <span>SCROLL</span>
+            <i />
+          </button>
         </div>
-
-        <HeroPreview state={state} levelInfo={levelInfo} />
       </section>
 
-      <section className="kk-editorial-trust mx-auto grid max-w-7xl px-5">
-        {trustItems.map(([value, detail]) => (
+      <section className="kk-editorial-stats-strip" aria-label="KonuKazan özet istatistikleri">
+        {editorialStats.map(([value, detail]) => (
           <article key={value}>
             <strong>{value}</strong>
             <span>{detail}</span>
           </article>
         ))}
       </section>
+
+      <AboutSection />
 
       <section id="features" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
         <SectionHeader eyebrow="Özellikler" title="LGS hazırlığını daha düzenli hale getiren araçlar" subtitle="Her özellik tek bir amaca hizmet eder: öğrencinin bugün ne çalışacağını netleştirmek ve gelişimini görünür kılmak." />
@@ -231,10 +234,10 @@ export function Landing({ game }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-14">
+      <section id="contact" className="mx-auto max-w-7xl px-5 py-14">
         <div className="kk-editorial-cta">
-          <p>Bugünkü çalışma rotanı netleştir.</p>
-          <h2>Eksiklerini gör, test çöz, konularını kazan.</h2>
+          <p>Uygulamaya geçiş</p>
+          <h2>KonuKazan’ı denemek istersen hesabınla devam edebilirsin.</h2>
           <LandingBottomAuthActions navigate={navigate} />
         </div>
       </section>
@@ -245,9 +248,12 @@ export function Landing({ game }) {
           <p>Konu takibi, mini testler, yanlış analizi ve Derslit önerileriyle modern LGS hazırlığı.</p>
         </div>
         <nav>
-          {["Ana Sayfa", "Dersler", "Testler", "Videolar", "Gizlilik", "İletişim"].map((item) => <span key={item}>{item}</span>)}
+          <button type="button" onClick={() => scrollTo("#hero")}>Ana Sayfa</button>
+          <button type="button" onClick={() => navigate("/hakkinda")}>Hakkında</button>
+          <button type="button" onClick={() => navigate("/bloglar")}>Bloglar</button>
+          <button type="button" onClick={() => scrollTo("#contact")}>İletişim</button>
         </nav>
-        <small>© 2026 KonuKazan</small>
+        <small>KonuKazan © 2026 — Kurucu ve geliştirici: Batu Yalçuk</small>
       </footer>
     </main>
   );
@@ -259,12 +265,25 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
         <Logo />
         <div className="kk-editorial-nav-links">
-          {navItems.map(([label, target]) => (
-            <button key={label} type="button" onClick={() => scrollTo(target)}>{label}</button>
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className={item.featured ? "is-featured" : ""}
+              onClick={() => item.path ? go(item.path) : scrollTo(item.target)}
+            >
+              {item.label}
+            </button>
           ))}
         </div>
         <div className="kk-editorial-nav-actions">
-          <button type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Menüyü aç" aria-expanded={menuOpen} className="kk-editorial-menu-button">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((value) => !value)}
+            aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
+            aria-expanded={menuOpen}
+            className="kk-editorial-menu-button"
+          >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <PublicAuthHeaderActions navigate={navigate} />
@@ -272,7 +291,16 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
       </div>
       {menuOpen ? (
         <div className="kk-editorial-mobile-menu">
-          {navItems.map(([label, target]) => <button key={label} type="button" onClick={() => scrollTo(target)}>{label}</button>)}
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className={item.featured ? "is-featured" : ""}
+              onClick={() => item.path ? go(item.path) : scrollTo(item.target)}
+            >
+              {item.label}
+            </button>
+          ))}
           <PublicAuthMenuActions go={go} />
         </div>
       ) : null}
@@ -280,15 +308,85 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
   );
 }
 
+function AboutSection() {
+  const values = [
+    ["Öğrenci odaklı", "KonuKazan, çalışma akışını öğrencinin günlük ihtiyacına göre sadeleştirir."],
+    ["Sade ve anlaşılır", "Karmaşık ekranlar yerine neye çalışacağını net gösteren bir yapı hedefler."],
+    ["Gelişim takibi", "Konu, test, yanlış ve ilerleme verilerini tek çalışma düzeninde toplar."],
+    ["Motive edici çalışma", "Günlük hedef, seri ve gelişim hissiyle çalışmayı sürdürülebilir hale getirir."],
+  ];
+
+  return (
+    <section id="about" className="kk-about-section mx-auto max-w-7xl px-5 py-20">
+      <div className="kk-about-shell">
+        <div className="kk-about-intro">
+          <p className="kk-about-eyebrow">Hakkında</p>
+          <h2>KonuKazan’ın Hikayesi</h2>
+          <p>
+            KonuKazan, LGS öğrencilerinin daha düzenli, daha bilinçli ve daha motive çalışması için geliştirilen
+            bir eğitim platformudur.
+          </p>
+          <p>KonuKazan’ın kurucusu ve geliştiricisi Batu Yalçuk’tur.</p>
+        </div>
+
+        <div className="kk-about-founder">
+          <div className="kk-founder-mark">
+            <UserRound size={24} />
+          </div>
+          <div>
+            <span>Kurucu / geliştirici</span>
+            <h3>Ben Batu Yalçuk.</h3>
+            <p>
+              KonuKazan’ı, öğrencilerin sadece test çözdüğü sıradan bir site olarak değil; hangi konuda zorlandığını
+              görebildiği, gelişimini takip edebildiği ve her gün neye çalışması gerektiğini anlayabildiği modern
+              bir çalışma sistemi olarak tasarlıyorum.
+            </p>
+            <p>
+              Amacım, LGS’ye hazırlanan öğrenciler için sade, hızlı, anlaşılır ve gerçekten işe yarayan bir platform
+              oluşturmak. KonuKazan’da öğrenciler konu çalışabilir, test çözebilir, yanlışlarını görebilir, ilerlemesini
+              takip edebilir ve çalışma düzenini daha motive edici hale getirebilir.
+            </p>
+            <p>
+              KonuKazan, öğrenci gözüyle düşünülmüş bir projedir. Çünkü iyi bir eğitim platformu sadece bilgi vermemeli;
+              öğrencinin ne yapacağını netleştirmeli, gelişimini göstermeli ve çalışmayı daha kolay hale getirmelidir.
+            </p>
+          </div>
+        </div>
+
+        <div className="kk-about-mission-grid">
+          <article>
+            <span>Amacımız</span>
+            <p>KonuKazan’ın amacı, LGS öğrencilerine daha planlı, daha anlaşılır ve daha motive edici bir çalışma deneyimi sunmak.</p>
+          </article>
+          <article>
+            <span>Hedefimiz</span>
+            <p>KonuKazan’ı öğrencilerin her gün girip gelişimini takip ettiği, konu eksiklerini gördüğü ve çalışmaya motive olduğu güçlü bir eğitim platformuna dönüştürmek.</p>
+          </article>
+        </div>
+
+        <div className="kk-about-values">
+          {values.map(([title, detail]) => (
+            <article key={title}>
+              <CheckCircle2 size={18} />
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function PublicAuthHeaderActions({ navigate }) {
   if (!clerkAuthReady) {
     return hasAuthSession() ? (
-      <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Dashboard’a Git</PrimaryButton>
+      <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
+        <span className="sm:hidden">Panele Git</span>
+        <span className="hidden sm:inline">Dashboard’a Git</span>
+      </PrimaryButton>
     ) : (
-      <>
-        <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
-        <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Başla</PrimaryButton>
-      </>
+      <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
     );
   }
 
@@ -297,11 +395,13 @@ function PublicAuthHeaderActions({ navigate }) {
       <ClerkLoading><span className="hidden h-10 w-28 rounded-2xl bg-neutral-200 sm:inline-block" /></ClerkLoading>
       <ClerkLoaded>
         <SignedOut>
-          <GhostButton onClick={() => navigate("/sign-in")} className="hidden min-h-10 px-4 sm:inline-flex">Giriş Yap</GhostButton>
-          <PrimaryButton onClick={() => navigate("/sign-up")} className="min-h-10 px-4">Başla</PrimaryButton>
+          <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
         </SignedOut>
         <SignedIn>
-          <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">Dashboard’a Git</PrimaryButton>
+          <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
+            <span className="sm:hidden">Panele Git</span>
+            <span className="hidden sm:inline">Dashboard’a Git</span>
+          </PrimaryButton>
           <UserButton afterSignOutUrl="/" />
         </SignedIn>
       </ClerkLoaded>
@@ -329,31 +429,6 @@ function PublicAuthMenuActions({ go }) {
   );
 }
 
-function LandingHeroAuthActions({ navigate }) {
-  const signedInFallback = !clerkAuthReady && hasAuthSession();
-  if (signedInFallback) return <PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Dashboard’a Git</PrimaryButton>;
-  return (
-    <>
-      {clerkAuthReady ? <ClerkLoading><span className="h-12 w-36 rounded-2xl bg-neutral-200" /></ClerkLoading> : null}
-      {clerkAuthReady ? (
-        <ClerkLoaded>
-          <SignedIn><PrimaryButton onClick={() => navigate("/app/dashboard")} icon={ArrowRight}>Dashboard’a Git</PrimaryButton></SignedIn>
-          <SignedOut><SignedOutHeroActions navigate={navigate} /></SignedOut>
-        </ClerkLoaded>
-      ) : <SignedOutHeroActions navigate={navigate} />}
-    </>
-  );
-}
-
-function SignedOutHeroActions({ navigate }) {
-  return (
-    <>
-      <PrimaryButton onClick={() => navigate("/sign-up")} icon={ArrowRight}>Ücretsiz Başla</PrimaryButton>
-      <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-outline">Dashboard’u Gör</button>
-    </>
-  );
-}
-
 function LandingBottomAuthActions({ navigate }) {
   const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-neutral-950 text-white hover:bg-neutral-800">Dashboard’a Git</PrimaryButton>;
   const authButtons = (
@@ -371,45 +446,6 @@ function LandingBottomAuthActions({ navigate }) {
         <SignedOut>{authButtons}</SignedOut>
       </ClerkLoaded>
     </>
-  );
-}
-
-function HeroPreview({ state, levelInfo }) {
-  return (
-    <div className="kk-editorial-preview" aria-label="KonuKazan ürün önizlemesi">
-      <div className="kk-editorial-preview-top">
-        <span>Öğrenci paneli</span>
-        <strong>Bugünkü plan hazır</strong>
-      </div>
-      <div className="kk-editorial-plan-card">
-        <img src={brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon} alt="KonuKazan marka görseli" />
-        <div>
-          <span>Derslit öneriyor</span>
-          <strong>Bugün 15 Matematik sorusu çöz.</strong>
-          <p>Zayıf konu: yeni nesil problem soruları</p>
-        </div>
-      </div>
-      <div className="kk-editorial-preview-grid">
-        <PreviewMiniCard label="Günlük hedef" value="18/40" icon={Target} />
-        <PreviewMiniCard label="Seri" value={`${state.streak || 3} gün`} icon={Flame} />
-        <PreviewMiniCard label="XP" value={state.xp || 1240} icon={Zap} />
-        <PreviewMiniCard label="Video" value="İzle + çöz" icon={Video} />
-      </div>
-      <div className="kk-editorial-progress">
-        <span>Seviye ilerlemesi</span>
-        <XPBar xp={state.xp || 1240} levelInfo={levelInfo} />
-      </div>
-    </div>
-  );
-}
-
-function PreviewMiniCard({ label, value, icon: Icon }) {
-  return (
-    <div>
-      <Icon size={18} />
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
   );
 }
 

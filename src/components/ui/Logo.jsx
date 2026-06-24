@@ -9,6 +9,8 @@ export function Logo({ compact = false }) {
         className="kk-logo-mark shrink-0"
         width="44"
         height="44"
+        loading="eager"
+        decoding="async"
       />
       {compact ? (
         <div className="kk-logo-brand">{brandConfig.appName}</div>
