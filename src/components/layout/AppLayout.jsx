@@ -37,9 +37,9 @@ const sideTabs = [
 
 const bottomTabs = [
   { to: "/app/dashboard", label: "Ana Sayfa", shortLabel: "Ana Sayfa", icon: Home },
-  { to: "/app/path", label: "Yol", shortLabel: "Yol", icon: BookOpen },
-  { to: "/app/tests", label: "Test", shortLabel: "Test", icon: Target },
-  { to: "/app/videos", label: "Video", shortLabel: "Video", icon: PlaySquare },
+  { to: "/app/videos", label: "Dersler", shortLabel: "Dersler", icon: PlaySquare },
+  { to: "/app/tests", label: "Testler", shortLabel: "Testler", icon: Target },
+  { to: "/app/path", label: "Yolum", shortLabel: "Yolum", icon: BookOpen },
   { to: "/app/profile", label: "Profil", shortLabel: "Profil", icon: User },
 ];
 
@@ -195,7 +195,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <div className={`kk-header-copy ${desktop ? "lg:block" : ""}`}>
           <p className="text-sm font-black text-neutral-700">{brandConfig.appName}</p>
           <p className="text-xl font-black text-slate-950">
-            Merhaba {greetingName} 👋
+            Merhaba {greetingName}
           </p>
           <p className="text-sm font-bold text-slate-500">Bugünkü rotan hazır.</p>
         </div>

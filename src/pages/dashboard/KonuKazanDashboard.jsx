@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   BarChart3,
   BookOpen,
   Bot,
@@ -11,7 +10,6 @@ import {
   Languages,
   Landmark,
   Lightbulb,
-  Play,
   Target,
   Timer,
   Trophy,
@@ -19,6 +17,7 @@ import {
 } from "lucide-react";
 import { memo, useCallback, useMemo } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
+import { EmptyState, LessonCard, MobileShell, ProgressCard, StatCard, TaskCard } from "../../components/mobile/MobileCards";
 import { dashboardSubjects, dashboardWeakTopics } from "../../data/dashboardMock";
 import { topics } from "../../data/topics";
 import { buildDailyLearningRoute, getAdaptiveFocus } from "../../engine/learningEngine";
@@ -52,92 +51,62 @@ export function KonuKazanDashboard() {
   const openDerslit = useCallback(() => navigate("/app/coach"), [navigate]);
   const openSubject = useCallback((subject) => navigate(`/app/topic/${subject.topicId}`), [navigate]);
   const openActivities = useCallback(() => navigate("/app/results"), [navigate]);
+  const openWeakTopic = useCallback((topicId) => navigate(`/app/quiz/${topicId}?count=10&difficulty=all`), [navigate]);
 
   return (
-    <section className="kk-study-desk">
+    <MobileShell className="kk-study-desk">
       <div className="kk-study-desk-shell">
-        <MemoHero name={displayName} stats={stats} />
-        <main className="kk-study-desk-primary">
-          <MemoTodayRouteCard plan={todayPlan} onStart={openRoute} onVideo={openVideo} onMiniTest={openMiniTest} onNotes={openNotes} />
+        <MemoHero name={displayName} stats={stats} plan={todayPlan} />
+        <main className="kk-mobile-priority-grid">
+          <MemoTodayRouteCard plan={todayPlan} progress={stats.dailyProgress} onStart={openRoute} onVideo={openVideo} onMiniTest={openMiniTest} onNotes={openNotes} />
           <MemoDerslitPanel weakTopic={weakTopic} plan={todayPlan} onApply={openDerslit} />
         </main>
-        <section className="kk-study-desk-secondary">
-          <MemoSubjectsPanel subjects={subjects} onOpen={openSubject} />
-          <MemoActivitiesPanel activities={activities} onOpenAll={openActivities} />
-        </section>
+        <MemoTasksPanel plan={todayPlan} onNotes={openNotes} onMiniTest={openMiniTest} onDerslit={openDerslit} />
+        <MemoWeakTopicsPanel weakTopics={weakTopics} onOpen={openWeakTopic} />
+        <MemoSubjectsPanel subjects={subjects} onOpen={openSubject} />
+        <MemoActivitiesPanel activities={activities} recentTests={recentTests} onOpenAll={openActivities} />
         <MemoWeeklyPanel weekly={weekly} />
       </div>
-    </section>
+    </MobileShell>
   );
 }
 
-function Hero({ name, stats }) {
+function Hero({ name, stats, plan }) {
+  const visibleStats = stats.cards.slice(0, 3);
+
   return (
-    <header className="kk-study-hero">
-      <div className="kk-study-hero-copy">
-        <p className="kk-study-kicker">Premium Study Desk</p>
+    <header className="kk-mobile-hero">
+      <div>
+        <p className="kk-mobile-kicker">Bugünkü LGS rotan</p>
         <h1>Merhaba {name}</h1>
-        <p>Bugünkü çalışma rotan hazır. Önerilen konuyu tamamla, mini testi çöz ve eksiklerini Derslit ile kapat.</p>
+        <p>{plan.topic} konusunu bitir, 10 soruluk mini testle pekiştir ve eksiklerini Derslit ile kapat.</p>
       </div>
-      <div className="kk-study-status-strip" aria-label="Özet durum">
-        {stats.cards.slice(0, 4).map((item) => (
-          <StudyStat key={item.label} label={item.label} value={item.value} detail={item.detail} />
+      <div className="kk-mobile-hero-stats" aria-label="Özet durum">
+        {visibleStats.map((item) => (
+          <StatCard key={item.label} icon={item.icon} label={item.label} value={item.value} detail={item.detail} tone={item.tone} />
         ))}
       </div>
     </header>
   );
 }
 
-function TodayRouteCard({ plan, onStart, onVideo, onMiniTest, onNotes }) {
+function TodayRouteCard({ plan, progress, onStart, onVideo, onMiniTest, onNotes }) {
   return (
-    <section className="kk-study-route-card" aria-labelledby="today-route-title">
-      <div className="kk-study-route-copy">
-        <div>
-          <p className="kk-study-kicker">Bugünün Rotası</p>
-          <h2 id="today-route-title">{plan.lesson} çalışması</h2>
-          <p>{plan.reason}</p>
-        </div>
-        <dl className="kk-study-route-facts">
-          <div>
-            <dt>Önerilen ders</dt>
-            <dd>{plan.lesson}</dd>
-          </div>
-          <div>
-            <dt>Önerilen konu</dt>
-            <dd>{plan.topic}</dd>
-          </div>
-          <div>
-            <dt>Tahmini süre</dt>
-            <dd>{plan.minutes} dk</dd>
-          </div>
-          <div>
-            <dt>Mini test</dt>
-            <dd>10 soru</dd>
-          </div>
-        </dl>
-      </div>
-      <div className="kk-study-route-plan">
-        <p className="kk-study-kicker">Rota adımları</p>
-        <ol>
-          {plan.steps.map((step, index) => (
-            <li key={step.title}>
-              <span>{index + 1}</span>
-              <div>
-                <strong>{step.title}</strong>
-                <p>{step.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="kk-study-actions">
-        <button type="button" className="kk-study-primary" onClick={onStart}>
-          <Play size={18} fill="currentColor" />
-          Çalışmaya Başla
-        </button>
-        <button type="button" className="kk-study-secondary" onClick={onMiniTest}>Mini Test</button>
-        <button type="button" className="kk-study-secondary" onClick={onVideo}>Video</button>
-        <button type="button" className="kk-study-secondary" onClick={onNotes}>Konu Notu</button>
+    <section className="kk-mobile-route-card">
+      <ProgressCard
+        kicker="Bugünün görevi"
+        title={`${plan.lesson}: ${plan.topic}`}
+        description={plan.reason}
+        progress={progress}
+        meta={`${plan.minutes} dk · 10 soru`}
+        actionLabel="Çalışmaya Başla"
+        onAction={onStart}
+        icon={Target}
+      />
+      <div className="kk-mobile-quick-actions" aria-label="Hızlı çalışma seçenekleri">
+        <button type="button" onClick={onMiniTest}>Mini Test</button>
+        <button type="button" onClick={onVideo}>Video</button>
+        <button type="button" onClick={onNotes}>Konu Notu</button>
       </div>
     </section>
   );
@@ -149,61 +118,80 @@ function DerslitPanel({ weakTopic, plan, onApply }) {
     ? `Son çalışmalarda ${topic} konusundaki başarı oranın %${weakTopic.success}.`
     : `${topic} bugünkü rotada en verimli başlangıç noktası.`;
   return (
-    <section className="kk-study-derslit">
-      <div className="kk-study-panel-title">
-        <span><Bot size={20} /></span>
-        <div>
-          <p className="kk-study-kicker">Derslit Öneriyor</p>
-          <h2>{topic}</h2>
-        </div>
+    <ProgressCard
+      kicker="Derslit önerisi"
+      title={topic}
+      description={`${reason} Sonraki adım: ${plan.miniTest}.`}
+      progress={weakTopic?.success || 68}
+      meta="Öncelikli eksik konu"
+      actionLabel="Derslit'e Sor"
+      onAction={onApply}
+      icon={Bot}
+    />
+  );
+}
+
+function TasksPanel({ plan, onNotes, onMiniTest, onDerslit }) {
+  const actions = [onNotes, onMiniTest, onDerslit];
+  const meta = [`${Math.max(6, plan.minutes - 10)} dk`, "10 soru", "Analiz"];
+
+  return (
+    <section className="kk-mobile-section">
+      <SectionHead kicker="Checklist" title="Bugünün çalışma akışı" />
+      <div className="kk-mobile-task-list">
+        {plan.steps.map((step, index) => (
+          <TaskCard
+            key={step.title}
+            index={index + 1}
+            title={step.title}
+            detail={step.detail}
+            meta={meta[index]}
+            icon={index === 1 ? Target : index === 2 ? Bot : BookOpen}
+            onClick={actions[index]}
+          />
+        ))}
       </div>
-      <div className="kk-study-advice">
-        <div>
-          <span>Zayıf konu</span>
-          <strong>{topic}</strong>
-        </div>
-        <div>
-          <span>Neden önerildi?</span>
-          <p>{reason}</p>
-        </div>
-        <div>
-          <span>Sonraki adım</span>
-          <p>{plan.miniTest} çöz.</p>
-        </div>
-      </div>
-      <button type="button" className="kk-study-primary" onClick={onApply}>Öneriyi Uygula <ArrowRight size={16} /></button>
     </section>
   );
 }
 
 function SubjectsPanel({ subjects, onOpen }) {
   return (
-    <section className="kk-study-subjects">
-      <div className="kk-study-section-head">
-        <div>
-          <p className="kk-study-kicker">Derslerdeki Durumun</p>
-          <h2>Kaldığın yerler</h2>
-        </div>
-      </div>
-      <div className="kk-study-subject-grid">
+    <section className="kk-mobile-section">
+      <SectionHead kicker="Derslere hızlı giriş" title="Kaldığın yerden devam et" />
+      <div className="kk-mobile-lesson-grid">
         {subjects.map((subject) => (
-          <button
-            key={subject.id}
-            type="button"
-            className="kk-study-subject-card"
-            style={{ "--subject-accent": subject.accent, "--subject-soft": subject.soft }}
-            onClick={() => onOpen(subject)}
-          >
-            <span className="kk-study-subject-icon">{subject.icon ? <subject.icon size={17} /> : subject.short}</span>
-            <strong>{subject.name}</strong>
-            <p>{subject.lastTopic}</p>
-            <div className="kk-study-progress" aria-label={`${subject.name} ilerleme yüzde ${subject.progress}`}>
-              <span style={{ width: `${subject.progress}%` }} />
+          <LessonCard key={subject.id} subject={subject} onOpen={onOpen} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function WeakTopicsPanel({ weakTopics, onOpen }) {
+  if (!weakTopics.length) {
+    return (
+      <EmptyState
+        title="Eksik konu görünmüyor"
+        body="Yeni bir mini test çözdüğünde Derslit eksik konuları burada önceliklendirir."
+        actionLabel="Mini Test Çöz"
+        onAction={() => onOpen("mixed")}
+      />
+    );
+  }
+
+  return (
+    <section className="kk-mobile-section">
+      <SectionHead kicker="Eksik konular" title="Önce burayı toparla" />
+      <div className="kk-mobile-weak-list">
+        {weakTopics.slice(0, 3).map((item) => (
+          <button key={`${item.lesson}-${item.topic}`} type="button" className="kk-mobile-weak-card" onClick={() => onOpen(item.topicId)}>
+            <div>
+              <span>{item.lesson}</span>
+              <strong>{item.topic}</strong>
             </div>
-            <footer>
-              <span>%{subject.progress}</span>
-              <span>Devam Et</span>
-            </footer>
+            <small>%{item.success}</small>
+            <i aria-hidden="true"><b style={{ width: `${item.success}%` }} /></i>
           </button>
         ))}
       </div>
@@ -211,27 +199,38 @@ function SubjectsPanel({ subjects, onOpen }) {
   );
 }
 
-function ActivitiesPanel({ activities, onOpenAll }) {
+function ActivitiesPanel({ activities, recentTests, onOpenAll }) {
+  const lastTest = recentTests[0];
+
   return (
-    <section className="kk-study-activities">
-      <div className="kk-study-section-head">
-        <div>
-          <p className="kk-study-kicker">Son Aktiviteler</p>
-          <h2>Bugünün kısa özeti</h2>
-        </div>
-        <button type="button" className="kk-study-link" onClick={onOpenAll}>Tümünü Gör <ArrowRight size={15} /></button>
-      </div>
-      <div className="kk-study-activity-list">
-        {activities.slice(0, 4).map((item, index) => (
-          <article key={`${item.title}-${index}`} className="kk-study-activity-row">
-            <span>{item.icon ? <item.icon size={17} /> : index + 1}</span>
+    <section className="kk-mobile-section">
+      <SectionHead kicker="Son durum" title="Son çözülen test" action={<button type="button" onClick={onOpenAll}>Tümünü gör</button>} />
+      {lastTest ? (
+        <article className="kk-mobile-last-test kk-mobile-card">
+          <span><ClipboardCheck size={18} /></span>
+          <div>
+            <p>{lastTest.lesson}</p>
+            <h3>{lastTest.title}</h3>
+            <small>{lastTest.correct} doğru · {lastTest.wrong} yanlış · {lastTest.date}</small>
+          </div>
+          <strong>%{lastTest.percent}</strong>
+        </article>
+      ) : (
+        <EmptyState title="Henüz test sonucu yok" body="İlk mini testini çözdüğünde başarı oranı ve eksikler burada görünür." actionLabel="Testlere Git" onAction={onOpenAll} />
+      )}
+      <div className="kk-mobile-activity-strip">
+        {activities.slice(0, 3).map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <article key={`${item.title}-${index}`}>
+              <span>{Icon ? <Icon size={16} /> : index + 1}</span>
             <div>
               <strong>{item.title}</strong>
-              <p>{item.detail}</p>
+                <p>{item.meta}</p>
             </div>
-            <small>{item.meta}</small>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </section>
   );
@@ -239,14 +238,9 @@ function ActivitiesPanel({ activities, onOpenAll }) {
 
 function WeeklyPanel({ weekly }) {
   return (
-    <section className="kk-study-weekly">
-      <div className="kk-study-section-head">
-        <div>
-          <p className="kk-study-kicker">Haftalık İlerleme</p>
-          <h2>Çalışma ritmin</h2>
-        </div>
-      </div>
-      <div className="kk-study-weekly-grid">
+    <section className="kk-mobile-section">
+      <SectionHead kicker="Haftalık ilerleme" title="Çalışma ritmin" />
+      <div className="kk-mobile-weekly-grid">
         {weekly.map((item) => (
           <article key={item.label}>
             <span>{item.label}</span>
@@ -260,20 +254,24 @@ function WeeklyPanel({ weekly }) {
   );
 }
 
-function StudyStat({ label, value, detail }) {
+function SectionHead({ kicker, title, action }) {
   return (
-    <article>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>{detail}</small>
-    </article>
+    <div className="kk-mobile-section-head">
+      <div>
+        <p className="kk-mobile-kicker">{kicker}</p>
+        <h2>{title}</h2>
+      </div>
+      {action}
+    </div>
   );
 }
 
 const MemoHero = memo(Hero);
 const MemoTodayRouteCard = memo(TodayRouteCard);
 const MemoDerslitPanel = memo(DerslitPanel);
+const MemoTasksPanel = memo(TasksPanel);
 const MemoSubjectsPanel = memo(SubjectsPanel);
+const MemoWeakTopicsPanel = memo(WeakTopicsPanel);
 const MemoActivitiesPanel = memo(ActivitiesPanel);
 const MemoWeeklyPanel = memo(WeeklyPanel);
 
@@ -303,14 +301,16 @@ function buildTodayPlan(state, route, focus, weakTopic, continueTarget) {
 function buildDashboardStats(state, subjects) {
   const dailyGoal = Math.max(1, Number(state.dailyGoal || 40));
   const solvedToday = Math.min(dailyGoal, Math.max(Number(state.solvedToday || 0), Number(state.dailyCompleted || 0) * 8));
+  const dailyProgress = Math.round((solvedToday / dailyGoal) * 100);
   const completedTopics = subjects.filter((subject) => subject.progress >= 100).length;
   const xp = Number(state.xp || 0);
   return {
     xp,
     streak: Number(state.streak || 0),
     level: leagueNameForXp(xp),
+    dailyProgress,
     cards: [
-      { icon: Target, label: "Günlük hedef", value: `${solvedToday}/${dailyGoal}`, detail: `%${Math.round((solvedToday / dailyGoal) * 100)} tamamlandı`, tone: "blue" },
+      { icon: Target, label: "Günlük hedef", value: `${solvedToday}/${dailyGoal}`, detail: `%${dailyProgress} tamamlandı`, tone: "blue" },
       { icon: Trophy, label: "XP", value: xp, detail: leagueNameForXp(xp), tone: "violet" },
       { icon: Flame, label: "Seri", value: `${Number(state.streak || 0)} gün`, detail: "Düzenli çalışma", tone: "orange" },
       { icon: Trophy, label: "Lig", value: leagueNameForXp(xp), detail: `${Math.max(0, 1200 - xp)} XP sonraki lige`, tone: "navy" },
