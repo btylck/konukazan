@@ -1,16 +1,14 @@
 import { Component, lazy, Suspense } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { ScrollToTop } from "./components/layout/ScrollToTop";
 import { CookieBanner } from "./components/ui/CookieBanner";
 import { isBtylckAdminIdentity } from "./config/adminAccess";
 import { ClerkSessionBridge } from "./integrations/ClerkSessionBridge";
 import { clerkAuthReady, hasAuthSession } from "./lib/supabaseAuth";
-import { applySeo } from "./lib/seo";
 import { useGameState } from "./store/useGameState";
 import { Auth } from "./pages/Auth";
-import { AboutPage } from "./pages/About";
 import { Blog } from "./pages/Blog";
 import { Landing } from "./pages/Landing";
 import { Onboarding } from "./pages/Onboarding";
@@ -38,7 +36,6 @@ const ResultsPage = lazyPage("ResultsPage");
 const ShopPage = lazyPage("ShopPage");
 const StatsPage = lazyPage("StatsPage");
 const NotesPage = lazyPage("SummariesPage");
-const ObpCalculatorPage = lazyPage("ObpCalculatorPage");
 const TeacherPanelPage = lazyPage("TeacherPanelPage");
 const TestsPage = lazyPage("TestsPage");
 const TopicDetailPage = lazyPage("TopicDetailPage");
@@ -54,7 +51,6 @@ export default function App() {
 
   return (
     <>
-      <SeoController />
       {clerkAuthReady ? <ClerkSessionBridge game={game} /> : null}
       <ScrollToTop />
       <Routes>
@@ -64,11 +60,7 @@ export default function App() {
         <Route path="/sign-in" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/sign-up" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/forgot-password" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
-        <Route path="/blog" element={<Navigate to="/bloglar" replace />} />
-        <Route path="/bloglar" element={<Blog />} />
-        <Route path="/obp-hesapla" element={<Navigate to="/obp-hesaplama" replace />} />
-        <Route path="/obp-hesaplama" element={<PageShell><ObpCalculatorPage standalone /></PageShell>} />
-        <Route path="/hakkinda" element={<AboutPage />} />
+        <Route path="/blog" element={<Blog />} />
         <Route path="/profile" element={<RequireAuth><Navigate to="/app/profile" replace /></RequireAuth>} />
         <Route path="/exams" element={<RequireAuth><Navigate to="/app/exams" replace /></RequireAuth>} />
         <Route path="/exam/:examId" element={<RequireAuth><NavigateToAppExam /></RequireAuth>} />
@@ -91,7 +83,6 @@ export default function App() {
           <Route path="exam/:examId/leaderboard" element={<PageShell><WeeklyExamLeaderboardPage /></PageShell>} />
           <Route path="videos" element={<PageShell><VideosPage /></PageShell>} />
           <Route path="notes" element={<PageShell><NotesPage /></PageShell>} />
-          <Route path="obp" element={<PageShell><ObpCalculatorPage /></PageShell>} />
           <Route path="summaries" element={<Navigate to="/app/notes" replace />} />
           <Route path="league" element={<PageShell><LeaguePage /></PageShell>} />
           <Route path="profile" element={<PageShell><ProfilePage /></PageShell>} />
@@ -113,93 +104,6 @@ export default function App() {
       <CookieBanner />
     </>
   );
-}
-
-function SeoController() {
-  const location = useLocation();
-  const pathname = location.pathname;
-
-  if (pathname === "/") {
-    applySeo({
-      title: "KonuKazan | LGS Konu Anlatimi, Mini Test ve Calisma Takibi",
-      description:
-        "KonuKazan, 8. sinif ve LGS ogrencileri icin konu anlatimi, mini test, gelisim takibi ve gunluk calisma rotasi sunan egitim platformudur.",
-      pathname,
-      canonicalPath: "/",
-    });
-    return null;
-  }
-
-  if (pathname === "/hakkinda") {
-    applySeo({
-      title: "KonuKazan Kurucusu Batu Yalcuk | Hakkinda",
-      description:
-        "KonuKazan kurucusu Batu Yalcuk hakkinda bilgi alin. Platformun amaci, ogrenci odakli yapi ve LGS hazirlik vizyonunu inceleyin.",
-      pathname,
-      canonicalPath: "/hakkinda",
-    });
-    return null;
-  }
-
-  if (pathname === "/bloglar" || pathname === "/blog") {
-    applySeo({
-      title: "KonuKazan Blog | 2026 LGS Kaynaklari, Duyurular ve Rehberler",
-      description:
-        "2026 LGS kaynaklari, soru kitapciklari, duyurular ve calisma rehberleri KonuKazan Blog sayfasinda bir arada.",
-      pathname,
-      canonicalPath: "/bloglar",
-    });
-    return null;
-  }
-
-  if (pathname === "/obp-hesaplama" || pathname === "/obp-hesapla") {
-    applySeo({
-      title: "LGS Tercih Merkezi | OBP Hesaplama ve Tercihlerim | KonuKazan",
-      description:
-        "KonuKazan LGS Tercih Merkezi ile OBP hesapla, il ve ilceye gore okullari filtrele, tercih listeni olustur ve Derslit AI ile tercih risk analizini gor.",
-      pathname,
-      canonicalPath: "/obp-hesaplama",
-    });
-    return null;
-  }
-
-  if (
-    pathname === "/login" ||
-    pathname === "/register" ||
-    pathname === "/sign-in" ||
-    pathname === "/sign-up" ||
-    pathname === "/forgot-password" ||
-    pathname === "/onboarding" ||
-    pathname === "/profile-complete"
-  ) {
-    applySeo({
-      title: "KonuKazan Giris",
-      description: "KonuKazan hesabina giris yapin veya yeni hesap olusturun.",
-      pathname,
-      canonicalPath: pathname,
-      robots: "noindex,nofollow",
-    });
-    return null;
-  }
-
-  if (pathname.startsWith("/app")) {
-    applySeo({
-      title: "KonuKazan Uygulamasi",
-      description: "KonuKazan ogrenci uygulama alani.",
-      pathname,
-      canonicalPath: pathname,
-      robots: "noindex,nofollow",
-    });
-    return null;
-  }
-
-  applySeo({
-    title: "KonuKazan | LGS Calisma Platformu",
-    description: "KonuKazan ile LGS konu anlatimi, mini test ve ogrenci gelisim takibi yapin.",
-    pathname,
-    canonicalPath: pathname,
-  });
-  return null;
 }
 
 function RequireAuth({ children }) {
@@ -268,7 +172,7 @@ function PageLoading() {
   return (
     <section className="page-enter grid min-h-[420px] place-items-center">
       <div className="premium-card rounded-[2rem] p-6 text-center">
-        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-stone-200 border-t-neutral-950" />
+        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
         <p className="mt-4 text-lg font-black text-slate-950">Sayfa hazırlanıyor</p>
         <p className="mt-1 text-sm font-bold text-slate-500">KonuKazan çalışma alanı yükleniyor.</p>
       </div>
@@ -299,7 +203,7 @@ class AppErrorBoundary extends Component {
         <div className="premium-card max-w-xl rounded-[2rem] p-6 text-center">
           <p className="text-3xl font-black text-slate-950">Sayfa yüklenemedi</p>
           <p className="mt-2 font-semibold text-slate-500">Geçici bir sorun oluştu. Sayfayı yenileyebilir veya ana sayfaya dönebilirsin.</p>
-          <button type="button" onClick={() => window.location.assign("/app/dashboard")} className="button-pop mt-5 rounded-2xl bg-neutral-950 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20">
+          <button type="button" onClick={() => window.location.assign("/app/dashboard")} className="button-pop mt-5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-3 font-black text-white shadow-lg shadow-blue-500/20">
             Ana sayfaya dön
           </button>
         </div>

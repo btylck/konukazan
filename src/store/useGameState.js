@@ -388,8 +388,6 @@ export function useGameState() {
             avatarStyle: storedProfile.avatar_url || baseState.profileImage ? "photo" : "default",
             grade: storedProfile.grade || baseState.grade,
             goal: storedProfile.goal || baseState.goal,
-            city: storedProfile.city || baseState.city || "",
-            district: storedProfile.district || baseState.district || "",
             googleAvatarUrl: baseState.googleAvatarUrl || metadata.avatar_url || metadata.picture || "",
             bio: storedProfile.bio || baseState.bio,
             createdAt: storedProfile.created_at || baseState.createdAt,
@@ -403,8 +401,7 @@ export function useGameState() {
             weeklyActivity: dailyActivity.some((item) => Number(item.solved_questions || 0) > 0)
               ? weeklyQuestionsFromDailyActivity(dailyActivity, baseState.weeklyActivity)
               : weeklyActivityFromDates(activeDates, baseState.weeklyActivity),
-            selectedTheme: "gunduz",
-            theme: "light",
+            selectedTheme: storedProfile.theme === "light" ? "gunduz" : "gece",
             authProvider: storedProfile.provider || baseState.authProvider || "email",
             totalTests: Math.max(storedProfile.total_tests || 0, baseState.totalTests || 0),
             correctAnswers: Math.max(storedProfile.total_correct || 0, baseState.correctAnswers || 0),
@@ -706,9 +703,8 @@ export function useGameState() {
         hearts: item.id === "heart-pack" ? current.hearts + 5 : current.hearts,
         streakFreeze: item.id === "streak-freeze" ? current.streakFreeze + 1 : current.streakFreeze,
         xpBoosts: item.id === "xp-boost" ? current.xpBoosts + 1 : current.xpBoosts,
-        selectedTheme: "gunduz",
-        theme: "light",
-        ownedThemes: current.ownedThemes?.includes("gunduz") ? current.ownedThemes : [...(current.ownedThemes || []), "gunduz"],
+        selectedTheme: item.id === "night-theme" ? "gece" : current.selectedTheme,
+        ownedThemes: item.id === "night-theme" && !current.ownedThemes.includes("gece") ? [...current.ownedThemes, "gece"] : current.ownedThemes,
         ownedAvatars: item.id === "purple-avatar" && !current.ownedAvatars.includes("D") ? [...current.ownedAvatars, "D"] : current.ownedAvatars,
         avatar: item.id === "purple-avatar" ? "D" : current.avatar,
         purchasedItems: repeatable ? current.purchasedItems : [...current.purchasedItems, item.id],
@@ -731,7 +727,7 @@ export function useGameState() {
       const base = savedForUser && savedForUser.userId === nextUserId ? { ...defaultUser, ...savedForUser } : current;
       const shouldCreateAccountDate = Boolean(nextUserId || base.userId || profile.profileCompleted || profile.email);
       const createdAt = base.createdAt || profile.createdAt || (shouldCreateAccountDate ? new Date().toISOString() : "");
-      const next = { ...base, ...profile, userId: nextUserId, createdAt, selectedTheme: "gunduz", theme: "light", role: protectedRole(base, { ...profile, userId: nextUserId }) };
+      const next = { ...base, ...profile, userId: nextUserId, createdAt, role: protectedRole(base, { ...profile, userId: nextUserId }) };
       upsertProfile(next).catch(() => {});
       if (profile.teacherVerification) submitTeacherVerification(next, profile.teacherVerification).catch(() => {});
       saveProgressSnapshot(next).catch(() => {});

@@ -1,4 +1,4 @@
-﻿import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import {
   Activity,
@@ -26,7 +26,6 @@ import {
   Mail,
   Medal,
   MessageCircle,
-  GripVertical,
   Bold,
   Heading1,
   Heading2,
@@ -64,14 +63,13 @@ import { lessons, topicTasks } from "../data/lessons";
 import { topicContents } from "../data/topicContents";
 import { courseReviewHierarchy, courseReviewStats, getCourseReviewTopicContent } from "../data/courseReviews";
 import { allQuestions, selectQuestions } from "../data/questions";
-import { lgsPreferenceSchools } from "../data/lgsPreferenceSchools";
-import { turkeyLocations } from "../data/turkeyLocations";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
 import { clearAuthSession } from "../lib/supabaseAuth";
 import { fetchAdminOverview, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
 import { shopItems } from "../data/shop";
+import { lessonVideos } from "../data/videos";
 import { contentPipeline, contentStatuses, institutionSummary, mockAssignments, mockClasses, mockStudents, platformRoles, trialHistory, trustCards } from "../data/platform";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { CoinCounter, HeartCounter } from "../components/ui/Counters";
@@ -1146,6 +1144,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
   const [userSuggestion, setUserSuggestion] = useState("");
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
+  const dark = game.state.selectedTheme === "gece";
 
   async function submit(event) {
     event.preventDefault();
@@ -1160,7 +1159,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
         content,
         test,
         user: game.state,
-        theme: "gunduz",
+        theme: game.state.selectedTheme,
       });
       const result = await sendFeedback(payload);
       setStatus(result?.local ? "Geri bildirimin bu cihazda kaydedildi. İnceleme kuyruğuna alındı." : "Geri bildirimin gönderildi. Teşekkürler, en kısa sürede inceleyeceğiz.");
@@ -1174,26 +1173,26 @@ function FeedbackModal({ question, content, test, game, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[120] grid place-items-end bg-slate-950/50 p-4 backdrop-blur-sm md:place-items-center">
-      <form onSubmit={submit} className="w-full max-w-2xl rounded-[2rem] border border-[#D8D2C8] bg-[#FBFAF6] p-5 text-slate-950 shadow-2xl shadow-slate-950/12">
+      <form onSubmit={submit} className={`w-full max-w-2xl rounded-[2rem] border p-5 shadow-2xl ${dark ? "border-white/10 bg-slate-950 text-slate-50 shadow-blue-950/45" : "border-white/80 bg-white text-slate-950 shadow-slate-950/20"}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-black">{content ? "Bu konu anlatımıyla ilgili geri bildirim gönder" : "Bu soruyla ilgili geri bildirim gönder"}</h2>
-            <p className="mt-1 text-sm font-bold text-slate-500">
+            <p className={`mt-1 text-sm font-bold ${dark ? "text-slate-300" : "text-slate-500"}`}>
               Yanlış cevap, yetersiz açıklama, yazım hatası veya konu anlatımı hatası gördüysen bize bildir.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-2xl bg-slate-100 font-black text-slate-600">×</button>
+          <button type="button" onClick={onClose} className={`grid h-10 w-10 place-items-center rounded-2xl font-black ${dark ? "bg-white/10 text-white" : "bg-slate-100 text-slate-600"}`}>×</button>
         </div>
 
         {question ? (
-          <div className="mt-4 rounded-3xl bg-stone-100 p-4 text-sm font-bold text-slate-700">
+          <div className={`mt-4 rounded-3xl p-4 text-sm font-bold ${dark ? "bg-white/8 text-slate-200" : "bg-blue-50 text-slate-700"}`}>
             <span className="font-black text-blue-600">{question.lesson} · {question.topic}</span>
             <p className="mt-1 line-clamp-2">{question.questionText}</p>
           </div>
         ) : null}
 
         {content ? (
-          <div className="mt-4 rounded-3xl bg-stone-100 p-4 text-sm font-bold text-slate-700">
+          <div className={`mt-4 rounded-3xl p-4 text-sm font-bold ${dark ? "bg-white/8 text-slate-200" : "bg-blue-50 text-slate-700"}`}>
             <span className="font-black text-blue-600">{content.lesson} · {content.topic}</span>
             <p className="mt-1 line-clamp-2">{content.summary || content.definition || "Konu anlatımı"}</p>
           </div>
@@ -1202,7 +1201,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
         <div className="mt-4 grid gap-3">
           <label className="grid gap-2 text-sm font-black">
             Sorun türü
-            <select value={type} onChange={(event) => setType(event.target.value)} className="rounded-2xl border border-[#D8D2C8] bg-white p-3 font-bold text-slate-950 outline-neutral-400">
+            <select value={type} onChange={(event) => setType(event.target.value)} className={`rounded-2xl border p-3 font-bold outline-blue-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}>
               {feedbackTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
@@ -1213,7 +1212,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setMessage(event.target.value)}
               maxLength={1200}
               rows={5}
-              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-950 outline-neutral-400 placeholder:text-slate-400"
+              className={`resize-none rounded-2xl border p-4 font-semibold outline-blue-400 placeholder:text-slate-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}
               placeholder="Bu soruda neyin hatalı olduğunu yaz..."
             />
           </label>
@@ -1224,7 +1223,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setUserSuggestion(event.target.value)}
               maxLength={500}
               rows={3}
-              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-950 outline-neutral-400 placeholder:text-slate-400"
+              className={`resize-none rounded-2xl border p-4 font-semibold outline-blue-400 placeholder:text-slate-400 ${dark ? "border-white/10 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-950"}`}
               placeholder="Doğru cevap şu olmalı bence..."
             />
           </label>
@@ -1607,7 +1606,6 @@ export function VideosPage() {
   const game = useGame();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query);
   const [subject, setSubject] = useState("all");
   const [topic, setTopic] = useState("all");
   const [channel, setChannel] = useState("all");
@@ -1616,11 +1614,9 @@ export function VideosPage() {
   const [activeVideo, setActiveVideo] = useState(null);
   const [watchedVideo, setWatchedVideo] = useState(null);
   const [watchedIds, setWatchedIds] = useState(() => new Set());
-  const [rawVideos, setRawVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [visibleWindow, setVisibleWindow] = useState({ key: "", count: 36 });
+  const [loading] = useState(false);
   const weakTopic = buildWrongReviewPlan(game.state)[0];
-  const videos = useMemo(() => rawVideos.map(normalizeVideoMeta), [rawVideos]);
+  const videos = useMemo(() => lessonVideos.map(normalizeVideoMeta), []);
   const aiVideo = videos.find((video) => weakTopic && video.topicId === weakTopic.topicId) || videos.find((video) => video.recommended) || videos[0];
   const lgsSubjects = useMemo(() => [
     { id: "all", label: "Tüm Videolar", value: "all" },
@@ -1637,35 +1633,18 @@ export function VideosPage() {
     if (subject === "all") return [];
     return Array.from(new Set(videos.filter((video) => video.subject === subject).map((video) => video.topic).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr"));
   }, [subject, videos]);
-  const filterKey = useMemo(() => [deferredQuery, subject, topic, channel, difficultyFilter, watchFilter].join("|"), [deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
 
-  useEffect(() => {
-    let active = true;
-    import("../data/videos")
-      .then((module) => {
-        if (active) setRawVideos(module.lessonVideos || []);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const filtered = useMemo(() => videos.filter((video) => {
+  const filtered = videos.filter((video) => {
     const isWatched = watchedIds.has(video.id) || watchedIds.has(video.youtubeId) || video.watchedProgress >= 100;
     const text = [video.title, video.channelName, video.channel, video.subject, video.topic, video.grade, video.type, ...(video.tags || [])].join(" ").toLocaleLowerCase("tr");
-    const q = deferredQuery.trim().toLocaleLowerCase("tr");
+    const q = query.trim().toLocaleLowerCase("tr");
     return (!q || text.includes(q)) &&
       (subject === "all" || video.subject === subject) &&
       (topic === "all" || video.topic === topic) &&
       (channel === "all" || video.channelName === channel || video.channel === channel) &&
       (difficultyFilter === "all" || video.difficulty === difficultyFilter) &&
       (watchFilter === "all" || (watchFilter === "watched" ? isWatched : !isWatched));
-  }), [videos, watchedIds, deferredQuery, subject, topic, channel, difficultyFilter, watchFilter]);
-  const visibleCount = visibleWindow.key === filterKey ? visibleWindow.count : 36;
-  const visibleVideos = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+  });
 
   function chooseSubject(nextSubject) {
     setSubject(nextSubject);
@@ -1673,7 +1652,6 @@ export function VideosPage() {
   }
 
   function openVideo(video) {
-    if (!video) return;
     setActiveVideo(video);
     recordWatchedVideo(game.state, video).catch(() => {});
   }
@@ -1688,7 +1666,7 @@ export function VideosPage() {
 
   return (
     <section className="page-enter kk-videos-page mx-auto max-w-[1240px] pb-8">
-      {aiVideo ? <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} /> : <VideoSkeletonCard />}
+      <VideoHero video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} />
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
         <main className="min-w-0 space-y-6">
           <VideoSearchPanel
@@ -1728,7 +1706,7 @@ export function VideosPage() {
               <span className="kk-video-count-badge rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
             </div>
             <div className="kk-video-grid grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {loading ? Array.from({ length: 6 }).map((_, index) => <VideoSkeletonCard key={index} />) : visibleVideos.map((video) => (
+              {loading ? Array.from({ length: 6 }).map((_, index) => <VideoSkeletonCard key={index} />) : filtered.map((video) => (
                 <VideoCard
                   key={video.id}
                   video={video}
@@ -1738,13 +1716,6 @@ export function VideosPage() {
                 />
               ))}
             </div>
-            {!loading && filtered.length > visibleVideos.length ? (
-              <div className="mt-5 flex justify-center">
-                <button type="button" className="button-pop rounded-2xl border border-stone-300 bg-white/80 px-5 py-3 font-black text-neutral-900 shadow-sm" onClick={() => setVisibleWindow({ key: filterKey, count: visibleCount + 36 })}>
-                  Daha fazla video göster
-                </button>
-              </div>
-            ) : null}
             {!loading && !filtered.length ? (
               <div className="kk-video-empty">
                 <Search size={34} />
@@ -1754,7 +1725,7 @@ export function VideosPage() {
             ) : null}
           </section>
         </main>
-        {aiVideo ? <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} /> : null}
+        <VideoSidePanel video={aiVideo} weakTopic={weakTopic} onPlay={() => openVideo(aiVideo)} />
       </div>
       {activeVideo ? <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} onComplete={() => completeVideo(activeVideo)} /> : null}
     </section>
@@ -1852,7 +1823,7 @@ function VideoSearchPanel({ query, onQuery, subject, onSubject, subjects: subjec
   );
 }
 
-const VideoCard = memo(function VideoCard({ video, watched, onPlay, onQuiz }) {
+function VideoCard({ video, watched, onPlay, onQuiz }) {
   const channelInitial = String(video.channelName || video.channel || video.subject || "K").trim().charAt(0).toLocaleUpperCase("tr-TR");
   return (
     <article className="kk-video-card">
@@ -1883,7 +1854,7 @@ const VideoCard = memo(function VideoCard({ video, watched, onPlay, onQuiz }) {
       </div>
     </article>
   );
-});
+}
 
 function VideoSkeletonCard() {
   return (
@@ -1898,7 +1869,7 @@ function VideoSkeletonCard() {
   );
 }
 
-const VideoThumbnail = memo(function VideoThumbnail({ video }) {
+function VideoThumbnail({ video }) {
   const [broken, setBroken] = useState(false);
   if (broken || !video.thumbnailUrl) {
     return (
@@ -1907,8 +1878,8 @@ const VideoThumbnail = memo(function VideoThumbnail({ video }) {
       </div>
     );
   }
-  return <img src={video.thumbnailUrl} alt={video.title} loading="lazy" decoding="async" onError={() => setBroken(true)} />;
-});
+  return <img src={video.thumbnailUrl} alt={video.title} onError={() => setBroken(true)} />;
+}
 
 function VideoSidePanel({ video, weakTopic, onPlay }) {
   return (
@@ -3433,22 +3404,12 @@ function LeagueAvatar({ player, className = "" }) {
   const [broken, setBroken] = useState(false);
   const rawAvatarUrl = String(player.avatarUrl || "").trim();
   const frameClass = player.profileFrame === "diamond" ? "kk-diamond-frame" : "";
-  const normalizedAvatarUrl = rawAvatarUrl.toLowerCase();
   const isOldBrandAvatar =
-    normalizedAvatarUrl.includes("/images/konukazan-profile") ||
-    normalizedAvatarUrl.includes("/images/konukazan-coach-profile") ||
-    normalizedAvatarUrl.includes("/brand/konukazan-icon") ||
-    normalizedAvatarUrl.includes("/icons/png/app/main-icon") ||
-    normalizedAvatarUrl.includes("/icons/svg/konukazan-") ||
-    normalizedAvatarUrl.includes("profile-placeholder") ||
-    normalizedAvatarUrl.includes("default-profile") ||
-    normalizedAvatarUrl.includes("gravatar.com/avatar") ||
-    normalizedAvatarUrl.includes("ui-avatars.com") ||
-    normalizedAvatarUrl.includes("dicebear") ||
-    normalizedAvatarUrl.includes("avatar.vercel") ||
-    normalizedAvatarUrl.includes("initial") ||
-    normalizedAvatarUrl.includes("img.clerk.com") ||
-    normalizedAvatarUrl.includes("images.clerk.dev");
+    rawAvatarUrl.includes("/images/konukazan-profile") ||
+    rawAvatarUrl.includes("/icons/png/app/main-icon") ||
+    rawAvatarUrl.includes("/icons/svg/konukazan-") ||
+    rawAvatarUrl.includes("gravatar.com/avatar") ||
+    rawAvatarUrl.includes("ui-avatars.com");
   const avatarUrl = rawAvatarUrl && !isOldBrandAvatar ? rawAvatarUrl : "";
   if (avatarUrl && !broken) {
     return (
@@ -3587,13 +3548,8 @@ export function ProfilePage() {
     displayName: game.state.name || "",
     username: (game.state.username || game.state.profileLink || "").replace("@", ""),
     bio: game.state.bio || "",
-    city: game.state.city || "",
-    district: game.state.district || "",
+    theme: game.state.selectedTheme === "gunduz" ? "light" : "dark",
   });
-  const districtOptions = useMemo(
-    () => turkeyLocations.find((item) => item.name === form.city)?.districts || [],
-    [form.city],
-  );
   const totalWrong = Math.max(0, (game.state.solvedQuestions || 0) - (game.state.correctAnswers || 0));
   const providerLabel = game.state.authProvider === "google" ? "Google" : game.state.authProvider === "clerk" ? "Clerk / Google" : game.state.authProvider === "email" ? "Email" : game.state.email?.includes("@") ? "Email" : "Senkron bekliyor";
   const profileName = studentDisplayName(game.state);
@@ -3625,19 +3581,15 @@ export function ProfilePage() {
           username,
           profileLink: `@${username}`,
           bio: form.bio,
-          city: form.city,
-          district: form.district,
-          selectedTheme: "gunduz",
-          theme: "light",
+          selectedTheme: form.theme === "light" ? "gunduz" : "gece",
+          theme: form.theme,
         });
       } else {
         const result = await updateProfileFields(game.state, {
           displayName,
           username,
           bio: form.bio,
-          city: form.city,
-          district: form.district,
-          theme: "light",
+          theme: form.theme,
         });
         const updated = result.data?.[0] || {};
         game.update({
@@ -3645,10 +3597,8 @@ export function ProfilePage() {
           username: updated.username || username,
           profileLink: updated.profile_link || `@${username}`,
           bio: updated.bio || form.bio,
-          city: updated.city || form.city,
-          district: updated.district || form.district,
-          selectedTheme: "gunduz",
-          theme: "light",
+          selectedTheme: updated.theme === "light" ? "gunduz" : "gece",
+          theme: updated.theme || form.theme,
         });
       }
       setMessage("Profil güncellendi.");
@@ -3693,7 +3643,6 @@ export function ProfilePage() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <ProfileInfo icon={Mail} label="E-posta" value={game.state.email || "E-posta senkronize ediliyor"} truncate />
               <ProfileInfo icon={ShieldCheck} label="Giriş yöntemi" value={providerLabel} />
-              <ProfileInfo icon={UserRound} label="Konum" value={game.state.city && game.state.district ? `${game.state.district}, ${game.state.city}` : "İl ve ilçe seçilmedi"} />
               <ProfileInfo icon={UserRound} label="Hesap tarihi" value={createdDate || "İlk girişte oluşturulur"} hint={!createdDate ? "Örnek: 01/01/2026" : "İlk girişte oluşturuldu"} />
               <ProfileInfo icon={Flame} label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
             </div>
@@ -3781,16 +3730,10 @@ export function ProfilePage() {
             <ProfilePhoto game={game} size="md" editable />
             <input value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Görünen ad" />
             <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="kullanici_adi" />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <select value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value, district: "" })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400">
-                <option value="">İl seç</option>
-                {turkeyLocations.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-              </select>
-              <select value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} disabled={!form.city} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400 disabled:cursor-not-allowed disabled:opacity-60">
-                <option value="">{form.city ? "İlçe seç" : "Önce il seç"}</option>
-                {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-              </select>
-            </div>
+            <select value={form.theme} onChange={(event) => setForm({ ...form, theme: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400">
+              <option value="dark">Karanlık tema</option>
+              <option value="light">Açık tema</option>
+            </select>
             <textarea value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} className="min-h-28 w-full rounded-2xl border-2 border-slate-100 p-4 font-bold outline-blue-400" placeholder="Kısa profil açıklaması" />
             <p className="text-sm font-bold text-slate-500">E-posta auth sistemi üzerinden yönetilir, buradan değiştirilemez.</p>
             {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{message}</p> : null}
@@ -4370,977 +4313,6 @@ function LgsScoreCalculator({ lastResult }) {
         </aside>
       </div>
     </div>
-  );
-}
-
-function clampObpInput(value) {
-  const parsed = Number(String(value).replace(",", "."));
-  if (!Number.isFinite(parsed)) return 0;
-  return Math.min(100, Math.max(0, parsed));
-}
-
-function formatDecimal(value, digits = 1) {
-  return new Intl.NumberFormat("tr-TR", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(Number(value) || 0);
-}
-
-function getObpLevel(score) {
-  if (score >= 90) return { label: "Çok iyi", description: "Akademik başarın oldukça yüksek.", badge: "Yüksek seviye", tone: "green" };
-  if (score >= 80) return { label: "İyi", description: "Başarılı bir seviyedesin.", badge: "Dengeli görünüm", tone: "yellow" };
-  if (score >= 70) return { label: "Geliştirilebilir", description: "Biraz daha planlı çalışmayla yukarı çıkabilirsin.", badge: "Gelişim alanı", tone: "orange" };
-  return { label: "Düzenli çalışmayla yükseltilebilir", description: "Düzenli çalışmayla daha iyi bir ortalama yakalayabilirsin.", badge: "Destek gerekli", tone: "red" };
-}
-
-function getObpRecommendation(scores, average) {
-  const entries = [
-    { key: "grade6", label: "6. sınıf", value: scores.grade6 },
-    { key: "grade7", label: "7. sınıf", value: scores.grade7 },
-    { key: "grade8", label: "8. sınıf", value: scores.grade8 },
-  ].sort((a, b) => a.value - b.value);
-
-  const lowest = entries[0];
-  if (average >= 90) return `Derslit AI Tavsiyesi: ${lowest.label} puanını korurken Matematik ve Fen tekrarlarını düzenli sürdür. Günlük plan ve seri takibi bu seviyeyi korumaya yardımcı olur.`;
-  if (average >= 80) return `Derslit AI Tavsiyesi: En düşük görünen alan ${lowest.label}. Kısa tekrar blokları ve konu testleri ile ortalamanı daha dengeli hale getirebilirsin.`;
-  if (average >= 70) return `Derslit AI Tavsiyesi: ${lowest.label} puanın diğer sınıflara göre biraz geride. Haftalık tekrar ve mini testlerle bu farkı azaltmaya odaklan.`;
-  return `Derslit AI Tavsiyesi: Önceliği ${lowest.label} puanına ver. Düzenli çalışma planı, konu videoları ve testlerle ortalaman zaman içinde yükseltilebilir.`;
-}
-
-function ObpHeroIllustration() {
-  return (
-    <div className="kk-obp-visual-shell">
-      <div className="kk-obp-visual-grid">
-        <div className="kk-obp-visual-card is-student">
-          <div className="kk-obp-visual-icon"><UserRound size={34} /></div>
-          <div>
-            <span>Öğrenci</span>
-            <strong>Çalışma ritmi</strong>
-            <p>Düzenli not takibi, mini test ve günlük plan.</p>
-          </div>
-        </div>
-        <div className="kk-obp-visual-card is-book">
-          <div className="kk-obp-visual-icon"><BookOpen size={30} /></div>
-          <div>
-            <span>Dersler</span>
-            <strong>6, 7 ve 8. sınıf</strong>
-            <p>Yıl sonu başarı puanları ortalamayı birlikte oluşturur.</p>
-          </div>
-        </div>
-        <div className="kk-obp-visual-chart">
-          <div className="kk-obp-visual-kicker"><BarChart3 size={16} /> Başarı grafiği</div>
-          <div className="kk-obp-bars" aria-hidden="true">
-            <span style={{ height: "44%" }} />
-            <span style={{ height: "62%" }} />
-            <span style={{ height: "82%" }} />
-            <span style={{ height: "100%" }} />
-          </div>
-          <div className="kk-obp-visual-foot">
-            <strong>Yükselen ortalama</strong>
-            <p>Notların arttıkça tahmini OBP puanın da güçlenir.</p>
-          </div>
-        </div>
-      </div>
-      <div className="kk-obp-visual-floating is-left"><Sparkles size={18} /> Derslit AI</div>
-      <div className="kk-obp-visual-floating is-right"><Trophy size={18} /> LGS 2027</div>
-    </div>
-  );
-}
-
-const LGS_PREFERENCE_STORAGE_KEY = "konukazan:lgs-preferences:v1";
-const PREFERENCE_PAGE_SIZE = 25;
-
-function parseStoredPreferenceList() {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(LGS_PREFERENCE_STORAGE_KEY);
-    if (!raw) return [];
-    const ids = JSON.parse(raw);
-    return Array.isArray(ids) ? ids.filter((item) => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function persistPreferenceList(ids) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(LGS_PREFERENCE_STORAGE_KEY, JSON.stringify(ids));
-}
-
-function estimateAdmissionChance(score, school) {
-  const diff = Number(score) - Number(school.taban_puan);
-  const percentileBoost = Math.max(0, 6 - Number((school.clean_percentile ?? school.yuzdelik_dilim) || 0));
-  const chance = Math.max(8, Math.min(96, Math.round(50 + diff * 3.4 - percentileBoost * 1.8)));
-  const tone = chance >= 70 ? "safe" : chance >= 40 ? "balanced" : "risky";
-  const summary = tone === "safe" ? "Bu okul güvenli tercih." : tone === "balanced" ? "Bu okul sınırda tercih." : "Puanına göre bu okul riskli.";
-  return { chance, tone, summary };
-}
-
-function moveItem(list, fromIndex, toIndex) {
-  const next = [...list];
-  const [item] = next.splice(fromIndex, 1);
-  next.splice(toIndex, 0, item);
-  return next;
-}
-
-function normalizePreferenceSchools(list) {
-  const sorted = [...list].sort(
-    (a, b) => b.taban_puan - a.taban_puan || a.yuzdelik_dilim - b.yuzdelik_dilim || a.okul_adi.localeCompare(b.okul_adi, "tr"),
-  );
-  const rawPercentiles = sorted.map((item) => {
-    const raw = Number(item.yuzdelik_dilim);
-    return Number.isFinite(raw) && raw >= 0.01 && raw <= 100 ? raw : null;
-  });
-  const cleanedPercentiles = [...rawPercentiles];
-
-  const interpolatePercentile = (prevIndex, nextIndex, currentIndex) => {
-    const prevValue = prevIndex >= 0 ? cleanedPercentiles[prevIndex] : null;
-    const nextValue = nextIndex >= 0 ? rawPercentiles[nextIndex] : null;
-    if (prevValue != null && nextValue != null) {
-      const prevScore = Number(sorted[prevIndex].taban_puan || 0);
-      const nextScore = Number(sorted[nextIndex].taban_puan || 0);
-      const currentScore = Number(sorted[currentIndex].taban_puan || 0);
-      const denominator = prevScore - nextScore;
-      const progress = denominator > 0 ? (prevScore - currentScore) / denominator : 0.5;
-      return prevValue + (nextValue - prevValue) * Math.max(0, Math.min(1, progress));
-    }
-    if (prevValue != null) return prevValue;
-    if (nextValue != null) return nextValue;
-    return 99.99;
-  };
-
-  for (let index = 0; index < cleanedPercentiles.length; index += 1) {
-    let prevIndex = index - 1;
-    let nextIndex = index + 1;
-
-    while (prevIndex >= 0 && cleanedPercentiles[prevIndex] == null) prevIndex -= 1;
-    while (nextIndex < rawPercentiles.length && rawPercentiles[nextIndex] == null) nextIndex += 1;
-
-    const currentValue = cleanedPercentiles[index];
-    const prevValue = prevIndex >= 0 ? cleanedPercentiles[prevIndex] : null;
-    const nextValue = nextIndex < rawPercentiles.length ? rawPercentiles[nextIndex] : null;
-    const isBelowPrev = currentValue != null && prevValue != null && currentValue < prevValue;
-    const isAboveNext = currentValue != null && nextValue != null && currentValue > nextValue;
-
-    if (currentValue == null || isBelowPrev || isAboveNext) {
-      cleanedPercentiles[index] = interpolatePercentile(prevIndex, nextIndex < rawPercentiles.length ? nextIndex : -1, index);
-    }
-  }
-
-  return sorted.map((item, index) => ({
-    ...item,
-    clean_percentile: Number((cleanedPercentiles[index] ?? 99.99).toFixed(2)),
-  }));
-}
-
-export function ObpCalculatorPage({ standalone = false }) {
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("obp");
-  const [scores, setScores] = useState({ grade6: "", grade7: "", grade8: "" });
-  const [hasCalculated, setHasCalculated] = useState(false);
-  const [animatedProgress, setAnimatedProgress] = useState(0);
-  const [filters, setFilters] = useState({
-    score: 420,
-    province: "",
-    district: "",
-    types: [],
-    query: "",
-    program: "",
-    language: "",
-    minPoint: 0,
-    maxPoint: 500,
-    minPercentile: 0,
-    maxPercentile: 100,
-  });
-  const [preferenceList, setPreferenceList] = useState(() => parseStoredPreferenceList());
-  const [draggedSchoolId, setDraggedSchoolId] = useState("");
-  const [preferencePage, setPreferencePage] = useState(1);
-  const obpAnimationTimer = useRef(null);
-
-  const computed = useMemo(() => {
-    const grade6 = clampObpInput(scores.grade6);
-    const grade7 = clampObpInput(scores.grade7);
-    const grade8 = clampObpInput(scores.grade8);
-    const total = grade6 + grade7 + grade8;
-    const average = Number((total / 3).toFixed(4));
-    const lowest = Math.min(grade6, grade7, grade8);
-    const highest = Math.max(grade6, grade7, grade8);
-    return {
-      grade6,
-      grade7,
-      grade8,
-      total,
-      average,
-      lowest,
-      highest,
-      spread: Number((highest - lowest).toFixed(4)),
-    };
-  }, [scores]);
-
-  const level = getObpLevel(computed.average);
-  const recommendation = getObpRecommendation(computed, computed.average);
-  const allFilled = Object.values(scores).every((value) => String(value).trim() !== "");
-  const preferenceSchoolsData = useMemo(() => normalizePreferenceSchools(lgsPreferenceSchools), []);
-  const provinceOptions = useMemo(
-    () => [...new Set(preferenceSchoolsData.map((item) => item.il))].sort((a, b) => a.localeCompare(b, "tr")),
-    [preferenceSchoolsData],
-  );
-  const schoolsInProvince = useMemo(
-    () => preferenceSchoolsData.filter((item) => !filters.province || item.il === filters.province),
-    [filters.province, preferenceSchoolsData],
-  );
-  const districtOptions = useMemo(
-    () => [...new Set(schoolsInProvince.map((item) => item.ilce))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
-    [schoolsInProvince],
-  );
-  const activeDistrict = districtOptions.includes(filters.district) ? filters.district : "";
-  const schoolsInRegion = useMemo(
-    () => schoolsInProvince.filter((item) => !activeDistrict || item.ilce === activeDistrict),
-    [activeDistrict, schoolsInProvince],
-  );
-  const schoolTypeOptions = useMemo(
-    () => [...new Set(schoolsInRegion.map((item) => item.okul_turu))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
-    [schoolsInRegion],
-  );
-  const programOptions = useMemo(
-    () => [...new Set(schoolsInRegion.map((item) => item.program_adi))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
-    [schoolsInRegion],
-  );
-  const languageOptions = useMemo(
-    () => [...new Set(schoolsInRegion.map((item) => item.dil))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")),
-    [schoolsInRegion],
-  );
-  const filteredSchools = useMemo(() => {
-    return preferenceSchoolsData
-      .filter((item) => !filters.province || item.il === filters.province)
-      .filter((item) => !activeDistrict || item.ilce === activeDistrict)
-      .filter((item) => !filters.types.length || filters.types.includes(item.okul_turu))
-      .filter((item) => !filters.program || item.program_adi === filters.program)
-      .filter((item) => !filters.language || item.dil === filters.language)
-      .filter((item) => !filters.query || item.okul_adi.toLocaleLowerCase("tr").includes(filters.query.toLocaleLowerCase("tr")) || String(item.okul_kodu || "").includes(filters.query))
-      .filter((item) => item.taban_puan >= Number(filters.minPoint) && item.taban_puan <= Number(filters.maxPoint))
-      .filter((item) => item.clean_percentile >= Number(filters.minPercentile) && item.clean_percentile <= Number(filters.maxPercentile))
-      .sort((a, b) => b.taban_puan - a.taban_puan || a.clean_percentile - b.clean_percentile || a.okul_adi.localeCompare(b.okul_adi, "tr"));
-  }, [activeDistrict, filters, preferenceSchoolsData]);
-  const totalPreferencePages = Math.max(1, Math.ceil(filteredSchools.length / PREFERENCE_PAGE_SIZE));
-  const currentPreferencePage = Math.min(preferencePage, totalPreferencePages);
-  const pagedSchools = useMemo(() => {
-    const start = (currentPreferencePage - 1) * PREFERENCE_PAGE_SIZE;
-    return filteredSchools.slice(start, start + PREFERENCE_PAGE_SIZE);
-  }, [currentPreferencePage, filteredSchools]);
-  const preferenceSchools = useMemo(() => {
-    return preferenceList
-      .map((id) => preferenceSchoolsData.find((item) => item.id === id))
-      .filter(Boolean);
-  }, [preferenceList, preferenceSchoolsData]);
-  const preferenceSummarySchools = useMemo(() => preferenceSchools.slice(0, 3), [preferenceSchools]);
-  const averagePreferencePoint = useMemo(() => {
-    if (!preferenceSchools.length) return 0;
-    return Number((preferenceSchools.reduce((sum, school) => sum + Number(school.taban_puan || 0), 0) / preferenceSchools.length).toFixed(4));
-  }, [preferenceSchools]);
-
-  useEffect(() => () => {
-    if (obpAnimationTimer.current) window.clearTimeout(obpAnimationTimer.current);
-  }, []);
-
-  useEffect(() => {
-    persistPreferenceList(preferenceList);
-  }, [preferenceList]);
-
-  useEffect(() => {
-    const faqSchema = {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "OBP nedir?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "OBP, ortaokul başarı puanını gösteren ortalama değerdir. Bu sayfa 6, 7 ve 8. sınıf yıl sonu başarı puanlarına göre tahmini bir sonuç üretir.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "OBP nasıl hesaplanır?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Bu araçta OBP, 6. sınıf, 7. sınıf ve 8. sınıf yıl sonu başarı puanlarının toplanıp 3'e bölünmesiyle hesaplanır.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "OBP LGS puanına eklenir mi?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Hayır. OBP merkezi LGS puanına doğrudan eklenmez. Ancak yerel yerleştirmelerde ve puan eşitliği durumlarında önemli olabilir.",
-          },
-        },
-      ],
-    };
-
-    const scriptId = "kk-obp-faq-schema";
-    let script = document.getElementById(scriptId);
-    if (!script) {
-      script = document.createElement("script");
-      script.id = scriptId;
-      script.type = "application/ld+json";
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(faqSchema);
-    return () => {
-      if (script?.parentNode) script.parentNode.removeChild(script);
-    };
-  }, []);
-
-  const infoCards = [
-    {
-      icon: Award,
-      title: "OBP Nedir?",
-      description: "OBP, öğrencinin 6, 7 ve 8. sınıf yıl sonu başarı puanlarının ortalamasını gösteren değerdir.",
-    },
-    {
-      icon: Calculator,
-      title: "OBP Nasıl Hesaplanır?",
-      description: "Üç sınıfın yıl sonu başarı puanı toplanır ve 3'e bölünür. Sonuç 4 basamaklı gösterilir.",
-    },
-    {
-      icon: Target,
-      title: "LGS’de Nerede Önemlidir?",
-      description: "Merkezi puana eklenmez; ancak yerel yerleştirmelerde ve puan eşitliğinde önemli olabilir.",
-    },
-  ];
-
-  const infoPanels = [
-    {
-      title: "OBP LGS Puanına Eklenir mi?",
-      body: "Hayır. OBP, merkezi LGS puanına doğrudan eklenmez. LGS puanı sınavdaki doğru ve yanlışlara göre hesaplanır.",
-    },
-    {
-      title: "OBP Nerede Kullanılır?",
-      body: "OBP özellikle sınavsız yerel yerleştirmelerde önemlidir. Aynı zamanda merkezi yerleştirmede LGS puanı eşit olan öğrenciler arasında öncelik belirlemede kullanılır.",
-    },
-    {
-      title: "Puan Eşitliğinde Nelere Bakılır?",
-      body: "LGS puanı eşit olduğunda sırasıyla OBP, 8. sınıf yıl sonu başarı puanı, 7. sınıf yıl sonu başarı puanı, 6. sınıf yıl sonu başarı puanı ve devamsızlık gibi kriterler dikkate alınabilir.",
-    },
-  ];
-
-  const handleCalculate = () => {
-    if (!allFilled) return;
-    if (obpAnimationTimer.current) window.clearTimeout(obpAnimationTimer.current);
-    setHasCalculated(true);
-    setAnimatedProgress(0);
-    obpAnimationTimer.current = window.setTimeout(() => setAnimatedProgress(computed.average), 60);
-  };
-
-  const addSchoolToPreferences = (schoolId) => {
-    setPreferenceList((current) => (current.includes(schoolId) ? current : [...current, schoolId]));
-  };
-
-  const removeSchoolFromPreferences = (schoolId) => {
-    setPreferenceList((current) => current.filter((item) => item !== schoolId));
-  };
-
-  const toggleType = (type) => {
-    setPreferencePage(1);
-    setFilters((current) => {
-      const hasType = current.types.includes(type);
-      const nextTypes = hasType ? current.types.filter((item) => item !== type) : [...current.types, type];
-      return { ...current, types: nextTypes };
-    });
-  };
-
-  const updatePreferenceFilters = (updater) => {
-    setPreferencePage(1);
-    setFilters((current) => (typeof updater === "function" ? updater(current) : updater));
-  };
-
-  const resetPreferenceFilters = () => {
-    setPreferencePage(1);
-    setFilters({
-      score: 420,
-      province: "",
-      district: "",
-      types: [],
-      query: "",
-      program: "",
-      language: "",
-      minPoint: 0,
-      maxPoint: 500,
-      minPercentile: 0,
-      maxPercentile: 100,
-    });
-  };
-
-  return (
-    <section className={`kk-obp-page ${standalone ? "kk-obp-page-standalone" : "page-enter"}`}>
-      <div className="kk-obp-bg" aria-hidden="true" />
-      <div className="kk-obp-shell">
-        <section className="kk-obp-hero">
-          <div className="kk-obp-copy">
-            <span className="kk-obp-chip"><Brain size={16} /> KonuKazan LGS Tercih Merkezi</span>
-            <h1>LGS Tercih Merkezi</h1>
-            <p className="kk-obp-lead">
-              OBP hesapla, puanına göre okul filtrele, tercih listeni sırala ve Derslit AI ile risk analizini gör.
-            </p>
-            <p className="kk-obp-note">
-              OBP sekmesinde akademik ortalamanı gör. Tercihlerim sekmesinde il, ilçe ve okul türüne göre hedef listenı oluştur.
-            </p>
-            <div className="kk-obp-tabs" role="tablist" aria-label="LGS tercih merkezi sekmeleri">
-              <button type="button" role="tab" aria-selected={activeTab === "obp"} className={`kk-obp-tab ${activeTab === "obp" ? "is-active" : ""}`} onClick={() => setActiveTab("obp")}>
-                OBP Hesaplama
-              </button>
-              <button type="button" role="tab" aria-selected={activeTab === "preferences"} className={`kk-obp-tab ${activeTab === "preferences" ? "is-active" : ""}`} onClick={() => setActiveTab("preferences")}>
-                Tercihlerim
-              </button>
-            </div>
-            <div className="kk-obp-actions">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("obp");
-                  document.getElementById("obp-calculator")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="kk-obp-primary"
-              >
-                OBP'yi Hesapla
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("preferences");
-                  document.getElementById("kk-preferences")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="kk-obp-secondary"
-              >
-                Tercihleri Aç
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(standalone ? "/register" : "/app/dashboard")}
-                className="kk-obp-secondary"
-              >
-                {standalone ? "KonuKazan’a Başla" : "Panele Dön"}
-              </button>
-            </div>
-            <div className="kk-obp-mini-stats" aria-label="KonuKazan özellikleri">
-              {[
-                ["Derslit AI", "Kişisel tavsiye"],
-                ["XP Sistemi", "İstikrar takibi"],
-                ["Ligler", "Motivasyon"],
-                ["Günlük Plan", "Düzenli ilerleme"],
-              ].map(([title, detail]) => (
-                <div key={title}>
-                  <strong>{title}</strong>
-                  <span>{detail}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <ObpHeroIllustration />
-        </section>
-
-        {activeTab === "obp" ? (
-        <>
-        <section className="kk-obp-section">
-          <div className="kk-obp-section-head">
-            <span>Önce mantık</span>
-            <h2>OBP’yi hesaplamadan önce neyi ifade ettiğini bil</h2>
-            <p>
-              Aşağıdaki kartlar, OBP’nin ne olduğunu ve LGS 2027 sürecinde neden takip edildiğini kısa ve anlaşılır şekilde özetler.
-            </p>
-          </div>
-          <div className="kk-obp-info-grid">
-            {infoCards.map((card) => (
-              <article key={card.title} className="kk-obp-info-card kk-obp-light-card">
-                <div className="kk-obp-info-icon"><card.icon size={22} /></div>
-                <h3>{card.title}</h3>
-                <p>{card.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="obp-calculator" className="kk-obp-section">
-          <div className="kk-obp-section-head">
-            <span>OBP Hesaplama Aracı</span>
-            <h2>6, 7 ve 8. sınıf puanlarını gir, ortalamanı hemen gör</h2>
-            <p>Aşağıdaki üç alana yıl sonu başarı puanlarını gir. Her input 0 ile 100 arasında değer kabul eder.</p>
-          </div>
-
-          <div className="kk-obp-calculator-grid">
-            <div className="kk-obp-calculator-panel kk-obp-light-card">
-              <div className="kk-obp-input-grid">
-                {[
-                  { key: "grade6", label: "6. Sınıf Yıl Sonu Başarı Puanı" },
-                  { key: "grade7", label: "7. Sınıf Yıl Sonu Başarı Puanı" },
-                  { key: "grade8", label: "8. Sınıf Yıl Sonu Başarı Puanı" },
-                ].map((field) => (
-                  <label key={field.key} className="kk-obp-input-card">
-                    <span>{field.label}</span>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      placeholder="0 - 100"
-                      value={scores[field.key]}
-                      onChange={(event) => setScores((current) => ({ ...current, [field.key]: event.target.value }))}
-                    />
-                  </label>
-                ))}
-              </div>
-
-              <div className="kk-obp-calculator-meta">
-                <div>
-                  <span>Formül</span>
-                  <strong>OBP = (6. sınıf YBP + 7. sınıf YBP + 8. sınıf YBP) / 3</strong>
-                </div>
-                <div>
-                  <span>Örnek</span>
-                  <strong>85 + 90 + 95 = 270, ardından 270 / 3 = 90,0000</strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="kk-obp-primary kk-obp-primary-wide"
-                disabled={!allFilled}
-                onClick={handleCalculate}
-              >
-                OBP'yi Hesapla
-              </button>
-            </div>
-
-            <aside className={`kk-obp-result-panel kk-obp-light-card ${hasCalculated ? "is-visible" : ""}`}>
-              <div className="kk-obp-result-head">
-                <span>Sonuç kartı</span>
-                <strong>{hasCalculated ? "Tahmini OBP Puanın" : "Önce puanlarını gir"}</strong>
-                <p>{hasCalculated ? "Bu puan, 6, 7 ve 8. sınıf yıl sonu başarı puanlarının aritmetik ortalamasıdır." : "Hesaplama sonrası sonuç kartı burada görünür."}</p>
-              </div>
-
-              <div className="kk-obp-ring-wrap">
-                <div
-                  className="kk-obp-ring"
-                  style={{ background: `conic-gradient(#facc15 0 ${animatedProgress}%, rgba(255,255,255,0.12) ${animatedProgress}% 100%)` }}
-                >
-                  <div className="kk-obp-ring-center">
-                    <span>Tahmini OBP</span>
-                    <strong>{hasCalculated ? formatDecimal(computed.average, 4) : "--"}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="kk-obp-result-stats">
-                <div>
-                  <span>Toplam</span>
-                  <strong>{hasCalculated ? formatDecimal(computed.total, 4) : "--"}</strong>
-                </div>
-                <div>
-                  <span>Ortalama</span>
-                  <strong>{hasCalculated ? formatDecimal(computed.average, 4) : "--"}</strong>
-                </div>
-                <div>
-                  <span>8. sınıf</span>
-                  <strong>{hasCalculated ? formatDecimal(computed.grade8, 4) : "--"}</strong>
-                </div>
-              </div>
-
-              {hasCalculated ? (
-                <>
-                  <div className={`kk-obp-level-card tone-${level.tone}`}>
-                    <span>{level.badge}</span>
-                    <h3>{level.label}</h3>
-                    <p>{level.description}</p>
-                  </div>
-                  <div className="kk-obp-derslit-card">
-                    <div className="kk-obp-derslit-head"><Sparkles size={16} /> Derslit AI Tavsiyesi</div>
-                    <p>{recommendation}</p>
-                  </div>
-                </>
-              ) : null}
-            </aside>
-          </div>
-        </section>
-
-        <section className="kk-obp-section">
-          <div className="kk-obp-section-head">
-            <span>Bilgilendirme</span>
-            <h2>LGS 2027 için OBP hakkında bilinmesi gerekenler</h2>
-            <p>Bu bölüm, öğrenciler ve veliler için OBP’nin LGS sürecindeki rolünü sade ve güvenilir bir dille açıklar.</p>
-          </div>
-
-          <div className="kk-obp-faq-grid">
-            {infoPanels.map((item) => (
-              <article key={item.title} className="kk-obp-faq-item kk-obp-light-card">
-                <div className="kk-obp-faq-icon"><Check size={18} /></div>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <article className="kk-obp-article kk-obp-light-card">
-            <h3>OBP Nedir?</h3>
-            <p>
-              OBP, öğrencinin 6, 7 ve 8. sınıfta elde ettiği yıl sonu başarı puanlarının genel görünümünü anlamaya yardımcı olan ortalama değerdir. Öğrenciler ve veliler genelde OBP’yi, lise tercih sürecinde başarı durumunu daha net görmek için takip eder.
-            </p>
-
-            <h3>OBP Nasıl Hesaplanır?</h3>
-            <p>
-              Bu araçta formül şöyledir: 6. sınıf yıl sonu başarı puanı + 7. sınıf yıl sonu başarı puanı + 8. sınıf yıl sonu başarı puanı toplanır ve sonuç 3’e bölünür. Örneğin 85, 90 ve 95 girildiğinde toplam 270 olur; 270 / 3 işlemi sonucunda 90,0000 değeri görülür.
-            </p>
-
-            <h3>OBP LGS Puanına Eklenir mi?</h3>
-            <p>
-              Hayır. OBP merkezi LGS puanına doğrudan eklenmez. Merkezi LGS puanı sınavdaki doğru ve yanlışlara göre hesaplanır. Ancak OBP’nin değeri özellikle yerel yerleştirmelerde ve puan eşitliği durumlarında ortaya çıkar.
-            </p>
-
-            <h3>OBP Lise Tercihlerinde Ne İşe Yarar?</h3>
-            <p>
-              OBP özellikle sınavsız yerel yerleştirmelerde önemlidir. Aynı zamanda merkezi yerleştirmede LGS puanı eşit olan öğrenciler arasında öncelik belirlemede kullanılabilir. Bu yüzden öğrencinin sadece sınav performansı değil, okul içindeki düzenli başarısı da izlenir.
-            </p>
-
-            <h3>6, 7 ve 8. Sınıf Notları OBP’yi Nasıl Etkiler?</h3>
-            <p>
-              Bu üç sınıfın notları birlikte değerlendirildiği için tek bir yılın sonucu tüm tabloyu tek başına belirlemez. Dengeli bir yükseliş, daha güçlü bir OBP görünümü oluşturur. Özellikle 8. sınıf notu, öğrencinin sınav yılı içindeki düzenini gösterdiği için dikkatle takip edilir.
-            </p>
-          </article>
-
-          <div className="kk-obp-cta-card kk-obp-light-card">
-            <div>
-              <span className="kk-obp-cta-kicker">KonuKazan</span>
-              <h3>LGS’ye daha planlı hazırlan</h3>
-              <p>KonuKazan; Derslit AI, günlük çalışma planı, XP sistemi, seri takibi, ligler, konu videoları ve testlerle LGS hazırlığını daha düzenli hale getirir.</p>
-            </div>
-            <button type="button" className="kk-obp-primary" onClick={() => navigate("/register")}>KonuKazan’a Başla</button>
-          </div>
-
-          <div className="kk-obp-faq-grid kk-obp-footer-facts">
-            {[
-              "OBP Nedir?",
-              "OBP Nasıl Hesaplanır?",
-              "OBP LGS Puanına Eklenir mi?",
-              "OBP Lise Tercihlerinde Ne İşe Yarar?",
-              "6, 7 ve 8. Sınıf Notları OBP’yi Nasıl Etkiler?",
-            ].map((title) => (
-              <article key={title} className="kk-obp-faq-item kk-obp-light-card">
-                <div className="kk-obp-faq-icon"><FileText size={18} /></div>
-                <div>
-                  <h3>{title}</h3>
-                  <p>Bu başlık, sayfadaki açıklama bölümünde öğrenci ve veli için sade biçimde ele alınır.</p>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <p className="kk-obp-warning">
-            Bu araç bilgilendirme amaçlı tahmini hesaplama yapar. Resmi yerleştirme süreçlerinde MEB tarafından açıklanan güncel kılavuzlar esas alınır.
-          </p>
-        </section>
-        </>
-        ) : (
-        <>
-        <section id="kk-preferences" className="kk-obp-section">
-          <div className="kk-obp-section-head">
-            <span>Tercihlerim</span>
-            <h2>Tum illerde okul ara, filtrele ve tercih listeni sırala</h2>
-            <p>Tum il, ilce, okul turu, program ve dil alanlarinda arama yap. Sonuclar cihazinda saklanir ve mobilde de duzenlenir.</p>
-          </div>
-
-          <div className="kk-preference-layout">
-            <aside className="kk-preference-sidebar">
-              <section className="kk-preference-summary kk-obp-light-card">
-                <div className="kk-preference-panel-head">
-                  <strong>Hedefine ne kadar yakin?</strong>
-                  <span>{preferenceSchools.length} tercih</span>
-                </div>
-                <div className="kk-preference-score-block">
-                  <span>Giris puanin</span>
-                  <strong>{formatDecimal(filters.score, 4)}</strong>
-                  <p>Bu puan yerel yerlestirmede dogrudan eklenmez; esitlik senaryolarinda ve tercih riskini okumada yardimci olur.</p>
-                </div>
-                <div className="kk-preference-summary-list">
-                  {preferenceSummarySchools.length ? preferenceSummarySchools.map((school, index) => {
-                    const analysis = estimateAdmissionChance(filters.score, school);
-                    return (
-                      <div key={school.id} className="kk-preference-summary-item">
-                        <div>
-                          <span>TERCIH {index + 1}</span>
-                          <strong>{school.okul_adi}</strong>
-                        </div>
-                        <div className={`kk-preference-badge is-${analysis.tone}`}>%{analysis.chance}</div>
-                      </div>
-                    );
-                  }) : (
-                    <p className="kk-preference-empty">Okul ekledikce burada tercih riskini toplu gorursun.</p>
-                  )}
-                </div>
-                {preferenceSchools.length ? (
-                  <div className="kk-preference-sidebar-stats">
-                    <div>
-                      <span>Ortalama taban</span>
-                      <strong>{formatDecimal(averagePreferencePoint, 4)}</strong>
-                    </div>
-                    <div>
-                      <span>Liste</span>
-                      <strong>{preferenceSchools.length} okul</strong>
-                    </div>
-                  </div>
-                ) : null}
-              </section>
-
-              <section className="kk-preference-list kk-obp-light-card">
-                <div className="kk-preference-panel-head">
-                  <strong>Tercih Listem</strong>
-                  <span>Surukle birak</span>
-                </div>
-                {preferenceSchools.length ? (
-                  <div className="kk-preference-ranked">
-                    {preferenceSchools.map((school, index) => (
-                      <div
-                        key={school.id}
-                        draggable
-                        onDragStart={() => setDraggedSchoolId(school.id)}
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={() => {
-                          if (!draggedSchoolId || draggedSchoolId === school.id) return;
-                          const fromIndex = preferenceList.indexOf(draggedSchoolId);
-                          const toIndex = preferenceList.indexOf(school.id);
-                          if (fromIndex < 0 || toIndex < 0) return;
-                          setPreferenceList(moveItem(preferenceList, fromIndex, toIndex));
-                          setDraggedSchoolId("");
-                        }}
-                        className="kk-preference-rank-item"
-                      >
-                        <div className="kk-preference-rank-order">{index + 1}</div>
-                        <div className="kk-preference-rank-copy">
-                          <strong>{school.okul_adi}</strong>
-                          <span>{school.il} · {school.ilce} · {school.okul_turu}</span>
-                        </div>
-                        <GripVertical size={18} className="kk-preference-grip" />
-                        <button type="button" className="kk-preference-remove" onClick={() => removeSchoolFromPreferences(school.id)}>Sil</button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="kk-preference-empty">Henuz okul eklenmedi. Tablodan okul secerek kendi tercih sirani olustur.</p>
-                )}
-              </section>
-            </aside>
-
-            <div className="kk-preference-main">
-              <section className="kk-preference-filters kk-obp-light-card">
-                <div className="kk-preference-panel-head">
-                  <strong><Filter size={16} /> Tercih Robotu</strong>
-                  <span>{filteredSchools.length.toLocaleString("tr-TR")} sonuc bulundu</span>
-                </div>
-
-                <div className="kk-preference-filters-grid">
-                  <label className="kk-preference-field">
-                    <span>LGS Puanin</span>
-                    <div className="kk-preference-score-input">
-                      <input
-                        type="range"
-                        min="100"
-                        max="500"
-                        step="1"
-                        value={filters.score}
-                        onChange={(event) => updatePreferenceFilters((current) => ({ ...current, score: Number(event.target.value) }))}
-                      />
-                      <strong>{filters.score}</strong>
-                    </div>
-                  </label>
-
-                  <label className="kk-preference-field">
-                    <span>Okul veya Kod Ara</span>
-                    <div className="kk-preference-search">
-                      <Search size={16} />
-                      <input
-                        type="text"
-                        placeholder="Okul adi veya okul kodu"
-                        value={filters.query}
-                        onChange={(event) => updatePreferenceFilters((current) => ({ ...current, query: event.target.value }))}
-                      />
-                    </div>
-                  </label>
-
-                  <label className="kk-preference-field">
-                    <span>Il Sec</span>
-                    <select value={filters.province} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, province: event.target.value, district: "", program: "", language: "", types: [] }))}>
-                      <option value="">Tum iller</option>
-                      {provinceOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-                    </select>
-                  </label>
-
-                  <label className="kk-preference-field">
-                    <span>Ilce Sec</span>
-                    <select value={activeDistrict} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, district: event.target.value, program: "", language: "", types: [] }))}>
-                      <option value="">Tum ilceler</option>
-                      {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-                    </select>
-                  </label>
-
-                  <label className="kk-preference-field">
-                    <span>Okul Turu</span>
-                    <select value={filters.types[0] || ""} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, types: event.target.value ? [event.target.value] : [] }))}>
-                      <option value="">Tum okul turleri</option>
-                      {schoolTypeOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-                    </select>
-                  </label>
-
-                  <label className="kk-preference-field">
-                    <span>Program Adi</span>
-                    <select value={filters.program} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, program: event.target.value }))}>
-                      <option value="">Tum programlar</option>
-                      {programOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-                    </select>
-                  </label>
-
-                  <label className="kk-preference-field">
-                    <span>Dil</span>
-                    <select value={filters.language} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, language: event.target.value }))}>
-                      <option value="">Tum diller</option>
-                      {languageOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-                    </select>
-                  </label>
-
-                  <div className="kk-preference-field">
-                    <span>Taban Puani</span>
-                    <div className="kk-preference-range-grid">
-                      <input type="number" min="0" max="500" value={filters.minPoint} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, minPoint: Number(event.target.value || 0) }))} />
-                      <input type="number" min="0" max="500" value={filters.maxPoint} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, maxPoint: Number(event.target.value || 0) }))} />
-                    </div>
-                  </div>
-
-                  <div className="kk-preference-field">
-                    <span>Yuzdelik Dilim</span>
-                    <div className="kk-preference-range-grid">
-                      <input type="number" min="0" max="100" step="0.01" value={filters.minPercentile} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, minPercentile: Number(event.target.value || 0) }))} />
-                      <input type="number" min="0" max="100" step="0.01" value={filters.maxPercentile} onChange={(event) => updatePreferenceFilters((current) => ({ ...current, maxPercentile: Number(event.target.value || 0) }))} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="kk-preference-type-list">
-                  {schoolTypeOptions.slice(0, 8).map((type) => (
-                    <label key={type} className={`kk-preference-check ${filters.types.includes(type) ? "is-active" : ""}`}>
-                      <input type="checkbox" checked={filters.types.includes(type)} onChange={() => toggleType(type)} />
-                      <span>{type}</span>
-                    </label>
-                  ))}
-                </div>
-
-                <div className="kk-preference-toolbar">
-                  <button type="button" className="kk-obp-secondary" onClick={resetPreferenceFilters}>
-                    <RotateCcw size={16} /> Filtreleri Temizle
-                  </button>
-                  <div className="kk-preference-ai-inline">
-                    <Sparkles size={16} />
-                    <span>Derslit AI risk analizi puanin ile taban puani birlikte degerlendirir.</span>
-                  </div>
-                </div>
-              </section>
-
-              <section className="kk-preference-results kk-obp-light-card">
-                <div className="kk-preference-table-head">
-                  <strong>Sonuclar</strong>
-                  <span>Sayfa {currentPreferencePage} / {totalPreferencePages}</span>
-                </div>
-
-                <div className="kk-preference-table-wrap">
-                  <table className="kk-preference-table">
-                    <thead>
-                      <tr>
-                        <th />
-                        <th>No</th>
-                        <th>Sehir</th>
-                        <th>Ilce</th>
-                        <th>Okul Adi</th>
-                        <th>Okul Turu</th>
-                        <th>Program</th>
-                        <th>Dil</th>
-                        <th>Taban Puani</th>
-                        <th>Yuzdelik</th>
-                        <th>Kontenjan</th>
-                        <th>Derslit AI</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedSchools.map((school, index) => {
-                        const rowNumber = (currentPreferencePage - 1) * PREFERENCE_PAGE_SIZE + index + 1;
-                        const analysis = estimateAdmissionChance(filters.score, school);
-                        const added = preferenceList.includes(school.id);
-                        return (
-                          <tr key={school.id}>
-                            <td>
-                              <button type="button" className="kk-preference-row-add" disabled={added} onClick={() => addSchoolToPreferences(school.id)} aria-label={`${school.okul_adi} okulunu tercih listesine ekle`}>
-                                {added ? <Check size={15} /> : <Plus size={15} />}
-                              </button>
-                            </td>
-                            <td>{rowNumber}</td>
-                            <td>{school.il}</td>
-                            <td>{school.ilce}</td>
-                            <td>
-                              <div className="kk-preference-school-cell">
-                                <strong>{school.okul_adi}</strong>
-                                <span>Kod: {school.okul_kodu}</span>
-                              </div>
-                            </td>
-                            <td>{school.okul_turu}</td>
-                            <td>{school.program_adi}</td>
-                            <td>{school.dil || "-"}</td>
-                            <td>{formatDecimal(school.taban_puan, 4)}</td>
-                            <td>% {formatDecimal(school.clean_percentile, 2)}</td>
-                            <td>{school.kontenjan || "-"}</td>
-                            <td>
-                              <div className={`kk-preference-table-ai is-${analysis.tone}`}>
-                                <strong>%{analysis.chance}</strong>
-                                <span>{analysis.summary}</span>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="kk-preference-pagination">
-                  <button type="button" className="kk-preference-page-button" disabled={currentPreferencePage === 1} onClick={() => setPreferencePage((current) => Math.max(1, current - 1))}>
-                    Onceki
-                  </button>
-                  {Array.from({ length: Math.min(5, totalPreferencePages) }, (_, index) => {
-                    const startPage = Math.min(Math.max(1, currentPreferencePage - 2), Math.max(1, totalPreferencePages - 4));
-                    const pageNumber = startPage + index;
-                    if (pageNumber > totalPreferencePages) return null;
-                    return (
-                      <button
-                        key={pageNumber}
-                        type="button"
-                        className={`kk-preference-page-button ${pageNumber === currentPreferencePage ? "is-active" : ""}`}
-                        onClick={() => setPreferencePage(pageNumber)}
-                      >
-                        {pageNumber}
-                      </button>
-                    );
-                  })}
-                  <button type="button" className="kk-preference-page-button" disabled={currentPreferencePage === totalPreferencePages} onClick={() => setPreferencePage((current) => Math.min(totalPreferencePages, current + 1))}>
-                    Sonraki
-                  </button>
-                </div>
-              </section>
-            </div>
-          </div>
-        </section>
-        </>
-        )}
-      </div>
-    </section>
   );
 }
 

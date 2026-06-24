@@ -561,7 +561,7 @@ begin
     new.raw_user_meta_data->>'grade',
     new.raw_user_meta_data->>'goal',
     case when v_provider = 'google' then 'google' else 'email' end,
-    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', '/brand/konukazan-icon.png'),
+    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', '/images/konukazan-profile.png'),
     1,
     1,
     current_date,

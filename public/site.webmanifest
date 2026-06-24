@@ -1,42 +1,54 @@
 {
   "name": "KonuKazan",
   "short_name": "KonuKazan",
-  "description": "KonuKazan ile ders çalışmayı düzenle. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
+  "description": "KonuKazan ile ders çalışmayı oyunlaştır. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#151515",
-  "background_color": "#F7F4EE",
+  "theme_color": "#2563EB",
+  "background_color": "#F8FBFF",
   "icons": [
     {
-      "src": "/brand/konukazan-icon-64.png?v=7",
+      "src": "/brand/konukazan-icon-64.png",
       "sizes": "64x64",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/brand/konukazan-icon-128.png?v=7",
+      "src": "/brand/konukazan-icon-128.png",
       "sizes": "128x128",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/brand/konukazan-icon-192.png?v=7",
+      "src": "/brand/konukazan-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/brand/konukazan-icon-256.png?v=7",
+      "src": "/brand/konukazan-icon-256.png",
       "sizes": "256x256",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/brand/konukazan-icon-512.png?v=7",
+      "src": "/brand/konukazan-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/konukazan-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/brand/konukazan-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

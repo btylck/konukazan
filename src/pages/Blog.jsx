@@ -37,11 +37,9 @@ export function Blog() {
               <div className="kk-public-nav-menu md:hidden">
                 <Link to="/app/dashboard" onClick={() => setMenuOpen(false)}>Panele Dön</Link>
                 <Link to="/" onClick={() => setMenuOpen(false)}>Ana Sayfa</Link>
-                <Link to="/hakkinda" onClick={() => setMenuOpen(false)}>Hakkında</Link>
                 <Link to="/login" onClick={() => setMenuOpen(false)}>Giriş Yap</Link>
               </div>
             ) : null}
-            <Link to="/hakkinda" className="kk-blog-nav-link">Hakkında</Link>
             <Link to="/login" className="kk-blog-nav-link">Giriş Yap</Link>
             <Link to="/register" className="kk-blog-nav-cta">Ücretsiz Başla</Link>
           </div>
@@ -140,12 +138,6 @@ export function Blog() {
           Mail Gönder <Mail size={18} />
         </a>
       </section>
-
-      <footer className="kk-blog-container kk-public-founder-footer">
-        <Link to="/">Ana Sayfa</Link>
-        <Link to="/hakkinda">Hakkında</Link>
-        <span>KonuKazan © 2026 — Kurucu ve geliştirici: Batu Yalçuk</span>
-      </footer>
     </main>
   );
 }
