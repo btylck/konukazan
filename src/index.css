@@ -20016,3 +20016,88 @@ body:not(.theme-night) main.app-stage {
     padding: 1.15rem 0;
   }
 }
+
+/* Plain app canvas: remove the old paper texture and keep dashboard header readable. */
+html,
+body,
+#root,
+body.theme-light,
+body:not(.theme-night),
+body.theme-light #root,
+body:not(.theme-night) #root,
+#root > div,
+.kk-paper-page,
+.kk-app-shell,
+.theme-light.kk-app-shell,
+main.app-stage,
+.app-stage,
+.app-stage > div {
+  background: #ffffff !important;
+  background-image: none !important;
+  background-color: #ffffff !important;
+}
+
+body::before,
+body::after,
+#root::before,
+#root::after,
+.kk-app-shell::before,
+.kk-app-shell::after,
+.app-stage::before,
+.app-stage::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+.kk-app-shell.theme-light .app-stage > div > header,
+.theme-light .app-stage > div > header,
+.app-stage > div > header,
+.kk-top-header {
+  min-height: 4.6rem;
+  overflow: visible !important;
+  border: 1px solid rgba(226, 232, 240, 0.92) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  background-image: none !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07) !important;
+}
+
+.kk-top-header > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.kk-top-header .profile-photo,
+.kk-top-header .kk-profile-trigger {
+  flex: 0 0 auto;
+}
+
+.kk-top-header .kk-header-copy {
+  display: block !important;
+  min-width: 0;
+  max-width: 28rem;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.kk-top-header .kk-header-copy p {
+  display: block !important;
+  margin: 0;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+
+.kk-top-header .kk-header-copy p:first-child {
+  color: #2563eb !important;
+}
+
+.kk-top-header .kk-header-copy p:nth-child(2) {
+  color: #0f172a !important;
+}
+
+.kk-top-header .kk-header-copy p:nth-child(3) {
+  color: #475569 !important;
+}
