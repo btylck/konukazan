@@ -21225,3 +21225,75 @@ body.theme-light .kk-video-thumb {
     transform: rotate(360deg);
   }
 }
+
+/* Final auth/logo override: keep sign-in and global brand marks on the ice-blue theme. */
+body.theme-light .kk-clerk-auth-page,
+.kk-clerk-auth-page {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(79, 70, 229, 0.08), transparent 25rem),
+    linear-gradient(180deg, #f8fafc 0%, #eef7ff 58%, #ffffff 100%) !important;
+  background-color: #f8fafc !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-side-panel {
+  background:
+    radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.24), transparent 15rem),
+    radial-gradient(circle at 92% 12%, rgba(79, 70, 229, 0.18), transparent 17rem),
+    linear-gradient(135deg, #eff6ff 0%, #dbeafe 54%, #e0e7ff 100%) !important;
+  border: 1px solid #bfdbfe !important;
+  color: #0f172a !important;
+  box-shadow: 0 24px 64px rgba(79, 70, 229, 0.14) !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-side-panel :where(h1, h2, h3, strong, div, p, span) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-side-panel p {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-side-panel .inline-flex,
+.kk-clerk-auth-page .kk-clerk-side-panel .rounded-3xl {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: #bfdbfe !important;
+  color: #3730a3 !important;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.09) !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-side-panel svg {
+  color: #4f46e5 !important;
+  stroke: currentColor !important;
+}
+
+.kk-clerk-auth-page .kk-auth-card {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(79, 70, 229, 0.07), transparent 12rem),
+    linear-gradient(145deg, #ffffff 0%, #f6fbff 100%) !important;
+  border-color: #dbeafe !important;
+  box-shadow: 0 24px 64px rgba(79, 70, 229, 0.12) !important;
+}
+
+.kk-logo-mark,
+.brand-mark,
+.kk-brand-icon-frame,
+.kk-brand-avatar-frame,
+.kk-clerk-brand-logo-box,
+.kk-clerk-brand-logo,
+.profile-photo img {
+  background: #eef7ff !important;
+  background-color: #eef7ff !important;
+  border-color: #dbeafe !important;
+}
+
+.kk-logo-mark,
+.brand-mark,
+.kk-logo-mark img,
+.brand-mark img,
+.kk-clerk-brand-logo,
+.kk-clerk-card img[class*="logoImage"],
+.kk-clerk-card img[class*="LogoImage"] {
+  content: url("/brand/konukazan-icon-256.png") !important;
+}

@@ -1,41 +1,41 @@
 {
   "brand": {
-    "ink": "#151515",
-    "charcoal": "#2B2B2B",
-    "warm-gray": "#5D5953",
-    "paper": "#F7F4EE",
-    "paper-soft": "#F2EEE7",
-    "border": "#D8D2C8"
+    "ink": "#1E3A8A",
+    "charcoal": "#0F172A",
+    "cool-gray": "#475569",
+    "ice": "#EEF7FF",
+    "ice-soft": "#F6FBFF",
+    "border": "#DBEAFE"
   },
   "gradients": {
     "primary": {
       "colors": [
-        { "color": "#151515", "position": "0%" },
-        { "color": "#2B2B2B", "position": "62%" },
-        { "color": "#4A4A4A", "position": "100%" }
+        { "color": "#38BDF8", "position": "0%" },
+        { "color": "#2563EB", "position": "58%" },
+        { "color": "#1E3A8A", "position": "100%" }
       ],
-      "css": "linear-gradient(135deg, #151515, #2B2B2B 62%, #4A4A4A)"
+      "css": "linear-gradient(135deg, #38BDF8, #2563EB 58%, #1E3A8A)"
     },
-    "paper": {
+    "ice": {
       "colors": [
-        { "color": "#F7F4EE", "position": "0%" },
-        { "color": "#FBFAF6", "position": "55%" },
-        { "color": "#F2EEE7", "position": "100%" }
+        { "color": "#F6FBFF", "position": "0%" },
+        { "color": "#EEF7FF", "position": "55%" },
+        { "color": "#DBEAFE", "position": "100%" }
       ],
-      "css": "linear-gradient(135deg, #F7F4EE, #FBFAF6 55%, #F2EEE7)"
+      "css": "linear-gradient(135deg, #F6FBFF, #EEF7FF 55%, #DBEAFE)"
     }
   },
   "ui": {
     "success": "#166534",
-    "warning": "#92400E",
+    "warning": "#1E3A8A",
     "error": "#991B1B",
-    "info": "#151515",
-    "pending": "#5D5953"
+    "info": "#2563EB",
+    "pending": "#475569"
   },
   "light": {
-    "bg-primary": "#F7F4EE",
-    "bg-secondary": "#F2EEE7",
-    "text-primary": "#151515",
-    "text-secondary": "#5D5953"
+    "bg-primary": "#F8FAFC",
+    "bg-secondary": "#EEF7FF",
+    "text-primary": "#0F172A",
+    "text-secondary": "#475569"
   }
 }
