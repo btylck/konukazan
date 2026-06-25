@@ -266,16 +266,15 @@ function PageShell({ children }) {
 
 function PageLoading() {
   return (
-    <section className="page-enter grid min-h-[420px] place-items-center">
-      <div className="premium-card rounded-[2rem] p-6 text-center">
-        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-stone-200 border-t-neutral-950" />
-        <p className="mt-4 text-lg font-black text-slate-900">Sayfa hazırlanıyor</p>
-        <p className="mt-1 text-sm font-bold text-slate-500">KonuKazan çalışma alanı yükleniyor.</p>
+    <section className="nexa-loading-screen" aria-label="Yukleniyor" role="status">
+      <div className="nexa-loading-stack">
+        <div className="nexa-loading-spinner" aria-hidden="true" />
+        <img className="nexa-loading-logo" src="/brand/nexa-labs-logo.png" alt="Nexa Labs" width="64" height="64" />
+        <p className="nexa-loading-title">Nexa Labs</p>
       </div>
     </section>
   );
 }
-
 class AppErrorBoundary extends Component {
   constructor(props) {
     super(props);

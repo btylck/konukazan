@@ -33,18 +33,18 @@ export function Onboarding({ game }) {
 
   return (
     <main className="kk-paper-page grid min-h-screen place-items-center px-5 py-10 text-slate-900">
-      <div className="w-full max-w-2xl rounded-[1.35rem] border border-stone-200 bg-[#FFFFFF] p-6 shadow-xl shadow-neutral-950/8">
+      <div className="w-full max-w-2xl rounded-[1.35rem] border border-slate-200 bg-[#FFFFFF] p-6 shadow-xl shadow-neutral-950/8">
         <div className="flex items-center justify-between">
           <Logo />
-          <span className="rounded-full border border-stone-200 bg-stone-100 px-4 py-2 text-sm font-black text-slate-900">{step + 1}/5</span>
+          <span className="rounded-full border border-slate-200 bg-blue-50 px-4 py-2 text-sm font-black text-slate-900">{step + 1}/5</span>
         </div>
-        <div className="mt-8 h-3 overflow-hidden rounded-full border border-stone-200 bg-stone-100">
+        <div className="mt-8 h-3 overflow-hidden rounded-full border border-slate-200 bg-blue-50">
           <div className="h-full rounded-full bg-blue-900 transition-all" style={{ width: `${((step + 1) / screens.length) * 100}%` }} />
         </div>
         <h1 className="mt-8 font-serif text-4xl font-bold tracking-normal">{current.title}</h1>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {current.options.map((option, index) => (
-            <button key={option} onClick={() => step === screens.length - 1 ? finish() : choose(option)} className={`button-pop rounded-2xl border p-5 text-left font-black ${index === 0 ? "border-blue-700 bg-blue-900 text-white" : "border-stone-200 bg-stone-50 text-slate-900"}`}>
+            <button key={option} onClick={() => step === screens.length - 1 ? finish() : choose(option)} className={`button-pop rounded-2xl border p-5 text-left font-black ${index === 0 ? "border-blue-700 bg-blue-900 text-white" : "border-slate-200 bg-slate-50 text-slate-900"}`}>
               {option}
             </button>
           ))}

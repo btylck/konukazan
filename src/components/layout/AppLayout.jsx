@@ -79,11 +79,11 @@ export function AppLayout({ game }) {
 
   return (
     <div className={`${genderClass} theme-light kk-paper-page text-slate-900 kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
-      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-stone-200 bg-[#F8FAFC]/95 p-3 shadow-none lg:flex xl:w-64">
-        <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-stone-200 bg-[#FFFFFF] px-3 py-3 shadow-sm shadow-neutral-950/5">
+      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-slate-200 bg-[#F8FAFC]/95 p-3 shadow-none lg:flex xl:w-64">
+        <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-slate-200 bg-[#FFFFFF] px-3 py-3 shadow-sm shadow-neutral-950/5">
           <Logo />
         </div>
-        <nav className="kk-sidebar-nav mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[1.45rem] border border-stone-200 bg-[#FFFFFF]/80 p-2 shadow-inner shadow-neutral-950/5">
+        <nav className="kk-sidebar-nav mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[1.45rem] border border-slate-200 bg-[#FFFFFF]/80 p-2 shadow-inner shadow-neutral-950/5">
           {visibleSideTabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -105,7 +105,7 @@ export function AppLayout({ game }) {
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border border-stone-200 bg-[#FFFFFF] px-3 py-2 text-sm font-black text-stone-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
+        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border border-slate-200 bg-[#FFFFFF] px-3 py-2 text-sm font-black text-slate-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
           <LogOut size={17} />
           Çıkış yap
         </button>
@@ -132,7 +132,7 @@ export function AppLayout({ game }) {
               </button>
             </div>
             <div className="kk-mobile-nav-profile">
-              <ProfilePhoto game={game} size="md" editable className="border-stone-200" />
+              <ProfilePhoto game={game} size="md" editable className="border-slate-200" />
               <div>
                 <p>{studentDisplayName(game.state)}</p>
                 <span>{game.state.email || `${game.state.streak || 0} günlük seri`}</span>
@@ -202,14 +202,14 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <div className={desktop ? "hidden" : ""}><Logo compact /></div>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-stone-200 bg-[#FFFFFF] font-black text-slate-900 shadow-sm shadow-neutral-950/5 lg:hidden">
+        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-slate-200 bg-[#FFFFFF] font-black text-slate-900 shadow-sm shadow-neutral-950/5 lg:hidden">
           <Menu size={20} />
         </button>
-        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-stone-200 bg-[#FFFFFF] px-4 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:inline-flex">
+        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-slate-200 bg-[#FFFFFF] px-4 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:inline-flex">
           Bloglar
           <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-500 px-1 text-[0.68rem] font-black leading-none text-white shadow-md shadow-red-500/30">1</span>
         </button>
-        <div className="kk-header-streak-chip hidden rounded-2xl border border-stone-200 bg-[#FFFFFF] px-4 py-3 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:block">
+        <div className="kk-header-streak-chip hidden rounded-2xl border border-slate-200 bg-[#FFFFFF] px-4 py-3 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:block">
           {game.state.streak || 0} günlük seri
         </div>
         <HeartCounter count={game.state.hearts} />
@@ -323,14 +323,14 @@ function ProfileMenu({ game }) {
       <ProfilePhoto
         game={game}
         size="sm"
-        className="kk-profile-trigger border-stone-200"
+        className="kk-profile-trigger border-slate-200"
         onClick={() => setOpen((value) => !value)}
         ariaLabel="Profil menüsünü aç"
       />
       {open ? (
         <div className="absolute left-0 top-16 w-[min(92vw,380px)] rounded-[1.8rem] border border-[#E5E7EB] bg-[#FFFFFF] p-5 text-slate-900 shadow-xl shadow-neutral-950/10">
           <div className="flex items-center gap-3">
-            <ProfilePhoto game={game} size="md" editable className="border-stone-200" />
+            <ProfilePhoto game={game} size="md" editable className="border-slate-200" />
             <div>
               <p className="text-lg font-black text-slate-900">{studentDisplayName(game.state)}</p>
               <p className="text-sm font-bold text-[#5D5953]">{game.state.email || "E-posta bekleniyor"}</p>

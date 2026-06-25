@@ -10,7 +10,7 @@ export function HeartCounter({ count }) {
 
 export function CoinCounter({ count }) {
   return (
-    <div className="kk-resource-counter kk-coin-counter inline-flex items-center gap-2 rounded-xl border border-amber-100 bg-amber-50/70 px-3 py-2 font-black text-amber-800 shadow-sm shadow-neutral-950/5">
+    <div className="kk-resource-counter kk-coin-counter inline-flex items-center gap-2 rounded-xl border border-amber-100 bg-blue-50/70 px-3 py-2 font-black text-blue-800 shadow-sm shadow-neutral-950/5">
       <Coins size={18} /> {count}
     </div>
   );
@@ -24,7 +24,7 @@ export function XPBar({ xp, levelInfo, light = false }) {
         <span>Seviye {levelInfo.level}</span>
         <span>{xp}/{levelInfo.next} XP</span>
       </div>
-      <div className={`h-3 overflow-hidden rounded-full border ${light ? "border-white/20 bg-white/18" : "border-stone-200 bg-stone-100"}`}>
+      <div className={`h-3 overflow-hidden rounded-full border ${light ? "border-white/20 bg-white/18" : "border-slate-200 bg-blue-50"}`}>
         <div className="h-full rounded-full bg-blue-600 transition-all duration-700" style={{ width: `${width}%` }} />
       </div>
     </div>
@@ -34,10 +34,10 @@ export function XPBar({ xp, levelInfo, light = false }) {
 export function ProgressRing({ value, label }) {
   const deg = (value / 100) * 360;
   return (
-    <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-stone-200 shadow-sm shadow-neutral-950/5" style={{ background: `conic-gradient(#0F172A ${deg}deg, #E8E1D6 ${deg}deg)` }}>
+    <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-slate-200 shadow-sm shadow-neutral-950/5" style={{ background: `conic-gradient(#0F172A ${deg}deg, #E8E1D6 ${deg}deg)` }}>
       <div className="grid h-14 w-14 place-items-center rounded-full bg-[#FFFFFF] text-center shadow-inner shadow-neutral-950/5">
         <span className="text-base font-black leading-none text-slate-900">{value}%</span>
-        <span className="text-[9px] font-bold leading-none text-stone-500">{label}</span>
+        <span className="text-[9px] font-bold leading-none text-slate-500">{label}</span>
       </div>
     </div>
   );

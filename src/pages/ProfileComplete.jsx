@@ -151,7 +151,7 @@ export function ProfileComplete({ game }) {
 
   return (
     <main className="theme-light kk-paper-page grid min-h-dvh place-items-center overflow-hidden px-5 py-8 text-slate-900">
-      <section className="w-full max-w-5xl rounded-[1.45rem] border border-stone-200 bg-[#FFFFFF] p-5 shadow-xl shadow-neutral-950/8 md:p-8">
+      <section className="w-full max-w-5xl rounded-[1.45rem] border border-slate-200 bg-[#FFFFFF] p-5 shadow-xl shadow-neutral-950/8 md:p-8">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <aside className="relative overflow-hidden rounded-[1.25rem] border border-neutral-800 bg-blue-900 p-6 text-[#f2eee8] shadow-xl shadow-neutral-950/12">
             <Logo />
@@ -175,51 +175,51 @@ export function ProfileComplete({ game }) {
 
           <form onSubmit={submit} className="min-w-0">
             <div className="flex flex-col items-center gap-3 text-center">
-              <ProfilePhoto game={game} size="lg" editable className="border-stone-200" />
-              <p className="text-sm font-bold text-stone-500">Profil foto\u011fraf\u0131 iste\u011fe ba\u011fl\u0131. Yoksa KonuKazan avatar\u0131 kullan\u0131l\u0131r.</p>
+              <ProfilePhoto game={game} size="lg" editable className="border-slate-200" />
+              <p className="text-sm font-bold text-slate-500">Profil foto\u011fraf\u0131 iste\u011fe ba\u011fl\u0131. Yoksa KonuKazan avatar\u0131 kullan\u0131l\u0131r.</p>
             </div>
 
             <div className="mt-7 grid gap-4">
               <label className="block">
-                <span className="text-sm font-black text-stone-600">G\u00f6r\u00fcnen ad</span>
+                <span className="text-sm font-black text-slate-600">G\u00f6r\u00fcnen ad</span>
                 <input
                   value={form.displayName}
                   maxLength={20}
                   onChange={(event) => updateField("displayName", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-stone-400"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
                   placeholder="\u00d6rn. Batu"
                 />
               </label>
 
               <label className="block">
-                <span className="text-sm font-black text-stone-600">Kullan\u0131c\u0131 ad\u0131</span>
+                <span className="text-sm font-black text-slate-600">Kullan\u0131c\u0131 ad\u0131</span>
                 <input
                   value={form.username}
                   maxLength={10}
                   onChange={(event) => updateField("username", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-stone-400"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
                   placeholder="batu_lgs"
                 />
               </label>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-sm font-black text-stone-600">S\u0131n\u0131f</span>
+                  <span className="text-sm font-black text-slate-600">S\u0131n\u0131f</span>
                   <select
                     value={form.grade}
                     onChange={(event) => updateField("grade", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
+                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
                   >
                     {gradeOptions.map((item) => <option key={item}>{item}</option>)}
                   </select>
                 </label>
 
                 <label className="block">
-                  <span className="text-sm font-black text-stone-600">Hedef</span>
+                  <span className="text-sm font-black text-slate-600">Hedef</span>
                   <select
                     value={form.goal}
                     onChange={(event) => updateField("goal", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
+                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
                   >
                     {goalOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </select>
@@ -228,11 +228,11 @@ export function ProfileComplete({ game }) {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-sm font-black text-stone-600">\u0130l</span>
+                  <span className="text-sm font-black text-slate-600">\u0130l</span>
                   <select
                     value={form.city}
                     onChange={(event) => updateField("city", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
+                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
                   >
                     <option value="">\u0130l se\u00e7</option>
                     {turkeyLocations.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
@@ -240,12 +240,12 @@ export function ProfileComplete({ game }) {
                 </label>
 
                 <label className="block">
-                  <span className="text-sm font-black text-stone-600">\u0130l\u00e7e</span>
+                  <span className="text-sm font-black text-slate-600">\u0130l\u00e7e</span>
                   <select
                     value={form.district}
                     onChange={(event) => updateField("district", event.target.value)}
                     disabled={!form.city}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="">{form.city ? "\u0130l\u00e7e se\u00e7" : "\u00d6nce il se\u00e7"}</option>
                     {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
