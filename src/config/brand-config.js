@@ -7,9 +7,9 @@ export const BRAND = {
   colors: {
     primary: {
       ink: "#0F172A",
-      charcoal: "#1E3A8A",
+      charcoal: "#3730a3",
       paper: "#F8FAFC",
-      paperSoft: "#EFF6FF",
+      paperSoft: "#eef2ff",
     },
     accent: {
       gold: "#FFD340",
@@ -20,20 +20,20 @@ export const BRAND = {
     neutral: {
       white: "#FFFFFF",
       ink: "#0F172A",
-      charcoal: "#1E3A8A",
+      charcoal: "#3730a3",
       warmGray: "#475569",
       soft: "#F8FAFC",
     },
   },
   gradients: {
-    neonMain: "linear-gradient(135deg, #2563EB 0%, #1D4ED8 62%, #1E3A8A 100%)",
-    neonReverse: "linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 44%, #2563EB 100%)",
-    glowRadial: "radial-gradient(circle, rgba(37, 99, 235, 0.12), rgba(219, 234, 254, 0))",
+    neonMain: "linear-gradient(135deg, #4f46e5 0%, #4338ca 62%, #3730a3 100%)",
+    neonReverse: "linear-gradient(135deg, #3730a3 0%, #4338ca 44%, #4f46e5 100%)",
+    glowRadial: "radial-gradient(circle, rgba(79, 70, 229, 0.12), rgba(219, 234, 254, 0))",
   },
   glows: {
-    blue: "0 14px 30px rgba(37, 99, 235, 0.14)",
-    neon: "0 18px 42px rgba(37, 99, 235, 0.18)",
-    neonHeavy: "0 22px 56px rgba(37, 99, 235, 0.22)",
+    blue: "0 14px 30px rgba(79, 70, 229, 0.14)",
+    neon: "0 18px 42px rgba(79, 70, 229, 0.18)",
+    neonHeavy: "0 22px 56px rgba(79, 70, 229, 0.22)",
     gold: "0 0 20px rgba(255, 211, 64, 0.42)",
   },
   icons: {
@@ -78,8 +78,8 @@ export const BRAND = {
       "'Inter', 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
   darkMode: {
-    bgPrimary: "#1E3A8A",
-    bgSecondary: "#2563EB",
+    bgPrimary: "#3730a3",
+    bgSecondary: "#4f46e5",
     textPrimary: "#F8FAFC",
     textSecondary: "#E5E7EB",
     border: "rgba(255, 255, 255, 0.12)",

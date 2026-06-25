@@ -10,7 +10,7 @@ export function HeartCounter({ count }) {
 
 export function CoinCounter({ count }) {
   return (
-    <div className="kk-resource-counter kk-coin-counter inline-flex items-center gap-2 rounded-xl border border-amber-100 bg-blue-50/70 px-3 py-2 font-black text-blue-800 shadow-sm shadow-neutral-950/5">
+    <div className="kk-resource-counter kk-coin-counter inline-flex items-center gap-2 rounded-xl border border-amber-100 bg-indigo-50/70 px-3 py-2 font-black text-indigo-800 shadow-sm shadow-neutral-950/5">
       <Coins size={18} /> {count}
     </div>
   );
@@ -24,8 +24,8 @@ export function XPBar({ xp, levelInfo, light = false }) {
         <span>Seviye {levelInfo.level}</span>
         <span>{xp}/{levelInfo.next} XP</span>
       </div>
-      <div className={`h-3 overflow-hidden rounded-full border ${light ? "border-white/20 bg-white/18" : "border-slate-200 bg-blue-50"}`}>
-        <div className="h-full rounded-full bg-blue-600 transition-all duration-700" style={{ width: `${width}%` }} />
+      <div className={`h-3 overflow-hidden rounded-full border ${light ? "border-white/20 bg-white/18" : "border-slate-200 bg-indigo-50"}`}>
+        <div className="h-full rounded-full bg-indigo-600 transition-all duration-700" style={{ width: `${width}%` }} />
       </div>
     </div>
   );

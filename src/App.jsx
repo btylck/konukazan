@@ -298,7 +298,7 @@ class AppErrorBoundary extends Component {
         <div className="premium-card max-w-xl rounded-[2rem] p-6 text-center">
           <p className="text-3xl font-black text-slate-900">Sayfa yüklenemedi</p>
           <p className="mt-2 font-semibold text-slate-500">Geçici bir sorun oluştu. Sayfayı yenileyebilir veya ana sayfaya dönebilirsin.</p>
-          <button type="button" onClick={() => window.location.assign("/app/dashboard")} className="button-pop mt-5 rounded-2xl bg-blue-900 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20">
+          <button type="button" onClick={() => window.location.assign("/app/dashboard")} className="button-pop mt-5 rounded-2xl bg-indigo-900 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20">
             Ana sayfaya dön
           </button>
         </div>

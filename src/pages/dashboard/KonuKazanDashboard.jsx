@@ -492,8 +492,8 @@ function accentForSubject(value = "") {
   if (key.includes("mat")) return { accent: "#6d5dfc", soft: "rgba(109, 93, 252, 0.13)" };
   if (key.includes("fen")) return { accent: "#00a7a7", soft: "rgba(0, 167, 167, 0.12)" };
   if (key.includes("ink") || key.includes("tarih")) return { accent: "#ef7b45", soft: "rgba(239, 123, 69, 0.13)" };
-  if (key.includes("ing")) return { accent: "#2f7df6", soft: "rgba(47, 125, 246, 0.13)" };
-  return { accent: "#2563eb", soft: "rgba(37, 99, 235, 0.13)" };
+  if (key.includes("ing")) return { accent: "#4f46e5", soft: "rgba(79, 70, 229, 0.13)" };
+  return { accent: "#4f46e5", soft: "rgba(79, 70, 229, 0.13)" };
 }
 
 function clampPercent(value, max = 100) {

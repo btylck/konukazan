@@ -7,15 +7,12 @@ import {
   ChevronDown,
   Flame,
   Menu,
-  NotebookPen,
-  PlayCircle,
   Sparkles,
   Target,
   Trophy,
   UserRound,
   Video,
   X,
-  Zap,
 } from "lucide-react";
 import { ClerkLoaded, ClerkLoading, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { useState } from "react";
@@ -41,11 +38,9 @@ const features = [
   ["Konu anlatımları", "8. sınıf kazanımlarını kısa, odaklı ve okunabilir anlatımlarla tekrar et.", BookOpen],
   ["Mini testler", "Konu bitince hemen ölç; sonucu beklemeden eksiklerini gör.", Target],
   ["Yanlış analizi", "Yanlışların konu ve ders bazında ayrılır, tekrar planına dönüşür.", BarChart3],
-  ["Günlük seri", "Düzenli çalışmayı görünür hale getiren sakin bir motivasyon sistemi.", Flame],
-  ["XP sistemi", "Çalışma emeğin profile, lige ve ilerleme kartlarına yansır.", Zap],
   ["Derslit önerileri", "Bugün hangi derse odaklanacağını veriye göre önerir.", Bot],
-  ["Video destek", "Konu videosunu izle, ardından bağlı mini testi çöz.", Video],
-  ["İlerleme takibi", "Haftalık performansını sade grafikler ve kartlarla takip et.", NotebookPen],
+  ["Günlük seri & XP", "Çalışma emeğin seriye, XP'ye ve ilerleme kartlarına yansır.", Flame],
+  ["Video + ilerleme", "Konu videosunu izle, bağlı testi çöz, gelişimini grafiklerle takip et.", Video],
 ];
 
 const steps = [
@@ -69,7 +64,6 @@ const faqs = [
   ["Derslit nasıl çalışır?", "Çözdüğün testler, yanlışların ve zayıf konuların üzerinden bugünkü en mantıklı çalışma adımını önerir."],
   ["Mini testler nasıl kullanılır?", "Her konu sonrasında kısa test çözerek başarı oranını ve yanlış konu dağılımını görebilirsin."],
   ["Günlük seri sistemi nedir?", "Her gün küçük bir hedefi tamamlamanı görünür kılar; çalışmayı alışkanlığa çevirir."],
-  ["Video desteği nasıl kullanılır?", "Video dersleri ilgili konu ve mini testlerle eşleşir; izledikten sonra doğrudan test çözebilirsin."],
 ];
 
 export function Landing() {
@@ -114,7 +108,7 @@ export function Landing() {
               <ArrowRight size={18} />
             </button>
           </div>
-          <button type="button" onClick={() => scrollTo("#about")} className="kk-editorial-scroll-hint" aria-label="Hakkında bölümüne kaydır">
+          <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-scroll-hint" aria-label="Özellikler bölümüne kaydır">
             <span>SCROLL</span>
             <i />
           </button>
@@ -130,11 +124,24 @@ export function Landing() {
         ))}
       </section>
 
-      <AboutSection />
+      <section aria-label="LGS dersleri" className="mx-auto max-w-7xl px-5 pb-2 pt-3">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {lessonCards.map(([title, , Icon]) => (
+            <button
+              key={title}
+              type="button"
+              onClick={() => navigate("/app/path")}
+              className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/70 px-4 py-2 text-sm font-bold text-slate-700 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-indigo-300 hover:text-indigo-700"
+            >
+              <Icon size={16} className="text-indigo-600" /> {title}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section id="features" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
         <SectionHeader eyebrow="Özellikler" title="LGS hazırlığını daha düzenli hale getiren araçlar" subtitle="Her özellik tek bir amaca hizmet eder: öğrencinin bugün ne çalışacağını netleştirmek ve gelişimini görünür kılmak." />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(([title, detail, Icon]) => (
             <article key={title} className="kk-editorial-feature-card">
               <Icon size={21} />
@@ -182,40 +189,6 @@ export function Landing() {
               <p>{detail}</p>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section id="lessons" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
-        <SectionHeader eyebrow="Dersler" title="Ana LGS dersleri tek öğrenme rotasında" subtitle="Her ders; konu anlatımı, mini test, video çalışma ve yanlış analiziyle desteklenir." />
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-          {lessonCards.map(([title, detail, Icon]) => (
-            <article key={title} className="kk-editorial-lesson-card">
-              <Icon size={23} />
-              <h3>{title}</h3>
-              <p>{detail}</p>
-              <button type="button" onClick={() => navigate("/app/path")}>İncele</button>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="video-flow" className="kk-editorial-section mx-auto max-w-7xl px-5 py-20">
-        <div className="kk-editorial-flow">
-          <div>
-            <SectionHeader eyebrow="Video + test akışı" title="İzle, çöz, gelişimini gör" subtitle="Video dersleri yalnızca izleme alanı değildir. Her video, ilgili konu ve mini test akışıyla birlikte düşünülür." />
-            <button type="button" onClick={() => navigate("/app/videos")} className="kk-editorial-outline mt-8">
-              Video Dersleri Aç
-              <PlayCircle size={18} />
-            </button>
-          </div>
-          <div className="kk-editorial-flow-list">
-            {["Video dersi izle", "Mini test çöz", "Yanlışlarını incele", "Dashboard’da takip et"].map((item, index) => (
-              <div key={item}>
-                <span>{index + 1}</span>
-                <strong>{item}</strong>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -308,76 +281,6 @@ function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
   );
 }
 
-function AboutSection() {
-  const values = [
-    ["Öğrenci odaklı", "KonuKazan, çalışma akışını öğrencinin günlük ihtiyacına göre sadeleştirir."],
-    ["Sade ve anlaşılır", "Karmaşık ekranlar yerine neye çalışacağını net gösteren bir yapı hedefler."],
-    ["Gelişim takibi", "Konu, test, yanlış ve ilerleme verilerini tek çalışma düzeninde toplar."],
-    ["Motive edici çalışma", "Günlük hedef, seri ve gelişim hissiyle çalışmayı sürdürülebilir hale getirir."],
-  ];
-
-  return (
-    <section id="about" className="kk-about-section mx-auto max-w-7xl px-5 py-20">
-      <div className="kk-about-shell">
-        <div className="kk-about-intro">
-          <p className="kk-about-eyebrow">Hakkında</p>
-          <h2>KonuKazan’ın Hikayesi</h2>
-          <p>
-            KonuKazan, LGS öğrencilerinin daha düzenli, daha bilinçli ve daha motive çalışması için geliştirilen
-            bir eğitim platformudur.
-          </p>
-          <p>KonuKazan’ın kurucusu ve geliştiricisi Batu Yalçuk’tur.</p>
-        </div>
-
-        <div className="kk-about-founder">
-          <div className="kk-founder-mark">
-            <UserRound size={24} />
-          </div>
-          <div>
-            <span>Kurucu / geliştirici</span>
-            <h3>Ben Batu Yalçuk.</h3>
-            <p>
-              KonuKazan’ı, öğrencilerin sadece test çözdüğü sıradan bir site olarak değil; hangi konuda zorlandığını
-              görebildiği, gelişimini takip edebildiği ve her gün neye çalışması gerektiğini anlayabildiği modern
-              bir çalışma sistemi olarak tasarlıyorum.
-            </p>
-            <p>
-              Amacım, LGS’ye hazırlanan öğrenciler için sade, hızlı, anlaşılır ve gerçekten işe yarayan bir platform
-              oluşturmak. KonuKazan’da öğrenciler konu çalışabilir, test çözebilir, yanlışlarını görebilir, ilerlemesini
-              takip edebilir ve çalışma düzenini daha motive edici hale getirebilir.
-            </p>
-            <p>
-              KonuKazan, öğrenci gözüyle düşünülmüş bir projedir. Çünkü iyi bir eğitim platformu sadece bilgi vermemeli;
-              öğrencinin ne yapacağını netleştirmeli, gelişimini göstermeli ve çalışmayı daha kolay hale getirmelidir.
-            </p>
-          </div>
-        </div>
-
-        <div className="kk-about-mission-grid">
-          <article>
-            <span>Amacımız</span>
-            <p>KonuKazan’ın amacı, LGS öğrencilerine daha planlı, daha anlaşılır ve daha motive edici bir çalışma deneyimi sunmak.</p>
-          </article>
-          <article>
-            <span>Hedefimiz</span>
-            <p>KonuKazan’ı öğrencilerin her gün girip gelişimini takip ettiği, konu eksiklerini gördüğü ve çalışmaya motive olduğu güçlü bir eğitim platformuna dönüştürmek.</p>
-          </article>
-        </div>
-
-        <div className="kk-about-values">
-          {values.map(([title, detail]) => (
-            <article key={title}>
-              <CheckCircle2 size={18} />
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function PublicAuthHeaderActions({ navigate }) {
   if (!clerkAuthReady) {
     return hasAuthSession() ? (
@@ -430,11 +333,11 @@ function PublicAuthMenuActions({ go }) {
 }
 
 function LandingBottomAuthActions({ navigate }) {
-  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-blue-900 text-white hover:bg-blue-700">Dashboard’a Git</PrimaryButton>;
+  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-indigo-600 text-white hover:bg-indigo-700">Dashboard’a Git</PrimaryButton>;
   const authButtons = (
     <>
-      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-blue-900 text-white hover:bg-blue-700">Ücretsiz Başla</PrimaryButton>
-      <GhostButton onClick={() => navigate("/sign-in")} className="border-neutral-300 bg-transparent text-slate-900 hover:bg-white">Giriş Yap</GhostButton>
+      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-indigo-600 text-white hover:bg-indigo-700">Ücretsiz Başla</PrimaryButton>
+      <GhostButton onClick={() => navigate("/sign-in")} className="border-indigo-200 bg-transparent text-slate-900 hover:bg-white">Giriş Yap</GhostButton>
     </>
   );
   if (!clerkAuthReady) return hasAuthSession() ? appButton : authButtons;

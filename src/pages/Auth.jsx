@@ -17,21 +17,6 @@ import {
 import { clerkAuthReady } from "../lib/supabaseAuth";
 import { normalizeUsername, validateSafeName, validateUsername } from "../utils/profileValidation";
 
-const genderOptions = [
-  {
-    id: "male",
-    title: "Erkek",
-    description: "KonuKazan mavi/cyan renkleriyle devam eder.",
-    className: "from-neutral-950 to-stone-600",
-  },
-  {
-    id: "female",
-    title: "Kız",
-    description: "Ana vurgu rengi pembe/mor temaya döner.",
-    className: "from-neutral-950 to-stone-600",
-  },
-];
-
 function profileError(error) {
   const message = String(error?.message || "");
   if (message.includes("kullanıcı adı") || message.includes("kullanici adi")) return message;
@@ -79,8 +64,6 @@ export function Auth({ game }) {
     return "Tekrar hoş geldin";
   }, [forgot, register]);
 
-  const female = form.gender === "female";
-
   useEffect(() => {
     let active = true;
     initializeAuthSession()
@@ -97,11 +80,6 @@ export function Auth({ game }) {
 
   if (!checkingSession && hasAuthSession() && !forgot) {
     return <Navigate to={game.state.profileCompleted ? "/app/dashboard" : "/profile-complete"} replace />;
-  }
-
-  function updateGender(gender) {
-    setForm((current) => ({ ...current, gender }));
-    game.saveProfile({ gender });
   }
 
   async function createProfileFromUser(user, payload = {}) {
@@ -192,20 +170,22 @@ export function Auth({ game }) {
   }
 
   return (
-    <main className={`${female ? "gender-female" : "gender-male"} grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 px-4 py-10 text-slate-900`}>
+    <main className="grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-indigo-50 via-white to-violet-50 px-4 py-10 text-slate-900">
       <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
-        <div className={`hidden rounded-[2.4rem] bg-gradient-to-br ${female ? "from-pink-500 via-fuchsia-500 to-violet-700" : "from-blue-600 via-cyan-500 to-violet-700"} p-8 text-white shadow-2xl shadow-blue-950/20 lg:block`}>
-          <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
+        <div className="relative hidden overflow-hidden rounded-[2.4rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-8 text-white shadow-2xl shadow-indigo-950/25 lg:block">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-fuchsia-300/25 blur-3xl" />
+          <div className="relative inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
             Yerel KonuKazan hesabı
           </div>
-          <h1 className="mt-6 text-5xl font-black leading-tight">Konularını öğren, ilerlemeni bu cihazda güvenle sakla.</h1>
-          <p className="mt-4 max-w-xl font-bold leading-7 text-white/82">
+          <h1 className="relative mt-6 text-5xl font-black leading-tight">Konularını öğren, ilerlemeni bu cihazda güvenle sakla.</h1>
+          <p className="relative mt-4 max-w-xl font-bold leading-7 text-white/82">
             Ek kurulum gerekmez. E-posta ve şifreyle gerçek bir yerel hesap oluşturulur; profil, XP, coin, kalp ve tema bilgilerin tarayıcıda kalıcı tutulur.
           </p>
-          <div className="mt-6 grid gap-3">
+          <div className="relative mt-6 grid gap-3">
             {[
               "Kurulum yapmadan kayıt ve giriş çalışır.",
-              "Kız/erkek görünüm seçimi hesabına kaydedilir.",
+              "İlerlemen, XP ve serin hesabına kaydedilir.",
               "Sayfa yenilense bile yerel oturum korunur.",
             ].map((item) => (
               <div key={item} className="flex items-center gap-3 rounded-3xl border border-white/16 bg-white/14 p-4 font-black backdrop-blur">
@@ -215,78 +195,50 @@ export function Auth({ game }) {
           </div>
         </div>
 
-        <form onSubmit={submit} className="kk-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
+        <form onSubmit={submit} className="kk-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
           <div className="kk-auth-card-header flex items-center justify-between gap-3">
             <Logo />
-            <Link to="/blog" className={`rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black shadow-sm transition hover:-translate-y-0.5 ${female ? "text-pink-600 hover:border-pink-100" : "text-blue-600 hover:border-blue-100"}`}>
+            <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
               Blog
             </Link>
           </div>
           <h1 className="mt-8 text-3xl font-black">{title}</h1>
           <p className="mt-2 font-semibold text-slate-500">
-            {forgot ? "E-posta adresindeki yerel hesabı kontrol edelim." : register ? "Önce görünümünü seç, sonra hesabını oluştur." : "Önce görünümünü seç, sonra serini korumak için giriş yap."}
+            {forgot ? "E-posta adresindeki yerel hesabı kontrol edelim." : register ? "Birkaç bilgiyle hesabını oluştur." : "Serini korumak için giriş yap."}
           </p>
 
-          {!forgot ? (
-            <section className="mt-5 rounded-[1.4rem] border border-slate-100 bg-slate-50/80 p-3">
-              <p className="mb-3 flex items-center gap-2 text-sm font-black text-slate-700">
-                <Sparkles size={17} /> Görünümünü seç
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                {genderOptions.map((option) => {
-                  const active = form.gender === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => updateGender(option.id)}
-                      className={`rounded-2xl border-2 p-3 text-left transition ${
-                        active
-                          ? `border-transparent bg-gradient-to-br ${option.className} text-white shadow-xl`
-                          : "border-white bg-white text-slate-700 shadow-sm hover:border-blue-100"
-                      }`}
-                    >
-                      <span className="block text-lg font-black">{option.title}</span>
-                      <span className={`mt-1 block text-xs font-bold ${active ? "text-white/82" : "text-slate-500"}`}>{option.description}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
-
-          <p className="mt-3 rounded-2xl bg-blue-50 p-3 text-sm font-black text-blue-800">
-            Yerel hesap sistemi aktif. Kurulum yapmadan bu cihazda kalıcı çalışır.
+          <p className="mt-5 flex items-center gap-2 rounded-2xl bg-indigo-50 p-3 text-sm font-black text-indigo-800">
+            <Sparkles size={17} /> Yerel hesap sistemi aktif. Kurulum yapmadan bu cihazda kalıcı çalışır.
           </p>
 
           <div className="mt-6 space-y-3">
             {register ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="Ad" />
-                <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="İsim" />
-                <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400 sm:col-span-2" placeholder="Kullanıcı adı" />
+                <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="Ad" />
+                <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="İsim" />
+                <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400 sm:col-span-2" placeholder="Kullanıcı adı" />
               </div>
             ) : null}
 
-            <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="E-posta" type="email" />
+            <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="E-posta" type="email" />
 
             {!forgot ? (
               <>
                 <div className="relative">
-                  <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 pr-12 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="Şifre" type={showPassword ? "text" : "password"} />
+                  <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 pr-12 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="Şifre" type={showPassword ? "text" : "password"} />
                   <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
                 {register ? (
-                  <input value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="Şifre tekrar" type={showPassword ? "text" : "password"} />
+                  <input value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="Şifre tekrar" type={showPassword ? "text" : "password"} />
                 ) : (
                   <div className="flex items-center justify-between gap-3 text-sm font-black">
                     <label className="flex items-center gap-2 text-slate-600">
                       <input type="checkbox" checked={form.remember} onChange={(event) => setForm({ ...form, remember: event.target.checked })} />
                       Beni hatırla
                     </label>
-                    <Link to="/forgot-password" className={female ? "text-pink-600" : "text-blue-600"}>Şifremi unuttum</Link>
+                    <Link to="/forgot-password" className="text-indigo-600">Şifremi unuttum</Link>
                   </div>
                 )}
               </>
@@ -297,10 +249,10 @@ export function Auth({ game }) {
                 <div className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 text-sm font-black text-slate-700">
                   Hesap türü: Öğrenci
                 </div>
-                <select value={form.grade} onChange={(event) => setForm({ ...form, grade: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400">
+                <select value={form.grade} onChange={(event) => setForm({ ...form, grade: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400">
                   {["5. sınıf", "6. sınıf", "7. sınıf", "8. sınıf", "9. sınıf", "10. sınıf"].map((item) => <option key={item}>{item}</option>)}
                 </select>
-                <select value={form.goal} onChange={(event) => setForm({ ...form, goal: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400">
+                <select value={form.goal} onChange={(event) => setForm({ ...form, goal: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400">
                   {["LGS'ye hazırlanmak", "Yazılılara hazırlanmak", "Günlük tekrar yapmak"].map((item) => <option key={item}>{item}</option>)}
                 </select>
               </>
@@ -317,9 +269,9 @@ export function Auth({ game }) {
             ) : null}
           </div>
           <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm font-black">
-            {register ? <Link to="/login" className={female ? "text-pink-600" : "text-blue-600"}>Zaten hesabın var mı? Giriş yap</Link> : <Link to="/register" className={female ? "text-pink-600" : "text-blue-600"}>Hesabın yok mu? Kayıt ol</Link>}
-            {forgot ? <Link to="/login" className="text-blue-600">Giriş sayfasına dön</Link> : null}
-            <Link to="/blog" className={female ? "text-pink-600" : "text-blue-600"}>Blog</Link>
+            {register ? <Link to="/login" className="text-indigo-600">Zaten hesabın var mı? Giriş yap</Link> : <Link to="/register" className="text-indigo-600">Hesabın yok mu? Kayıt ol</Link>}
+            {forgot ? <Link to="/login" className="text-indigo-600">Giriş sayfasına dön</Link> : null}
+            <Link to="/blog" className="text-indigo-600">Blog</Link>
           </div>
         </form>
       </section>
@@ -330,8 +282,8 @@ export function Auth({ game }) {
 function AuthLoading() {
   return (
     <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 text-slate-900">
-      <div className="rounded-[2rem] border border-white/80 bg-white/90 p-6 text-center shadow-2xl shadow-blue-950/10">
-        <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+      <div className="rounded-[2rem] border border-white/80 bg-white/90 p-6 text-center shadow-2xl shadow-indigo-950/10">
+        <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600" />
         <p className="mt-4 text-lg font-black">Oturum kontrol ediliyor</p>
         <p className="mt-1 text-sm font-bold text-slate-500">Giriş durumun yükleniyor.</p>
       </div>
@@ -351,9 +303,9 @@ function ClerkAuthPage({ mode }) {
       logoImageUrl: brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon,
     },
     variables: {
-      colorPrimary: "#2563EB",
+      colorPrimary: "#4F46E5",
       colorText: "#0F172A",
-      colorTextSecondary: "#68635b",
+      colorTextSecondary: "#64748B",
       colorBackground: "#FFFFFF",
       colorInputBackground: "#FFFFFF",
       colorInputText: "#0F172A",
@@ -387,7 +339,7 @@ function ClerkAuthPage({ mode }) {
   return (
     <main className="kk-clerk-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
       <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
-        <div className="kk-clerk-side-panel hidden rounded-[2.4rem] p-8 text-white shadow-2xl shadow-blue-950/20 lg:block">
+        <div className="kk-clerk-side-panel hidden rounded-[2.4rem] p-8 text-white shadow-2xl shadow-indigo-950/20 lg:block">
           <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
             Clerk ile güvenli giriş
           </div>
@@ -408,10 +360,10 @@ function ClerkAuthPage({ mode }) {
           </div>
         </div>
 
-        <div className="kk-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-blue-950/10 backdrop-blur-2xl sm:p-6">
+        <div className="kk-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
           <div className="kk-auth-card-header mb-6 flex items-center justify-between gap-3">
             <Logo />
-            <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-blue-600 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-100">
+            <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
               Blog
             </Link>
           </div>

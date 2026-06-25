@@ -29,7 +29,7 @@ export function Blog() {
               onClick={() => setMenuOpen((value) => !value)}
               aria-label="Menu"
               aria-expanded={menuOpen}
-              className="kk-public-menu-button button-pop grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white text-blue-700 shadow-sm md:hidden"
+              className="kk-public-menu-button button-pop grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white text-indigo-700 shadow-sm md:hidden"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>

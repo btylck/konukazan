@@ -46,8 +46,8 @@ const bottomTabs = [
 function navClass({ isActive }) {
   return `kk-sidebar-link button-pop relative isolate flex min-h-10 items-center gap-2.5 overflow-hidden rounded-[1rem] px-3 py-2.5 text-[0.92rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/35 ${
     isActive
-      ? "bg-blue-900 text-white shadow-none"
-      : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"
+      ? "bg-indigo-900 text-white shadow-none"
+      : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
   }`;
 }
 
@@ -56,7 +56,6 @@ export function AppLayout({ game }) {
   const privilegedRoleVerified = Boolean(game.state.roleVerified && (game.state.role !== "admin" || isBtylckAdminIdentity(game.state)));
   const effectiveRole = !privilegedRoleVerified && game.state.role === "admin" ? "student" : game.state.role;
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
-  const genderClass = game.state.gender === "female" ? "gender-female" : "gender-male";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function logout() {
@@ -78,7 +77,7 @@ export function AppLayout({ game }) {
   }, [game, game.state.selectedTheme, game.state.theme]);
 
   return (
-    <div className={`${genderClass} theme-light kk-paper-page text-slate-900 kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
+    <div className={`theme-light kk-paper-page text-slate-900 kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
       <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-slate-200 bg-[#F8FAFC]/95 p-3 shadow-none lg:flex xl:w-64">
         <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-slate-200 bg-[#FFFFFF] px-3 py-3 shadow-sm shadow-neutral-950/5">
           <Logo />
@@ -93,7 +92,7 @@ export function AppLayout({ game }) {
             );
           })}
         </nav>
-        <div className="kk-sidebar-mini-card relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] border border-neutral-800 bg-blue-900 p-3.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
+        <div className="kk-sidebar-mini-card relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] border border-neutral-800 bg-indigo-900 p-3.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
           <div className="relative grid grid-cols-2 gap-2">
             <div>
               <p className="text-xs font-bold text-white/68">Seri</p>
@@ -357,7 +356,7 @@ function ProfileMenu({ game }) {
               </select>
             </div>
             {message ? <p className={`rounded-2xl p-3 text-sm font-black ${message.includes("güncellendi") ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>{message}</p> : null}
-            <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-blue-600 px-4 py-3 font-black text-white shadow-xl shadow-neutral-950/15">
+            <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-indigo-600 px-4 py-3 font-black text-white shadow-xl shadow-neutral-950/15">
               {saving ? "Kaydediliyor..." : "Profili Kaydet"}
             </button>
             <button type="button" onClick={logout} className="button-pop w-full rounded-2xl border border-[#E5E7EB] bg-white/70 px-4 py-3 font-black text-rose-700 hover:bg-rose-50">

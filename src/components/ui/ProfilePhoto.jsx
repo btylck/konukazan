@@ -187,7 +187,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
         )}
         {editable ? (
           <>
-            <span className="absolute inset-0 grid place-items-center bg-blue-900/0 text-xs font-black text-white opacity-0 transition group-hover:bg-blue-900/35 group-hover:opacity-100">
+            <span className="absolute inset-0 grid place-items-center bg-indigo-900/0 text-xs font-black text-white opacity-0 transition group-hover:bg-indigo-900/35 group-hover:opacity-100">
               Değiştir
             </span>
             <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/jpg,image/webp" className="sr-only" onChange={pickImage} />
@@ -196,18 +196,18 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
       </button>
       {error && editable ? <p className="mt-2 text-sm font-bold text-rose-600">{error}</p> : null}
       {cropSrc ? createPortal(
-        <div className="fixed inset-0 z-[120] grid place-items-center bg-blue-900/45 p-4" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
+        <div className="fixed inset-0 z-[120] grid place-items-center bg-indigo-900/45 p-4" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
           <div className="w-full max-w-lg rounded-[1.35rem] border border-slate-200 bg-[#FFFFFF] p-5 text-slate-900 shadow-xl shadow-neutral-950/12">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="font-serif text-xl font-bold tracking-normal text-slate-900">Profil fotoğrafını ayarla</h3>
                 <p className="mt-1 text-sm font-bold text-slate-600">Fotoğrafı sürükle, yakınlaştır ve yuvarlak avatar olarak kaydet.</p>
               </div>
-              <button type="button" className="rounded-full border border-slate-200 bg-blue-50 px-3 py-2 font-black text-slate-700" onClick={closeCropper}>Kapat</button>
+              <button type="button" className="rounded-full border border-slate-200 bg-indigo-50 px-3 py-2 font-black text-slate-700" onClick={closeCropper}>Kapat</button>
             </div>
             <div className="mt-5 grid place-items-center">
               <div
-                className="relative h-[240px] w-[240px] overflow-hidden rounded-full border-4 border-white bg-blue-50 shadow-xl shadow-neutral-950/15 ring-4 ring-slate-200"
+                className="relative h-[240px] w-[240px] overflow-hidden rounded-full border-4 border-white bg-indigo-50 shadow-xl shadow-neutral-950/15 ring-4 ring-slate-200"
                 onMouseDown={startDrag}
                 onTouchStart={startDrag}
               >
@@ -236,7 +236,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
                 step="0.05"
                 value={zoom}
                 onChange={(event) => setZoom(Number(event.target.value))}
-                className="mt-2 w-full accent-blue-600"
+                className="mt-2 w-full accent-indigo-600"
               />
             </label>
             {error ? <p className="mt-3 rounded-2xl bg-rose-50 p-3 text-sm font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
@@ -252,7 +252,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
               <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-slate-900 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50" onClick={() => inputRef.current?.click()} disabled={saving}>
                 Fotoğraf seç
               </button>
-              <button type="button" className="rounded-2xl bg-blue-900 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20 transition hover:-translate-y-0.5 disabled:opacity-60" onClick={saveCroppedPhoto} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-indigo-900 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20 transition hover:-translate-y-0.5 disabled:opacity-60" onClick={saveCroppedPhoto} disabled={saving}>
                 {saving ? "Kaydediliyor..." : "Kırp ve kaydet"}
               </button>
             </div>
