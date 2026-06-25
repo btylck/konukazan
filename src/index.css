@@ -12723,7 +12723,7 @@ a.primary-button svg,
 .shop-card [class*="to-"] {
   border: 1px solid #E5E7EB !important;
   background:
-    linear-gradient(135deg, rgba(246, 251, 255, 0.9), rgba(232, 225, 214, 0.74)),
+    linear-gradient(135deg, rgba(246, 251, 255, 0.94), rgba(238, 247, 255, 0.86)),
     #FFFFFF !important;
   color: #0f172a !important;
   box-shadow: 0 8px 20px rgba(79, 70, 229, 0.055) !important;
@@ -12756,7 +12756,7 @@ a.primary-button svg,
   animation: none !important;
   overflow: hidden !important;
   background:
-    linear-gradient(135deg, rgba(246, 251, 255, 0.95), rgba(239, 234, 225, 0.78)),
+    linear-gradient(135deg, rgba(246, 251, 255, 0.95), rgba(238, 247, 255, 0.88)),
     var(--kk-paper-card, #FFFFFF) !important;
   border-color: #E5E7EB !important;
   box-shadow: 0 8px 18px rgba(79, 70, 229, 0.08) !important;
@@ -12794,7 +12794,7 @@ a.primary-button svg,
 .profile-avatar:hover {
   transform: translateY(-1px) !important;
   background:
-    linear-gradient(135deg, rgba(246, 251, 255, 0.98), rgba(232, 225, 214, 0.82)),
+    linear-gradient(135deg, rgba(246, 251, 255, 0.98), rgba(238, 247, 255, 0.9)),
     var(--kk-paper-card, #FFFFFF) !important;
   box-shadow: 0 10px 22px rgba(79, 70, 229, 0.1) !important;
 }
@@ -13239,11 +13239,13 @@ select:focus,
 .profile-photo,
 .profile-avatar {
   background:
-    linear-gradient(135deg, rgba(246, 251, 255, 0.96), rgba(232, 225, 214, 0.72)),
+    linear-gradient(135deg, rgba(246, 251, 255, 0.98), rgba(238, 247, 255, 0.92)),
     var(--kk-paper-card) !important;
-  border: 1px solid var(--kk-border) !important;
+  border: 1px solid #dbeafe !important;
   box-shadow: 0 8px 18px rgba(79, 70, 229, 0.07) !important;
-  filter: grayscale(1) contrast(1.05) !important;
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
 }
 
 .kk-logo-mark img,
@@ -13474,9 +13476,11 @@ select:focus,
   border: 1px solid var(--kk-border, #E5E7EB) !important;
   border-radius: 14px !important;
   background:
-    linear-gradient(135deg, rgba(246, 251, 255, 0.96), rgba(232, 225, 214, 0.72)),
+    linear-gradient(135deg, rgba(246, 251, 255, 0.98), rgba(238, 247, 255, 0.92)),
     var(--kk-paper-card, #FFFFFF) !important;
   box-shadow: 0 8px 18px rgba(79, 70, 229, 0.07) !important;
+  filter: none !important;
+  opacity: 1 !important;
 }
 
 .kk-clerk-brand-logo,
@@ -13486,15 +13490,18 @@ select:focus,
   height: 40px !important;
   object-fit: cover !important;
   border-radius: 10px !important;
-  content: url("/brand/konukazan-icon-256.png") !important;
+  content: url("/brand/konukazan-icon-256.png?v=8") !important;
   filter: none !important;
+  opacity: 1 !important;
 }
 
 .kk-clerk-card img[src*="konukazan-profile"],
 .kk-clerk-card img[src*="konukazan-coach"],
 .kk-clerk-card img[src*="main-icon"],
 .kk-clerk-card img[src*="clerk"] {
-  content: url("/brand/konukazan-icon-256.png") !important;
+  content: url("/brand/konukazan-icon-256.png?v=8") !important;
+  filter: none !important;
+  opacity: 1 !important;
 }
 
 /* Paper/ink v11: high-refresh performance pass for smooth scrolling. */
@@ -13664,7 +13671,7 @@ a[role="button"]:hover,
   --kk-shadow-subtle: 0 8px 22px rgba(21, 21, 21, 0.06);
   --kk-shadow-lift: 0 12px 30px rgba(21, 21, 21, 0.08);
   --kk-page-paper:
-    linear-gradient(135deg, rgba(246, 251, 255, 0.94), rgba(239, 234, 225, 0.82)),
+    linear-gradient(135deg, rgba(246, 251, 255, 0.94), rgba(238, 247, 255, 0.92)),
     repeating-linear-gradient(0deg, rgba(21, 21, 21, 0.018) 0 1px, transparent 1px 7px),
     repeating-linear-gradient(90deg, rgba(21, 21, 21, 0.014) 0 1px, transparent 1px 9px) !important;
   --kk-paper-card:
@@ -21286,6 +21293,9 @@ body.theme-light .kk-clerk-auth-page,
   background: #eef7ff !important;
   background-color: #eef7ff !important;
   border-color: #dbeafe !important;
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
 }
 
 .kk-logo-mark,
@@ -21295,5 +21305,8 @@ body.theme-light .kk-clerk-auth-page,
 .kk-clerk-brand-logo,
 .kk-clerk-card img[class*="logoImage"],
 .kk-clerk-card img[class*="LogoImage"] {
-  content: url("/brand/konukazan-icon-256.png") !important;
+  content: url("/brand/konukazan-icon-256.png?v=8") !important;
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
 }
