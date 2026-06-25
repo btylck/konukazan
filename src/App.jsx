@@ -132,9 +132,9 @@ function SeoController() {
 
   if (pathname === "/hakkinda") {
     applySeo({
-      title: "KonuKazan Kurucusu Batu Yalcuk | Hakkinda",
+      title: "KonuKazan | YLCK Labs Hakkinda",
       description:
-        "KonuKazan kurucusu Batu Yalcuk hakkinda bilgi alin. Platformun amaci, ogrenci odakli yapi ve LGS hazirlik vizyonunu inceleyin.",
+        "KonuKazan ve YLCK Labs hakkinda bilgi alin. Platformun amaci, ogrenci odakli yapi ve LGS hazirlik vizyonunu inceleyin.",
       pathname,
       canonicalPath: "/hakkinda",
     });
@@ -269,8 +269,8 @@ function PageLoading() {
     <section className="nexa-loading-screen" aria-label="Yukleniyor" role="status">
       <div className="nexa-loading-stack">
         <div className="nexa-loading-spinner" aria-hidden="true" />
-        <img className="nexa-loading-logo" src="/brand/nexa-labs-logo.png" alt="Nexa Labs" width="64" height="64" />
-        <p className="nexa-loading-title">Nexa Labs</p>
+        <img className="nexa-loading-logo" src="/brand/ylck-labs-logo.png" alt="YLCK Labs" width="64" height="64" />
+        <p className="nexa-loading-title">YLCK Labs</p>
       </div>
     </section>
   );

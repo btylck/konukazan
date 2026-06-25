@@ -1,7 +1,7 @@
 export const BRAND = {
   name: "KonuKazan",
   domain: "KonuKazan.com",
-  tagline: "KonuKazan | By Yalcuk",
+  tagline: "KonuKazan | YLCK Labs",
   description:
     "KonuKazan ile ders calismayi oyunlastir. Gorevleri tamamla, ilerlemeni takip et ve basariya ulas.",
   colors: {

@@ -95,7 +95,7 @@ export function Landing() {
             <em>daha sakin yönet.</em>
           </h1>
           <p>
-            KonuKazan, Batu Yalçuk tarafından geliştirilen; konu takibi, mini test, yanlış analizi
+            KonuKazan, YLCK Labs tarafından geliştirilen; konu takibi, mini test, yanlış analizi
             ve günlük çalışma rotasını tek yerde toplayan modern bir LGS platformudur.
           </p>
           <div className="kk-editorial-actions">
@@ -226,7 +226,7 @@ export function Landing() {
           <button type="button" onClick={() => navigate("/bloglar")}>Bloglar</button>
           <button type="button" onClick={() => scrollTo("#contact")}>İletişim</button>
         </nav>
-        <small>KonuKazan © 2026 — Kurucu ve geliştirici: Batu Yalçuk</small>
+        <small>KonuKazan © 2026 — YLCK Labs</small>
       </footer>
     </main>
   );

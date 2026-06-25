@@ -144,7 +144,7 @@ export function Blog() {
       <footer className="kk-blog-container kk-public-founder-footer">
         <Link to="/">Ana Sayfa</Link>
         <Link to="/hakkinda">Hakkında</Link>
-        <span>KonuKazan © 2026 — Kurucu ve geliştirici: Batu Yalçuk</span>
+        <span>KonuKazan © 2026 — YLCK Labs</span>
       </footer>
     </main>
   );

@@ -16,6 +16,7 @@ myproject
 qa-screenshots
 *qa.png
 dersgo-*.png
+konukazan/
 *.local
 .env
 .env.local

@@ -5,10 +5,10 @@ import { Logo } from "../components/ui/Logo";
 import { brandConfig } from "../config/brand";
 
 const siteUrl = "https://www.konukazan.com";
-const aboutTitle = "KonuKazan Kurucusu Batu Yalçuk | Hakkında";
-const aboutDescription = "KonuKazan, Batu Yalçuk tarafından geliştirilen LGS öğrencilerine yönelik konu anlatımı, test, gelişim takibi ve çalışma motivasyonu platformudur.";
-const aboutOgTitle = "KonuKazan Kurucusu Batu Yalçuk";
-const aboutOgDescription = "KonuKazan, Batu Yalçuk tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.";
+const aboutTitle = "KonuKazan | YLCK Labs Hakkında";
+const aboutDescription = "KonuKazan, YLCK Labs tarafından geliştirilen LGS öğrencilerine yönelik konu anlatımı, test, gelişim takibi ve çalışma motivasyonu platformudur.";
+const aboutOgTitle = "KonuKazan | YLCK Labs";
+const aboutOgDescription = "KonuKazan, YLCK Labs tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.";
 const aboutUrl = `${siteUrl}/hakkinda`;
 
 const personSchema = {
@@ -92,7 +92,7 @@ export function AboutPage() {
       <section className="kk-about-page-hero">
         <p>KonuKazan hakkında</p>
         <h1>KonuKazan’ın Kurucusu Batu Yalçuk</h1>
-        <span>KonuKazan, Batu Yalçuk tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.</span>
+        <span>KonuKazan, YLCK Labs tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.</span>
       </section>
 
       <section className="kk-about-page-content">
@@ -168,7 +168,7 @@ export function AboutPage() {
       </section>
 
       <footer className="kk-about-page-footer">
-        <span>{brandConfig.appName} © 2026 — Kurucu ve geliştirici: Batu Yalçuk</span>
+        <span>{brandConfig.appName} © 2026 — YLCK Labs</span>
       </footer>
     </main>
   );
