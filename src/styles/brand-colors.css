@@ -4,38 +4,38 @@
  */
 
 :root {
-  --color-neon-blue: #151515;
-  --color-cyan: #2b2b2b;
-  --color-violet: #303030;
-  --color-magenta: #4a4a4a;
+  --color-neon-blue: #2563eb;
+  --color-cyan: #1d4ed8;
+  --color-violet: #6366f1;
+  --color-magenta: #4f46e5;
   --color-gold: #c9a227;
   --color-success: #166534;
   --color-warning: #92400e;
   --color-error: #991b1b;
-  --color-info: #151515;
+  --color-info: #2563eb;
   --color-pending: #5d5953;
   --color-white: #ffffff;
-  --color-dark-bg: #151515;
-  --color-dark-text: #151515;
+  --color-dark-bg: #1e3a8a;
+  --color-dark-text: #0f172a;
   --color-light-gray: #f2eee7;
   --color-medium-gray: #7a756e;
   --bg-primary: #f7f4ee;
   --bg-secondary: #fbfaf6;
   --bg-tertiary: #f2eee7;
-  --text-primary: #151515;
-  --text-secondary: #5d5953;
-  --text-tertiary: #7a756e;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
   --border: #d8d2c8;
   --input-bg: #fcfbf8;
   --input-border: #cfc8bc;
-  --card-shadow: 0 18px 42px rgba(21, 21, 21, 0.08);
-  --gradient-neon: linear-gradient(135deg, #151515, #2b2b2b 62%, #4a4a4a);
-  --gradient-neon-reverse: linear-gradient(135deg, #4a4a4a, #2b2b2b 44%, #151515);
-  --gradient-glow: radial-gradient(circle, rgba(21, 21, 21, 0.1), rgba(216, 210, 200, 0));
-  --glow-neon: 0 18px 42px rgba(21, 21, 21, 0.12);
-  --glow-neon-heavy: 0 22px 58px rgba(21, 21, 21, 0.16);
-  --glow-blue: 0 14px 30px rgba(21, 21, 21, 0.1);
-  --glow-violet: 0 14px 30px rgba(21, 21, 21, 0.1);
+  --card-shadow: 0 18px 42px rgba(37, 99, 235, 0.08);
+  --gradient-neon: linear-gradient(135deg, #2563eb, #1d4ed8 62%, #1e3a8a);
+  --gradient-neon-reverse: linear-gradient(135deg, #1e3a8a, #1d4ed8 44%, #2563eb);
+  --gradient-glow: radial-gradient(circle, rgba(37, 99, 235, 0.1), rgba(219, 234, 254, 0));
+  --glow-neon: 0 18px 42px rgba(37, 99, 235, 0.14);
+  --glow-neon-heavy: 0 22px 58px rgba(37, 99, 235, 0.18);
+  --glow-blue: 0 14px 30px rgba(37, 99, 235, 0.12);
+  --glow-violet: 0 14px 30px rgba(99, 102, 241, 0.12);
   --glow-success: 0 12px 24px rgba(22, 101, 52, 0.16);
   --font-primary: Georgia, "Times New Roman", ui-serif, serif;
   --font-mono: "Fira Code", "Courier New", monospace;
@@ -45,9 +45,9 @@
   --radius-sm: 8px;
   --radius-xs: 4px;
   --radius-full: 9999px;
-  --shadow-sm: 0 2px 4px rgba(21, 21, 21, 0.08);
-  --shadow-md: 0 8px 20px rgba(21, 21, 21, 0.1);
-  --shadow-lg: 0 18px 42px rgba(21, 21, 21, 0.12);
+  --shadow-sm: 0 2px 4px rgba(37, 99, 235, 0.08);
+  --shadow-md: 0 8px 20px rgba(37, 99, 235, 0.1);
+  --shadow-lg: 0 18px 42px rgba(37, 99, 235, 0.12);
   --border-thin: 1px solid var(--border);
   --border-regular: 2px solid var(--border);
   --transition-fast: 0.15s ease;
@@ -188,8 +188,8 @@ body {
 
 .input-brand:focus {
   outline: none;
-  border-color: #151515;
-  box-shadow: 0 0 0 3px rgba(21, 21, 21, 0.12);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .input-brand::placeholder {
@@ -200,7 +200,7 @@ body {
 .badge-pending,
 .badge-info {
   background: #f2eee7;
-  color: #151515;
+  color: #1e3a8a;
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-full);
   font-size: 0.75rem;
@@ -230,7 +230,7 @@ body {
 button:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 2px solid #151515;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 

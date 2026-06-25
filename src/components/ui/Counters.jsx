@@ -25,7 +25,7 @@ export function XPBar({ xp, levelInfo, light = false }) {
         <span>{xp}/{levelInfo.next} XP</span>
       </div>
       <div className={`h-3 overflow-hidden rounded-full border ${light ? "border-white/20 bg-white/18" : "border-stone-200 bg-stone-100"}`}>
-        <div className="h-full rounded-full bg-[#151515] transition-all duration-700" style={{ width: `${width}%` }} />
+        <div className="h-full rounded-full bg-blue-600 transition-all duration-700" style={{ width: `${width}%` }} />
       </div>
     </div>
   );
@@ -34,9 +34,9 @@ export function XPBar({ xp, levelInfo, light = false }) {
 export function ProgressRing({ value, label }) {
   const deg = (value / 100) * 360;
   return (
-    <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-stone-200 shadow-sm shadow-neutral-950/5" style={{ background: `conic-gradient(#151515 ${deg}deg, #E8E1D6 ${deg}deg)` }}>
+    <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-stone-200 shadow-sm shadow-neutral-950/5" style={{ background: `conic-gradient(#0F172A ${deg}deg, #E8E1D6 ${deg}deg)` }}>
       <div className="grid h-14 w-14 place-items-center rounded-full bg-[#fbfaf6] text-center shadow-inner shadow-neutral-950/5">
-        <span className="text-base font-black leading-none text-neutral-950">{value}%</span>
+        <span className="text-base font-black leading-none text-slate-900">{value}%</span>
         <span className="text-[9px] font-bold leading-none text-stone-500">{label}</span>
       </div>
     </div>

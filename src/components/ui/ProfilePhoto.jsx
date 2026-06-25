@@ -187,7 +187,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
         )}
         {editable ? (
           <>
-            <span className="absolute inset-0 grid place-items-center bg-slate-950/0 text-xs font-black text-white opacity-0 transition group-hover:bg-slate-950/35 group-hover:opacity-100">
+            <span className="absolute inset-0 grid place-items-center bg-blue-900/0 text-xs font-black text-white opacity-0 transition group-hover:bg-blue-900/35 group-hover:opacity-100">
               Değiştir
             </span>
             <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/jpg,image/webp" className="sr-only" onChange={pickImage} />
@@ -196,11 +196,11 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
       </button>
       {error && editable ? <p className="mt-2 text-sm font-bold text-rose-600">{error}</p> : null}
       {cropSrc ? createPortal(
-        <div className="fixed inset-0 z-[120] grid place-items-center bg-neutral-950/45 p-4" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
-          <div className="w-full max-w-lg rounded-[1.35rem] border border-stone-200 bg-[#fbfaf6] p-5 text-neutral-950 shadow-xl shadow-neutral-950/12">
+        <div className="fixed inset-0 z-[120] grid place-items-center bg-blue-900/45 p-4" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
+          <div className="w-full max-w-lg rounded-[1.35rem] border border-stone-200 bg-[#fbfaf6] p-5 text-slate-900 shadow-xl shadow-neutral-950/12">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-serif text-xl font-bold tracking-normal text-neutral-950">Profil fotoğrafını ayarla</h3>
+                <h3 className="font-serif text-xl font-bold tracking-normal text-slate-900">Profil fotoğrafını ayarla</h3>
                 <p className="mt-1 text-sm font-bold text-stone-600">Fotoğrafı sürükle, yakınlaştır ve yuvarlak avatar olarak kaydet.</p>
               </div>
               <button type="button" className="rounded-full border border-stone-200 bg-stone-100 px-3 py-2 font-black text-stone-700" onClick={closeCropper}>Kapat</button>
@@ -236,23 +236,23 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
                 step="0.05"
                 value={zoom}
                 onChange={(event) => setZoom(Number(event.target.value))}
-                className="mt-2 w-full accent-neutral-950"
+                className="mt-2 w-full accent-blue-600"
               />
             </label>
             {error ? <p className="mt-3 rounded-2xl bg-rose-50 p-3 text-sm font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p> : null}
             <div className="mt-5 flex flex-wrap justify-end gap-3">
               {game.state.googleAvatarUrl ? (
-                <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-neutral-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={useGooglePhoto} disabled={saving}>
+                <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-slate-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={useGooglePhoto} disabled={saving}>
                   Google fotoğrafı
                 </button>
               ) : null}
-              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-neutral-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={useDefaultAvatar} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-slate-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={useDefaultAvatar} disabled={saving}>
                 KonuKazan avatarı
               </button>
-              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-neutral-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={() => inputRef.current?.click()} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-white px-4 py-3 font-black text-slate-900 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50" onClick={() => inputRef.current?.click()} disabled={saving}>
                 Fotoğraf seç
               </button>
-              <button type="button" className="rounded-2xl bg-neutral-950 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20 transition hover:-translate-y-0.5 disabled:opacity-60" onClick={saveCroppedPhoto} disabled={saving}>
+              <button type="button" className="rounded-2xl bg-blue-900 px-5 py-3 font-black text-white shadow-lg shadow-neutral-950/20 transition hover:-translate-y-0.5 disabled:opacity-60" onClick={saveCroppedPhoto} disabled={saving}>
                 {saving ? "Kaydediliyor..." : "Kırp ve kaydet"}
               </button>
             </div>
@@ -283,9 +283,9 @@ export function DefaultProfileIcon() {
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full rounded-full bg-[#f7f4ee] p-5" aria-hidden="true">
       <rect x="18" y="18" width="84" height="84" rx="26" fill="#f7f4ee" />
-      <path d="M60 24 94 44 60 64 26 44 60 24Z" fill="#151515" />
-      <path d="M30 58 56 73v32L30 90V58Z" fill="#151515" />
-      <path d="M90 58 64 73v32L90 90V58Z" fill="#151515" />
+      <path d="M60 24 94 44 60 64 26 44 60 24Z" fill="#0F172A" />
+      <path d="M30 58 56 73v32L30 90V58Z" fill="#0F172A" />
+      <path d="M90 58 64 73v32L90 90V58Z" fill="#0F172A" />
       <path d="M60 64v35" stroke="#f7f4ee" strokeWidth="8" strokeLinecap="round" />
     </svg>
   );

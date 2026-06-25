@@ -17,7 +17,7 @@ export const subjects = [
     icon: Calculator,
     badge: "π",
     color: "from-neutral-900 to-zinc-600",
-    soft: "bg-neutral-100 text-neutral-900",
+    soft: "bg-neutral-100 text-slate-900",
   },
   {
     id: "fen",

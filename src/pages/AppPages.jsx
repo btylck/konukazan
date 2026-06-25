@@ -254,7 +254,7 @@ function PageTitle({ title, subtitle, action }) {
   return (
     <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <h1 className="text-4xl font-black tracking-normal text-slate-950 md:text-5xl">{title}</h1>
+        <h1 className="text-4xl font-black tracking-normal text-slate-900 md:text-5xl">{title}</h1>
         <p className="mt-2 max-w-2xl font-semibold text-slate-500">{subtitle}</p>
       </div>
       {action}
@@ -330,7 +330,7 @@ function CourseReviewDirectory({ subjects: visibleSubjects, onTopic }) {
       <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
         <div>
           <p className="text-sm font-black text-blue-600">Konu tekrarı / anlatım içerikleri</p>
-          <h2 className="mt-1 text-3xl font-black text-slate-950">Ders · Ünite · Konu düzeni</h2>
+          <h2 className="mt-1 text-3xl font-black text-slate-900">Ders · Ünite · Konu düzeni</h2>
           <p className="mt-2 max-w-3xl font-semibold leading-7 text-slate-600">
             {courseReviewStats.totalReviews} konu tekrarı JSON içeriğinden gelir. Bunlar test soru havuzu değildir; anlatım ve hızlı tekrar kartlarıdır.
           </p>
@@ -341,7 +341,7 @@ function CourseReviewDirectory({ subjects: visibleSubjects, onTopic }) {
       <div className="mt-5 grid gap-4">
         {lessonsToShow.map((lesson) => (
           <div key={lesson.lesson} className="rounded-[1.5rem] border border-slate-100 bg-white/78 p-4 shadow-sm">
-            <h3 className="text-xl font-black text-slate-950">{lesson.lesson}</h3>
+            <h3 className="text-xl font-black text-slate-900">{lesson.lesson}</h3>
             <div className="mt-4 grid gap-3 lg:grid-cols-2">
               {lesson.units.map((unit) => (
                 <div key={`${lesson.lesson}-${unit.unit}`} className="rounded-3xl bg-slate-50/80 p-4">
@@ -404,7 +404,7 @@ function LearningPathHeader({ focusedSubject, focusedStats, filter, onFilter }) 
           <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-4 py-2 text-sm font-black text-blue-700 shadow-sm ring-1 ring-white/70 backdrop-blur">
             <MapBadgeIcon subject={focusedSubject} /> Öğrenme Haritası
           </div>
-          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-950 md:text-5xl">Ders Yolu artık konu adaları.</h1>
+          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-900 md:text-5xl">Ders Yolu artık konu adaları.</h1>
           <p className="mt-3 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
             Sıradaki konuyu gör, sandıkları topla ve her adayı final göreviyle tamamla.
           </p>
@@ -518,7 +518,7 @@ function TopicNodeCard({ topic, index, state, onClick }) {
           <span className="kk-node-status">{done ? "Tamamlandı" : active ? "Şu an buradasın" : "Kilitli"}</span>
           <span className="kk-node-xp">+{topic.xp} XP</span>
         </div>
-        <h3 className="mt-2 text-xl font-black text-slate-950">{topic.name}</h3>
+        <h3 className="mt-2 text-xl font-black text-slate-900">{topic.name}</h3>
         <p className="mt-1 text-sm font-bold text-slate-500">{topic.minutes} dk · {topic.difficulty} · {topicTasks.length} görev</p>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200/80">
           <div className="h-full rounded-full bg-gradient-to-r from-blue-600 via-cyan-400 to-violet-500 transition-all duration-500" style={{ width: progress + "%" }} />
@@ -537,7 +537,7 @@ function RewardNode({ subject, index, unlocked }) {
         <div className="coin-spin grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-yellow-200 to-orange-400 text-yellow-900 shadow-lg shadow-orange-300/30"><Gift size={24} /></div>
         <div>
           <p className="text-sm font-black text-amber-700">Bonus Sandık</p>
-          <h3 className="font-black text-slate-950">{index + 1}. durak ödülü</h3>
+          <h3 className="font-black text-slate-900">{index + 1}. durak ödülü</h3>
           <p className="text-sm font-bold text-slate-500">{unlocked ? "Açılmaya hazır" : subject.short + " yolunda ilerle"}</p>
         </div>
       </div>
@@ -552,7 +552,7 @@ function FinalBossNode({ subject, stats }) {
         <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-xl shadow-violet-400/25"><Trophy size={26} /></div>
         <div>
           <p className="text-sm font-black text-violet-700">Final Görevi</p>
-          <h3 className="text-xl font-black text-slate-950">{subject.name} Adası finali</h3>
+          <h3 className="text-xl font-black text-slate-900">{subject.name} Adası finali</h3>
           <p className="text-sm font-bold text-slate-500">{stats.finalReady ? "Final sandığı açıldı." : stats.remainingCount + " konu sonra final açılır."}</p>
         </div>
       </div>
@@ -587,7 +587,7 @@ function LearningSidebarPanel({ subject, stats, onTopic }) {
       </div>
 
       <div className="kk-ai-map-card">
-        <div className="flex items-center gap-2 font-black text-slate-950"><Bot size={20} className="text-violet-600" /> Derslit önerisi</div>
+        <div className="flex items-center gap-2 font-black text-slate-900"><Bot size={20} className="text-violet-600" /> Derslit önerisi</div>
         <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">
           {stats.nextTopic ? "Bugün önce " + stats.nextTopic.name + " konusuna gir, sonra 5 soruluk mini testle pekiştir." : "Bu ada tamamlanmış. Final tekrarını çözerek bilgiyi taze tut."}
         </p>
@@ -596,7 +596,7 @@ function LearningSidebarPanel({ subject, stats, onTopic }) {
 
       <div className="kk-map-tip-card">
         <MessageCircle size={22} className="text-cyan-600" />
-        <p className="font-black text-slate-950">Her gün küçük bir kazanım</p>
+        <p className="font-black text-slate-900">Her gün küçük bir kazanım</p>
         <p className="text-sm font-semibold leading-6 text-slate-500">Bir konu anlatımı + bir mini test, adayı ilerletmek için yeterli.</p>
       </div>
     </div>
@@ -606,7 +606,7 @@ function LearningSidebarPanel({ subject, stats, onTopic }) {
 function PathStatCard({ label, value }) {
   return (
     <div className="rounded-[1.35rem] bg-white/76 p-4 shadow-sm ring-1 ring-white/70 backdrop-blur">
-      <p className="text-2xl font-black text-slate-950">{value}</p>
+      <p className="text-2xl font-black text-slate-900">{value}</p>
       <p className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
     </div>
   );
@@ -960,7 +960,7 @@ function TestTopbar({ question, game, timeLeft }) {
         </div>
         <div className="min-w-0">
           <p className="text-xs font-black uppercase tracking-[0.14em] text-blue-600">KonuKazan Test</p>
-          <h1 className="truncate text-xl font-black text-slate-950">{question.topic} Testi</h1>
+          <h1 className="truncate text-xl font-black text-slate-900">{question.topic} Testi</h1>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1026,7 +1026,7 @@ function QuestionCard({ question, selected, isCorrect, isWrong, onChoose, onFeed
           <Flag size={16} /> Geri Bildirim
         </button>
       </div>
-      <h2 className="mt-5 max-w-3xl text-[clamp(1.25rem,2.6vw,1.8rem)] font-extrabold leading-[1.3] text-slate-950">
+      <h2 className="mt-5 max-w-3xl text-[clamp(1.25rem,2.6vw,1.8rem)] font-extrabold leading-[1.3] text-slate-900">
         {question.questionText}
       </h2>
       <div className="mt-7 grid gap-3">
@@ -1173,8 +1173,8 @@ function FeedbackModal({ question, content, test, game, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[120] grid place-items-end bg-slate-950/50 p-4 backdrop-blur-sm md:place-items-center">
-      <form onSubmit={submit} className="w-full max-w-2xl rounded-[2rem] border border-[#D8D2C8] bg-[#FBFAF6] p-5 text-slate-950 shadow-2xl shadow-slate-950/12">
+    <div className="fixed inset-0 z-[120] grid place-items-end bg-blue-900/50 p-4 backdrop-blur-sm md:place-items-center">
+      <form onSubmit={submit} className="w-full max-w-2xl rounded-[2rem] border border-[#D8D2C8] bg-[#FBFAF6] p-5 text-slate-900 shadow-2xl shadow-slate-950/12">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-black">{content ? "Bu konu anlatımıyla ilgili geri bildirim gönder" : "Bu soruyla ilgili geri bildirim gönder"}</h2>
@@ -1202,7 +1202,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
         <div className="mt-4 grid gap-3">
           <label className="grid gap-2 text-sm font-black">
             Sorun türü
-            <select value={type} onChange={(event) => setType(event.target.value)} className="rounded-2xl border border-[#D8D2C8] bg-white p-3 font-bold text-slate-950 outline-neutral-400">
+            <select value={type} onChange={(event) => setType(event.target.value)} className="rounded-2xl border border-[#D8D2C8] bg-white p-3 font-bold text-slate-900 outline-neutral-400">
               {feedbackTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
@@ -1213,7 +1213,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setMessage(event.target.value)}
               maxLength={1200}
               rows={5}
-              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-950 outline-neutral-400 placeholder:text-slate-400"
+              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
               placeholder="Bu soruda neyin hatalı olduğunu yaz..."
             />
           </label>
@@ -1224,7 +1224,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setUserSuggestion(event.target.value)}
               maxLength={500}
               rows={3}
-              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-950 outline-neutral-400 placeholder:text-slate-400"
+              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
               placeholder="Doğru cevap şu olmalı bence..."
             />
           </label>
@@ -1270,10 +1270,10 @@ export function ResultsPage() {
       </div>
       <aside className="space-y-4">
         <div className="premium-card rounded-[2rem] p-5">
-          <div className="flex items-center gap-2 font-black text-slate-950"><Target size={20} className="text-blue-600" /> Keskin analiz</div>
+          <div className="flex items-center gap-2 font-black text-slate-900"><Target size={20} className="text-blue-600" /> Keskin analiz</div>
           {mainWeakTopic ? (
             <>
-              <h2 className="mt-3 text-2xl font-black text-slate-950">{mainWeakTopic.topic}</h2>
+              <h2 className="mt-3 text-2xl font-black text-slate-900">{mainWeakTopic.topic}</h2>
               <p className="mt-2 font-bold leading-6 text-slate-500">{mainWeakTopic.recommendation}</p>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-2xl bg-blue-50 p-3 font-black text-blue-700">%{mainWeakTopic.percent}</div>
@@ -1288,7 +1288,7 @@ export function ResultsPage() {
           )}
         </div>
         <div className="premium-card rounded-[2rem] p-5">
-          <div className="flex items-center gap-2 font-black text-slate-950"><Lightbulb size={20} className="text-amber-500" /> 3 günlük rota</div>
+          <div className="flex items-center gap-2 font-black text-slate-900"><Lightbulb size={20} className="text-amber-500" /> 3 günlük rota</div>
           <div className="mt-4 space-y-3">
             {[
               ["Bugün", mainWeakTopic ? `${mainWeakTopic.topic} kısa anlatım + 5 soru` : "Bir hızlı test çöz"],
@@ -1422,7 +1422,7 @@ export function TestsPage() {
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">Test Merkezi</p>
-                <h2 className="text-3xl font-black text-slate-950">Bugün çözebileceğin görevler</h2>
+                <h2 className="text-3xl font-black text-slate-900">Bugün çözebileceğin görevler</h2>
               </div>
               <span className="rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">MEB tarzı özgün sorular</span>
             </div>
@@ -1476,7 +1476,7 @@ function TestsHero({ subject, topic, weakTopic, onStart, onExam }) {
             <div className={"grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br " + subject.color + " text-white shadow-xl shadow-blue-500/20"}><Icon size={28} /></div>
             <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-black text-green-700">AI önerili</span>
           </div>
-          <h2 className="mt-5 text-2xl font-black text-slate-950">{weakTopic ? weakTopic.topic : topic.name}</h2>
+          <h2 className="mt-5 text-2xl font-black text-slate-900">{weakTopic ? weakTopic.topic : topic.name}</h2>
           <p className="mt-2 font-semibold leading-7 text-slate-600">{weakTopic ? "Yanlışlarından çıkan en güçlü tekrar önerisi." : "Bugün için dengeli kazanım testi."}</p>
           <div className="mt-5 grid grid-cols-4 gap-2">
             {["10 soru", "9 dk", weakTopic?.difficulty || topic.difficulty, "+90 XP"].map((item) => <div key={item} className="rounded-2xl bg-slate-50 p-3 text-center text-sm font-black text-slate-700 ring-1 ring-slate-100">{item}</div>)}
@@ -1493,7 +1493,7 @@ function TestFilterConsole({ lesson, topic, difficulty, count, filteredTopics, o
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-black uppercase tracking-[0.14em] text-cyan-600">Akıllı filtre</p>
-          <h2 className="text-2xl font-black text-slate-950">Kendi testini oluştur</h2>
+          <h2 className="text-2xl font-black text-slate-900">Kendi testini oluştur</h2>
         </div>
         <PrimaryButton onClick={onStart}>Filtrelerle başlat</PrimaryButton>
       </div>
@@ -1525,7 +1525,7 @@ function PremiumTestCard({ card, onStart }) {
         <span className="kk-test-tag">{card.tag}</span>
       </div>
       <p className="mt-5 truncate text-sm font-black uppercase tracking-[0.12em] text-blue-600">{card.lesson}</p>
-      <h3 className="mt-1 line-clamp-1 text-2xl font-black text-slate-950">{card.topic}</h3>
+      <h3 className="mt-1 line-clamp-1 text-2xl font-black text-slate-900">{card.topic}</h3>
       <p className="mt-1 text-base font-black text-slate-500">{card.title}</p>
       <p className="mt-2 min-h-12 font-semibold leading-6 text-slate-600">{card.detail}</p>
       <div className="mt-5 grid grid-cols-4 gap-2">
@@ -1559,7 +1559,7 @@ function TestRecommendationStrip({ weakTopic, recommendedTopic, onWrong, onNew }
       </div>
       <div className="kk-reco-card light">
         <Gift className="text-amber-500" size={30} />
-        <h3 className="mt-4 text-2xl font-black text-slate-950">Bonus XP testi</h3>
+        <h3 className="mt-4 text-2xl font-black text-slate-900">Bonus XP testi</h3>
         <p className="mt-2 font-semibold leading-7 text-slate-600">{recommendedTopic.name} konusundan 20 soruluk görev. Bitirince günlük hedefe güçlü katkı verir.</p>
         <PrimaryButton onClick={onNew} className="mt-5">Bonus testi başlat</PrimaryButton>
       </div>
@@ -1588,7 +1588,7 @@ function TestsSidePanel({ game, subject, topic, onQuick, onBoss }) {
         <PathStatCard label="Seviye" value={topic.difficulty} />
       </div>
       <div className="kk-ai-map-card">
-        <div className="flex items-center gap-2 font-black text-slate-950"><Bot size={20} className="text-violet-600" /> AI test önerisi</div>
+        <div className="flex items-center gap-2 font-black text-slate-900"><Bot size={20} className="text-violet-600" /> AI test önerisi</div>
         <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">Önce 5 soruluk hızlı testle ısın, sonra boss testte zor seviyeyi dene.</p>
         <div className="mt-4 grid gap-2">
           <PrimaryButton onClick={onQuick} className="w-full">Hızlı test</PrimaryButton>
@@ -1597,7 +1597,7 @@ function TestsSidePanel({ game, subject, topic, onQuick, onBoss }) {
       </div>
       <div className="kk-map-tip-card">
         <Trophy size={22} className="text-amber-500" />
-        <p className="font-black text-slate-950">Serini bozma</p>
+        <p className="font-black text-slate-900">Serini bozma</p>
         <p className="text-sm font-semibold leading-6 text-slate-500">Bugün bir test çözmek günlük hedefi ve lig temposunu korur.</p>
       </div>
     </aside>
@@ -1723,7 +1723,7 @@ export function VideosPage() {
             <div className="kk-video-list-heading mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-sm font-black uppercase tracking-[0.14em] text-blue-600">Video akışı</p>
-                <h2 className="text-3xl font-black text-slate-950">Ders anlatım videoları</h2>
+                <h2 className="text-3xl font-black text-slate-900">Ders anlatım videoları</h2>
               </div>
               <span className="kk-video-count-badge rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-600 shadow-sm ring-1 ring-white/70">{filtered.length} video bulundu</span>
             </div>
@@ -1740,7 +1740,7 @@ export function VideosPage() {
             </div>
             {!loading && filtered.length > visibleVideos.length ? (
               <div className="mt-5 flex justify-center">
-                <button type="button" className="button-pop rounded-2xl border border-stone-300 bg-white/80 px-5 py-3 font-black text-neutral-900 shadow-sm" onClick={() => setVisibleWindow({ key: filterKey, count: visibleCount + 36 })}>
+                <button type="button" className="button-pop rounded-2xl border border-stone-300 bg-white/80 px-5 py-3 font-black text-slate-900 shadow-sm" onClick={() => setVisibleWindow({ key: filterKey, count: visibleCount + 36 })}>
                   Daha fazla video göster
                 </button>
               </div>
@@ -1793,7 +1793,7 @@ function FeaturedVideoCard({ video, weakTopic, onPlay }) {
         <div className="kk-play-orb"><Play size={20} fill="currentColor" /></div>
       </div>
       <p className="mt-4 text-sm font-black text-blue-600">Derslit öneriyor</p>
-      <h2 className="mt-1 line-clamp-2 text-xl font-black leading-6 text-slate-950">{video.title}</h2>
+      <h2 className="mt-1 line-clamp-2 text-xl font-black leading-6 text-slate-900">{video.title}</h2>
       <p className="mt-2 font-semibold leading-7 text-slate-600">{weakTopic ? weakTopic.topic + " konusunda zorlandığın için bu video önerildi." : video.description}</p>
     </button>
   );
@@ -1864,7 +1864,7 @@ const VideoCard = memo(function VideoCard({ video, watched, onPlay, onQuiz }) {
       <div className="mt-4 flex items-start gap-3">
         <div className="kk-video-channel-mark">{channelInitial}<Play size={13} fill="currentColor" /></div>
         <div className="min-w-0 text-left">
-          <h3 className="line-clamp-2 text-base font-extrabold leading-6 text-slate-950">{video.title}</h3>
+          <h3 className="line-clamp-2 text-base font-extrabold leading-6 text-slate-900">{video.title}</h3>
           <p className="mt-1 truncate text-sm font-bold text-slate-500">{video.channelName || video.channel}</p>
         </div>
       </div>
@@ -1928,7 +1928,7 @@ function VideoSidePanel({ video, weakTopic, onPlay }) {
       <PathStatCard label="Süre" value={video.durationMin + " dk"} />
       <div className="kk-map-tip-card">
         <BookOpen size={22} className="text-cyan-600" />
-        <p className="font-black text-slate-950">Kaynak bilgisi</p>
+        <p className="font-black text-slate-900">Kaynak bilgisi</p>
         <p className="text-sm font-semibold leading-6 text-slate-500">Videolar ilgili YouTube kanalına aittir. KonuKazan sadece embed ve öneri akışı sunar.</p>
       </div>
     </aside>
@@ -1943,7 +1943,7 @@ function VideoModal({ video, onClose, onComplete }) {
           <iframe title={video.title} src={video.embedUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
         </div>
         <div>
-          <p className="font-black text-slate-950">{video.channel} · {video.subject} · {video.topic}</p>
+          <p className="font-black text-slate-900">{video.channel} · {video.subject} · {video.topic}</p>
           <p className="mt-2 font-semibold leading-7 text-slate-600">{video.description}</p>
           <div className="mt-3 flex flex-wrap gap-2">{video.tags.map((tag) => <span key={tag} className="kk-video-badge">{tag}</span>)}</div>
           <a href={video.youtubeUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex font-black text-blue-700">YouTube’da aç →</a>
@@ -2419,7 +2419,7 @@ function planSections() {
               {coachContext.message} Hazırlık puanın %{coachContext.readinessScore}. Bugün önce kısa tekrar, sonra kişisel mini test mantıklı.
             </div>
           </div>
-          <div className="rounded-[1.8rem] border border-white/16 bg-slate-950/22 p-4 text-center shadow-inner backdrop-blur">
+          <div className="rounded-[1.8rem] border border-white/16 bg-blue-900/22 p-4 text-center shadow-inner backdrop-blur">
             <div className="mx-auto grid h-20 w-20 place-items-center rounded-[1.4rem] bg-white shadow-xl">
               <img src={brandConfig.profileImage} alt="Derslit" className="h-full w-full rounded-[1.4rem] object-cover" />
             </div>
@@ -2435,7 +2435,7 @@ function planSections() {
             {actionCards.map(({ title, detail, icon: Icon, prompt }) => (
               <button key={title} type="button" onClick={() => send(prompt)} className="interactive-card premium-card rounded-[1.6rem] p-4 text-left">
                 <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-lg shadow-blue-400/20"><Icon size={19} /></div>
-                <h3 className="mt-3 font-black text-slate-950">{title}</h3>
+                <h3 className="mt-3 font-black text-slate-900">{title}</h3>
                 <p className="mt-1 text-sm font-bold leading-5 text-slate-500">{detail}</p>
               </button>
             ))}
@@ -2444,7 +2444,7 @@ function planSections() {
           <div ref={chatRef} className="chat-panel premium-card scroll-mt-6 overflow-hidden rounded-[2.25rem] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-xl font-black text-slate-950">Derslit sohbeti</h2>
+                <h2 className="text-xl font-black text-slate-900">Derslit sohbeti</h2>
                 <p className="text-sm font-bold text-slate-500">{focusSubjectName} · {focusTopicName}</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -2513,7 +2513,7 @@ function planSections() {
             </div>
           </CoachSideCard>
           <CoachSideCard title="Zayıf konu" icon={Target}>
-            <h3 className="text-xl font-black text-slate-950">{focusTopic.name}</h3>
+            <h3 className="text-xl font-black text-slate-900">{focusTopic.name}</h3>
             <p className="mt-1 text-sm font-bold text-slate-500">{focusSubject.name} · ustalık %{mastery}</p>
             <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style={{ width: `${mastery}%` }} /></div>
             <div className="mt-3 grid gap-2">
@@ -2524,7 +2524,7 @@ function planSections() {
           <CoachSideCard title="Son yanlış" icon={MessageCircle}>
             {lastWrong ? (
               <>
-                <p className="font-black text-slate-950">{lastWrong.topic}</p>
+                <p className="font-black text-slate-900">{lastWrong.topic}</p>
                 <p className="mt-1 text-sm font-bold text-slate-500">Cevabın: {lastWrong.yourAnswer}</p>
                 <button onClick={() => send("Yanlışımı açıkla")} className="button-pop mt-3 w-full rounded-2xl border border-white/70 bg-white/75 px-4 py-3 font-black text-violet-700 shadow-sm">Derslit ile açıkla</button>
               </>
@@ -2548,7 +2548,7 @@ function CoachMessage({ message, actions = [] }) {
     <div className={`flex gap-3 ${isUser ? "justify-end" : ""}`}>
       {!isUser ? <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white shadow-lg"><Bot size={18} /></div> : null}
       <div className={`max-w-[88%] rounded-3xl p-4 shadow-sm ${isUser ? "bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-blue-500/20" : "bg-white text-slate-700"}`}>
-        {message.title ? <h3 className={`font-black ${isUser ? "text-white" : "text-slate-950"}`}>{message.title}</h3> : null}
+        {message.title ? <h3 className={`font-black ${isUser ? "text-white" : "text-slate-900"}`}>{message.title}</h3> : null}
         {message.text ? <p className="mt-1 whitespace-pre-line font-semibold leading-7">{message.text}</p> : null}
         {message.sections?.length ? (
           <div className="mt-3 space-y-2">
@@ -2566,7 +2566,7 @@ function CoachMessage({ message, actions = [] }) {
               <div key={`${task.title}-${index}`} className="rounded-2xl border border-blue-100 bg-blue-50/70 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-black text-slate-950">{task.title}</p>
+                    <p className="truncate text-sm font-black text-slate-900">{task.title}</p>
                     <p className="mt-1 truncate text-xs font-black text-blue-700">{task.subject || "Ders"} · {task.topic || "Konu"}</p>
                   </div>
                   <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-black text-slate-700 shadow-sm">
@@ -2586,7 +2586,7 @@ function CoachMessage({ message, actions = [] }) {
         {!isUser && actions.length ? (
           <div className="mt-3 flex flex-wrap gap-2">
             {actions.map((item) => (
-              <button key={item.label} type="button" onClick={item.action} className="button-pop rounded-2xl bg-slate-950 px-3 py-2 text-xs font-black text-white shadow-lg shadow-slate-300/30">
+              <button key={item.label} type="button" onClick={item.action} className="button-pop rounded-2xl bg-blue-900 px-3 py-2 text-xs font-black text-white shadow-lg shadow-slate-300/30">
                 {item.label}
               </button>
             ))}
@@ -2600,7 +2600,7 @@ function CoachMessage({ message, actions = [] }) {
 function CoachSideCard({ title, icon: Icon, children }) {
   return (
     <div className="premium-card rounded-[1.7rem] p-4">
-      <div className="mb-3 flex items-center gap-2 font-black text-slate-950"><Icon size={19} className="text-blue-600" /> {title}</div>
+      <div className="mb-3 flex items-center gap-2 font-black text-slate-900"><Icon size={19} className="text-blue-600" /> {title}</div>
       {children}
     </div>
   );
@@ -2610,7 +2610,7 @@ function CoachMetric({ label, value }) {
   return (
     <div className="rounded-2xl border border-white/70 bg-white/70 p-3 shadow-inner backdrop-blur">
       <p className="text-xs font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
-      <p className="mt-1 text-lg font-black text-slate-950">{value}</p>
+      <p className="mt-1 text-lg font-black text-slate-900">{value}</p>
     </div>
   );
 }
@@ -2903,7 +2903,7 @@ export function SummariesPage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700 ring-1 ring-blue-100">
               <NotebookPen size={15} /> Öğrenci defteri
             </div>
-            <h1 className="mt-3 text-3xl font-black leading-tight text-slate-950 md:text-4xl">Notlar</h1>
+            <h1 className="mt-3 text-3xl font-black leading-tight text-slate-900 md:text-4xl">Notlar</h1>
             <p className="mt-2 max-w-3xl font-bold leading-6 text-slate-500">Kendi notlarını oluştur, düzenle, kaydet ve tekrar için tek yerde sakla.</p>
           </div>
           <div className="flex flex-wrap gap-2 lg:justify-end">
@@ -2937,7 +2937,7 @@ export function SummariesPage() {
             {filteredNotes.length ? filteredNotes.map((note) => (
               <button key={note.id} type="button" onClick={() => selectNote(note)} className={`kk-note-list-card interactive-card w-full text-left transition ${selectedId === note.id ? "is-active" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="line-clamp-1 font-black text-slate-950">{note.title || "Başlıksız Not"}</h3>
+                  <h3 className="line-clamp-1 font-black text-slate-900">{note.title || "Başlıksız Not"}</h3>
                   <Star size={18} className={note.isFavorite ? "fill-yellow-400 text-yellow-500" : "text-slate-300"} />
                 </div>
                 <p className="mt-1 text-xs font-black text-blue-600">{note.lesson} · {note.topic}</p>
@@ -2950,7 +2950,7 @@ export function SummariesPage() {
             )) : (
               <div className="kk-notes-panel-card text-center">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white"><NotebookPen /></div>
-                <h3 className="mt-3 font-black text-slate-950">Henüz notun yok</h3>
+                <h3 className="mt-3 font-black text-slate-900">Henüz notun yok</h3>
                 <p className="mt-1 text-sm font-bold leading-5 text-slate-500">İlk notunu oluştur ve konuları kendi cümlelerinle düzenle.</p>
                 <PrimaryButton className="mt-4" onClick={() => createNote("summary")}>İlk notunu oluştur</PrimaryButton>
               </div>
@@ -3023,7 +3023,7 @@ export function SummariesPage() {
             <div className="kk-notes-empty-state grid place-items-center text-center">
               <div>
                 <div className="mx-auto grid h-20 w-20 place-items-center rounded-[1.5rem] bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-xl shadow-blue-300/30"><NotebookPen size={34} /></div>
-                <h2 className="mt-5 text-3xl font-black text-slate-950">Henüz notun yok. İlk notunu oluştur.</h2>
+                <h2 className="mt-5 text-3xl font-black text-slate-900">Henüz notun yok. İlk notunu oluştur.</h2>
                 <p className="mx-auto mt-2 max-w-md font-bold leading-7 text-slate-500">Notlarını ders, konu, etiket ve favorilerle düzenli tut. Yazdıkların otomatik kaydedilir.</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <PrimaryButton icon={Plus} onClick={() => createNote("summary")}>Konu notu</PrimaryButton>
@@ -3094,7 +3094,7 @@ function SummaryHeroMetric({ label, value }) {
   return (
     <div className="rounded-2xl border border-white/70 bg-white/72 px-4 py-3 shadow-inner backdrop-blur">
       <p className="text-[11px] font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
-      <p className="mt-0.5 text-xl font-black text-slate-950">{value}</p>
+      <p className="mt-0.5 text-xl font-black text-slate-900">{value}</p>
     </div>
   );
 }
@@ -3109,7 +3109,7 @@ function LessonContentBrief({ content, topic }) {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div>
           <p className="text-sm font-black text-blue-600">{content.lesson || "8. sınıf"} · {content.unit || "Konu tekrarı"}</p>
-          <h2 className="mt-1 text-2xl font-black text-slate-950">{content.topic || topic.name}</h2>
+          <h2 className="mt-1 text-2xl font-black text-slate-900">{content.topic || topic.name}</h2>
           <p className="mt-2 font-semibold leading-7 text-slate-600">{content.summary || content.definition || content.intro}</p>
         </div>
         <Link to={`/app/quiz/${topic.id}?count=5&mode=learned`} className="button-pop shrink-0 rounded-2xl bg-blue-600 px-4 py-3 text-center font-black text-white shadow-lg shadow-blue-500/20">
@@ -3304,7 +3304,7 @@ export function LeaguePage() {
               <Trophy size={16} />
               {season.name || season.label || "Haftalık sezon"}
             </div>
-            <h1 className="mt-4 text-4xl font-black leading-tight text-slate-950 md:text-5xl">KonuKazan Ligi</h1>
+            <h1 className="mt-4 text-4xl font-black leading-tight text-slate-900 md:text-5xl">KonuKazan Ligi</h1>
             <p className="mt-3 text-base font-bold leading-7 text-slate-600">
               Sıralama sadece gerçek Supabase kullanıcı kayıtlarından ve testlerden kazanılan XP'den oluşur. Test bittiğinde XP otomatik kaydedilir.
             </p>
@@ -3332,7 +3332,7 @@ export function LeaguePage() {
         <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 className="text-2xl font-black text-slate-950">Canlı sıralama</h2>
+              <h2 className="text-2xl font-black text-slate-900">Canlı sıralama</h2>
               <p className="text-sm font-bold text-slate-500">En yüksek XP en üstte görünür.</p>
             </div>
             <button type="button" onClick={() => window.location.reload()} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700">
@@ -3353,11 +3353,11 @@ export function LeaguePage() {
                 </div>
                 <LeagueAvatar player={player} className="h-12 w-12 text-lg" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-black text-slate-950">{player.username || player.name}</p>
+                  <p className="truncate text-lg font-black text-slate-900">{player.username || player.name}</p>
                   <p className="truncate text-sm font-bold text-slate-500">{player.name} · {player.tierLabel || leagueTierForXp(player.xp).name}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-black text-slate-950">{player.xp} XP</p>
+                  <p className="text-xl font-black text-slate-900">{player.xp} XP</p>
                   <p className="text-xs font-black text-blue-600">Bugün {player.todayXp || 0}</p>
                 </div>
               </button>
@@ -3366,7 +3366,7 @@ export function LeaguePage() {
 
           {status === "ready" && !board.length ? (
             <div className="p-8 text-center">
-              <h3 className="text-xl font-black text-slate-950">Henüz lig kaydı yok</h3>
+              <h3 className="text-xl font-black text-slate-900">Henüz lig kaydı yok</h3>
               <p className="mt-2 font-bold text-slate-500">Kullanıcılar test çözdükçe burada gerçek XP ile sıralanacak.</p>
             </div>
           ) : null}
@@ -3375,18 +3375,18 @@ export function LeaguePage() {
         <aside className="space-y-4">
           <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
             <Award className="text-blue-700" size={28} />
-            <h3 className="mt-3 text-2xl font-black text-slate-950">Lider</h3>
+            <h3 className="mt-3 text-2xl font-black text-slate-900">Lider</h3>
             <p className="mt-1 truncate font-bold text-slate-500">{leader?.username || "Henüz yok"}</p>
-            <p className="mt-3 text-3xl font-black text-slate-950">{leader?.xp || 0} XP</p>
+            <p className="mt-3 text-3xl font-black text-slate-900">{leader?.xp || 0} XP</p>
           </div>
           <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
             <Medal className="text-amber-600" size={28} />
-            <h3 className="mt-3 text-2xl font-black text-slate-950">Senin durumun</h3>
+            <h3 className="mt-3 text-2xl font-black text-slate-900">Senin durumun</h3>
             <p className="mt-2 font-bold text-slate-500">{currentPlayer ? `${currentPlayer.rank}. sıra · ${currentPlayer.xp} XP` : "Test çözünce ligde görüneceksin."}</p>
           </div>
           <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
             <ShieldCheck className="text-emerald-600" size={28} />
-            <h3 className="mt-3 text-2xl font-black text-slate-950">Doğrulama</h3>
+            <h3 className="mt-3 text-2xl font-black text-slate-900">Doğrulama</h3>
             <p className="mt-2 text-sm font-bold leading-6 text-slate-500">Bu sayfa bot veya örnek kayıt üretmez. Sadece Supabase profiles ve test XP kayıtlarını gösterir.</p>
           </div>
         </aside>
@@ -3508,7 +3508,7 @@ export function PublicProfilePage() {
       <section className="page-enter grid min-h-[420px] place-items-center">
         <div className="premium-card rounded-[2rem] p-6 text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
-          <p className="mt-4 text-lg font-black text-slate-950">Profil yükleniyor</p>
+          <p className="mt-4 text-lg font-black text-slate-900">Profil yükleniyor</p>
         </div>
       </section>
     );
@@ -3519,7 +3519,7 @@ export function PublicProfilePage() {
       <section className="page-enter grid min-h-[420px] place-items-center">
         <div className="premium-card max-w-xl rounded-[2rem] p-6 text-center">
           <UserRound className="mx-auto text-blue-600" size={42} />
-          <h1 className="mt-4 text-3xl font-black text-slate-950">{error}</h1>
+          <h1 className="mt-4 text-3xl font-black text-slate-900">{error}</h1>
           <p className="mt-2 font-bold text-slate-500">Lig sayfasından güncel kullanıcı listesine dönebilirsin.</p>
           <GhostButton onClick={() => navigate("/app/league")} className="mt-5">Lige dön</GhostButton>
         </div>
@@ -3565,7 +3565,7 @@ export function PublicProfilePage() {
                 ["Rozet", profile?.badge || "Bronz"],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-3xl bg-white/75 p-4 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-950">{value}</p>
+                  <p className="text-2xl font-black text-slate-900">{value}</p>
                   <p className="text-xs font-black text-slate-400">{label}</p>
                 </div>
               ))}
@@ -3708,7 +3708,7 @@ export function ProfilePage() {
                 ["Seri", `${game.state.streak || 0} gün`],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-3xl bg-white/75 p-4 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-950">{value}</p>
+                  <p className="text-2xl font-black text-slate-900">{value}</p>
                   <p className="text-xs font-black text-slate-400">{label}</p>
                 </div>
               ))}
@@ -3728,7 +3728,7 @@ export function ProfilePage() {
         ].map(([label, value]) => (
           <div key={label} className="button-pop premium-card rounded-3xl p-5">
             <p className="font-bold text-slate-500">{label}</p>
-            <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
+            <p className="mt-2 text-2xl font-black text-slate-900">{value}</p>
           </div>
         ))}
       </div>
@@ -3736,7 +3736,7 @@ export function ProfilePage() {
       <div className="premium-card rounded-[2rem] p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-2xl font-black text-slate-950">Deneme profili</h2>
+            <h2 className="text-2xl font-black text-slate-900">Deneme profili</h2>
             <p className="mt-1 font-bold text-slate-500">Haftalık LGS denemelerinden gelen kişisel özet.</p>
           </div>
           <GhostButton onClick={() => navigate("/app/exams")}>Sınavlara git</GhostButton>
@@ -3806,7 +3806,7 @@ function ProfileInfo({ icon: Icon, label, value, hint = "", truncate = false }) 
     <div className="min-w-0 rounded-3xl border border-white/70 bg-white/70 p-4 shadow-sm backdrop-blur">
       <Icon className="text-blue-600" size={20} />
       <p className="mt-3 text-xs font-black uppercase tracking-wide text-slate-400">{label}</p>
-      <p title={String(value)} className={`mt-1 font-black text-slate-950 ${truncate ? "truncate whitespace-nowrap" : "break-words"}`}>{value}</p>
+      <p title={String(value)} className={`mt-1 font-black text-slate-900 ${truncate ? "truncate whitespace-nowrap" : "break-words"}`}>{value}</p>
       {hint ? <p className="mt-1 text-xs font-bold text-slate-400">{hint}</p> : null}
     </div>
   );
@@ -3849,7 +3849,7 @@ export function StatsPage() {
         ].map(([label, value]) => (
           <div key={label} className="premium-card rounded-3xl p-5">
             <p className="font-bold text-slate-500">{label}</p>
-            <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
+            <p className="mt-2 text-2xl font-black text-slate-900">{value}</p>
           </div>
         ))}
       </div>
@@ -3870,7 +3870,7 @@ export function StatsPage() {
                 <div className="flex h-36 items-end rounded-2xl bg-slate-100 p-2">
                   <div className="w-full rounded-2xl bg-gradient-to-t from-blue-700 via-cyan-500 to-emerald-300" style={{ height: `${height}%` }} />
                 </div>
-                <p className="mt-3 font-black text-slate-950">{score || "-"}</p>
+                <p className="mt-3 font-black text-slate-900">{score || "-"}</p>
                 <p className="text-sm font-bold text-slate-500">{item.totalNet || 0} net</p>
               </div>
             );
@@ -3891,7 +3891,7 @@ export function StatsPage() {
               <div className="flex justify-between gap-3">
                 <div>
                   <p className="text-sm font-black text-slate-400">{item.lesson}</p>
-                  <h3 className="font-black text-slate-950">{item.topic}</h3>
+                  <h3 className="font-black text-slate-900">{item.topic}</h3>
                 </div>
                 <p className="text-xl font-black text-blue-600">%{item.mastery}</p>
               </div>
@@ -3914,7 +3914,7 @@ export function StatsPage() {
               Toplam {weeklyTotal} görev
             </span>
           </div>
-          <div className="mt-5 rounded-[1.5rem] border border-white/70 bg-white/60 p-4 shadow-inner shadow-slate-200/50 backdrop-blur dark:border-white/10 dark:bg-slate-950/35 dark:shadow-none">
+          <div className="mt-5 rounded-[1.5rem] border border-white/70 bg-white/60 p-4 shadow-inner shadow-slate-200/50 backdrop-blur dark:border-white/10 dark:bg-blue-900/35 dark:shadow-none">
             <div className="relative h-56 overflow-hidden rounded-2xl bg-gradient-to-b from-slate-50 to-white px-3 pb-8 pt-8 ring-1 ring-slate-100 dark:from-slate-900/70 dark:to-slate-950/70 dark:ring-white/10">
               <div className="pointer-events-none absolute inset-x-3 top-8 bottom-8 grid grid-rows-4">
                 {[0, 1, 2, 3].map((line) => (
@@ -3947,12 +3947,12 @@ export function StatsPage() {
                 })}
               </div>
             </div>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-100 bg-white/75 dark:border-white/10 dark:bg-slate-950/35">
+            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-100 bg-white/75 dark:border-white/10 dark:bg-blue-900/35">
               <div className="grid grid-cols-7 divide-x divide-slate-100 dark:divide-white/10">
                 {weeklyActivity.map((value, index) => (
                   <div key={`${weeklyLabels[index]}-table`} className="px-2 py-3 text-center">
                     <p className="text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">{weeklyLabels[index]}</p>
-                    <p className="mt-1 text-sm font-black text-slate-950 dark:text-slate-100">{value} görev</p>
+                    <p className="mt-1 text-sm font-black text-slate-900 dark:text-slate-100">{value} görev</p>
                     <p className="mt-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">%{Math.round((value / weeklyMax) * 100)}</p>
                   </div>
                 ))}
@@ -4030,7 +4030,7 @@ export function ReportsPage() {
       <PageTitle title="Raporlar" subtitle="Hazırlık durumunu, deneme eğilimini ve tekrar planını tek raporda gör." />
       <div className="kk-print-report-heading hidden rounded-3xl border border-slate-200 bg-white p-5">
         <p className="text-sm font-black uppercase tracking-wide text-blue-700">KonuKazan Öğrenci Raporu</p>
-        <h1 className="mt-2 text-3xl font-black text-slate-950">{reportStudentName}</h1>
+        <h1 className="mt-2 text-3xl font-black text-slate-900">{reportStudentName}</h1>
         <p className="mt-1 font-bold text-slate-600">{reportDate} · {game.state.grade || "8. sınıf"} · Hazırlık %{readiness}</p>
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -4051,7 +4051,7 @@ export function ReportsPage() {
             </div>
             <div className="mx-auto grid h-48 w-48 place-items-center rounded-full bg-white/12 p-3 shadow-inner backdrop-blur">
               <div className="grid h-full w-full place-items-center rounded-full" style={{ background: `conic-gradient(#22d3ee ${readiness * 3.6}deg, rgba(255,255,255,0.18) 0deg)` }}>
-                <div className="grid h-32 w-32 place-items-center rounded-full bg-slate-950/88 text-center shadow-2xl">
+                <div className="grid h-32 w-32 place-items-center rounded-full bg-blue-900/88 text-center shadow-2xl">
                   <div>
                     <p className="text-4xl font-black">%{readiness}</p>
                     <p className="text-xs font-black uppercase tracking-wide text-cyan-100/70">hazır</p>
@@ -4062,7 +4062,7 @@ export function ReportsPage() {
           </div>
         </div>
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-xl font-black text-slate-950">Rapor özeti</h2>
+          <h2 className="text-xl font-black text-slate-900">Rapor özeti</h2>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <ReportMetric label="Tahmini net" value={totalEstimatedNet} />
             <ReportMetric label="Doğru oranı" value={`%${game.accuracy}`} />
@@ -4083,7 +4083,7 @@ export function ReportsPage() {
       <div className="premium-card rounded-[2rem] p-5">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
-            <h2 className="text-2xl font-black text-slate-950">Deneme Sınavları</h2>
+            <h2 className="text-2xl font-black text-slate-900">Deneme Sınavları</h2>
             <p className="mt-1 font-bold text-slate-500">Haftalık LGS denemeleri rapora otomatik işlenir.</p>
           </div>
           <button type="button" onClick={() => navigate("/app/exams")} className="button-pop rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-400/20">Sınavlara git</button>
@@ -4099,7 +4099,7 @@ export function ReportsPage() {
             <div className="grid gap-2 p-3 md:grid-cols-3">
               {latestWeeklyExam.byLesson.map((lesson) => (
                 <div key={`weekly-${lesson.lesson}`} className="rounded-2xl bg-slate-50 p-3">
-                  <p className="font-black text-slate-950">{lesson.label || lesson.lesson}</p>
+                  <p className="font-black text-slate-900">{lesson.label || lesson.lesson}</p>
                   <p className="mt-1 text-sm font-bold text-slate-500">{lesson.correct}D · {lesson.wrong}Y · {lesson.blank}B · {lesson.net} net</p>
                 </div>
               ))}
@@ -4124,8 +4124,8 @@ export function ReportsPage() {
               const net = Number(item.net || item.score || 0);
               const height = Math.max(10, Math.round((net / highestNet) * 100));
               return (
-                <div key={`${item.date || item.label}-${index}`} className="flex h-full min-h-[210px] flex-col justify-end rounded-3xl border border-white/70 bg-white/64 p-3 shadow-inner backdrop-blur dark:border-white/10 dark:bg-slate-950/35">
-                  <p className="mb-2 text-center text-sm font-black text-slate-950 dark:text-slate-100">{net}</p>
+                <div key={`${item.date || item.label}-${index}`} className="flex h-full min-h-[210px] flex-col justify-end rounded-3xl border border-white/70 bg-white/64 p-3 shadow-inner backdrop-blur dark:border-white/10 dark:bg-blue-900/35">
+                  <p className="mb-2 text-center text-sm font-black text-slate-900 dark:text-slate-100">{net}</p>
                   <div className="flex h-36 items-end rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
                     <div className="w-full rounded-2xl bg-gradient-to-t from-blue-700 via-cyan-500 to-emerald-300 shadow-lg shadow-cyan-300/20" style={{ height: `${height}%` }} />
                   </div>
@@ -4136,10 +4136,10 @@ export function ReportsPage() {
           </div>
         </div>
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-2xl font-black text-slate-950">Derslit yorumu</h2>
+          <h2 className="text-2xl font-black text-slate-900">Derslit yorumu</h2>
           <p className="mt-2 font-bold leading-7 text-slate-500">Hazırlık puanın %{readiness}. Açık yanlış sayısı {openWrongs}. Bugün {focusTopicName} çalışılırsa rapor dengesi daha hızlı toparlanır.</p>
           <div className="mt-4 rounded-3xl bg-gradient-to-br from-blue-50 to-cyan-50 p-4">
-            <p className="font-black text-slate-950">3 günlük tekrar</p>
+            <p className="font-black text-slate-900">3 günlük tekrar</p>
             <ol className="mt-3 space-y-2 text-sm font-bold text-slate-600">
               <li>1. gün: {focusTopicName} kısa anlatım + 5 orta soru.</li>
               <li>2. gün: Yanlış şık nedenlerini yazarak 10 soru.</li>
@@ -4152,13 +4152,13 @@ export function ReportsPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-2xl font-black text-slate-950">Ders bazlı net tahmini</h2>
+          <h2 className="text-2xl font-black text-slate-900">Ders bazlı net tahmini</h2>
           <div className="mt-4 space-y-3">
             {lessonReports.map((lesson) => (
               <div key={lesson.id} className="rounded-3xl border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="font-black text-slate-950">{lesson.name}</p>
+                    <p className="font-black text-slate-900">{lesson.name}</p>
                     <p className="text-sm font-bold text-slate-500">{lesson.answered} cevap · {lesson.wrongCount} açık yanlış</p>
                   </div>
                   <p className="text-xl font-black text-blue-600">{lesson.estimatedNet}/{lesson.maxNet} net</p>
@@ -4183,7 +4183,7 @@ function ReportMetric({ label, value }) {
   return (
     <div className="rounded-3xl border border-white/70 bg-white/72 p-4 shadow-inner backdrop-blur">
       <p className="text-xs font-black uppercase tracking-wide text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-black text-slate-950">{value}</p>
+      <p className="mt-1 text-2xl font-black text-slate-900">{value}</p>
     </div>
   );
 }
@@ -4192,14 +4192,14 @@ function ReportTopicList({ title, items, empty, tone }) {
   const strong = tone === "strong";
   return (
     <div className="premium-card rounded-[2rem] p-5">
-      <h2 className="text-2xl font-black text-slate-950">{title}</h2>
+      <h2 className="text-2xl font-black text-slate-900">{title}</h2>
       <div className="mt-4 space-y-3">
         {items.length ? items.map((item, index) => (
           <div key={`${item.lesson}-${item.topic}-${index}`} className="rounded-3xl border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-black text-slate-400">{item.lesson}</p>
-                <p className="font-black text-slate-950">{item.topic}</p>
+                <p className="font-black text-slate-900">{item.topic}</p>
               </div>
               <span className={`rounded-2xl px-3 py-2 text-sm font-black ${strong ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"}`}>
                 %{item.mastery ?? item.success ?? 0}
@@ -4297,7 +4297,7 @@ function LgsScoreCalculator({ lastResult }) {
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-black text-blue-700"><Calculator size={16} /> MEB mantığıyla hesaplama</p>
-              <h2 className="mt-3 text-2xl font-black text-slate-950">LGS Puan Hesaplama</h2>
+              <h2 className="mt-3 text-2xl font-black text-slate-900">LGS Puan Hesaplama</h2>
               <p className="mt-2 max-w-3xl font-bold leading-7 text-slate-500">
                 Doğru ve yanlış sayılarını gir; net, standart puan, ağırlıklı standart puan ve 100-500 arası LGS puanı aynı hesap motoruyla oluşsun.
               </p>
@@ -4322,16 +4322,16 @@ function LgsScoreCalculator({ lastResult }) {
                 return (
                   <div key={lesson.lesson} className="grid gap-3 px-4 py-4 md:grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr_0.7fr] md:items-center">
                     <div className="min-w-0">
-                      <p className="truncate font-black text-slate-950">{lesson.label}</p>
+                      <p className="truncate font-black text-slate-900">{lesson.label}</p>
                       <p className="text-sm font-bold text-slate-500">{lesson.count} soru · katsayı {lesson.coefficient}</p>
                     </div>
                     <label className="grid gap-1 text-sm font-black text-slate-600">
                       <span className="md:hidden">Doğru</span>
-                      <input className="h-11 rounded-2xl border border-slate-200 bg-white px-3 font-black text-slate-950 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100" type="number" inputMode="numeric" min="0" max={lesson.count} value={current.correct} onChange={(event) => updateLessonScore(lesson, "correct", event.target.value)} />
+                      <input className="h-11 rounded-2xl border border-slate-200 bg-white px-3 font-black text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100" type="number" inputMode="numeric" min="0" max={lesson.count} value={current.correct} onChange={(event) => updateLessonScore(lesson, "correct", event.target.value)} />
                     </label>
                     <label className="grid gap-1 text-sm font-black text-slate-600">
                       <span className="md:hidden">Yanlış</span>
-                      <input className="h-11 rounded-2xl border border-slate-200 bg-white px-3 font-black text-slate-950 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100" type="number" inputMode="numeric" min="0" max={lesson.count} value={current.wrong} onChange={(event) => updateLessonScore(lesson, "wrong", event.target.value)} />
+                      <input className="h-11 rounded-2xl border border-slate-200 bg-white px-3 font-black text-slate-900 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100" type="number" inputMode="numeric" min="0" max={lesson.count} value={current.wrong} onChange={(event) => updateLessonScore(lesson, "wrong", event.target.value)} />
                     </label>
                     <div>
                       <span className="md:hidden text-sm font-black text-slate-600">Boş: </span>
@@ -5401,7 +5401,7 @@ export function ExamsPage() {
         ].map(([title, value, detail]) => (
           <div key={title} className="premium-card rounded-[2rem] p-5">
             <p className="text-sm font-black text-blue-600">{title}</p>
-            <h3 className="mt-2 text-2xl font-black text-slate-950">{value}</h3>
+            <h3 className="mt-2 text-2xl font-black text-slate-900">{value}</h3>
             <p className="mt-2 text-sm font-bold leading-6 text-slate-500">{detail}</p>
           </div>
         ))}
@@ -5413,7 +5413,7 @@ export function ExamsPage() {
         <div className="premium-card rounded-[2rem] p-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-2xl font-black text-slate-950">Geçmiş denemeler</h2>
+              <h2 className="text-2xl font-black text-slate-900">Geçmiş denemeler</h2>
               <p className="mt-1 font-bold text-slate-500">Sınav kapanınca final sıralama netleşir.</p>
             </div>
             <GhostButton onClick={() => navigate(`/app/exam/${activeExam.id}/leaderboard`)}>Sıralamayı gör</GhostButton>
@@ -5423,7 +5423,7 @@ export function ExamsPage() {
               <div key={exam.id} className="rounded-3xl border border-white/70 bg-white/72 p-4 shadow-inner backdrop-blur">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
-                    <p className="font-black text-slate-950">{exam.title}</p>
+                    <p className="font-black text-slate-900">{exam.title}</p>
                     <p className="text-sm font-bold text-slate-500">{formatExamDate(exam.startAt)} - {formatExamDate(exam.endAt)}</p>
                   </div>
                   <span className="rounded-2xl bg-slate-100 px-3 py-2 text-sm font-black text-slate-700">Kapandı</span>
@@ -5433,7 +5433,7 @@ export function ExamsPage() {
           </div>
         </div>
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-2xl font-black text-slate-950">Senin sıran</h2>
+          <h2 className="text-2xl font-black text-slate-900">Senin sıran</h2>
           <p className="mt-2 font-bold leading-7 text-slate-500">
             {currentRank ? `${studentDisplayName(game.state)}, bu hafta ${currentRank.score} puanla ${currentRank.rank}. sıradasın.` : "Bu haftaki resmi sıralama için tam denemeyi teslim et."}
           </p>
@@ -5640,7 +5640,7 @@ export function WeeklyExamPage() {
         <PageTitle title={exam.title} subtitle="Sınava başladığında süre başlar. Teslimden sonra cevaplar değiştirilemez." />
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="premium-card rounded-[2rem] p-6">
-            <h2 className="text-2xl font-black text-slate-950">Sınav kuralları</h2>
+            <h2 className="text-2xl font-black text-slate-900">Sınav kuralları</h2>
             <div className="mt-4 grid gap-3">
               {["Sınava başladığında süre başlar.", "Süre bitince sınav otomatik teslim edilir.", "Teslimden sonra cevaplar değiştirilemez.", "Haftalık sıralama için yalnızca 1 kez resmi katılım yapabilirsin."].map((item) => (
                 <div key={item} className="rounded-2xl bg-slate-50 p-4 font-bold text-slate-600 ring-1 ring-slate-100"><Check className="mr-2 inline text-emerald-600" size={18} /> {item}</div>
@@ -5649,7 +5649,7 @@ export function WeeklyExamPage() {
             {notice ? <p className="mt-4 rounded-2xl bg-rose-50 p-4 font-black text-rose-700">{notice}</p> : null}
           </div>
           <div className="premium-card rounded-[2rem] p-5">
-            <h2 className="text-xl font-black text-slate-950">Oturum seç</h2>
+            <h2 className="text-xl font-black text-slate-900">Oturum seç</h2>
             <div className="mt-4 grid gap-2">
               {Object.values(lgsSessions).map((item) => (
                 <button key={item.id} type="button" onClick={() => setSessionType(item.id)} className={`rounded-2xl border p-4 text-left font-black ${sessionType === item.id ? "border-blue-300 bg-blue-50 text-blue-700" : "border-white/70 bg-white/70 text-slate-700"}`}>
@@ -5668,11 +5668,11 @@ export function WeeklyExamPage() {
   return (
     <section className="page-enter grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="space-y-4">
-        <div className="sticky top-2 z-20 rounded-[1.6rem] border border-white/70 bg-white/88 p-4 shadow-xl shadow-blue-950/10 backdrop-blur dark:border-white/10 dark:bg-slate-950/82">
+        <div className="sticky top-2 z-20 rounded-[1.6rem] border border-white/70 bg-white/88 p-4 shadow-xl shadow-blue-950/10 backdrop-blur dark:border-white/10 dark:bg-blue-900/82">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-black text-blue-600">{exam.title}</p>
-              <h1 className="text-2xl font-black text-slate-950 dark:text-white">{lgsSessions[activeSessionType]?.label}</h1>
+              <h1 className="text-2xl font-black text-slate-900 dark:text-white">{lgsSessions[activeSessionType]?.label}</h1>
             </div>
             <div className={`inline-flex items-center gap-2 rounded-2xl px-4 py-3 font-black ${remaining < 600 ? "bg-orange-100 text-orange-700" : "bg-blue-50 text-blue-700"}`}><Clock size={18} /> {formatTimer(remaining)}</div>
           </div>
@@ -5689,12 +5689,12 @@ export function WeeklyExamPage() {
               </button>
             </div>
           </div>
-          <h2 className="mt-5 whitespace-pre-line text-xl font-black leading-8 text-slate-950 dark:text-white">{currentQuestion.questionText}</h2>
+          <h2 className="mt-5 whitespace-pre-line text-xl font-black leading-8 text-slate-900 dark:text-white">{currentQuestion.questionText}</h2>
           <div className="mt-5 grid gap-3">
             {currentQuestion.options.map((option, optionIndex) => {
               const selected = answers[currentQuestion.id] === option;
               return (
-                <button key={option} type="button" onClick={() => setAnswers((current) => ({ ...current, [currentQuestion.id]: option }))} className={`button-pop rounded-2xl border-2 p-4 text-left font-black leading-6 ${selected ? "border-blue-400 bg-blue-50 text-blue-700" : "border-white/80 bg-white/76 text-slate-800 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100"}`}>
+                <button key={option} type="button" onClick={() => setAnswers((current) => ({ ...current, [currentQuestion.id]: option }))} className={`button-pop rounded-2xl border-2 p-4 text-left font-black leading-6 ${selected ? "border-blue-400 bg-blue-50 text-blue-700" : "border-white/80 bg-white/76 text-slate-800 dark:border-white/10 dark:bg-blue-800 dark:text-slate-100"}`}>
                   <span className="mr-3 inline-grid h-8 w-8 place-items-center rounded-xl bg-slate-100 text-slate-700">{["A", "B", "C", "D"][optionIndex]}</span>{option}
                 </button>
               );
@@ -5711,7 +5711,7 @@ export function WeeklyExamPage() {
       </div>
       <aside className="space-y-4">
         <div className="premium-card rounded-[2rem] p-4">
-          <h2 className="text-xl font-black text-slate-950">Soru haritası</h2>
+          <h2 className="text-xl font-black text-slate-900">Soru haritası</h2>
           <div className="mt-4 grid grid-cols-5 gap-2">
             {questions.map((question, index) => {
               const answered = Boolean(answers[question.id]);
@@ -5813,7 +5813,7 @@ export function WeeklyExamResultPage() {
       <PageTitle title="Deneme sonucu" subtitle={result.message || "Bu puan KonuKazan LGS tahmini puanıdır; gerçek MEB sonucu değildir."} />
       <div className="kk-print-exam-heading hidden rounded-3xl border border-slate-200 bg-white p-5">
         <p className="text-sm font-black uppercase tracking-wide text-blue-700">KonuKazan LGS Deneme Sonuç Raporu</p>
-        <h1 className="mt-2 text-3xl font-black text-slate-950">{result.examTitle || "Haftalık deneme"}</h1>
+        <h1 className="mt-2 text-3xl font-black text-slate-900">{result.examTitle || "Haftalık deneme"}</h1>
         <p className="mt-1 font-bold text-slate-600">{studentDisplayName(game.state)} · {new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" }).format(new Date(printDate))}</p>
       </div>
       {notice ? <p className="rounded-3xl bg-orange-50 p-4 font-black text-orange-700">{notice}</p> : null}
@@ -5843,7 +5843,7 @@ export function WeeklyExamResultPage() {
           </div>
         </div>
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-2xl font-black text-slate-950">Sıralama</h2>
+          <h2 className="text-2xl font-black text-slate-900">Sıralama</h2>
           <p className="mt-2 font-bold text-slate-500">{currentRank ? `${currentRank.rank}. sıra · ${leaderboard.length} kişi içinde` : "Sıralama için sonuç bekleniyor."}</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <ReportMetric label="Sözel net" value={result.verbalNet} />
@@ -5856,13 +5856,13 @@ export function WeeklyExamResultPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-2xl font-black text-slate-950">Ders ders sonuç</h2>
+          <h2 className="text-2xl font-black text-slate-900">Ders ders sonuç</h2>
           <div className="mt-4 space-y-3">
             {result.byLesson.map((lesson) => (
               <div key={lesson.lesson} className="rounded-3xl border border-white/70 bg-white/72 p-4 shadow-inner">
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
-                    <p className="font-black text-slate-950">{lesson.label || lesson.lesson}</p>
+                    <p className="font-black text-slate-900">{lesson.label || lesson.lesson}</p>
                     <p className="text-sm font-bold text-slate-500">{lesson.correct} doğru · {lesson.wrong} yanlış · {lesson.blank} boş</p>
                   </div>
                   <p className="text-xl font-black text-blue-600">{lesson.net} net</p>
@@ -5872,7 +5872,7 @@ export function WeeklyExamResultPage() {
           </div>
         </div>
         <div className="premium-card rounded-[2rem] p-5">
-          <h2 className="text-2xl font-black text-slate-950">Derslit önerisi</h2>
+          <h2 className="text-2xl font-black text-slate-900">Derslit önerisi</h2>
           <p className="mt-2 font-bold leading-7 text-slate-500">En zayıf alanın {result.weakTopic}. 3 gün boyunca kısa tekrar, yanlış açıklaması ve benzer soru çözümü önerilir.</p>
           <div className="mt-4 grid gap-3">
             {["1. gün: En zayıf konudan kısa anlatım.", "2. gün: Yanlış seçenek nedenlerini incele.", "3. gün: Aynı konudan mini final çöz."].map((item) => <div key={item} className="rounded-2xl bg-blue-50 p-4 font-black text-blue-700">{item}</div>)}
@@ -5886,11 +5886,11 @@ export function WeeklyExamResultPage() {
         </div>
       </div>
       <div className="kk-print-only hidden rounded-3xl border border-slate-200 bg-white p-5">
-        <h2 className="text-2xl font-black text-slate-950">Yanlış yapılan konular</h2>
+        <h2 className="text-2xl font-black text-slate-900">Yanlış yapılan konular</h2>
         <div className="mt-3 grid gap-2">
           {(result.wrongQuestions || []).length ? result.wrongQuestions.slice(0, 12).map((wrong) => (
             <div key={`${wrong.questionId}-${wrong.yourAnswer}`} className="rounded-2xl border border-slate-200 p-3">
-              <p className="font-black text-slate-950">{wrong.lesson} · {wrong.topic}</p>
+              <p className="font-black text-slate-900">{wrong.lesson} · {wrong.topic}</p>
               <p className="mt-1 text-sm font-bold text-slate-600">Cevabın: {wrong.yourAnswer || "Boş"} · Doğru cevap: {wrong.correctAnswer}</p>
             </div>
           )) : <p className="font-bold text-slate-600">Yanlış soru görünmüyor.</p>}
@@ -5937,7 +5937,7 @@ export function WeeklyExamLeaderboardPage() {
           ← Sınavlara dön
         </button>
         {result ? (
-          <button type="button" onClick={() => navigate(`/app/exam/${result.examId}/result`)} className="button-pop rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white shadow-lg shadow-slate-300/30">
+          <button type="button" onClick={() => navigate(`/app/exam/${result.examId}/result`)} className="button-pop rounded-2xl bg-blue-900 px-4 py-3 text-sm font-black text-white shadow-lg shadow-slate-300/30">
             Sonuca dön
           </button>
         ) : null}
@@ -5945,14 +5945,14 @@ export function WeeklyExamLeaderboardPage() {
 
       <div>
         <p className="text-sm font-black text-blue-600">Sınavlar / Haftalık deneme sıralaması</p>
-        <h1 className="mt-2 text-4xl font-black leading-tight text-slate-950 md:text-5xl dark:text-white">Haftalık deneme sıralaması</h1>
+        <h1 className="mt-2 text-4xl font-black leading-tight text-slate-900 md:text-5xl dark:text-white">Haftalık deneme sıralaması</h1>
         <p className="mt-2 max-w-3xl font-bold leading-7 text-slate-500 dark:text-slate-300">Puan eşitse toplam net, süre ve yanlış sayısı dikkate alınır. E-posta bilgisi gösterilmez.</p>
       </div>
 
       <div className="premium-card rounded-[2rem] p-5">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
-            <h2 className="text-2xl font-black text-slate-950">Senin sıran</h2>
+            <h2 className="text-2xl font-black text-slate-900">Senin sıran</h2>
             <p className="mt-2 font-bold text-slate-500">{currentRank ? `${studentDisplayName(game.state)}, ${currentRank.score} puanla ${currentRank.rank}. sıradasın.` : "Bu sınavda henüz resmi sonucun yok."}</p>
           </div>
           {currentRank ? (
@@ -5969,19 +5969,19 @@ export function WeeklyExamLeaderboardPage() {
         {podium.map((row) => (
           <div key={`podium-${row.username}`} className={`rounded-[2rem] border p-5 shadow-lg ${row.rank === 1 ? "border-amber-200 bg-amber-50/80" : row.isCurrentUser ? "border-blue-200 bg-blue-50/80" : "border-white/70 bg-white/76"}`}>
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-slate-950 text-sm font-black text-white">{row.rank}</span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-900 text-sm font-black text-white">{row.rank}</span>
               <span className="block h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
                 <DefaultProfileIcon />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-lg font-black text-slate-950">{row.name}</p>
+                <p className="truncate text-lg font-black text-slate-900">{row.name}</p>
                 <p className="truncate text-sm font-bold text-slate-500">@{row.username}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Puan</p><p className="font-black text-blue-600">{row.score}</p></div>
-              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Net</p><p className="font-black text-slate-950">{row.net}</p></div>
-              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Süre</p><p className="font-black text-slate-950">{formatTimer(row.duration)}</p></div>
+              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Net</p><p className="font-black text-slate-900">{row.net}</p></div>
+              <div className="rounded-2xl bg-white/70 p-3"><p className="text-xs font-black text-slate-400">Süre</p><p className="font-black text-slate-900">{formatTimer(row.duration)}</p></div>
             </div>
           </div>
         ))}
@@ -5990,7 +5990,7 @@ export function WeeklyExamLeaderboardPage() {
       <div className="premium-card rounded-[2rem] p-5">
         <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-2xl font-black text-slate-950">Tam sıralama</h2>
+            <h2 className="text-2xl font-black text-slate-900">Tam sıralama</h2>
             <p className="text-sm font-bold text-slate-500">Avatarlar ve metrikler kompakt tutulur; ana odak liste verisidir.</p>
           </div>
           <span className="w-fit rounded-2xl bg-blue-50 px-4 py-2 text-sm font-black text-blue-700">{loadingRows ? "Yükleniyor" : `${rows.length} öğrenci`}</span>
@@ -6007,12 +6007,12 @@ function LeaderboardRow({ row, compact = false }) {
   return (
     <div className={`rounded-3xl border p-3 ${row.isCurrentUser ? "border-blue-200 bg-blue-50" : "border-white/70 bg-white/72"}`}>
       <div className="grid grid-cols-[2.5rem_2.75rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[2.5rem_2.75rem_minmax(0,1fr)_12rem]">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-slate-950 text-sm font-black text-white">{row.rank}</span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-900 text-sm font-black text-white">{row.rank}</span>
         <span className="block h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
           <DefaultProfileIcon />
         </span>
         <div className="min-w-0">
-          <p className="truncate font-black text-slate-950">{row.name}</p>
+          <p className="truncate font-black text-slate-900">{row.name}</p>
           <p className="truncate text-sm font-bold text-slate-500">@{row.username}</p>
         </div>
         <div className="hidden min-w-[12rem] grid-cols-3 gap-x-3 text-right sm:grid">
@@ -6301,7 +6301,7 @@ export function AdminPanelPage() {
                 <h2 className="text-2xl font-black">Kullanıcı ve rol yönetimi</h2>
                 <p className="font-semibold text-slate-500">Admin, editör, kurum ve öğretmen yetkileri tek merkezden izlenir.</p>
               </div>
-              <button type="button" onClick={() => navigate("/app/institution")} className="button-pop rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white">Rol ata</button>
+              <button type="button" onClick={() => navigate("/app/institution")} className="button-pop rounded-2xl bg-blue-900 px-4 py-3 text-sm font-black text-white">Rol ata</button>
             </div>
             <div className="mt-5 grid gap-3 lg:grid-cols-3">
               {platformRoles.map((role) => (
@@ -6309,7 +6309,7 @@ export function AdminPanelPage() {
                   <div className="flex items-center gap-3">
                     <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-700"><Users size={20} /></div>
                     <div>
-                      <p className="font-black text-slate-950">{role.name}</p>
+                      <p className="font-black text-slate-900">{role.name}</p>
                       <p className="text-xs font-bold text-slate-500">{role.id}</p>
                     </div>
                   </div>
@@ -6352,7 +6352,7 @@ export function AdminPanelPage() {
               <div className="mt-4 space-y-3">
                 {trialHistory.map((trial) => (
                   <div key={trial.name} className="rounded-2xl bg-white/75 p-3 shadow-inner">
-                    <div className="flex justify-between gap-3 font-black text-slate-950">
+                    <div className="flex justify-between gap-3 font-black text-slate-900">
                       <span>{trial.name}</span>
                       <span>{trial.net} net</span>
                     </div>
@@ -6755,7 +6755,7 @@ function AdminFeatureCard({ icon: Icon, title, subtitle, action, onAction, child
             <Icon size={22} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-xl font-black text-slate-950">{title}</h2>
+            <h2 className="text-xl font-black text-slate-900">{title}</h2>
             <p className="mt-1 text-sm font-bold leading-6 text-slate-500">{subtitle}</p>
           </div>
         </div>
@@ -6785,7 +6785,7 @@ function MetricCard({ label, value, compact = false }) {
   return (
     <div className={`premium-card rounded-3xl ${compact ? "p-4" : "p-5"}`}>
       <p className="font-bold text-slate-500">{label}</p>
-      <p className={`${compact ? "text-xl" : "text-2xl"} mt-2 font-black text-slate-950`}>{value}</p>
+      <p className={`${compact ? "text-xl" : "text-2xl"} mt-2 font-black text-slate-900`}>{value}</p>
     </div>
   );
 }

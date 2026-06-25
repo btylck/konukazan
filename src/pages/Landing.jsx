@@ -430,11 +430,11 @@ function PublicAuthMenuActions({ go }) {
 }
 
 function LandingBottomAuthActions({ navigate }) {
-  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-neutral-950 text-white hover:bg-neutral-800">Dashboard’a Git</PrimaryButton>;
+  const appButton = <PrimaryButton onClick={() => navigate("/app/dashboard")} className="bg-blue-900 text-white hover:bg-blue-700">Dashboard’a Git</PrimaryButton>;
   const authButtons = (
     <>
-      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-neutral-950 text-white hover:bg-neutral-800">Ücretsiz Başla</PrimaryButton>
-      <GhostButton onClick={() => navigate("/sign-in")} className="border-neutral-300 bg-transparent text-neutral-900 hover:bg-white">Giriş Yap</GhostButton>
+      <PrimaryButton onClick={() => navigate("/sign-up")} className="bg-blue-900 text-white hover:bg-blue-700">Ücretsiz Başla</PrimaryButton>
+      <GhostButton onClick={() => navigate("/sign-in")} className="border-neutral-300 bg-transparent text-slate-900 hover:bg-white">Giriş Yap</GhostButton>
     </>
   );
   if (!clerkAuthReady) return hasAuthSession() ? appButton : authButtons;

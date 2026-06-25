@@ -6,8 +6,8 @@ export const BRAND = {
     "KonuKazan ile ders calismayi oyunlastir. Gorevleri tamamla, ilerlemeni takip et ve basariya ulas.",
   colors: {
     primary: {
-      ink: "#151515",
-      charcoal: "#2B2B2B",
+      ink: "#0F172A",
+      charcoal: "#1E3A8A",
       paper: "#F7F4EE",
       paperSoft: "#F2EEE7",
     },
@@ -19,21 +19,21 @@ export const BRAND = {
     },
     neutral: {
       white: "#FFFFFF",
-      ink: "#151515",
-      charcoal: "#2B2B2B",
-      warmGray: "#5D5953",
+      ink: "#0F172A",
+      charcoal: "#1E3A8A",
+      warmGray: "#475569",
       soft: "#F7F4EE",
     },
   },
   gradients: {
-    neonMain: "linear-gradient(135deg, #151515 0%, #2B2B2B 62%, #4A4A4A 100%)",
-    neonReverse: "linear-gradient(135deg, #4A4A4A 0%, #2B2B2B 44%, #151515 100%)",
-    glowRadial: "radial-gradient(circle, rgba(21, 21, 21, 0.12), rgba(216, 210, 200, 0))",
+    neonMain: "linear-gradient(135deg, #2563EB 0%, #1D4ED8 62%, #1E3A8A 100%)",
+    neonReverse: "linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 44%, #2563EB 100%)",
+    glowRadial: "radial-gradient(circle, rgba(37, 99, 235, 0.12), rgba(219, 234, 254, 0))",
   },
   glows: {
-    blue: "0 14px 30px rgba(21, 21, 21, 0.12)",
-    neon: "0 18px 42px rgba(21, 21, 21, 0.14)",
-    neonHeavy: "0 22px 56px rgba(21, 21, 21, 0.18)",
+    blue: "0 14px 30px rgba(37, 99, 235, 0.14)",
+    neon: "0 18px 42px rgba(37, 99, 235, 0.18)",
+    neonHeavy: "0 22px 56px rgba(37, 99, 235, 0.22)",
     gold: "0 0 20px rgba(255, 211, 64, 0.42)",
   },
   icons: {
@@ -78,8 +78,8 @@ export const BRAND = {
       "'Inter', 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
   darkMode: {
-    bgPrimary: "#151515",
-    bgSecondary: "#2B2B2B",
+    bgPrimary: "#1E3A8A",
+    bgSecondary: "#2563EB",
     textPrimary: "#F7F4EE",
     textSecondary: "#D8D2C8",
     border: "rgba(255, 255, 255, 0.12)",
@@ -87,8 +87,8 @@ export const BRAND = {
   lightMode: {
     bgPrimary: "#F7F4EE",
     bgSecondary: "#FBFAF6",
-    textPrimary: "#151515",
-    textSecondary: "#5D5953",
+    textPrimary: "#0F172A",
+    textSecondary: "#475569",
     border: "rgba(15, 23, 42, 0.10)",
   },
 };

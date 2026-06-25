@@ -192,7 +192,7 @@ export function Auth({ game }) {
   }
 
   return (
-    <main className={`${female ? "gender-female" : "gender-male"} grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 px-4 py-10 text-slate-950`}>
+    <main className={`${female ? "gender-female" : "gender-male"} grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 px-4 py-10 text-slate-900`}>
       <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
         <div className={`hidden rounded-[2.4rem] bg-gradient-to-br ${female ? "from-pink-500 via-fuchsia-500 to-violet-700" : "from-blue-600 via-cyan-500 to-violet-700"} p-8 text-white shadow-2xl shadow-blue-950/20 lg:block`}>
           <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
@@ -262,24 +262,24 @@ export function Auth({ game }) {
           <div className="mt-6 space-y-3">
             {register ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400 placeholder:text-slate-400" placeholder="Ad" />
-                <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400 placeholder:text-slate-400" placeholder="İsim" />
-                <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400 placeholder:text-slate-400 sm:col-span-2" placeholder="Kullanıcı adı" />
+                <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="Ad" />
+                <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="İsim" />
+                <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400 sm:col-span-2" placeholder="Kullanıcı adı" />
               </div>
             ) : null}
 
-            <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400 placeholder:text-slate-400" placeholder="E-posta" type="email" />
+            <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="E-posta" type="email" />
 
             {!forgot ? (
               <>
                 <div className="relative">
-                  <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 pr-12 font-bold text-slate-950 outline-blue-400 placeholder:text-slate-400" placeholder="Şifre" type={showPassword ? "text" : "password"} />
+                  <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 pr-12 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="Şifre" type={showPassword ? "text" : "password"} />
                   <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
                 {register ? (
-                  <input value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400 placeholder:text-slate-400" placeholder="Şifre tekrar" type={showPassword ? "text" : "password"} />
+                  <input value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400 placeholder:text-slate-400" placeholder="Şifre tekrar" type={showPassword ? "text" : "password"} />
                 ) : (
                   <div className="flex items-center justify-between gap-3 text-sm font-black">
                     <label className="flex items-center gap-2 text-slate-600">
@@ -297,10 +297,10 @@ export function Auth({ game }) {
                 <div className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 text-sm font-black text-slate-700">
                   Hesap türü: Öğrenci
                 </div>
-                <select value={form.grade} onChange={(event) => setForm({ ...form, grade: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400">
+                <select value={form.grade} onChange={(event) => setForm({ ...form, grade: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400">
                   {["5. sınıf", "6. sınıf", "7. sınıf", "8. sınıf", "9. sınıf", "10. sınıf"].map((item) => <option key={item}>{item}</option>)}
                 </select>
-                <select value={form.goal} onChange={(event) => setForm({ ...form, goal: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-950 outline-blue-400">
+                <select value={form.goal} onChange={(event) => setForm({ ...form, goal: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-blue-400">
                   {["LGS'ye hazırlanmak", "Yazılılara hazırlanmak", "Günlük tekrar yapmak"].map((item) => <option key={item}>{item}</option>)}
                 </select>
               </>
@@ -329,7 +329,7 @@ export function Auth({ game }) {
 
 function AuthLoading() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 text-slate-950">
+    <main className="grid min-h-dvh place-items-center bg-slate-50 px-4 text-slate-900">
       <div className="rounded-[2rem] border border-white/80 bg-white/90 p-6 text-center shadow-2xl shadow-blue-950/10">
         <div className="mx-auto h-11 w-11 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
         <p className="mt-4 text-lg font-black">Oturum kontrol ediliyor</p>
@@ -351,12 +351,12 @@ function ClerkAuthPage({ mode }) {
       logoImageUrl: brandConfig.brandImage || brandConfig.profileImage || brandConfig.appIcon,
     },
     variables: {
-      colorPrimary: "#151515",
-      colorText: "#151515",
+      colorPrimary: "#2563EB",
+      colorText: "#0F172A",
       colorTextSecondary: "#68635b",
       colorBackground: "#fbfaf6",
       colorInputBackground: "#fffdf8",
-      colorInputText: "#151515",
+      colorInputText: "#0F172A",
       borderRadius: "1.1rem",
       fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
     },
@@ -385,7 +385,7 @@ function ClerkAuthPage({ mode }) {
   }
 
   return (
-    <main className="kk-clerk-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-950">
+    <main className="kk-clerk-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
       <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
         <div className="kk-clerk-side-panel hidden rounded-[2.4rem] p-8 text-white shadow-2xl shadow-blue-950/20 lg:block">
           <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
