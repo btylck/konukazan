@@ -153,7 +153,7 @@ export function ProfileComplete({ game }) {
     <main className="theme-light kk-paper-page grid min-h-dvh place-items-center overflow-hidden px-5 py-8 text-slate-900">
       <section className="w-full max-w-5xl rounded-[1.45rem] border border-slate-200 bg-[#FFFFFF] p-5 shadow-xl shadow-neutral-950/8 md:p-8">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <aside className="relative overflow-hidden rounded-[1.25rem] border border-neutral-800 bg-blue-900 p-6 text-[#f2eee8] shadow-xl shadow-neutral-950/12">
+          <aside className="relative overflow-hidden rounded-[1.25rem] border border-neutral-800 bg-blue-900 p-6 text-[#ffffff] shadow-xl shadow-neutral-950/12">
             <Logo />
             <div className="relative z-10 mt-10">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-sm font-black">

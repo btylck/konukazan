@@ -93,7 +93,7 @@ export function AppLayout({ game }) {
             );
           })}
         </nav>
-        <div className="kk-sidebar-mini-card relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] border border-neutral-800 bg-blue-900 p-3.5 text-[#f2eee8] shadow-sm shadow-neutral-950/10">
+        <div className="kk-sidebar-mini-card relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] border border-neutral-800 bg-blue-900 p-3.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
           <div className="relative grid grid-cols-2 gap-2">
             <div>
               <p className="text-xs font-bold text-white/68">Seri</p>

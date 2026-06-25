@@ -1174,7 +1174,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[120] grid place-items-end bg-blue-900/50 p-4 backdrop-blur-sm md:place-items-center">
-      <form onSubmit={submit} className="w-full max-w-2xl rounded-[2rem] border border-[#D8D2C8] bg-[#FBFAF6] p-5 text-slate-900 shadow-2xl shadow-slate-950/12">
+      <form onSubmit={submit} className="w-full max-w-2xl rounded-[2rem] border border-[#DBEAFE] bg-[#F6FBFF] p-5 text-slate-900 shadow-2xl shadow-slate-950/12">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-black">{content ? "Bu konu anlatımıyla ilgili geri bildirim gönder" : "Bu soruyla ilgili geri bildirim gönder"}</h2>
@@ -1202,7 +1202,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
         <div className="mt-4 grid gap-3">
           <label className="grid gap-2 text-sm font-black">
             Sorun türü
-            <select value={type} onChange={(event) => setType(event.target.value)} className="rounded-2xl border border-[#D8D2C8] bg-white p-3 font-bold text-slate-900 outline-neutral-400">
+            <select value={type} onChange={(event) => setType(event.target.value)} className="rounded-2xl border border-[#DBEAFE] bg-white p-3 font-bold text-slate-900 outline-neutral-400">
               {feedbackTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
@@ -1213,7 +1213,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setMessage(event.target.value)}
               maxLength={1200}
               rows={5}
-              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
+              className="resize-none rounded-2xl border border-[#DBEAFE] bg-white p-4 font-semibold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
               placeholder="Bu soruda neyin hatalı olduğunu yaz..."
             />
           </label>
@@ -1224,7 +1224,7 @@ function FeedbackModal({ question, content, test, game, onClose }) {
               onChange={(event) => setUserSuggestion(event.target.value)}
               maxLength={500}
               rows={3}
-              className="resize-none rounded-2xl border border-[#D8D2C8] bg-white p-4 font-semibold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
+              className="resize-none rounded-2xl border border-[#DBEAFE] bg-white p-4 font-semibold text-slate-900 outline-neutral-400 placeholder:text-slate-400"
               placeholder="Doğru cevap şu olmalı bence..."
             />
           </label>
