@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Target, Trophy, User, X } from "lucide-react";
+import { BarChart3, Bell, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home, LogOut, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Target, Trophy, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -37,9 +37,9 @@ const sideTabs = [
 
 const bottomTabs = [
   { to: "/app/dashboard", label: "Ana Sayfa", shortLabel: "Ana Sayfa", icon: Home },
-  { to: "/app/path", label: "Yol", shortLabel: "Yol", icon: BookOpen },
-  { to: "/app/tests", label: "Test", shortLabel: "Test", icon: Target },
-  { to: "/app/videos", label: "Video", shortLabel: "Video", icon: PlaySquare },
+  { to: "/app/path", label: "Ders Yolu", shortLabel: "Ders Yolu", icon: BookOpen },
+  { to: "/app/tests", label: "Testler", shortLabel: "Testler", icon: Target },
+  { to: "/app/videos", label: "Videolar", shortLabel: "Videolar", icon: PlaySquare },
   { to: "/app/profile", label: "Profil", shortLabel: "Profil", icon: User },
 ];
 
@@ -202,7 +202,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
       </div>
       <div className="flex items-center gap-2">
         <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-slate-200 bg-[#FFFFFF] font-black text-slate-900 shadow-sm shadow-neutral-950/5 lg:hidden">
-          <Menu size={20} />
+          <Bell size={20} />
         </button>
         <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-slate-200 bg-[#FFFFFF] px-4 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:inline-flex">
           Bloglar
