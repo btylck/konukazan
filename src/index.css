@@ -21310,3 +21310,262 @@ body.theme-light .kk-clerk-auth-page,
   opacity: 1 !important;
   mix-blend-mode: normal !important;
 }
+
+/* Final contrast guard: prevent same-color text/icon collisions across theme layers. */
+:root {
+  --kk-contrast-text: #0f172a;
+  --kk-contrast-muted: #475569;
+  --kk-contrast-soft: #64748b;
+  --kk-contrast-on-dark: #ffffff;
+  --kk-contrast-on-dark-muted: rgba(255, 255, 255, 0.82);
+}
+
+body.theme-light :where(
+  .premium-card,
+  .glass-card,
+  .interactive-card,
+  .kk-auth-card,
+  .kk-clerk-card,
+  .kk-dashboard-card,
+  .kk-home-card,
+  .kk-today-card,
+  .kk-route-card,
+  .kk-study-card,
+  .kk-study-panel,
+  .kk-topic-card,
+  .kk-video-card,
+  .kk-test-card,
+  .kk-exam-card,
+  .kk-blog-card,
+  .kk-profile-card,
+  .kk-modal-surface,
+  .kk-sidebar-brand-card,
+  .kk-sidebar-nav,
+  .kk-mobile-nav-panel,
+  .kk-obp-light-card,
+  .kk-note-list-card,
+  .kk-notes-panel-card,
+  .kk-summary-writing-surface,
+  [class*="bg-white"],
+  [class*="bg-slate-50"],
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-sky-50"],
+  [class*="bg-cyan-50"]
+) :where(
+  [class*="text-white"],
+  [class*="text-indigo-50"],
+  [class*="text-blue-50"],
+  [class*="text-slate-50"]
+):not(.primary-button):not(.kk-card-cta):not(button):not(a) {
+  color: var(--kk-contrast-text) !important;
+  -webkit-text-fill-color: var(--kk-contrast-text) !important;
+}
+
+body.theme-light :where(
+  .premium-card,
+  .glass-card,
+  .interactive-card,
+  .kk-auth-card,
+  .kk-clerk-card,
+  .kk-dashboard-card,
+  .kk-home-card,
+  .kk-today-card,
+  .kk-route-card,
+  .kk-study-card,
+  .kk-topic-card,
+  .kk-video-card,
+  .kk-test-card,
+  .kk-profile-card,
+  .kk-modal-surface,
+  [class*="bg-white"],
+  [class*="bg-slate-50"],
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-sky-50"],
+  [class*="bg-cyan-50"]
+) :where(svg[class*="text-white"], [class*="text-white"] svg):not(.primary-button svg):not(button svg) {
+  color: #4f46e5 !important;
+  stroke: currentColor !important;
+}
+
+body.theme-light :where(
+  .primary-button,
+  button.primary-button,
+  .kk-card-cta,
+  .kk-sidebar-link[aria-current="page"],
+  .kk-sidebar-link.active,
+  .kk-sidebar-mini-card,
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-topic-detail-hero,
+  .kk-obp-score-card,
+  .kk-obp-visual-card.is-dark,
+  .kk-obp-visual-card.dark,
+  .kk-island-card.is-active,
+  [class*="bg-indigo-900"],
+  [class*="bg-blue-900"],
+  [class*="bg-slate-900"],
+  [class*="bg-violet-900"],
+  [class*="bg-indigo-800"],
+  [class*="bg-blue-800"],
+  [class*="bg-slate-800"],
+  [class*="bg-violet-800"],
+  [class*="from-indigo-600"],
+  [class*="from-indigo-700"],
+  [class*="from-indigo-800"],
+  [class*="from-indigo-900"],
+  [class*="from-blue-600"],
+  [class*="from-blue-700"],
+  [class*="from-blue-800"],
+  [class*="from-blue-900"],
+  [class*="from-violet-600"],
+  [class*="from-violet-700"],
+  [class*="from-violet-800"],
+  [class*="from-violet-900"],
+  [class*="from-slate-800"],
+  [class*="from-slate-900"]
+) {
+  color: var(--kk-contrast-on-dark) !important;
+  -webkit-text-fill-color: var(--kk-contrast-on-dark) !important;
+}
+
+body.theme-light :where(
+  .primary-button,
+  button.primary-button,
+  .kk-card-cta,
+  .kk-sidebar-link[aria-current="page"],
+  .kk-sidebar-link.active,
+  .kk-sidebar-mini-card,
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-topic-detail-hero,
+  .kk-obp-score-card,
+  .kk-obp-visual-card.is-dark,
+  .kk-obp-visual-card.dark,
+  [class*="bg-indigo-900"],
+  [class*="bg-blue-900"],
+  [class*="bg-slate-900"],
+  [class*="bg-violet-900"],
+  [class*="bg-indigo-800"],
+  [class*="bg-blue-800"],
+  [class*="bg-slate-800"],
+  [class*="bg-violet-800"],
+  [class*="from-indigo-600"],
+  [class*="from-indigo-700"],
+  [class*="from-indigo-800"],
+  [class*="from-indigo-900"],
+  [class*="from-blue-600"],
+  [class*="from-blue-700"],
+  [class*="from-blue-800"],
+  [class*="from-blue-900"],
+  [class*="from-violet-600"],
+  [class*="from-violet-700"],
+  [class*="from-violet-800"],
+  [class*="from-violet-900"],
+  [class*="from-slate-800"],
+  [class*="from-slate-900"]
+) :where(
+  *,
+  [class*="text-slate-"],
+  [class*="text-black"],
+  [class*="text-indigo-"],
+  [class*="text-blue-"],
+  [class*="text-violet-"],
+  [class*="text-neutral-"],
+  [class*="text-zinc-"],
+  [class*="text-stone-"]
+) {
+  color: var(--kk-contrast-on-dark) !important;
+  -webkit-text-fill-color: var(--kk-contrast-on-dark) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+body.theme-light :where(
+  .kk-sidebar-mini-card,
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-topic-detail-hero,
+  .kk-obp-score-card,
+  .kk-obp-visual-card.is-dark,
+  .kk-obp-visual-card.dark,
+  [class*="bg-indigo-900"],
+  [class*="bg-blue-900"],
+  [class*="bg-slate-900"],
+  [class*="bg-violet-900"],
+  [class*="from-indigo-700"],
+  [class*="from-indigo-800"],
+  [class*="from-indigo-900"],
+  [class*="from-blue-700"],
+  [class*="from-blue-800"],
+  [class*="from-blue-900"]
+) :where(p, span, small, li, label) {
+  color: var(--kk-contrast-on-dark-muted) !important;
+  -webkit-text-fill-color: var(--kk-contrast-on-dark-muted) !important;
+}
+
+body.theme-light :where(
+  .kk-sidebar-mini-card,
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-topic-detail-hero,
+  .kk-obp-score-card,
+  .kk-obp-visual-card.is-dark,
+  .kk-obp-visual-card.dark,
+  .primary-button,
+  button.primary-button,
+  [class*="bg-indigo-900"],
+  [class*="bg-blue-900"],
+  [class*="bg-slate-900"],
+  [class*="bg-violet-900"],
+  [class*="from-indigo-"],
+  [class*="from-blue-"],
+  [class*="from-violet-"]
+) svg {
+  color: var(--kk-contrast-on-dark) !important;
+  stroke: currentColor !important;
+}
+
+body.theme-light :where(
+  .kk-ai-card,
+  .kk-ai-map-card,
+  .kk-recommendation-card,
+  .kk-derslit-card,
+  .kk-video-recommendation-card,
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-purple-50"]
+) :where([class*="text-indigo-50"], [class*="text-blue-50"], [class*="text-violet-50"], [class*="text-purple-50"], [class*="text-white"]) {
+  color: var(--kk-contrast-text) !important;
+  -webkit-text-fill-color: var(--kk-contrast-text) !important;
+}
+
+body.theme-light :where(
+  .kk-ai-card,
+  .kk-ai-map-card,
+  .kk-recommendation-card,
+  .kk-derslit-card,
+  .kk-video-recommendation-card,
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-purple-50"]
+) :where([class*="text-indigo-600"], [class*="text-blue-600"], [class*="text-violet-600"], [class*="text-purple-600"]) {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+}
+
+body.theme-light :where(input, select, textarea, .cl-input, .cl-formFieldInput) {
+  background: #ffffff !important;
+  color: var(--kk-contrast-text) !important;
+  -webkit-text-fill-color: var(--kk-contrast-text) !important;
+}
+
+body.theme-light :where(input::placeholder, textarea::placeholder, .cl-input::placeholder, .cl-formFieldInput::placeholder) {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
