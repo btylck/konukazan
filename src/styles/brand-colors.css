@@ -17,17 +17,17 @@
   --color-white: #ffffff;
   --color-dark-bg: #1e3a8a;
   --color-dark-text: #0f172a;
-  --color-light-gray: #f2eee7;
+  --color-light-gray: #EFF6FF;
   --color-medium-gray: #7a756e;
-  --bg-primary: #f7f4ee;
-  --bg-secondary: #fbfaf6;
-  --bg-tertiary: #f2eee7;
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #EFF6FF;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-tertiary: #64748b;
-  --border: #d8d2c8;
-  --input-bg: #fcfbf8;
-  --input-border: #cfc8bc;
+  --border: #E5E7EB;
+  --input-bg: #FFFFFF;
+  --input-border: #E5E7EB;
   --card-shadow: 0 18px 42px rgba(37, 99, 235, 0.08);
   --gradient-neon: linear-gradient(135deg, #2563eb, #1d4ed8 62%, #1e3a8a);
   --gradient-neon-reverse: linear-gradient(135deg, #1e3a8a, #1d4ed8 44%, #2563eb);
@@ -145,7 +145,7 @@ body {
 
 .card-brand:hover,
 .card-brand.with-glow {
-  border-color: #cfc8bc;
+  border-color: #E5E7EB;
   box-shadow: var(--shadow-md);
 }
 
@@ -164,7 +164,7 @@ body {
 }
 
 .btn-brand-outline {
-  background: #fcfbf8;
+  background: #FFFFFF;
   color: var(--text-primary);
   border: 2px solid var(--border);
 }
@@ -199,7 +199,7 @@ body {
 .badge-success,
 .badge-pending,
 .badge-info {
-  background: #f2eee7;
+  background: #EFF6FF;
   color: #1e3a8a;
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-full);

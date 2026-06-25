@@ -151,7 +151,7 @@ export function ProfileComplete({ game }) {
 
   return (
     <main className="theme-light kk-paper-page grid min-h-dvh place-items-center overflow-hidden px-5 py-8 text-slate-900">
-      <section className="w-full max-w-5xl rounded-[1.45rem] border border-stone-200 bg-[#fbfaf6] p-5 shadow-xl shadow-neutral-950/8 md:p-8">
+      <section className="w-full max-w-5xl rounded-[1.45rem] border border-stone-200 bg-[#FFFFFF] p-5 shadow-xl shadow-neutral-950/8 md:p-8">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <aside className="relative overflow-hidden rounded-[1.25rem] border border-neutral-800 bg-blue-900 p-6 text-[#f2eee8] shadow-xl shadow-neutral-950/12">
             <Logo />
@@ -160,7 +160,7 @@ export function ProfileComplete({ game }) {
                 <Sparkles size={16} /> Ki\u015fisel \u00e7al\u0131\u015fma rotas\u0131
               </div>
               <h1 className="mt-5 font-serif text-4xl font-bold leading-tight tracking-normal md:text-5xl">Profilini olu\u015ftural\u0131m</h1>
-              <p className="mt-4 max-w-lg font-bold leading-7 text-[#d8d2c8]">
+              <p className="mt-4 max-w-lg font-bold leading-7 text-[#E5E7EB]">
                 KonuKazan seni tan\u0131s\u0131n, g\u00fcnl\u00fck rotan\u0131 ki\u015fiselle\u015ftirsin ve ana sayfada ad\u0131nla kar\u015f\u0131las\u0131n.
               </p>
               <div className="mt-7 grid gap-3">
@@ -186,7 +186,7 @@ export function ProfileComplete({ game }) {
                   value={form.displayName}
                   maxLength={20}
                   onChange={(event) => updateField("displayName", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#fcfbf8] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-stone-400"
+                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-stone-400"
                   placeholder="\u00d6rn. Batu"
                 />
               </label>
@@ -197,7 +197,7 @@ export function ProfileComplete({ game }) {
                   value={form.username}
                   maxLength={10}
                   onChange={(event) => updateField("username", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#fcfbf8] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-stone-400"
+                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 placeholder:text-stone-400"
                   placeholder="batu_lgs"
                 />
               </label>
@@ -208,7 +208,7 @@ export function ProfileComplete({ game }) {
                   <select
                     value={form.grade}
                     onChange={(event) => updateField("grade", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#fcfbf8] p-4 font-bold text-slate-900 outline-neutral-400"
+                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
                   >
                     {gradeOptions.map((item) => <option key={item}>{item}</option>)}
                   </select>
@@ -219,7 +219,7 @@ export function ProfileComplete({ game }) {
                   <select
                     value={form.goal}
                     onChange={(event) => updateField("goal", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#fcfbf8] p-4 font-bold text-slate-900 outline-neutral-400"
+                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
                   >
                     {goalOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </select>
@@ -232,7 +232,7 @@ export function ProfileComplete({ game }) {
                   <select
                     value={form.city}
                     onChange={(event) => updateField("city", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#fcfbf8] p-4 font-bold text-slate-900 outline-neutral-400"
+                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400"
                   >
                     <option value="">\u0130l se\u00e7</option>
                     {turkeyLocations.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
@@ -245,7 +245,7 @@ export function ProfileComplete({ game }) {
                     value={form.district}
                     onChange={(event) => updateField("district", event.target.value)}
                     disabled={!form.city}
-                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#fcfbf8] p-4 font-bold text-slate-900 outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFFFFF] p-4 font-bold text-slate-900 outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="">{form.city ? "\u0130l\u00e7e se\u00e7" : "\u00d6nce il se\u00e7"}</option>
                     {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}

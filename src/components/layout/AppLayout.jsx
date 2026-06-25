@@ -79,11 +79,11 @@ export function AppLayout({ game }) {
 
   return (
     <div className={`${genderClass} theme-light kk-paper-page text-slate-900 kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
-      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-stone-200 bg-[#f7f4ee]/95 p-3 shadow-none lg:flex xl:w-64">
-        <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-stone-200 bg-[#fbfaf6] px-3 py-3 shadow-sm shadow-neutral-950/5">
+      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-stone-200 bg-[#F8FAFC]/95 p-3 shadow-none lg:flex xl:w-64">
+        <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-stone-200 bg-[#FFFFFF] px-3 py-3 shadow-sm shadow-neutral-950/5">
           <Logo />
         </div>
-        <nav className="kk-sidebar-nav mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[1.45rem] border border-stone-200 bg-[#fbfaf6]/80 p-2 shadow-inner shadow-neutral-950/5">
+        <nav className="kk-sidebar-nav mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[1.45rem] border border-stone-200 bg-[#FFFFFF]/80 p-2 shadow-inner shadow-neutral-950/5">
           {visibleSideTabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -105,7 +105,7 @@ export function AppLayout({ game }) {
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border border-stone-200 bg-[#fbfaf6] px-3 py-2 text-sm font-black text-stone-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
+        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border border-stone-200 bg-[#FFFFFF] px-3 py-2 text-sm font-black text-stone-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
           <LogOut size={17} />
           Çıkış yap
         </button>
@@ -202,19 +202,19 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <div className={desktop ? "hidden" : ""}><Logo compact /></div>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-stone-200 bg-[#fbfaf6] font-black text-slate-900 shadow-sm shadow-neutral-950/5 lg:hidden">
+        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-stone-200 bg-[#FFFFFF] font-black text-slate-900 shadow-sm shadow-neutral-950/5 lg:hidden">
           <Menu size={20} />
         </button>
-        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-stone-200 bg-[#fbfaf6] px-4 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:inline-flex">
+        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-stone-200 bg-[#FFFFFF] px-4 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:inline-flex">
           Bloglar
           <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-500 px-1 text-[0.68rem] font-black leading-none text-white shadow-md shadow-red-500/30">1</span>
         </button>
-        <div className="kk-header-streak-chip hidden rounded-2xl border border-stone-200 bg-[#fbfaf6] px-4 py-3 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:block">
+        <div className="kk-header-streak-chip hidden rounded-2xl border border-stone-200 bg-[#FFFFFF] px-4 py-3 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:block">
           {game.state.streak || 0} günlük seri
         </div>
         <HeartCounter count={game.state.hearts} />
         <CoinCounter count={game.state.coins} />
-        <button type="button" onClick={logout} aria-label="Çıkış yap" className="button-pop hidden h-12 items-center gap-2 rounded-2xl border border-rose-100 bg-[#fbfaf6] px-3 text-sm font-black text-rose-600 shadow-sm shadow-neutral-950/5 md:flex">
+        <button type="button" onClick={logout} aria-label="Çıkış yap" className="button-pop hidden h-12 items-center gap-2 rounded-2xl border border-rose-100 bg-[#FFFFFF] px-3 text-sm font-black text-rose-600 shadow-sm shadow-neutral-950/5 md:flex">
           <LogOut size={18} />
           Çıkış
         </button>
@@ -328,7 +328,7 @@ function ProfileMenu({ game }) {
         ariaLabel="Profil menüsünü aç"
       />
       {open ? (
-        <div className="absolute left-0 top-16 w-[min(92vw,380px)] rounded-[1.8rem] border border-[#D8D2C8] bg-[#FBFAF6] p-5 text-slate-900 shadow-xl shadow-neutral-950/10">
+        <div className="absolute left-0 top-16 w-[min(92vw,380px)] rounded-[1.8rem] border border-[#E5E7EB] bg-[#FFFFFF] p-5 text-slate-900 shadow-xl shadow-neutral-950/10">
           <div className="flex items-center gap-3">
             <ProfilePhoto game={game} size="md" editable className="border-stone-200" />
             <div>
@@ -343,15 +343,15 @@ function ProfileMenu({ game }) {
             <Info label="XP" value={game.state.xp || 0} />
           </div>
           <form onSubmit={saveProfile} className="mt-4 space-y-2">
-            <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400" placeholder="Ad" />
-            <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400" placeholder="İsim" />
-            <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400" placeholder="Kullanıcı adı" />
+            <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border border-[#E5E7EB] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400" placeholder="Ad" />
+            <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border border-[#E5E7EB] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400" placeholder="İsim" />
+            <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border border-[#E5E7EB] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400" placeholder="Kullanıcı adı" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value, district: "" })} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400">
+              <select value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value, district: "" })} className="w-full rounded-2xl border border-[#E5E7EB] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400">
                 <option value="">İl seç</option>
                 {turkeyLocations.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
               </select>
-              <select value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} disabled={!form.city} className="w-full rounded-2xl border border-[#D8D2C8] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60">
+              <select value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} disabled={!form.city} className="w-full rounded-2xl border border-[#E5E7EB] bg-white/80 p-3 font-bold text-slate-900 outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-60">
                 <option value="">{form.city ? "İlçe seç" : "Önce il seç"}</option>
                 {districtOptions.map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
@@ -360,7 +360,7 @@ function ProfileMenu({ game }) {
             <button type="submit" disabled={saving} className="button-pop w-full rounded-2xl bg-blue-600 px-4 py-3 font-black text-white shadow-xl shadow-neutral-950/15">
               {saving ? "Kaydediliyor..." : "Profili Kaydet"}
             </button>
-            <button type="button" onClick={logout} className="button-pop w-full rounded-2xl border border-[#D8D2C8] bg-white/70 px-4 py-3 font-black text-rose-700 hover:bg-rose-50">
+            <button type="button" onClick={logout} className="button-pop w-full rounded-2xl border border-[#E5E7EB] bg-white/70 px-4 py-3 font-black text-rose-700 hover:bg-rose-50">
               Çıkış yap
             </button>
           </form>
@@ -372,7 +372,7 @@ function ProfileMenu({ game }) {
 
 function Info({ label, value }) {
   return (
-    <div className="rounded-2xl border border-[#D8D2C8] bg-white/65 p-3">
+    <div className="rounded-2xl border border-[#E5E7EB] bg-white/65 p-3">
       <p className="text-[11px] text-[#7A756E]">{label}</p>
       <p className="mt-1 text-slate-900">{value}</p>
     </div>

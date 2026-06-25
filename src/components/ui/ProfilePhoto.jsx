@@ -197,7 +197,7 @@ export function ProfilePhoto({ game, size = "md", editable = false, className = 
       {error && editable ? <p className="mt-2 text-sm font-bold text-rose-600">{error}</p> : null}
       {cropSrc ? createPortal(
         <div className="fixed inset-0 z-[120] grid place-items-center bg-blue-900/45 p-4" onMouseMove={moveDrag} onMouseUp={endDrag} onTouchMove={moveDrag} onTouchEnd={endDrag}>
-          <div className="w-full max-w-lg rounded-[1.35rem] border border-stone-200 bg-[#fbfaf6] p-5 text-slate-900 shadow-xl shadow-neutral-950/12">
+          <div className="w-full max-w-lg rounded-[1.35rem] border border-stone-200 bg-[#FFFFFF] p-5 text-slate-900 shadow-xl shadow-neutral-950/12">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="font-serif text-xl font-bold tracking-normal text-slate-900">Profil fotoğrafını ayarla</h3>
@@ -268,7 +268,7 @@ export function DefaultProfileIcon() {
   const [broken, setBroken] = useState(false);
   if (!broken) {
     return (
-      <span className="grid h-full w-full place-items-center rounded-full bg-[#f7f4ee] p-[6%]">
+      <span className="grid h-full w-full place-items-center rounded-full bg-[#F8FAFC] p-[6%]">
         <img
           src={brandConfig.profileImage}
           alt=""
@@ -281,12 +281,12 @@ export function DefaultProfileIcon() {
     );
   }
   return (
-    <svg viewBox="0 0 120 120" className="h-full w-full rounded-full bg-[#f7f4ee] p-5" aria-hidden="true">
-      <rect x="18" y="18" width="84" height="84" rx="26" fill="#f7f4ee" />
+    <svg viewBox="0 0 120 120" className="h-full w-full rounded-full bg-[#F8FAFC] p-5" aria-hidden="true">
+      <rect x="18" y="18" width="84" height="84" rx="26" fill="#F8FAFC" />
       <path d="M60 24 94 44 60 64 26 44 60 24Z" fill="#0F172A" />
       <path d="M30 58 56 73v32L30 90V58Z" fill="#0F172A" />
       <path d="M90 58 64 73v32L90 90V58Z" fill="#0F172A" />
-      <path d="M60 64v35" stroke="#f7f4ee" strokeWidth="8" strokeLinecap="round" />
+      <path d="M60 64v35" stroke="#F8FAFC" strokeWidth="8" strokeLinecap="round" />
     </svg>
   );
 }

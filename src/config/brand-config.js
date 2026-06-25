@@ -8,8 +8,8 @@ export const BRAND = {
     primary: {
       ink: "#0F172A",
       charcoal: "#1E3A8A",
-      paper: "#F7F4EE",
-      paperSoft: "#F2EEE7",
+      paper: "#F8FAFC",
+      paperSoft: "#EFF6FF",
     },
     accent: {
       gold: "#FFD340",
@@ -22,7 +22,7 @@ export const BRAND = {
       ink: "#0F172A",
       charcoal: "#1E3A8A",
       warmGray: "#475569",
-      soft: "#F7F4EE",
+      soft: "#F8FAFC",
     },
   },
   gradients: {
@@ -80,13 +80,13 @@ export const BRAND = {
   darkMode: {
     bgPrimary: "#1E3A8A",
     bgSecondary: "#2563EB",
-    textPrimary: "#F7F4EE",
-    textSecondary: "#D8D2C8",
+    textPrimary: "#F8FAFC",
+    textSecondary: "#E5E7EB",
     border: "rgba(255, 255, 255, 0.12)",
   },
   lightMode: {
-    bgPrimary: "#F7F4EE",
-    bgSecondary: "#FBFAF6",
+    bgPrimary: "#F8FAFC",
+    bgSecondary: "#FFFFFF",
     textPrimary: "#0F172A",
     textSecondary: "#475569",
     border: "rgba(15, 23, 42, 0.10)",

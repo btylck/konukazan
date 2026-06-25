@@ -409,7 +409,7 @@ function LearningPathHeader({ focusedSubject, focusedStats, filter, onFilter }) 
             Sıradaki konuyu gör, sandıkları topla ve her adayı final göreviyle tamamla.
           </p>
         </div>
-        <div className="rounded-[1.7rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-2xl shadow-blue-500/20">
+        <div className="kk-path-current-card rounded-[1.7rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-2xl shadow-blue-500/20">
           <div className="flex items-center gap-3">
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/18"><FocusIcon size={28} /></div>
             <div>
@@ -450,7 +450,7 @@ function SubjectIslandCard({ subject, state, onTopic }) {
         <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_260px] lg:items-center">
           <div>
             <div className="flex items-center gap-3">
-              <div className="grid h-16 w-16 place-items-center rounded-[1.35rem] bg-white/20 text-white shadow-lg shadow-blue-950/10"><Icon size={34} /></div>
+              <div className="kk-island-icon-box grid h-16 w-16 place-items-center rounded-[1.35rem] bg-white/20 text-white shadow-lg shadow-blue-950/10"><Icon size={34} /></div>
               <div>
                 <p className="text-sm font-black uppercase tracking-[0.16em] text-white/70">Konu Adası</p>
                 <h2 className="text-3xl font-black text-white md:text-4xl">{subject.name} Adası</h2>
@@ -470,7 +470,7 @@ function SubjectIslandCard({ subject, state, onTopic }) {
 
 function IslandProgressCard({ stats }) {
   return (
-    <div className="rounded-[1.6rem] bg-white/18 p-4 text-white shadow-inner backdrop-blur">
+    <div className="kk-island-progress-card rounded-[1.6rem] bg-white/18 p-4 text-white shadow-inner backdrop-blur">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-sm font-black text-white/70">Ada ilerlemesi</p>
@@ -565,7 +565,7 @@ function LearningSidebarPanel({ subject, stats, onTopic }) {
   const finalSteps = Math.max(stats.remainingCount, 0);
   return (
     <div className="kk-learning-panel">
-      <div className={"rounded-[1.7rem] bg-gradient-to-br " + subject.color + " p-5 text-white shadow-xl shadow-blue-500/20"}>
+      <div className={"kk-learning-selected-card rounded-[1.7rem] bg-gradient-to-br " + subject.color + " p-5 text-white shadow-xl shadow-blue-500/20"}>
         <div className="flex items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><Icon size={26} /></div>
           <div>
@@ -635,7 +635,7 @@ export function TopicDetailPage() {
 
   return (
     <section className="page-enter">
-      <div className={`rounded-[2rem] bg-gradient-to-br ${subject.color} p-6 text-white shadow-2xl shadow-blue-500/20`}>
+      <div className={`kk-topic-detail-hero rounded-[2rem] bg-gradient-to-br ${subject.color} p-6 text-white shadow-2xl shadow-blue-500/20`}>
         <p className="font-bold text-white/80">{subject.name} · 8. sınıf</p>
         <h1 className="mt-2 text-4xl font-black">{topic.name}</h1>
         <p className="mt-3 max-w-2xl font-semibold text-white/85">Kısa anlatım, örnekler ve seviye seviye testlerle konuyu tamamla.</p>
@@ -1913,7 +1913,7 @@ const VideoThumbnail = memo(function VideoThumbnail({ video }) {
 function VideoSidePanel({ video, weakTopic, onPlay }) {
   return (
     <aside className="kk-video-side-panel">
-      <div className="rounded-[1.7rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-xl shadow-blue-500/20">
+      <div className="kk-video-recommendation-card rounded-[1.7rem] bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-5 text-white shadow-xl shadow-blue-500/20">
         <div className="flex items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><Bot size={25} /></div>
           <div>
