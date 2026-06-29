@@ -21311,6 +21311,390 @@ body.theme-light .kk-clerk-auth-page,
   mix-blend-mode: normal !important;
 }
 
+/* Ders Yolu v3: focused, readable study route. */
+.learning-path-page {
+  color: #0f172a !important;
+}
+
+.learning-path-page .kk-path-header {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.9)),
+    radial-gradient(circle at 8% 14%, rgba(15, 23, 42, 0.08), transparent 28%) !important;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.1) !important;
+}
+
+.learning-path-page .kk-path-header h1,
+.learning-path-page .kk-island-hero h2 {
+  letter-spacing: 0 !important;
+}
+
+.learning-path-page .kk-path-overview-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.75rem !important;
+  margin-top: 1.4rem !important;
+  max-width: 46rem !important;
+}
+
+.learning-path-page .kk-path-summary-tile,
+.learning-path-page .kk-path-current-card,
+.learning-path-page .kk-learning-selected-card,
+.learning-path-page .kk-ai-map-card,
+.learning-path-page .kk-today-plan-card,
+.learning-path-page .kk-map-tip-card,
+.learning-path-page .kk-island-card,
+.learning-path-page .kk-reward-card,
+.learning-path-page .kk-final-card {
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: #0f172a !important;
+  box-shadow: 0 16px 44px rgba(15, 23, 42, 0.08) !important;
+}
+
+.learning-path-page .kk-path-summary-tile {
+  min-height: 6.4rem !important;
+  padding: 1rem !important;
+}
+
+.learning-path-page .kk-path-summary-tile p,
+.learning-path-page .kk-path-summary-tile span {
+  margin: 0 !important;
+  color: #64748b !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+}
+
+.learning-path-page .kk-path-summary-tile p {
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+}
+
+.learning-path-page .kk-path-summary-tile strong {
+  display: block !important;
+  margin: 0.35rem 0 !important;
+  color: #020617 !important;
+  font-size: 1.75rem !important;
+  font-weight: 950 !important;
+  line-height: 1 !important;
+}
+
+.learning-path-page .kk-path-current-card,
+.learning-path-page .kk-learning-selected-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(241, 245, 249, 0.92)) !important;
+}
+
+.learning-path-page .kk-path-filter {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  min-height: 2.65rem !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+}
+
+.learning-path-page .kk-path-filter span,
+.learning-path-page .kk-path-filter small {
+  white-space: nowrap !important;
+}
+
+.learning-path-page .kk-path-filter small {
+  display: grid !important;
+  min-width: 2.35rem !important;
+  place-items: center !important;
+  border-radius: 999px !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  font-size: 0.72rem !important;
+  font-weight: 950 !important;
+}
+
+.learning-path-page .kk-path-filter.is-active {
+  background: #0f172a !important;
+  color: #fff !important;
+  border-color: #0f172a !important;
+}
+
+.learning-path-page .kk-path-filter.is-active small {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+}
+
+.learning-path-page .kk-island-card {
+  overflow: hidden !important;
+  background: rgba(255, 255, 255, 0.74) !important;
+}
+
+.learning-path-page .kk-island-hero {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background:
+    linear-gradient(135deg, rgba(248, 250, 252, 0.98), rgba(255, 255, 255, 0.9)),
+    repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.04) 0 1px, transparent 1px 54px) !important;
+  color: #0f172a !important;
+}
+
+.learning-path-page .kk-island-progress-card {
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08) !important;
+}
+
+.learning-path-page .kk-path-route {
+  position: relative !important;
+  display: grid !important;
+  gap: 1rem !important;
+  padding: 1.3rem !important;
+  background: transparent !important;
+}
+
+.learning-path-page .kk-route-line {
+  position: absolute !important;
+  top: 2rem !important;
+  bottom: 2rem !important;
+  left: 2.18rem !important;
+  width: 2px !important;
+  background: linear-gradient(#0f172a, rgba(15, 23, 42, 0.08)) !important;
+  opacity: 0.24 !important;
+}
+
+.learning-path-page .kk-topic-node {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 3rem minmax(0, 1fr) !important;
+  gap: 0.9rem !important;
+  width: 100% !important;
+  min-height: 9rem !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  padding: 1rem !important;
+  color: #0f172a !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07) !important;
+  transform: none !important;
+}
+
+.learning-path-page .kk-topic-node:hover {
+  border-color: rgba(15, 23, 42, 0.24) !important;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.11) !important;
+  transform: translateY(-1px) !important;
+}
+
+.learning-path-page .kk-topic-node.locked {
+  opacity: 0.66 !important;
+}
+
+.learning-path-page .kk-topic-node.completed {
+  background: #f8fafc !important;
+}
+
+.learning-path-page .kk-topic-node.active {
+  border-color: rgba(15, 23, 42, 0.32) !important;
+  background: #fff !important;
+}
+
+.learning-path-page .kk-topic-orb {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  width: 3rem !important;
+  height: 3rem !important;
+  place-items: center !important;
+  border-radius: 999px !important;
+  background: #0f172a !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 6px #f8fafc, 0 12px 30px rgba(15, 23, 42, 0.18) !important;
+}
+
+.learning-path-page .kk-topic-node.locked .kk-topic-orb {
+  background: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.learning-path-page .kk-topic-node.completed .kk-topic-orb {
+  background: #14532d !important;
+}
+
+.learning-path-page .kk-node-status,
+.learning-path-page .kk-node-xp {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 1.7rem !important;
+  border-radius: 999px !important;
+  padding: 0.25rem 0.6rem !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  font-size: 0.72rem !important;
+  font-weight: 950 !important;
+  line-height: 1.1 !important;
+}
+
+.learning-path-page .kk-topic-node.active .kk-node-status {
+  background: #0f172a !important;
+  color: #fff !important;
+}
+
+.learning-path-page .kk-reward-node,
+.learning-path-page .kk-final-node {
+  display: block !important;
+  padding-left: 3.9rem !important;
+}
+
+.learning-path-page .kk-reward-card,
+.learning-path-page .kk-final-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.9rem !important;
+  min-height: 5.8rem !important;
+  padding: 1rem !important;
+}
+
+.learning-path-page .kk-reward-card.is-open,
+.learning-path-page .kk-final-card.is-ready {
+  border-color: rgba(20, 83, 45, 0.28) !important;
+  background: #f0fdf4 !important;
+}
+
+.learning-path-page .kk-learning-panel {
+  display: grid !important;
+  gap: 1rem !important;
+}
+
+.learning-path-page .kk-ai-map-card,
+.learning-path-page .kk-today-plan-card,
+.learning-path-page .kk-map-tip-card {
+  padding: 1rem !important;
+}
+
+.learning-path-page .kk-plan-row {
+  display: grid !important;
+  grid-template-columns: 2rem minmax(0, 1fr) !important;
+  gap: 0.75rem !important;
+  margin-top: 0.85rem !important;
+  padding-top: 0.85rem !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.learning-path-page .kk-plan-row span {
+  display: grid !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  place-items: center !important;
+  border-radius: 999px !important;
+  background: #0f172a !important;
+  color: #fff !important;
+  font-weight: 950 !important;
+}
+
+.learning-path-page .kk-plan-row strong {
+  display: block !important;
+  color: #0f172a !important;
+  font-size: 0.95rem !important;
+  font-weight: 950 !important;
+  line-height: 1.2 !important;
+}
+
+.learning-path-page .kk-plan-row p {
+  margin: 0.15rem 0 0 !important;
+  color: #64748b !important;
+  font-size: 0.82rem !important;
+  font-weight: 750 !important;
+  line-height: 1.35 !important;
+}
+
+.learning-path-page .kk-map-tip-card {
+  display: grid !important;
+  gap: 0.35rem !important;
+}
+
+.learning-path-page .kk-island-transition {
+  border: 1px dashed rgba(15, 23, 42, 0.2) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  color: #334155 !important;
+}
+
+@media (min-width: 920px) {
+  .learning-path-page .kk-path-route {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 1rem 1.2rem !important;
+  }
+
+  .learning-path-page .kk-route-line {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .learning-path-page .kk-topic-node.is-left {
+    grid-column: 1 !important;
+  }
+
+  .learning-path-page .kk-topic-node.is-right {
+    grid-column: 2 !important;
+  }
+
+  .learning-path-page .kk-reward-node,
+  .learning-path-page .kk-final-node {
+    grid-column: 1 / -1 !important;
+    max-width: 34rem !important;
+    margin-inline: auto !important;
+    padding-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .learning-path-page .kk-path-header {
+    border-radius: 14px !important;
+    padding: 1rem !important;
+  }
+
+  .learning-path-page .kk-path-header h1 {
+    font-size: 2.35rem !important;
+    line-height: 1.05 !important;
+  }
+
+  .learning-path-page .kk-path-overview-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .learning-path-page .kk-path-summary-tile {
+    min-height: 0 !important;
+  }
+
+  .learning-path-page .kk-path-route {
+    padding: 1rem 0.75rem !important;
+  }
+
+  .learning-path-page .kk-topic-node {
+    grid-template-columns: 2.65rem minmax(0, 1fr) !important;
+    min-height: 0 !important;
+    padding: 0.9rem !important;
+  }
+
+  .learning-path-page .kk-topic-orb {
+    width: 2.65rem !important;
+    height: 2.65rem !important;
+  }
+
+  .learning-path-page .kk-topic-node h3 {
+    font-size: 1.05rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .learning-path-page .kk-reward-node,
+  .learning-path-page .kk-final-node {
+    padding-left: 3.45rem !important;
+  }
+}
+
 /* Final contrast guard: prevent same-color text/icon collisions across theme layers. */
 :root {
   --kk-contrast-text: #0f172a;

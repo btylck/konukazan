@@ -291,6 +291,7 @@ export function LessonPathPage() {
   const visibleSubjects = filter === "all" ? subjects : subjects.filter((subject) => subject.id === filter);
   const focusedSubject = getFocusedSubject(game.state, filter);
   const focusedStats = getSubjectIslandStats(game.state, focusedSubject);
+  const pathOverview = getLearningPathOverview(game.state);
 
   function openTopic(topic) {
     if (!isTopicUnlocked(game.state, topic)) {
@@ -302,8 +303,8 @@ export function LessonPathPage() {
 
   return (
     <section className="page-enter learning-path-page mx-auto max-w-[1240px] pb-8">
-      <LearningPathHeader focusedSubject={focusedSubject} focusedStats={focusedStats} filter={filter} onFilter={setFilter} />
-      <LearningPathLayout side={<LearningSidebarPanel subject={focusedSubject} stats={focusedStats} onTopic={() => focusedStats.nextTopic && openTopic(focusedStats.nextTopic)} />}>
+      <LearningPathHeader focusedSubject={focusedSubject} focusedStats={focusedStats} overview={pathOverview} filter={filter} onFilter={setFilter} />
+      <LearningPathLayout side={<LearningSidebarPanel subject={focusedSubject} stats={focusedStats} overview={pathOverview} onTopic={() => focusedStats.nextTopic && openTopic(focusedStats.nextTopic)} />}>
         {visibleSubjects.map((subject, index) => (
           <div key={subject.id}>
             <SubjectIslandCard subject={subject} state={game.state} onTopic={openTopic} />
@@ -381,54 +382,127 @@ function getSubjectIslandStats(state, subject) {
   const unlocked = subjectTopics.filter((topic) => isTopicUnlocked(state, topic));
   const nextTopic = subjectTopics.find((topic) => isTopicUnlocked(state, topic) && !state.completedTopics.includes(topic.id));
   const totalXp = subjectTopics.reduce((sum, topic) => sum + topic.xp, 0);
+  const completedTaskCount = subjectTopics.reduce((sum, topic) => sum + getTopicTaskProgress(state, topic).doneCount, 0);
+  const totalTaskCount = subjectTopics.length * topicTasks.length;
   const progress = subjectTopics.length ? Math.round((completed.length / subjectTopics.length) * 100) : 0;
+  const taskProgress = totalTaskCount ? Math.round((completedTaskCount / totalTaskCount) * 100) : 0;
   return {
     topics: subjectTopics,
     completedCount: completed.length,
     unlockedCount: unlocked.length,
+    activeCount: subjectTopics.filter((topic) => isTopicUnlocked(state, topic) && !state.completedTopics.includes(topic.id)).length,
     nextTopic,
+    nextTask: nextTopic ? getNextTaskForTopic(state, nextTopic) : null,
     remainingCount: Math.max(subjectTopics.length - completed.length, 0),
     totalXp,
     progress,
+    taskProgress,
+    completedTaskCount,
+    totalTaskCount,
     rewardCount: Math.floor(subjectTopics.length / 3),
     finalReady: completed.length === subjectTopics.length,
   };
 }
 
-function LearningPathHeader({ focusedSubject, focusedStats, filter, onFilter }) {
+function getTopicTaskProgress(state, topic) {
+  const completedTasks = Array.isArray(state?.completedTasks) ? state.completedTasks : [];
+  const doneTasks = topicTasks.filter((task) => completedTasks.includes(`${topic.id}:${task.id}`));
+  return {
+    doneCount: doneTasks.length,
+    totalCount: topicTasks.length,
+    progress: topicTasks.length ? Math.round((doneTasks.length / topicTasks.length) * 100) : 0,
+    nextTask: topicTasks.find((task) => !completedTasks.includes(`${topic.id}:${task.id}`)) || null,
+  };
+}
+
+function getNextTaskForTopic(state, topic) {
+  return getTopicTaskProgress(state, topic).nextTask || topicTasks[topicTasks.length - 1];
+}
+
+function getLearningPathOverview(state) {
+  const subjectStats = subjects.map((subject) => ({ subject, stats: getSubjectIslandStats(state, subject) }));
+  const completedTopics = subjectStats.reduce((sum, item) => sum + item.stats.completedCount, 0);
+  const totalTopics = topics.length;
+  const totalXp = subjectStats.reduce((sum, item) => sum + item.stats.totalXp, 0);
+  const completedTasks = subjectStats.reduce((sum, item) => sum + item.stats.completedTaskCount, 0);
+  const totalTasks = subjectStats.reduce((sum, item) => sum + item.stats.totalTaskCount, 0);
+  const nextSubjectRoute = subjectStats.find((item) => item.stats.nextTopic) || subjectStats[0];
+  const strongestSubject = [...subjectStats].sort((a, b) => b.stats.progress - a.stats.progress)[0] || subjectStats[0];
+  return {
+    subjectStats,
+    totalTopics,
+    completedTopics,
+    remainingTopics: Math.max(totalTopics - completedTopics, 0),
+    totalXp,
+    completedTasks,
+    totalTasks,
+    topicProgress: totalTopics ? Math.round((completedTopics / totalTopics) * 100) : 0,
+    taskProgress: totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0,
+    nextSubjectRoute,
+    strongestSubject,
+  };
+}
+
+function LearningPathHeader({ focusedSubject, focusedStats, overview, filter, onFilter }) {
   const FocusIcon = focusedSubject.icon;
+  const nextTopic = focusedStats.nextTopic;
+  const nextTask = focusedStats.nextTask;
+  const progressBySubject = Object.fromEntries(overview.subjectStats.map((item) => [item.subject.id, item.stats.progress]));
   return (
     <header className="kk-path-header">
-      <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-4 py-2 text-sm font-black text-indigo-700 shadow-sm ring-1 ring-white/70 backdrop-blur">
-            <MapBadgeIcon subject={focusedSubject} /> Öğrenme Haritası
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-4 py-2 text-sm font-black text-slate-800 shadow-sm ring-1 ring-white/70 backdrop-blur">
+            <MapBadgeIcon subject={focusedSubject} /> LGS çalışma rotası
           </div>
-          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-900 md:text-5xl">Ders Yolu artık konu adaları.</h1>
+          <h1 className="mt-4 text-4xl font-black leading-tight text-slate-950 md:text-5xl">Ders Yolu</h1>
           <p className="mt-3 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-            Sıradaki konuyu gör, sandıkları topla ve her adayı final göreviyle tamamla.
+            Her ders için kilitli sıra, konu içi görevler, mini test ve final hedefi aynı ekranda. Bugün ne çalışacağını düşünmeden sıradaki adıma gir.
           </p>
+          <div className="kk-path-overview-grid">
+            <PathSummaryTile label="Genel rota" value={`%${overview.topicProgress}`} detail={`${overview.completedTopics}/${overview.totalTopics} konu`} />
+            <PathSummaryTile label="Görev ilerlemesi" value={`%${overview.taskProgress}`} detail={`${overview.completedTasks}/${overview.totalTasks} görev`} />
+            <PathSummaryTile label="Kalan konu" value={overview.remainingTopics} detail={`${overview.totalXp} XP havuzu`} />
+          </div>
         </div>
-        <div className="kk-path-current-card rounded-[1.7rem] bg-gradient-to-br from-indigo-600 via-violet-500 to-violet-600 p-5 text-white shadow-2xl shadow-indigo-500/20">
+        <div className="kk-path-current-card rounded-[1.7rem] p-5">
           <div className="flex items-center gap-3">
-            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/18"><FocusIcon size={28} /></div>
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-950 text-white"><FocusIcon size={28} /></div>
             <div>
-              <p className="text-sm font-black text-white/75">Şu anki ada</p>
+              <p className="text-sm font-black text-slate-500">Bugünkü rota</p>
               <h2 className="text-2xl font-black">{focusedSubject.name}</h2>
             </div>
           </div>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/22">
-            <div className="h-full rounded-full bg-white shadow-lg transition-all duration-500" style={{ width: focusedStats.progress + "%" }} />
+          <div className="mt-4 rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/80">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Sıradaki konu</p>
+            <p className="mt-1 text-lg font-black text-slate-950">{nextTopic ? nextTopic.name : "Ders tamamlandı"}</p>
+            <p className="mt-1 text-sm font-bold text-slate-500">{nextTask ? nextTask.title : "Final tekrarı ve deneme çözümü hazır."}</p>
           </div>
-          <p className="mt-2 text-sm font-black text-white/78">{focusedStats.completedCount}/{focusedStats.topics.length} konu · %{focusedStats.progress}</p>
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-slate-950 transition-all duration-500" style={{ width: focusedStats.progress + "%" }} />
+          </div>
+          <p className="mt-2 text-sm font-black text-slate-600">{focusedStats.completedCount}/{focusedStats.topics.length} konu · %{focusedStats.progress}</p>
         </div>
       </div>
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {[{ id: "all", name: "Tümü" }, ...subjects].map((item) => (
-          <button key={item.id} onClick={() => onFilter(item.id)} className={"kk-path-filter " + (filter === item.id ? "is-active" : "")}>{item.name}</button>
+          <button key={item.id} onClick={() => onFilter(item.id)} className={"kk-path-filter " + (filter === item.id ? "is-active" : "")}>
+            <span>{item.name}</span>
+            {item.id !== "all" ? <small>%{progressBySubject[item.id] || 0}</small> : null}
+          </button>
         ))}
       </div>
     </header>
+  );
+}
+
+function PathSummaryTile({ label, value, detail }) {
+  return (
+    <div className="kk-path-summary-tile">
+      <p>{label}</p>
+      <strong>{value}</strong>
+      <span>{detail}</span>
+    </div>
   );
 }
 
@@ -444,20 +518,21 @@ function LearningPathLayout({ children, side }) {
 function SubjectIslandCard({ subject, state, onTopic }) {
   const stats = getSubjectIslandStats(state, subject);
   const Icon = subject.icon;
+  const nextTaskTitle = stats.nextTask?.title || "Final tekrarı";
   return (
     <section className="kk-island-card">
-      <div className={"kk-island-hero bg-gradient-to-br " + subject.color}>
+      <div className="kk-island-hero">
         <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_260px] lg:items-center">
           <div>
             <div className="flex items-center gap-3">
-              <div className="kk-island-icon-box grid h-16 w-16 place-items-center rounded-[1.35rem] bg-white/20 text-white shadow-lg shadow-indigo-950/10"><Icon size={34} /></div>
+              <div className="kk-island-icon-box grid h-16 w-16 place-items-center rounded-[1.35rem] bg-slate-950 text-white shadow-lg shadow-slate-950/10"><Icon size={34} /></div>
               <div>
-                <p className="text-sm font-black uppercase tracking-[0.16em] text-white/70">Konu Adası</p>
-                <h2 className="text-3xl font-black text-white md:text-4xl">{subject.name} Adası</h2>
+                <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-500">Ders rotası</p>
+                <h2 className="text-3xl font-black text-slate-950 md:text-4xl">{subject.name}</h2>
               </div>
             </div>
-            <p className="mt-4 max-w-2xl font-bold leading-7 text-white/82">
-              {stats.topics.length} konu, {stats.rewardCount} bonus sandık ve final görevi. Her durak yeni bir kazanım açar.
+            <p className="mt-4 max-w-2xl font-bold leading-7 text-slate-600">
+              {stats.topics.length} konu, {topicTasks.length} görev tipi ve final kontrolü. Sıradaki aksiyon: <b>{stats.nextTopic ? `${stats.nextTopic.name} · ${nextTaskTitle}` : "ders finali"}</b>.
             </p>
           </div>
           <IslandProgressCard stats={stats} />
@@ -470,18 +545,18 @@ function SubjectIslandCard({ subject, state, onTopic }) {
 
 function IslandProgressCard({ stats }) {
   return (
-    <div className="kk-island-progress-card rounded-[1.6rem] bg-white/18 p-4 text-white shadow-inner backdrop-blur">
+    <div className="kk-island-progress-card rounded-[1.6rem] bg-white p-4 text-slate-950 shadow-inner backdrop-blur">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-black text-white/70">Ada ilerlemesi</p>
+          <p className="text-sm font-black text-slate-500">Ders ilerlemesi</p>
           <p className="text-4xl font-black">%{stats.progress}</p>
         </div>
-        <Award size={34} className="text-yellow-200" />
+        <Award size={34} className="text-slate-900" />
       </div>
-      <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/24">
-        <div className="h-full rounded-full bg-white shadow-lg" style={{ width: stats.progress + "%" }} />
+      <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-200">
+        <div className="h-full rounded-full bg-slate-950 shadow-lg" style={{ width: stats.progress + "%" }} />
       </div>
-      <p className="mt-3 text-sm font-black text-white/78">{stats.completedCount}/{stats.topics.length} tamamlandı · +{stats.totalXp} XP</p>
+      <p className="mt-3 text-sm font-black text-slate-600">{stats.completedCount}/{stats.topics.length} konu · %{stats.taskProgress} görev</p>
     </div>
   );
 }
@@ -505,11 +580,13 @@ function TopicNodeCard({ topic, index, state, onClick }) {
   const unlocked = isTopicUnlocked(state, topic);
   const done = state.completedTopics.includes(topic.id);
   const active = unlocked && !done;
-  const progress = topicProgress(state, topic.id);
+  const taskStats = getTopicTaskProgress(state, topic);
+  const progress = Math.max(topicProgress(state, topic.id), taskStats.progress);
   const sideClass = index % 2 === 0 ? "is-left" : "is-right";
   const status = done ? "completed" : active ? "active" : "locked";
+  const actionLabel = done ? "Tekrar et" : active ? `${taskStats.nextTask?.title || "Devam et"} aç` : "Kilitli";
   return (
-    <button type="button" onClick={onClick} className={"kk-topic-node " + sideClass + " " + status}>
+    <button type="button" onClick={onClick} className={"kk-topic-node " + sideClass + " " + status} aria-label={`${topic.name} konusunu aç`}>
       <div className="kk-topic-orb">
         {done ? <Check size={24} /> : unlocked ? <Star size={23} /> : <Lock size={22} />}
       </div>
@@ -519,11 +596,11 @@ function TopicNodeCard({ topic, index, state, onClick }) {
           <span className="kk-node-xp">+{topic.xp} XP</span>
         </div>
         <h3 className="mt-2 text-xl font-black text-slate-900">{topic.name}</h3>
-        <p className="mt-1 text-sm font-bold text-slate-500">{topic.minutes} dk · {topic.difficulty} · {topicTasks.length} görev</p>
+        <p className="mt-1 text-sm font-bold text-slate-500">{topic.minutes} dk · {topic.difficulty} · {taskStats.doneCount}/{taskStats.totalCount} görev</p>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200/80">
-          <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-violet-400 to-violet-500 transition-all duration-500" style={{ width: progress + "%" }} />
+          <div className="h-full rounded-full bg-slate-950 transition-all duration-500" style={{ width: progress + "%" }} />
         </div>
-        {active ? <p className="mt-3 text-sm font-black text-indigo-700">Devam et →</p> : null}
+        {unlocked ? <p className="mt-3 text-sm font-black text-slate-900">{actionLabel}</p> : null}
         {!unlocked ? <p className="mt-3 text-sm font-bold text-slate-500">Önce önceki konuyu tamamla.</p> : null}
       </div>
     </button>
@@ -560,44 +637,63 @@ function FinalBossNode({ subject, stats }) {
   );
 }
 
-function LearningSidebarPanel({ subject, stats, onTopic }) {
+function LearningSidebarPanel({ subject, stats, overview, onTopic }) {
   const Icon = subject.icon;
   const finalSteps = Math.max(stats.remainingCount, 0);
+  const nextTopic = stats.nextTopic;
+  const nextTask = stats.nextTask;
   return (
     <div className="kk-learning-panel">
-      <div className={"kk-learning-selected-card rounded-[1.7rem] bg-gradient-to-br " + subject.color + " p-5 text-white shadow-xl shadow-indigo-500/20"}>
+      <div className="kk-learning-selected-card rounded-[1.7rem] p-5">
         <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><Icon size={26} /></div>
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-950 text-white"><Icon size={26} /></div>
           <div>
-            <p className="text-sm font-black text-white/72">Seçili ada</p>
+            <p className="text-sm font-black text-slate-500">Seçili ders</p>
             <h2 className="text-2xl font-black">{subject.name}</h2>
           </div>
         </div>
-        <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/22">
-          <div className="h-full rounded-full bg-white" style={{ width: stats.progress + "%" }} />
+        <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-200">
+          <div className="h-full rounded-full bg-slate-950" style={{ width: stats.progress + "%" }} />
         </div>
-        <p className="mt-2 text-sm font-black text-white/78">{stats.completedCount}/{stats.topics.length} konu tamamlandı</p>
+        <p className="mt-2 text-sm font-black text-slate-600">{stats.completedCount}/{stats.topics.length} konu tamamlandı</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <PathStatCard label="Kalan konu" value={stats.remainingCount} />
         <PathStatCard label="Toplam XP" value={stats.totalXp} />
-        <PathStatCard label="Sandık" value={stats.rewardCount} />
+        <PathStatCard label="Görev" value={`${stats.completedTaskCount}/${stats.totalTaskCount}`} />
         <PathStatCard label="Finale" value={finalSteps} />
       </div>
 
       <div className="kk-ai-map-card">
-        <div className="flex items-center gap-2 font-black text-slate-900"><Bot size={20} className="text-violet-600" /> Derslit önerisi</div>
+        <div className="flex items-center gap-2 font-black text-slate-900"><Bot size={20} className="text-slate-800" /> Derslit önerisi</div>
         <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">
-          {stats.nextTopic ? "Bugün önce " + stats.nextTopic.name + " konusuna gir, sonra 5 soruluk mini testle pekiştir." : "Bu ada tamamlanmış. Final tekrarını çözerek bilgiyi taze tut."}
+          {nextTopic ? `Bugün ${nextTopic.name} içinde ${nextTask?.title || "sıradaki görev"} ile başla. Sonunda 5 soruluk mini test çöz.` : "Bu ders tamamlanmış. Final tekrarını çözerek bilgiyi taze tut."}
         </p>
         <PrimaryButton disabled={!stats.nextTopic} onClick={onTopic} className="mt-4 w-full">Sıradaki adıma git</PrimaryButton>
       </div>
 
+      <div className="kk-today-plan-card">
+        <div className="flex items-center gap-2 font-black text-slate-950"><Target size={19} /> 20 dakikalık plan</div>
+        {[
+          ["1", nextTopic ? nextTopic.name : "Final tekrar", nextTask?.title || "Kısa tekrar"],
+          ["2", "Mini test", "5 soru, yanlışları anında kapat"],
+          ["3", "Yanlış avı", "Eski hatalardan 2 tanesini temizle"],
+        ].map(([step, title, detail]) => (
+          <div key={step} className="kk-plan-row">
+            <span>{step}</span>
+            <div>
+              <strong>{title}</strong>
+              <p>{detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="kk-map-tip-card">
-        <MessageCircle size={22} className="text-violet-600" />
-        <p className="font-black text-slate-900">Her gün küçük bir kazanım</p>
-        <p className="text-sm font-semibold leading-6 text-slate-500">Bir konu anlatımı + bir mini test, adayı ilerletmek için yeterli.</p>
+        <MessageCircle size={22} className="text-slate-800" />
+        <p className="font-black text-slate-900">Genel durum: %{overview.topicProgress}</p>
+        <p className="text-sm font-semibold leading-6 text-slate-500">En iyi ders: {overview.strongestSubject?.subject?.short}. Sıradaki açık rota: {overview.nextSubjectRoute?.subject?.short}.</p>
       </div>
     </div>
   );
