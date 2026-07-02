@@ -47,11 +47,10 @@ export function PlanStatusCard({ game, variant = "dashboard" }) {
   );
 }
 
-export function UpgradeModal({ game, featureLabel = "Bu özellik", onClose }) {
+export function UpgradeModal({ featureLabel = "Bu özellik", onClose }) {
   const navigate = useNavigate();
   const message = lockedFeatureMessage(featureLabel);
   function upgrade() {
-    game.activateMockPlus?.();
     onClose?.();
     navigate("/app/plus");
   }
@@ -63,7 +62,7 @@ export function UpgradeModal({ game, featureLabel = "Bu özellik", onClose }) {
         <h2 id="upgrade-title">{message.title}</h2>
         <p>{message.description}</p>
         <div className="kk-upgrade-actions">
-          <button type="button" className="kk-plus-primary" onClick={upgrade}>KonuKazan+'a Geç</button>
+          <button type="button" className="kk-plus-primary" onClick={upgrade}>Ödeme Sayfasına Git</button>
           <button type="button" className="kk-plus-secondary" onClick={onClose}>Şimdilik devam et</button>
         </div>
       </section>

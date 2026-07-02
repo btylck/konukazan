@@ -35,6 +35,10 @@ create table if not exists public.profiles (
   used_daily_tests integer not null default 0,
   last_limit_reset_at date,
   plus_badges text[] not null default '{}'::text[],
+  stripe_customer_id text,
+  stripe_subscription_id text,
+  plus_checkout_session_id text,
+  plus_payment_status text,
   xp integer not null default 0,
   coins integer not null default 0,
   hearts integer not null default 5,
@@ -79,10 +83,16 @@ alter table public.profiles add column if not exists daily_test_limit integer de
 alter table public.profiles add column if not exists used_daily_tests integer not null default 0;
 alter table public.profiles add column if not exists last_limit_reset_at date;
 alter table public.profiles add column if not exists plus_badges text[] not null default '{}'::text[];
+alter table public.profiles add column if not exists stripe_customer_id text;
+alter table public.profiles add column if not exists stripe_subscription_id text;
+alter table public.profiles add column if not exists plus_checkout_session_id text;
+alter table public.profiles add column if not exists plus_payment_status text;
 
 update public.profiles set user_id = id where user_id is null;
 create unique index if not exists profiles_user_id_unique on public.profiles(user_id);
 create unique index if not exists profiles_username_lower_unique on public.profiles(lower(username)) where username is not null;
+create index if not exists profiles_stripe_customer_id_idx on public.profiles(stripe_customer_id) where stripe_customer_id is not null;
+create index if not exists profiles_stripe_subscription_id_idx on public.profiles(stripe_subscription_id) where stripe_subscription_id is not null;
 
 create table if not exists public.daily_activity (
   id uuid primary key default gen_random_uuid(),

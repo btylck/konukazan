@@ -68,6 +68,7 @@ import { lgsPreferenceSchools } from "../data/lgsPreferenceSchools";
 import { turkeyLocations } from "../data/turkeyLocations";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
+import { startPlusCheckout } from "../lib/plusPayments";
 import { clearAuthSession } from "../lib/supabaseAuth";
 import { fetchAdminOverview, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
@@ -930,7 +931,7 @@ export function QuizPage() {
             Ücretsiz planda günde {plan.dailyTestLimit} test çözebilirsin. KonuKazan+ ile test limiti kalkar ve zor seviye pratiklere kesintisiz devam edersin.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <PrimaryButton onClick={() => navigate("/app/plus?feature=unlimited_tests")}>KonuKazan+'a Geç</PrimaryButton>
+            <PrimaryButton onClick={() => navigate("/app/plus?feature=unlimited_tests")}>Ödeme Yap ve Plus'a Geç</PrimaryButton>
             <GhostButton onClick={() => navigate("/app/dashboard")}>Dashboard'a Dön</GhostButton>
           </div>
         </div>
@@ -1481,20 +1482,31 @@ const plusComparisonRows = [
 
 const plusFaq = [
   ["Ücretsiz kullanım kapanıyor mu?", "Hayır. KonuKazan ücretsiz kullanılmaya devam eder; Plus sadece daha yoğun çalışan öğrenciler için sınırları genişletir."],
-  ["Bu gerçek ödeme mi?", "Şimdilik mock yükseltme akışı. Plan alanları gerçek ödeme sağlayıcısına bağlanabilecek şekilde merkezi tutuldu."],
-  ["Plus iptal edilirse ne olur?", "Plan yeniden ücretsiz seviyeye döndürülebilir; çözülen test ve ilerleme verileri silinmez."],
+  ["Ödeme olmadan Plus açılır mı?", "Hayır. Plus üyelik yalnızca Stripe ödeme onayı webhook ile Supabase profiline yazıldıktan sonra aktifleşir."],
+  ["Plus iptal edilirse ne olur?", "Abonelik kapandığında webhook planı yeniden ücretsiz seviyeye alır; çözülen test ve ilerleme verileri silinmez."],
 ];
 
 export function PlusPage() {
   const game = useGame();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [checkoutState, setCheckoutState] = useState({ loading: false, error: "" });
   const plan = usePlan(game.state);
   const featureKey = searchParams.get("feature");
+  const checkoutStatus = searchParams.get("checkout");
   const focusedFeature = plusComparisonRows.find((item) => item.key === featureKey);
 
-  function activatePlus() {
-    game.activateMockPlus?.();
+  async function startCheckout() {
+    setCheckoutState({ loading: true, error: "" });
+    try {
+      const result = await startPlusCheckout({ user: game.state });
+      if (result.active) {
+        setCheckoutState({ loading: false, error: "" });
+        return;
+      }
+    } catch (error) {
+      setCheckoutState({ loading: false, error: error?.message || "Ödeme başlatılamadı." });
+    }
   }
 
   return (
@@ -1513,9 +1525,27 @@ export function PlusPage() {
               <span>{focusedFeature.label} KonuKazan+ ile açılır.</span>
             </div>
           ) : null}
+          {checkoutStatus === "success" && !plan.isPlus ? (
+            <div className="kk-plus-focus-note">
+              <Clock size={17} />
+              <span>Ödeme tamamlandıysa üyeliğin Stripe webhook onayından sonra aktifleşir.</span>
+            </div>
+          ) : null}
+          {checkoutStatus === "cancelled" ? (
+            <div className="kk-plus-focus-note">
+              <AlertTriangle size={17} />
+              <span>Ödeme tamamlanmadı; Plus üyelik aktifleşmedi.</span>
+            </div>
+          ) : null}
+          {checkoutState.error ? (
+            <div className="kk-plus-focus-note is-error">
+              <AlertTriangle size={17} />
+              <span>{checkoutState.error}</span>
+            </div>
+          ) : null}
           <div className="mt-6 flex flex-wrap gap-3">
-            <PrimaryButton onClick={plan.isPlus ? () => navigate("/app/dashboard") : activatePlus} className="bg-white text-indigo-700 hover:bg-white">
-              {plan.isPlus ? "Dashboard'a Dön" : "KonuKazan+'a Geç"}
+            <PrimaryButton disabled={checkoutState.loading} onClick={plan.isPlus ? () => navigate("/app/dashboard") : startCheckout} className="bg-white text-indigo-700 hover:bg-white">
+              {plan.isPlus ? "Dashboard'a Dön" : checkoutState.loading ? "Ödeme Açılıyor..." : "Ödeme Yap"}
             </PrimaryButton>
             <GhostButton onClick={() => navigate("/app/dashboard")} className="border-white/25 bg-white/12 text-white hover:bg-white/20">Ücretsiz Devam Et</GhostButton>
           </div>
@@ -1535,13 +1565,14 @@ export function PlusPage() {
         />
         <PlusPricingCard
           title="KonuKazan+"
-          price="Mock"
-          detail="Yoğun LGS çalışması için limitsiz ve daha kişisel deneyim."
+          price="Ödeme"
+          detail="Yoğun LGS çalışması için limitsiz ve daha kişisel deneyim. Ödeme onayı gelmeden aktifleşmez."
           featured
           active={plan.isPlus}
           features={["Sınırsız test çözümü", "Derslit kişisel koçluk kapısı", "Gelişmiş zayıf konu analizi", "Plus üyelik rozeti ve vitrin"]}
-          actionLabel={plan.isPlus ? "Plus Aktif" : "Mock Yükselt"}
-          onAction={plan.isPlus ? () => navigate("/app/profile") : activatePlus}
+          actionLabel={plan.isPlus ? "Plus Aktif" : checkoutState.loading ? "Ödeme Açılıyor..." : "Ödeme Yap"}
+          disabled={checkoutState.loading}
+          onAction={plan.isPlus ? () => navigate("/app/profile") : startCheckout}
         />
       </div>
 
@@ -1583,7 +1614,7 @@ export function PlusPage() {
   );
 }
 
-function PlusPricingCard({ title, price, detail, features, actionLabel, onAction, featured = false, active = false }) {
+function PlusPricingCard({ title, price, detail, features, actionLabel, onAction, featured = false, active = false, disabled = false }) {
   return (
     <article className={`kk-plus-pricing-card ${featured ? "is-featured" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1599,7 +1630,7 @@ function PlusPricingCard({ title, price, detail, features, actionLabel, onAction
           <li key={feature}><Check size={17} /> {feature}</li>
         ))}
       </ul>
-      <button type="button" onClick={onAction} className="kk-plus-plan-button">
+      <button type="button" onClick={onAction} disabled={disabled} className="kk-plus-plan-button">
         {actionLabel}
       </button>
     </article>

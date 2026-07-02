@@ -5,7 +5,7 @@ import { isDemoAdminProfile } from "../config/demoAdmin";
 import { defaultUser, levelFromXp } from "../data/user";
 import { getAccessToken, getStoredSession } from "../lib/supabaseAuth";
 import { deleteUserNote, fetchDailyActivity, fetchProfile, fetchProgressSnapshot, fetchSubjectProgress, fetchUserExamResults, fetchUserNotes, fetchUserStats, fetchUserTestResults, fetchUserWrongAnswers, fetchWeakTopics, handleDailyActivity, markWrongAnswerFixed, recordExamAttempt, recordQuizAttempt, recordWrongAnswer, saveProgressSnapshot, submitTeacherVerification, suggestProfileUsername, upsertProfile, upsertUserNote } from "../lib/supabaseDb";
-import { buildMockPlusUpgrade, normalizePlanState, recordDailyTestUse } from "../lib/plans";
+import { normalizePlanState, recordDailyTestUse } from "../lib/plans";
 
 const STORAGE_KEY = "konukazan-state-v2";
 const DEMO_SESSION_KEY = "konukazan-demo-session";
@@ -759,15 +759,6 @@ export function useGameState() {
     });
   }, [update]);
 
-  const activateMockPlus = useCallback(() => {
-    update((current) => {
-      const next = buildMockPlusUpgrade(current);
-      upsertProfile(next).catch(() => {});
-      saveProgressSnapshot(next).catch(() => {});
-      return next;
-    });
-  }, [update]);
-
   const saveNote = useCallback((note) => {
     const now = new Date().toISOString();
     const id = note.id || `note-${Date.now()}`;
@@ -851,7 +842,6 @@ export function useGameState() {
     deleteNote,
     toggleNoteFavorite,
     saveProfile,
-    activateMockPlus,
     resetProgress,
   };
 }

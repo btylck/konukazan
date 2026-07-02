@@ -19,6 +19,24 @@ SUPABASE_DB_URL=postgresql://postgres:YOUR_PASSWORD@db.YOUR_PROJECT_ID.supabase.
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
 ```
 
+KonuKazan+ odeme akisi icin Supabase Edge Functions secrets olarak sunlari ekle:
+
+```env
+PUBLIC_SITE_URL=https://konukazan.com
+STRIPE_SECRET_KEY=sk_live_REPLACE_WITH_STRIPE_SECRET_KEY
+STRIPE_PLUS_PRICE_ID=price_REPLACE_WITH_PLUS_PRICE_ID
+STRIPE_WEBHOOK_SECRET=whsec_REPLACE_WITH_STRIPE_WEBHOOK_SECRET
+STRIPE_PLUS_MODE=subscription
+```
+
+Stripe webhook endpoint URL'i:
+
+```text
+https://YOUR_PROJECT_ID.supabase.co/functions/v1/stripe-webhook
+```
+
+`create-plus-checkout` JWT dogrular; `stripe-webhook` JWT istemez ve Stripe imzasi olmadan profil guncellemez. Plus uyelik sadece `checkout.session.completed` odemesi onaylaninca `profiles.plan = 'plus'` olarak acilir.
+
 Canliya almadan once:
 
 ```bash

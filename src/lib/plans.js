@@ -123,24 +123,6 @@ export function recordDailyTestUse(user = {}) {
   };
 }
 
-export function buildMockPlusUpgrade(user = {}, now = new Date()) {
-  const startedAt = now.toISOString();
-  const expires = new Date(now);
-  expires.setMonth(expires.getMonth() + 1);
-  return {
-    ...user,
-    plan: PLAN_IDS.PLUS,
-    isPlus: true,
-    plusStartedAt: user.plusStartedAt || startedAt,
-    plusExpiresAt: expires.toISOString(),
-    plusSource: "mock",
-    dailyTestLimit: null,
-    usedDailyTests: 0,
-    lastLimitResetAt: localDateString(now),
-    plusBadges: Array.from(new Set([...(user.plusBadges || []), "KonuKazan+", "Kurucu Üye"])),
-  };
-}
-
 export function lockedFeatureMessage(featureLabel = "Bu ozellik") {
   return {
     title: "Bu özellik KonuKazan+ ile açılır",

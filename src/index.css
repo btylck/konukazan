@@ -21677,6 +21677,13 @@ a[role="button"]:active {
   color: #ffffff;
 }
 
+.kk-plus-status-action:disabled,
+.kk-plus-plan-button:disabled,
+.kk-plus-primary:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .kk-plus-secondary {
   border: 1px solid #e2e8f0;
   background: #ffffff;
@@ -21730,6 +21737,12 @@ a[role="button"]:active {
   padding: 0.65rem 0.85rem;
   color: #e0e7ff;
   font-weight: 900;
+}
+
+.kk-plus-focus-note.is-error {
+  border-color: rgba(254, 202, 202, 0.4);
+  background: rgba(127, 29, 29, 0.35);
+  color: #fee2e2;
 }
 
 .kk-plus-pricing-card {
