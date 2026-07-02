@@ -4,12 +4,13 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const STRIPE_SECRET_KEY = Deno.env.get("STRIPE_SECRET_KEY") || "";
-const STRIPE_PLUS_PRICE_ID = Deno.env.get("STRIPE_PLUS_PRICE_ID") || "";
-const STRIPE_PLUS_MODE = Deno.env.get("STRIPE_PLUS_MODE") || "subscription";
+const SHOPIER_API_KEY = Deno.env.get("SHOPIER_API_KEY") || "";
+const SHOPIER_API_SECRET = Deno.env.get("SHOPIER_API_SECRET") || "";
+const SHOPIER_PLUS_AMOUNT = Deno.env.get("SHOPIER_PLUS_AMOUNT") || "149.00";
+const SHOPIER_WEBSITE_INDEX = Deno.env.get("SHOPIER_WEBSITE_INDEX") || "1";
+const SHOPIER_PAYMENT_URL = Deno.env.get("SHOPIER_PAYMENT_URL") || "https://www.shopier.com/ShowProduct/api_pay4.php";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const SITE_URL = (Deno.env.get("PUBLIC_SITE_URL") || Deno.env.get("SITE_URL") || "http://127.0.0.1:5173").replace(/\/$/, "");
 
 function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: corsHeaders });
@@ -50,6 +51,40 @@ async function rest(path: string, options: RequestInit & { headers?: Record<stri
   return data;
 }
 
+async function patchProfile(profileId: string, body: Record<string, unknown>) {
+  return rest(`profiles?id=eq.${encode(profileId)}`, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function hmacBase64(value: string, secret: string) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return btoa(String.fromCharCode(...new Uint8Array(digest)));
+}
+
+function stableBuyerId(value = "") {
+  let hash = 0;
+  for (const char of value) {
+    hash = ((hash << 5) - hash + char.charCodeAt(0)) >>> 0;
+  }
+  return String(hash || Date.now()).slice(0, 12);
+}
+
+function splitName(profile: any) {
+  const first = String(profile.first_name || profile.name || profile.display_name || "Konu").trim().split(/\s+/)[0] || "Konu";
+  const last = String(profile.last_name || profile.name || profile.display_name || "Kazan").trim().split(/\s+/).slice(1).join(" ") || "Kazan";
+  return { first, last };
+}
+
 async function findProfile({ token, body }: { token: string; body: any }) {
   const claims = decodeJwtPayload(token);
   const subject = String(claims.sub || claims.user_id || claims.clerk_user_id || "");
@@ -72,55 +107,62 @@ async function findProfile({ token, body }: { token: string; body: any }) {
   return null;
 }
 
-function safeReturnPath(value = "") {
-  const path = String(value || "/app/plus");
-  if (!path.startsWith("/") || path.startsWith("//")) return "/app/plus";
-  return path.slice(0, 160);
-}
-
-async function createStripeCheckout(profile: any, returnPath: string) {
-  const mode = STRIPE_PLUS_MODE === "payment" ? "payment" : "subscription";
-  const successUrl = `${SITE_URL}${safeReturnPath(returnPath)}?checkout=success`;
-  const cancelUrl = `${SITE_URL}${safeReturnPath(returnPath)}?checkout=cancelled`;
-  const form = new URLSearchParams();
-  form.set("mode", mode);
-  form.set("success_url", successUrl);
-  form.set("cancel_url", cancelUrl);
-  form.set("client_reference_id", profile.id);
-  form.set("customer_email", profile.email || "");
-  form.set("line_items[0][price]", STRIPE_PLUS_PRICE_ID);
-  form.set("line_items[0][quantity]", "1");
-  form.set("metadata[profile_id]", profile.id);
-  form.set("metadata[product]", "konukazan_plus");
-  form.set("metadata[user_email]", profile.email || "");
-  if (mode === "subscription") {
-    form.set("subscription_data[metadata][profile_id]", profile.id);
-    form.set("subscription_data[metadata][product]", "konukazan_plus");
-  } else {
-    form.set("payment_intent_data[metadata][profile_id]", profile.id);
-    form.set("payment_intent_data[metadata][product]", "konukazan_plus");
+async function createShopierForm(profile: any) {
+  const { first, last } = splitName(profile);
+  const orderId = `kkp-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+  const randomNr = String(Math.floor(100000 + Math.random() * 900000));
+  const currency = "0";
+  const amountValue = Number(String(SHOPIER_PLUS_AMOUNT || 0).replace(",", "."));
+  if (!Number.isFinite(amountValue) || amountValue <= 0) {
+    throw new Error("Shopier Plus tutarı geçerli değil.");
   }
+  const amount = amountValue.toFixed(2);
+  const callbackUrl = `${SUPABASE_URL}/functions/v1/shopier-callback`;
+  const fields: Record<string, string> = {
+    API_key: SHOPIER_API_KEY,
+    website_index: SHOPIER_WEBSITE_INDEX,
+    platform_order_id: orderId,
+    product_name: "KonuKazan+ Premium Üyelik",
+    product_type: "1",
+    buyer_name: first,
+    buyer_surname: last,
+    buyer_email: profile.email || "ogrenci@konukazan.com",
+    buyer_account_age: "0",
+    buyer_id_nr: stableBuyerId(profile.id),
+    buyer_phone: "5555555555",
+    billing_address: "KonuKazan dijital üyelik",
+    billing_city: profile.city || "Istanbul",
+    billing_country: "Turkey",
+    billing_postcode: "34000",
+    shipping_address: "KonuKazan dijital üyelik",
+    shipping_city: profile.city || "Istanbul",
+    shipping_country: "Turkey",
+    shipping_postcode: "34000",
+    total_order_value: amount,
+    currency,
+    platform: "0",
+    is_in_frame: "0",
+    current_language: "0",
+    modul_version: "1.0.4",
+    random_nr: randomNr,
+    signature: await hmacBase64(`${randomNr}${orderId}${amount}${currency}`, SHOPIER_API_SECRET),
+    callback: callbackUrl,
+  };
 
-  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: form,
+  await patchProfile(profile.id, {
+    plus_order_id: orderId,
+    plus_payment_status: "pending",
+    plus_source: "shopier",
+    updated_at: new Date().toISOString(),
   });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(result?.error?.message || "Stripe checkout session could not be created.");
-  }
-  return result;
+  return { formAction: SHOPIER_PAYMENT_URL, fields, orderId };
 }
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  if (!STRIPE_SECRET_KEY || !STRIPE_PLUS_PRICE_ID || !SUPABASE_URL || !SERVICE_ROLE_KEY) {
-    return json({ error: "Plus ödeme altyapısı henüz yapılandırılmadı." }, 503);
+  if (!SHOPIER_API_KEY || !SHOPIER_API_SECRET || !SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    return json({ error: "Shopier ödeme altyapısı henüz yapılandırılmadı." }, 503);
   }
 
   try {
@@ -131,8 +173,7 @@ Deno.serve(async (request) => {
     if (!profile?.id) return json({ error: "Ödeme için kullanıcı profili bulunamadı." }, 404);
     if (profile.is_plus && profile.plan === "plus") return json({ active: true });
 
-    const session = await createStripeCheckout(profile, body.returnPath || "/app/plus");
-    return json({ url: session.url, sessionId: session.id });
+    return json(await createShopierForm(profile));
   } catch (error) {
     return json({ error: error?.message || "Ödeme başlatılamadı." }, 500);
   }

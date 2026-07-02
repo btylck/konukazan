@@ -1482,8 +1482,8 @@ const plusComparisonRows = [
 
 const plusFaq = [
   ["Ücretsiz kullanım kapanıyor mu?", "Hayır. KonuKazan ücretsiz kullanılmaya devam eder; Plus sadece daha yoğun çalışan öğrenciler için sınırları genişletir."],
-  ["Ödeme olmadan Plus açılır mı?", "Hayır. Plus üyelik yalnızca Stripe ödeme onayı webhook ile Supabase profiline yazıldıktan sonra aktifleşir."],
-  ["Plus iptal edilirse ne olur?", "Abonelik kapandığında webhook planı yeniden ücretsiz seviyeye alır; çözülen test ve ilerleme verileri silinmez."],
+  ["Ödeme olmadan Plus açılır mı?", "Hayır. Plus üyelik yalnızca Shopier ödeme onayı Supabase profiline yazıldıktan sonra aktifleşir."],
+  ["Plus süresi bitince ne olur?", "Shopier ödemesiyle açılan Plus üyelik 1 ay geçerlidir; süresi bitince ücretsiz plana dönebilirsin, çözülen test ve ilerleme verileri silinmez."],
 ];
 
 export function PlusPage() {
@@ -1528,7 +1528,7 @@ export function PlusPage() {
           {checkoutStatus === "success" && !plan.isPlus ? (
             <div className="kk-plus-focus-note">
               <Clock size={17} />
-              <span>Ödeme tamamlandıysa üyeliğin Stripe webhook onayından sonra aktifleşir.</span>
+              <span>Ödeme tamamlandıysa üyeliğin Shopier onayı Supabase'e işlenince aktifleşir.</span>
             </div>
           ) : null}
           {checkoutStatus === "cancelled" ? (
