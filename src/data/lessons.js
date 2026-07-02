@@ -93,9 +93,9 @@ export const lessons = Object.fromEntries(
 export const topicTasks = [
   { id: "mini-anlatim", title: "Mini anlatım", description: "Konuyu kart kart öğren.", xp: 20, minutes: 4 },
   { id: "orneklerle-ogren", title: "Örneklerle öğren", description: "3 örnek üzerinden pekiştir.", xp: 25, minutes: 5 },
-  { id: "kolay-test", title: "Kolay test", description: "Isınma sorularını çöz.", xp: 35, minutes: 6 },
-  { id: "orta-test", title: "Orta test", description: "LGS tarzı orta seviye sorular.", xp: 50, minutes: 8 },
-  { id: "zor-test", title: "Zor test", description: "Dikkat isteyen seçici sorular.", xp: 75, minutes: 10 },
+  { id: "kolay-test", title: "Seçici test", description: "Isınma yerine doğrudan LGS tarzı sorular çöz.", xp: 35, minutes: 6 },
+  { id: "orta-test", title: "Yeni nesil test", description: "Kazanımı yorum gerektiren sorularla pekiştir.", xp: 50, minutes: 8 },
+  { id: "zor-test", title: "Zor final testi", description: "Dikkat isteyen seçici sorular.", xp: 75, minutes: 10 },
   { id: "yanlis-avi", title: "Yanlış avı", description: "Eski yanlışlarını temizle.", xp: 45, minutes: 6 },
   { id: "konu-finali", title: "Konu finali", description: "Konuyu tamamla, rozet aç.", xp: 150, minutes: 15 },
 ];

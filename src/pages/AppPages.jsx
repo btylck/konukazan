@@ -744,7 +744,7 @@ export function TopicDetailPage() {
         {topicTasks.map((task, index) => {
           const done = game.state.completedTasks.includes(`${topic.id}:${task.id}`);
           const previousDone = index === 0 || game.state.completedTasks.includes(`${topic.id}:${topicTasks[index - 1].id}`);
-          return <TaskCard key={task.id} task={task} done={done} open={previousDone} onClick={() => previousDone && navigate(index < 2 ? `/app/lesson/${topic.id}/${task.id}` : `/app/quiz/${topic.id}`)} />;
+          return <TaskCard key={task.id} task={task} done={done} open={previousDone} onClick={() => previousDone && navigate(index < 2 ? `/app/lesson/${topic.id}/${task.id}` : `/app/quiz/${topic.id}?task=${task.id}`)} />;
         })}
       </div>
     </section>
@@ -918,7 +918,7 @@ export function QuizPage() {
       <section className="page-enter mx-auto max-w-2xl">
         <div className="premium-card rounded-[2rem] p-6 text-center">
           <h1 className="text-3xl font-black">Bu filtreyle soru bulunamadı</h1>
-          <p className="mt-2 font-semibold text-slate-500">Ders, konu veya zorluk filtresini değiştirerek tekrar dene.</p>
+          <p className="mt-2 font-semibold text-slate-500">Ders, konu veya soru sayısını değiştirerek tekrar dene.</p>
           <PrimaryButton onClick={() => navigate("/app/tests")} className="mt-5">Testlere Dön</PrimaryButton>
         </div>
       </section>
@@ -972,7 +972,7 @@ export function QuizPage() {
     game.finishQuiz(result);
     if (reviewWrongId && result.percent >= 60) game.markWrongFixed(reviewWrongId);
     if (dailyQuest && !timedOut) game.completeDailyQuest(dailyQuest);
-    game.completeTask(quizId, "kolay-test");
+    game.completeTask(quizId, searchParams.get("task") || "zor-test");
     navigate("/app/results");
   }
 
@@ -1424,12 +1424,12 @@ export function LegacyTestsPage() {
   ];
   return (
     <section className="page-enter">
-      <PageTitle title="Testler" subtitle="Ders, konu, zorluk ve soru sayısına göre çalışma başlat." />
+      <PageTitle title="Testler" subtitle="Ders, konu ve soru sayısına göre seçici LGS soruları başlat." />
       <div className="grid gap-3 md:grid-cols-4">
         <select value={lesson} onChange={(event) => setLesson(event.target.value)} className="rounded-2xl border-2 border-slate-100 bg-white p-4 font-black">
           {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
         </select>
-        {["Konu", "Zorluk", "Soru sayısı"].map((filter) => <select key={filter} className="rounded-2xl border-2 border-slate-100 bg-white p-4 font-black"><option>{filter}</option></select>)}
+        {["Konu", "Soru sayısı"].map((filter) => <select key={filter} className="rounded-2xl border-2 border-slate-100 bg-white p-4 font-black"><option>{filter}</option></select>)}
       </div>
       <label className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-4 font-black shadow-sm">
         <input type="checkbox" className="h-5 w-5" /> Sadece yanlış yaptıklarım
@@ -1452,7 +1452,6 @@ export function TestsPage() {
   const navigate = useNavigate();
   const [lesson, setLesson] = useState("Türkçe");
   const [topic, setTopic] = useState("all");
-  const [difficulty, setDifficulty] = useState("all");
   const [count, setCount] = useState("10");
   const selectedSubject = subjects.find((subject) => subject.name === lesson) || subjects[0];
   const filteredTopics = selectedSubject ? topics.filter((item) => item.subjectId === selectedSubject.id) : topics;
@@ -1466,15 +1465,15 @@ export function TestsPage() {
   const recommendedSubject = subjects.find((subject) => subject.name === recommendedTopic.lesson || subject.id === recommendedTopic.subjectId) || selectedSubject;
   const baseSuccess = game.state.solvedQuestions ? Math.round((Number(game.state.correctAnswers || 0) / Number(game.state.solvedQuestions || 1)) * 100) : 72;
   const cards = [
-    { title: "Hızlı Test", lesson: recommendedSubject.name, topic: recommendedTopic.name, quizId: recommendedTopic.id, detail: "Serini koru, 5 yeni nesil soru çöz.", count: "5", difficulty: "all", minutes: 4, success: baseSuccess, xp: 40, tag: "Günlük", icon: Zap, tone: "blue" },
-    { title: "Konu Güçlendirme", lesson: selectedSubject.name, topic: (selectedTopic || recommendedTopic).name, quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçtiğin kazanımı odaklı çalış.", count: "10", difficulty: difficulty, minutes: 9, success: Math.max(40, baseSuccess - 6), xp: 85, tag: "MEB tarzı", icon: Target, tone: "cyan" },
-    { title: "Yanlış Avı", lesson: weakTopicData?.lesson || recommendedSubject.name, topic: weakTopic?.topic || recommendedTopic.name, quizId: weakTopic?.topicId || recommendedTopic.id, detail: "Yanlış yaptığın konuya benzer sorular.", count: "10", difficulty: weakTopic?.difficulty || "all", minutes: 8, success: Math.max(35, Number(weakTopic?.success || baseSuccess) - 10), xp: 90, tag: "Akıllı tekrar", icon: BarChart3, tone: "green" },
-    { title: "Boss Test", lesson: selectedSubject.name, topic: (selectedTopic || recommendedTopic).name, quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçilen konuya göre zorlayıcı final testi.", count: "10", difficulty: "Zor", minutes: 12, success: Math.max(35, baseSuccess - 14), xp: 130, tag: "Zor", icon: Trophy, tone: "purple" },
-    { title: "20 Soruluk Deneme", lesson: "Karma", topic: "LGS kazanım kontrolü", quizId: "mixed", detail: "Karışık kazanım kontrolü.", count: "20", difficulty: "all", minutes: 18, success: baseSuccess, xp: 160, tag: "Karma", icon: Award, tone: "orange" },
-    { title: "LGS Modu", lesson: "Deneme", topic: "Süreli net analizi", quizId: "exam", detail: "Süreli deneme ve net analizi.", count: "20", difficulty: "all", minutes: 25, success: baseSuccess, xp: 200, tag: "Deneme", icon: Medal, tone: "indigo" },
+    { title: "Hızlı Test", lesson: recommendedSubject.name, topic: recommendedTopic.name, quizId: recommendedTopic.id, detail: "Serini koru, 5 seçici yeni nesil soru çöz.", count: "5", minutes: 4, success: baseSuccess, xp: 40, tag: "Günlük", icon: Zap, tone: "blue" },
+    { title: "Konu Güçlendirme", lesson: selectedSubject.name, topic: (selectedTopic || recommendedTopic).name, quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçtiğin kazanımdan zorlayıcı LGS pratiği.", count: "10", minutes: 9, success: Math.max(40, baseSuccess - 6), xp: 85, tag: "MEB tarzı", icon: Target, tone: "cyan" },
+    { title: "Yanlış Avı", lesson: weakTopicData?.lesson || recommendedSubject.name, topic: weakTopic?.topic || recommendedTopic.name, quizId: weakTopic?.topicId || recommendedTopic.id, detail: "Yanlış yaptığın konuya benzer seçici sorular.", count: "10", minutes: 8, success: Math.max(35, Number(weakTopic?.success || baseSuccess) - 10), xp: 90, tag: "Akıllı tekrar", icon: BarChart3, tone: "green" },
+    { title: "Boss Test", lesson: selectedSubject.name, topic: (selectedTopic || recommendedTopic).name, quizId: selectedTopic?.id || recommendedTopic.id, detail: "Seçilen konudan en zorlayıcı final testi.", count: "10", minutes: 12, success: Math.max(35, baseSuccess - 14), xp: 130, tag: "Seçici", icon: Trophy, tone: "purple" },
+    { title: "20 Soruluk Deneme", lesson: "Karma", topic: "LGS kazanım kontrolü", quizId: "mixed", detail: "Karışık seçici kazanım kontrolü.", count: "20", minutes: 18, success: baseSuccess, xp: 160, tag: "Karma", icon: Award, tone: "orange" },
+    { title: "LGS Modu", lesson: "Deneme", topic: "Süreli net analizi", quizId: "exam", detail: "Süreli deneme ve net analizi.", count: "20", minutes: 25, success: baseSuccess, xp: 200, tag: "Deneme", icon: Medal, tone: "indigo" },
   ];
 
-  function goToQuiz(quizId, quizCount = count, quizDifficulty = difficulty) {
+  function goToQuiz(quizId, quizCount = count) {
     if (quizId === "exam") {
       navigate("/app/exam");
       return;
@@ -1483,7 +1482,6 @@ export function TestsPage() {
     const params = new URLSearchParams({
       lesson: quizLesson,
       topic: quizId,
-      difficulty: quizDifficulty,
       count: quizCount,
     });
     navigate("/app/quiz/" + (quizId === "all" ? "mixed" : quizId) + "?" + params.toString());
@@ -1495,7 +1493,7 @@ export function TestsPage() {
         subject={recommendedSubject}
         topic={recommendedTopic}
         weakTopic={weakTopic || { topic: learningRoute.focusTopic.name, count: 0, cta: learningRoute.reason }}
-        onStart={() => goToQuiz(recommendedTopic.id, "10", weakTopic?.difficulty || "all")}
+        onStart={() => goToQuiz(recommendedTopic.id, "10")}
         onExam={() => navigate("/app/exam")}
       />
 
@@ -1504,12 +1502,10 @@ export function TestsPage() {
           <TestFilterConsole
             lesson={lesson}
             topic={topic}
-            difficulty={difficulty}
             count={count}
             filteredTopics={filteredTopics}
             onLesson={(value) => { setLesson(value); setTopic("all"); }}
             onTopic={setTopic}
-            onDifficulty={setDifficulty}
             onCount={setCount}
             onStart={() => goToQuiz(topic)}
           />
@@ -1524,7 +1520,7 @@ export function TestsPage() {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {cards.map((card) => (
-                <PremiumTestCard key={card.title} card={card} onStart={() => goToQuiz(card.quizId, card.count, card.difficulty)} />
+                <PremiumTestCard key={card.title} card={card} onStart={() => goToQuiz(card.quizId, card.count)} />
               ))}
             </div>
           </section>
@@ -1532,8 +1528,8 @@ export function TestsPage() {
           <TestRecommendationStrip
             weakTopic={weakTopic}
             recommendedTopic={recommendedTopic}
-            onWrong={() => goToQuiz(weakTopic?.topicId || recommendedTopic.id, "10", weakTopic?.difficulty || "all")}
-            onNew={() => goToQuiz(recommendedTopic.id, "20", "all")}
+            onWrong={() => goToQuiz(weakTopic?.topicId || recommendedTopic.id, "10")}
+            onNew={() => goToQuiz(recommendedTopic.id, "20")}
           />
         </main>
 
@@ -1541,8 +1537,8 @@ export function TestsPage() {
           game={game}
           subject={selectedSubject}
           topic={selectedTopic || recommendedTopic}
-          onQuick={() => goToQuiz(recommendedTopic.id, "5", "all")}
-          onBoss={() => goToQuiz(recommendedTopic.id, "10", "Zor")}
+          onQuick={() => goToQuiz(recommendedTopic.id, "5")}
+          onBoss={() => goToQuiz(recommendedTopic.id, "10")}
         />
       </div>
     </section>
@@ -1575,7 +1571,7 @@ function TestsHero({ subject, topic, weakTopic, onStart, onExam }) {
           <h2 className="mt-5 text-2xl font-black text-slate-900">{weakTopic ? weakTopic.topic : topic.name}</h2>
           <p className="mt-2 font-semibold leading-7 text-slate-600">{weakTopic ? "Yanlışlarından çıkan en güçlü tekrar önerisi." : "Bugün için dengeli kazanım testi."}</p>
           <div className="mt-5 grid grid-cols-4 gap-2">
-            {["10 soru", "9 dk", weakTopic?.difficulty || topic.difficulty, "+90 XP"].map((item) => <div key={item} className="rounded-2xl bg-slate-50 p-3 text-center text-sm font-black text-slate-700 ring-1 ring-slate-100">{item}</div>)}
+            {["10 soru", "9 dk", "Seçici", "+90 XP"].map((item) => <div key={item} className="rounded-2xl bg-slate-50 p-3 text-center text-sm font-black text-slate-700 ring-1 ring-slate-100">{item}</div>)}
           </div>
         </div>
       </div>
@@ -1583,7 +1579,7 @@ function TestsHero({ subject, topic, weakTopic, onStart, onExam }) {
   );
 }
 
-function TestFilterConsole({ lesson, topic, difficulty, count, filteredTopics, onLesson, onTopic, onDifficulty, onCount, onStart }) {
+function TestFilterConsole({ lesson, topic, count, filteredTopics, onLesson, onTopic, onCount, onStart }) {
   return (
     <section className="kk-filter-console">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1593,10 +1589,9 @@ function TestFilterConsole({ lesson, topic, difficulty, count, filteredTopics, o
         </div>
         <PrimaryButton onClick={onStart}>Filtrelerle başlat</PrimaryButton>
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <PremiumSelect label="Ders" value={lesson} onChange={onLesson}>{subjects.map((subject) => <option key={subject.id} value={subject.name}>{subject.name}</option>)}</PremiumSelect>
         <PremiumSelect label="Konu" value={topic} onChange={onTopic}><option value="all">Tüm konular</option>{filteredTopics.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</PremiumSelect>
-        <PremiumSelect label="Zorluk" value={difficulty} onChange={onDifficulty}><option value="all">Tüm zorluklar</option><option>Kolay</option><option>Orta</option><option>Zor</option></PremiumSelect>
         <PremiumSelect label="Soru" value={count} onChange={onCount}>{["5", "10", "20", "40"].map((item) => <option key={item} value={item}>{item} soru</option>)}</PremiumSelect>
       </div>
     </section>
@@ -1625,7 +1620,7 @@ function PremiumTestCard({ card, onStart }) {
       <p className="mt-1 text-base font-black text-slate-500">{card.title}</p>
       <p className="mt-2 min-h-12 font-semibold leading-6 text-slate-600">{card.detail}</p>
       <div className="mt-5 grid grid-cols-4 gap-2">
-        <MiniMetric value={card.difficulty === "all" ? "Karma" : card.difficulty} />
+        <MiniMetric value="Seçici" />
         <MiniMetric value={card.count + " soru"} />
         <MiniMetric value={card.minutes + " dk"} />
         <MiniMetric value={"%" + card.success} />
@@ -1681,11 +1676,11 @@ function TestsSidePanel({ game, subject, topic, onQuick, onBoss }) {
         <PathStatCard label="Çözülen" value={game.state.solvedQuestions || 0} />
         <PathStatCard label="Doğruluk" value={(game.state.solvedQuestions ? Math.round((game.state.correctAnswers / game.state.solvedQuestions) * 100) : 100) + "%"} />
         <PathStatCard label="Hedef" value={topic.name} />
-        <PathStatCard label="Seviye" value={topic.difficulty} />
+        <PathStatCard label="Soru modu" value="Seçici" />
       </div>
       <div className="kk-ai-map-card">
         <div className="flex items-center gap-2 font-black text-slate-900"><Bot size={20} className="text-violet-600" /> AI test önerisi</div>
-        <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">Önce 5 soruluk hızlı testle ısın, sonra boss testte zor seviyeyi dene.</p>
+        <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">Testler artık otomatik olarak seçici LGS sorularından kurulur. Önce 5 soruluk hızlı testle başla, sonra boss teste geç.</p>
         <div className="mt-4 grid gap-2">
           <PrimaryButton onClick={onQuick} className="w-full">Hızlı test</PrimaryButton>
           <GhostButton onClick={onBoss} className="w-full">Boss test</GhostButton>

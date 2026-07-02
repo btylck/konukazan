@@ -21311,6 +21311,254 @@ body.theme-light .kk-clerk-auth-page,
   mix-blend-mode: normal !important;
 }
 
+/* KonuKazan motion contract: calm, premium, mobile-light interactions. */
+:root {
+  --kk-motion-ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --kk-motion-ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  --kk-motion-hover: 190ms;
+  --kk-motion-panel: 420ms;
+  --kk-motion-page-calm: 620ms;
+  --kk-motion-lift: -2px;
+}
+
+@keyframes kk-premium-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kk-premium-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kk-premium-shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}
+
+.page-enter,
+.kk-dashboard-editorial,
+.kk-tests-page,
+.learning-path-page,
+.kk-videos-page,
+.kk-notes-page,
+.kk-obp-page {
+  animation: kk-premium-page-in var(--kk-motion-page-calm) var(--kk-motion-ease-premium) both !important;
+}
+
+.page-enter > :is(header, section, main, aside, article, div):not(.modal-backdrop):not(.kk-mobile-nav-layer) {
+  animation: kk-premium-panel-in var(--kk-motion-panel) var(--kk-motion-ease-premium) both !important;
+}
+
+.page-enter > :is(header, section, main, aside, article, div):nth-child(2) {
+  animation-delay: 70ms !important;
+}
+
+.page-enter > :is(header, section, main, aside, article, div):nth-child(3) {
+  animation-delay: 120ms !important;
+}
+
+.page-enter > :is(header, section, main, aside, article, div):nth-child(n + 4) {
+  animation-delay: 160ms !important;
+}
+
+.kk-top-header,
+.kk-sidebar-link,
+.kk-bottom-nav a,
+.kk-mobile-nav-panel,
+.kk-mobile-nav-link,
+.kk-mobile-nav-backdrop,
+.modal-backdrop,
+.kk-modal-backdrop,
+.kk-cookie-banner,
+.premium-card,
+.interactive-card,
+.level-map-panel,
+.kk-dashboard-card,
+.kk-premium-test-card,
+.kk-topic-node,
+.kk-video-card,
+.kk-note-list-card,
+.kk-ai-map-card,
+.kk-map-tip-card,
+.kk-filter-console,
+.kk-featured-test-card,
+.kk-path-current-card,
+.kk-island-card,
+.kk-question-card,
+.kk-reco-card,
+.kk-obp-light-card,
+.kk-workdesk-panel,
+.kk-study-panel,
+.button-pop,
+.primary-button,
+button,
+a[role="button"],
+input,
+select,
+textarea {
+  transition-duration: var(--kk-motion-hover) !important;
+  transition-timing-function: var(--kk-motion-ease-premium) !important;
+}
+
+.button-pop:hover,
+.primary-button:hover,
+button:hover,
+a[role="button"]:hover,
+.premium-card:hover,
+.interactive-card:hover,
+.level-map-panel:hover,
+.kk-dashboard-card:hover,
+.kk-premium-test-card:hover,
+.kk-topic-node:hover,
+.kk-video-card:hover,
+.kk-note-list-card:hover,
+.kk-reco-card:hover {
+  transform: translate3d(0, var(--kk-motion-lift), 0) !important;
+}
+
+button:active,
+.button-pop:active,
+.primary-button:active,
+a[role="button"]:active {
+  transform: translate3d(0, 1px, 0) scale(0.99) !important;
+}
+
+.kk-top-header {
+  animation: kk-premium-panel-in 460ms var(--kk-motion-ease-premium) both !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.kk-bottom-nav a[aria-current="page"],
+.kk-sidebar-link[aria-current="page"],
+.kk-sidebar-link.active,
+.kk-mobile-nav-link.is-active {
+  transform: translate3d(0, -1px, 0) !important;
+}
+
+.modal-backdrop,
+.kk-modal-backdrop,
+.kk-mobile-nav-backdrop {
+  animation: kk-premium-panel-in 280ms var(--kk-motion-ease-soft) both !important;
+}
+
+.modal-backdrop [role="dialog"],
+.kk-modal-surface,
+.kk-mobile-nav-panel,
+[class*="dropdown"],
+[class*="popover"],
+[class*="toast"],
+[class*="drawer"] {
+  animation: kk-premium-panel-in 340ms var(--kk-motion-ease-soft) both !important;
+}
+
+.kk-progress-fill,
+.kk-node-progress,
+.kk-topic-node [class*="rounded-full"] > div,
+.kk-path-current-card [class*="rounded-full"] > div,
+.kk-island-progress-card [class*="rounded-full"] > div,
+[role="progressbar"] > span {
+  transform-origin: left center !important;
+  transition: width 520ms var(--kk-motion-ease-premium), transform 520ms var(--kk-motion-ease-premium) !important;
+  animation: none !important;
+}
+
+.kk-skeleton-line,
+.kk-video-skeleton-box,
+.kk-video-skeleton-line,
+[class*="skeleton"] {
+  animation: kk-premium-shimmer 1.35s var(--kk-motion-ease-premium) infinite !important;
+}
+
+.bounce-good,
+.shake-bad,
+.shake-heart,
+.pulse-glow,
+.confetti-burst,
+.floating-reward,
+.coin-spin,
+.wiggle-hover:hover,
+[class*="animate-spin"],
+[class*="animate-pulse"],
+[class*="bounce"],
+[class*="shake"] {
+  animation: kk-premium-panel-in 260ms var(--kk-motion-ease-premium) both !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.confetti-burst::before,
+.confetti-burst::after,
+.pulse-glow::before,
+.pulse-glow::after,
+.coin-spin::before,
+.coin-spin::after {
+  content: none !important;
+  display: none !important;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  :root {
+    --kk-motion-hover: 140ms;
+    --kk-motion-panel: 300ms;
+    --kk-motion-page-calm: 420ms;
+    --kk-motion-lift: 0px;
+  }
+
+  .page-enter > :is(header, section, main, aside, article, div):not(.modal-backdrop):not(.kk-mobile-nav-layer) {
+    animation-delay: 0ms !important;
+  }
+
+  .button-pop:hover,
+  .primary-button:hover,
+  button:hover,
+  a[role="button"]:hover,
+  .premium-card:hover,
+  .interactive-card:hover,
+  .level-map-panel:hover,
+  .kk-dashboard-card:hover,
+  .kk-premium-test-card:hover,
+  .kk-topic-node:hover,
+  .kk-video-card:hover,
+  .kk-note-list-card:hover,
+  .kk-reco-card:hover {
+    transform: none !important;
+  }
+
+  .kk-skeleton-line,
+  .kk-video-skeleton-box,
+  .kk-video-skeleton-line,
+  [class*="skeleton"] {
+    animation-duration: 1.8s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 /* Ders Yolu v3: focused, readable study route. */
 .learning-path-page {
   color: #0f172a !important;
@@ -22766,5 +23014,107 @@ body.theme-light :where(input::placeholder, textarea::placeholder, .cl-input::pl
 
   .kk-cookie-button.primary {
     grid-column: 1 / -1 !important;
+  }
+}
+
+/* Final motion enforcement: keep interactions quiet after all page overrides. */
+.page-enter {
+  animation: kk-premium-page-in var(--kk-motion-page-calm, 620ms) var(--kk-motion-ease-premium, cubic-bezier(0.22, 1, 0.36, 1)) both !important;
+}
+
+.button-pop,
+.primary-button,
+button,
+a[role="button"],
+.premium-card,
+.interactive-card,
+.level-map-panel,
+.kk-dashboard-card,
+.kk-premium-test-card,
+.kk-topic-node,
+.kk-video-card,
+.kk-note-list-card,
+.kk-bottom-nav a,
+.kk-sidebar-link {
+  transition-property: transform, opacity, color, background-color, border-color, box-shadow !important;
+  transition-duration: 180ms !important;
+  transition-timing-function: var(--kk-motion-ease-premium, cubic-bezier(0.22, 1, 0.36, 1)) !important;
+}
+
+.button-pop:hover,
+.primary-button:hover,
+button:hover,
+a[role="button"]:hover,
+.premium-card:hover,
+.interactive-card:hover,
+.level-map-panel:hover,
+.kk-dashboard-card:hover,
+.kk-premium-test-card:hover,
+.kk-topic-node:hover,
+.kk-video-card:hover,
+.kk-note-list-card:hover {
+  transform: translate3d(0, -1px, 0) !important;
+}
+
+button:active,
+.button-pop:active,
+.primary-button:active,
+a[role="button"]:active {
+  transform: translate3d(0, 1px, 0) scale(0.99) !important;
+}
+
+.bounce-good,
+.shake-bad,
+.shake-heart,
+.pulse-glow,
+.confetti-burst,
+.floating-reward,
+.coin-spin,
+.wiggle-hover:hover,
+[class*="animate-spin"],
+[class*="animate-pulse"],
+[class*="bounce"],
+[class*="shake"] {
+  animation: kk-premium-panel-in 240ms var(--kk-motion-ease-premium, cubic-bezier(0.22, 1, 0.36, 1)) both !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.confetti-burst::before,
+.confetti-burst::after,
+.pulse-glow::before,
+.pulse-glow::after {
+  content: none !important;
+  display: none !important;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .page-enter {
+    animation-duration: 360ms !important;
+  }
+
+  .button-pop:hover,
+  .primary-button:hover,
+  button:hover,
+  a[role="button"]:hover,
+  .premium-card:hover,
+  .interactive-card:hover,
+  .level-map-panel:hover,
+  .kk-dashboard-card:hover,
+  .kk-premium-test-card:hover,
+  .kk-topic-node:hover,
+  .kk-video-card:hover,
+  .kk-note-list-card:hover {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
   }
 }

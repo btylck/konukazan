@@ -80,6 +80,12 @@ function normalizeDifficulty(value) {
   return difficultyAliases[String(value).trim().toLowerCase()] || String(value).trim().toLowerCase();
 }
 
+function isChallengeDifficulty(question) {
+  const difficulty = normalizeDifficulty(question?.difficulty);
+  const level = normalizeDifficulty(question?.difficultyLevel);
+  return ["zor", "hard", "lgs"].includes(difficulty) || ["zor", "hard", "lgs"].includes(level);
+}
+
 function normalizeLesson(value) {
   if (!value) return "";
   const text = String(value).trim().toLowerCase();
@@ -127,13 +133,16 @@ export function selectQuestions({ lesson, topicId, difficulty, grade, count = 5,
   const excluded = new Set(excludeIds);
   const normalizedGrade = normalizeGrade(grade);
   const normalizedDifficulty = normalizeDifficulty(difficulty);
-  const filtered = allQuestions.filter((question) => {
+  const shouldPreferChallenge = !normalizedDifficulty || ["all", "kolay", "orta"].includes(normalizedDifficulty);
+  const baseFiltered = allQuestions.filter((question) => {
     const gradeOk = !normalizedGrade || normalizeGrade(question.grade) === normalizedGrade;
     const lessonOk = !lesson || lesson === "all" || normalizeLesson(question.lesson) === normalizeLesson(lesson);
     const topicOk = !topicId || topicId === "mixed" || topicId === "all" || topicId === "exam" || question.topicId === topicId || question.topic === topicId;
-    const difficultyOk = !normalizedDifficulty || normalizedDifficulty === "all" || normalizeDifficulty(question.difficulty) === normalizedDifficulty;
+    const difficultyOk = shouldPreferChallenge || normalizeDifficulty(question.difficulty) === normalizedDifficulty || isChallengeDifficulty(question);
     return gradeOk && lessonOk && topicOk && difficultyOk && isQualityQuestion(question, topicId);
   });
+  const challengeFiltered = baseFiltered.filter(isChallengeDifficulty);
+  const filtered = challengeFiltered.length ? challengeFiltered : baseFiltered;
 
   const unique = uniqueById(filtered);
   const fresh = unique.filter((question) => !excluded.has(question.id));
