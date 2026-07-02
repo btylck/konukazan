@@ -5,6 +5,7 @@ import { isDemoAdminProfile } from "../config/demoAdmin";
 import { defaultUser, levelFromXp } from "../data/user";
 import { getAccessToken, getStoredSession } from "../lib/supabaseAuth";
 import { deleteUserNote, fetchDailyActivity, fetchProfile, fetchProgressSnapshot, fetchSubjectProgress, fetchUserExamResults, fetchUserNotes, fetchUserStats, fetchUserTestResults, fetchUserWrongAnswers, fetchWeakTopics, handleDailyActivity, markWrongAnswerFixed, recordExamAttempt, recordQuizAttempt, recordWrongAnswer, saveProgressSnapshot, submitTeacherVerification, suggestProfileUsername, upsertProfile, upsertUserNote } from "../lib/supabaseDb";
+import { buildMockPlusUpgrade, normalizePlanState, recordDailyTestUse } from "../lib/plans";
 
 const STORAGE_KEY = "konukazan-state-v2";
 const DEMO_SESSION_KEY = "konukazan-demo-session";
@@ -299,6 +300,10 @@ export function useGameState() {
     state.solvedQuestions,
     state.correctAnswers,
     state.totalTests,
+    state.plan,
+    state.isPlus,
+    state.usedDailyTests,
+    state.lastLimitResetAt,
     state.completedTopics,
     state.completedTasks,
     state.topicMastery,
@@ -371,8 +376,21 @@ export function useGameState() {
           const remoteUserId = storedProfile.id || current.userId;
           const sameUser = sameProfileIdentity(current, storedProfile);
           const baseState = sameUser ? current : { ...defaultUser };
+          const remotePlan = normalizePlanState({
+            ...baseState,
+            plan: storedProfile.plan || baseState.plan,
+            isPlus: storedProfile.is_plus ?? baseState.isPlus,
+            plusStartedAt: storedProfile.plus_started_at || baseState.plusStartedAt,
+            plusExpiresAt: storedProfile.plus_expires_at || baseState.plusExpiresAt,
+            plusSource: storedProfile.plus_source || baseState.plusSource,
+            dailyTestLimit: storedProfile.daily_test_limit ?? baseState.dailyTestLimit,
+            usedDailyTests: storedProfile.used_daily_tests ?? baseState.usedDailyTests,
+            lastLimitResetAt: storedProfile.last_limit_reset_at || baseState.lastLimitResetAt,
+            plusBadges: storedProfile.plus_badges || baseState.plusBadges,
+          });
           return {
             ...baseState,
+            ...remotePlan,
             userId: remoteUserId,
             email: storedProfile.email || baseState.email,
             name: storedProfile.display_name || storedProfile.name || `${storedProfile.first_name || brandConfig.defaultFirstName} ${storedProfile.last_name || brandConfig.defaultLastName}`.trim(),
@@ -585,8 +603,10 @@ export function useGameState() {
     update((current) => {
       const boosted = current.xpBoosts > 0;
       const xp = boosted ? result.xp * 2 : result.xp;
+      const planUsage = recordDailyTestUse(current);
       const next = {
         ...current,
+        ...planUsage,
         xp: current.xp + xp,
         coins: current.coins + result.coins,
         xpBoosts: boosted ? current.xpBoosts - 1 : current.xpBoosts,
@@ -731,9 +751,18 @@ export function useGameState() {
       const base = savedForUser && savedForUser.userId === nextUserId ? { ...defaultUser, ...savedForUser } : current;
       const shouldCreateAccountDate = Boolean(nextUserId || base.userId || profile.profileCompleted || profile.email);
       const createdAt = base.createdAt || profile.createdAt || (shouldCreateAccountDate ? new Date().toISOString() : "");
-      const next = { ...base, ...profile, userId: nextUserId, createdAt, selectedTheme: "gunduz", theme: "light", role: protectedRole(base, { ...profile, userId: nextUserId }) };
+      const next = { ...base, ...profile, ...normalizePlanState({ ...base, ...profile }), userId: nextUserId, createdAt, selectedTheme: "gunduz", theme: "light", role: protectedRole(base, { ...profile, userId: nextUserId }) };
       upsertProfile(next).catch(() => {});
       if (profile.teacherVerification) submitTeacherVerification(next, profile.teacherVerification).catch(() => {});
+      saveProgressSnapshot(next).catch(() => {});
+      return next;
+    });
+  }, [update]);
+
+  const activateMockPlus = useCallback(() => {
+    update((current) => {
+      const next = buildMockPlusUpgrade(current);
+      upsertProfile(next).catch(() => {});
       saveProgressSnapshot(next).catch(() => {});
       return next;
     });
@@ -822,6 +851,7 @@ export function useGameState() {
     deleteNote,
     toggleNoteFavorite,
     saveProfile,
+    activateMockPlus,
     resetProgress,
   };
 }

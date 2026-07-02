@@ -77,6 +77,7 @@ import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { CoinCounter, HeartCounter } from "../components/ui/Counters";
 import { Modal } from "../components/ui/Modal";
 import { DefaultProfileIcon, ProfilePhoto } from "../components/ui/ProfilePhoto";
+import { LockedFeature, PlanStatusCard, PremiumBadge } from "../components/plus/PlanComponents";
 import { brandConfig } from "../config/brand";
 import {
   analyzeDerslitMessage,
@@ -90,6 +91,8 @@ import {
 } from "../config/derslit";
 import { KonuKazanDashboard } from "./dashboard/KonuKazanDashboard";
 import { isTopicUnlocked, previousTopicName, topicProgress } from "../utils/progress";
+import { usePlan } from "../hooks/usePlan";
+import { FEATURES, PLUS_BADGES } from "../lib/plans";
 import { normalizeUsername, usernameErrorFromBackend, validateSafeName, validateUsername } from "../utils/profileValidation";
 import { studentDisplayName } from "../utils/displayName";
 import {
@@ -874,6 +877,7 @@ export function QuizPage() {
   const [startedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
   const timeoutHandledRef = useRef(false);
+  const plan = usePlan(game.state);
   const selection = useMemo(() => {
     const common = {
       lesson: searchParams.get("lesson") || undefined,
@@ -912,6 +916,27 @@ export function QuizPage() {
     // finishQuizNow intentionally reads the current quiz snapshot when the timer reaches zero.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question, timeLeft]);
+
+  if (!plan.canStartTest) {
+    return (
+      <section className="page-enter mx-auto max-w-3xl">
+        <div className="kk-test-limit-card premium-card rounded-[2rem] p-6 text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-950 text-white">
+            <Lock size={24} />
+          </div>
+          <PremiumBadge user={game.state} />
+          <h1 className="mt-4 text-3xl font-black text-slate-950">Bugünkü ücretsiz test hakkın doldu</h1>
+          <p className="mx-auto mt-3 max-w-xl font-semibold leading-7 text-slate-600">
+            Ücretsiz planda günde {plan.dailyTestLimit} test çözebilirsin. KonuKazan+ ile test limiti kalkar ve zor seviye pratiklere kesintisiz devam edersin.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <PrimaryButton onClick={() => navigate("/app/plus?feature=unlimited_tests")}>KonuKazan+'a Geç</PrimaryButton>
+            <GhostButton onClick={() => navigate("/app/dashboard")}>Dashboard'a Dön</GhostButton>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (!question) {
     return (
@@ -1442,6 +1467,171 @@ export function LegacyTestsPage() {
             <p className="mt-2 font-bold text-slate-500">{detail}</p>
           </button>
         ))}
+      </div>
+    </section>
+  );
+}
+
+const plusComparisonRows = [
+  { key: FEATURES.UNLIMITED_TESTS, label: "Test hakkı", free: "Günde 3 test", plus: "Sınırsız test" },
+  { key: FEATURES.AI_COACH, label: "Derslit koçluğu", free: "Temel yönlendirme", plus: "Kişisel öneri ve analiz" },
+  { key: FEATURES.ADVANCED_STATS, label: "Performans analizi", free: "Özet metrikler", plus: "Zayıf konu ve trend analizi" },
+  { key: FEATURES.PROFILE_THEMES, label: "Profil deneyimi", free: "Standart profil", plus: "Plus rozetleri ve özel vitrin" },
+];
+
+const plusFaq = [
+  ["Ücretsiz kullanım kapanıyor mu?", "Hayır. KonuKazan ücretsiz kullanılmaya devam eder; Plus sadece daha yoğun çalışan öğrenciler için sınırları genişletir."],
+  ["Bu gerçek ödeme mi?", "Şimdilik mock yükseltme akışı. Plan alanları gerçek ödeme sağlayıcısına bağlanabilecek şekilde merkezi tutuldu."],
+  ["Plus iptal edilirse ne olur?", "Plan yeniden ücretsiz seviyeye döndürülebilir; çözülen test ve ilerleme verileri silinmez."],
+];
+
+export function PlusPage() {
+  const game = useGame();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const plan = usePlan(game.state);
+  const featureKey = searchParams.get("feature");
+  const focusedFeature = plusComparisonRows.find((item) => item.key === featureKey);
+
+  function activatePlus() {
+    game.activateMockPlus?.();
+  }
+
+  return (
+    <section className="page-enter kk-plus-page mx-auto max-w-[1240px] pb-8">
+      <div className="kk-plus-hero">
+        <div className="min-w-0">
+          <PremiumBadge user={game.state} />
+          <p className="mt-5 text-sm font-black uppercase tracking-[0.14em] text-indigo-200">KonuKazan+ Premium</p>
+          <h1>KonuKazan+'a geç, çalışma limitlerini kaldır.</h1>
+          <p>
+            Ücretsiz planı bozmadan; sınırsız test, gelişmiş analiz, Derslit önerileri ve üyelik durumunu tek sistemde topladık.
+          </p>
+          {focusedFeature ? (
+            <div className="kk-plus-focus-note">
+              <Lock size={17} />
+              <span>{focusedFeature.label} KonuKazan+ ile açılır.</span>
+            </div>
+          ) : null}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <PrimaryButton onClick={plan.isPlus ? () => navigate("/app/dashboard") : activatePlus} className="bg-white text-indigo-700 hover:bg-white">
+              {plan.isPlus ? "Dashboard'a Dön" : "KonuKazan+'a Geç"}
+            </PrimaryButton>
+            <GhostButton onClick={() => navigate("/app/dashboard")} className="border-white/25 bg-white/12 text-white hover:bg-white/20">Ücretsiz Devam Et</GhostButton>
+          </div>
+        </div>
+        <PlanStatusCard game={game} />
+      </div>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <PlusPricingCard
+          title="Ücretsiz"
+          price="0 TL"
+          detail="KonuKazan'ın temel çalışma akışı açık kalır."
+          active={!plan.isPlus}
+          features={["Günde 3 test hakkı", "Ders yolu ve konu anlatımları", "Temel profil ve lig takibi", "Özet istatistikler"]}
+          actionLabel="Ücretsiz Devam Et"
+          onAction={() => navigate("/app/dashboard")}
+        />
+        <PlusPricingCard
+          title="KonuKazan+"
+          price="Mock"
+          detail="Yoğun LGS çalışması için limitsiz ve daha kişisel deneyim."
+          featured
+          active={plan.isPlus}
+          features={["Sınırsız test çözümü", "Derslit kişisel koçluk kapısı", "Gelişmiş zayıf konu analizi", "Plus üyelik rozeti ve vitrin"]}
+          actionLabel={plan.isPlus ? "Plus Aktif" : "Mock Yükselt"}
+          onAction={plan.isPlus ? () => navigate("/app/profile") : activatePlus}
+        />
+      </div>
+
+      <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <PlusComparisonTable rows={plusComparisonRows} plan={plan} />
+        <aside className="space-y-4">
+          <LockedFeature game={game} featureKey={FEATURES.ADVANCED_STATS} featureLabel="Gelişmiş performans analizi">
+            <div className="kk-plus-preview-card">
+              <BarChart3 size={22} />
+              <h3>Plus analiz vitrini</h3>
+              <p>Zayıf konu, başarı trendi ve tekrar önerileri Plus üyelere daha ayrıntılı gösterilir.</p>
+            </div>
+          </LockedFeature>
+          <div className="kk-plus-badges premium-card rounded-[2rem] p-5">
+            <div className="flex items-center gap-2">
+              <Sparkles size={20} className="text-indigo-600" />
+              <h2 className="text-xl font-black text-slate-950">Plus rozetleri</h2>
+            </div>
+            <div className="mt-4 grid gap-2">
+              {PLUS_BADGES.map((badge) => (
+                <div key={badge} className="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 font-black text-indigo-800">
+                  {badge}
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div className="mt-6 grid gap-3 md:grid-cols-3">
+        {plusFaq.map(([question, answer]) => (
+          <article key={question} className="premium-card rounded-[2rem] p-5">
+            <h3 className="text-lg font-black text-slate-950">{question}</h3>
+            <p className="mt-2 font-semibold leading-7 text-slate-600">{answer}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PlusPricingCard({ title, price, detail, features, actionLabel, onAction, featured = false, active = false }) {
+  return (
+    <article className={`kk-plus-pricing-card ${featured ? "is-featured" : ""}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-black uppercase tracking-[0.12em] text-indigo-600">{title}</p>
+          <h2>{price}</h2>
+        </div>
+        {active ? <span className="kk-plus-active-pill"><Check size={15} /> Aktif</span> : null}
+      </div>
+      <p>{detail}</p>
+      <ul>
+        {features.map((feature) => (
+          <li key={feature}><Check size={17} /> {feature}</li>
+        ))}
+      </ul>
+      <button type="button" onClick={onAction} className="kk-plus-plan-button">
+        {actionLabel}
+      </button>
+    </article>
+  );
+}
+
+function PlusComparisonTable({ rows, plan }) {
+  return (
+    <section className="kk-plus-comparison premium-card rounded-[2rem] p-5">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-sm font-black uppercase tracking-[0.14em] text-indigo-600">Paket Karşılaştırması</p>
+          <h2 className="text-2xl font-black text-slate-950">Ücretsiz ile Plus farkı</h2>
+        </div>
+        <span className="rounded-full bg-slate-100 px-4 py-2 text-sm font-black text-slate-700">
+          Mevcut plan: {plan.label}
+        </span>
+      </div>
+      <div className="mt-5 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white">
+        {rows.map((row) => {
+          const plusOpen = plan.canUse(row.key);
+          return (
+            <div key={row.key} className="kk-plus-comparison-row">
+              <div>
+                <strong>{row.label}</strong>
+                <span>{plusOpen ? "Açık" : "Ücretsiz sınırda"}</span>
+              </div>
+              <p>{row.free}</p>
+              <p className="is-plus"><Sparkles size={16} /> {row.plus}</p>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -3671,6 +3861,7 @@ export function PublicProfilePage() {
 export function ProfilePage() {
   const game = useGame();
   const navigate = useNavigate();
+  const plan = usePlan(game.state);
   const [edit, setEdit] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -3765,7 +3956,10 @@ export function ProfilePage() {
             <div className="flex items-end gap-4">
               <ProfilePhoto game={game} size="lg" editable className="border-violet-100" />
               <div className="pb-2">
-                <p className="inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-xs font-black text-violet-100 backdrop-blur">Gerçek kullanıcı profili</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-xs font-black text-violet-100 backdrop-blur">Gerçek kullanıcı profili</p>
+                  <PremiumBadge user={game.state} compact />
+                </div>
                 <h1 className="mt-3 text-4xl font-black leading-tight md:text-5xl">{profileName}</h1>
                 <p className="mt-1 font-black text-white/78">{game.state.profileLink || `@${game.state.username || "ogrenci"}`}</p>
               </div>
@@ -3789,20 +3983,23 @@ export function ProfilePage() {
               <ProfileInfo icon={Flame} label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
             </div>
           </div>
-          <div className="rounded-[2rem] border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
-            <p className="font-black text-slate-500">Hesap özeti</p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              {[
-                ["XP", game.state.xp],
-                ["Coin", game.state.coins],
-                ["Kalp", game.state.hearts],
-                ["Seri", `${game.state.streak || 0} gün`],
-              ].map(([label, value]) => (
-                <div key={label} className="rounded-3xl bg-white/75 p-4 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-900">{value}</p>
-                  <p className="text-xs font-black text-slate-400">{label}</p>
-                </div>
-              ))}
+          <div className="space-y-4">
+            <PlanStatusCard game={game} variant="profile" />
+            <div className="rounded-[2rem] border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
+              <p className="font-black text-slate-500">Hesap özeti</p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {[
+                  ["XP", game.state.xp],
+                  ["Coin", game.state.coins],
+                  ["Kalp", game.state.hearts],
+                  ["Seri", `${game.state.streak || 0} gün`],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-3xl bg-white/75 p-4 text-center shadow-sm">
+                    <p className="text-2xl font-black text-slate-900">{value}</p>
+                    <p className="text-xs font-black text-slate-400">{label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -3844,7 +4041,10 @@ export function ProfilePage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="premium-card rounded-[2rem] p-5">
           <h2 className="text-2xl font-black">Rozet vitrini</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{badges.map((badge) => <BadgeCard key={badge.id} badge={badge} unlocked={unlocked(badge)} />)}</div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {badges.map((badge) => <BadgeCard key={badge.id} badge={badge} unlocked={unlocked(badge)} />)}
+            {plan.isPlus ? PLUS_BADGES.map((badge) => <PlusBadgeCard key={badge} badge={badge} />) : null}
+          </div>
         </div>
         <div className="space-y-4">
           <div className="rounded-3xl bg-gradient-to-br from-green-50 to-emerald-100 p-5 shadow-lg shadow-green-300/20"><p className="font-bold text-green-700">En güçlü ders</p><p className="mt-2 text-2xl font-black">{bestLesson}</p></div>
@@ -4312,6 +4512,17 @@ function BadgeCard({ badge, unlocked }) {
       <h3 className="mt-4 font-black">{badge.name}</h3>
       <p className="mt-1 text-sm font-bold opacity-80">{badge.detail}</p>
       {!unlocked ? <p className="mt-2 text-xs font-black">Kilitli · {badge.requirement}</p> : null}
+    </div>
+  );
+}
+
+function PlusBadgeCard({ badge }) {
+  return (
+    <div className="interactive-card rounded-3xl border border-indigo-200 bg-indigo-950 p-4 text-white shadow-lg shadow-indigo-950/12">
+      <Sparkles />
+      <h3 className="mt-4 font-black">{badge}</h3>
+      <p className="mt-1 text-sm font-bold text-indigo-100">KonuKazan+ üyeliği ile aktif.</p>
+      <p className="mt-2 text-xs font-black text-indigo-200">Plus · Aktif</p>
     </div>
   );
 }

@@ -108,6 +108,15 @@ export function ClerkSessionBridge({ game }) {
         profileCompleted: Boolean(profile.profile_completed),
         authProvider: "clerk",
         createdAt: profile.created_at || currentGame.state.createdAt,
+        plan: profile.plan || currentGame.state.plan || "free",
+        isPlus: Boolean(profile.is_plus ?? currentGame.state.isPlus),
+        plusStartedAt: profile.plus_started_at || currentGame.state.plusStartedAt || "",
+        plusExpiresAt: profile.plus_expires_at || currentGame.state.plusExpiresAt || "",
+        plusSource: profile.plus_source || currentGame.state.plusSource || "",
+        dailyTestLimit: profile.daily_test_limit ?? currentGame.state.dailyTestLimit,
+        usedDailyTests: profile.used_daily_tests ?? currentGame.state.usedDailyTests,
+        lastLimitResetAt: profile.last_limit_reset_at || currentGame.state.lastLimitResetAt || "",
+        plusBadges: profile.plus_badges || currentGame.state.plusBadges || [],
       });
     }
 

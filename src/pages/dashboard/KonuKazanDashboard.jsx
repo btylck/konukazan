@@ -22,8 +22,10 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { dashboardSubjects, dashboardWeakTopics } from "../../data/dashboardMock";
 import { topics } from "../../data/topics";
 import { buildDailyLearningRoute, getAdaptiveFocus } from "../../engine/learningEngine";
+import { FEATURES, canUseFeature } from "../../lib/plans";
 import { studentDisplayName } from "../../utils/displayName";
 import { topicProgress } from "../../utils/progress";
+import { PlanStatusCard } from "../../components/plus/PlanComponents";
 
 function useGame() {
   return useOutletContext();
@@ -49,7 +51,8 @@ export function KonuKazanDashboard() {
   const openVideo = useCallback(() => navigate("/app/videos"), [navigate]);
   const openMiniTest = useCallback(() => navigate(`/app/quiz/${todayPlan.topicId}?count=10&difficulty=all`), [navigate, todayPlan.topicId]);
   const openNotes = useCallback(() => navigate(`/app/lesson/${todayPlan.topicId}/mini-anlatim`), [navigate, todayPlan.topicId]);
-  const openDerslit = useCallback(() => navigate("/app/coach"), [navigate]);
+  const canUseDerslit = canUseFeature(game.state, FEATURES.AI_COACH);
+  const openDerslit = useCallback(() => navigate(canUseDerslit ? "/app/coach" : "/app/plus?feature=ai_coach"), [navigate, canUseDerslit]);
   const openSubject = useCallback((subject) => navigate(`/app/topic/${subject.topicId}`), [navigate]);
   const openActivities = useCallback(() => navigate("/app/results"), [navigate]);
 
@@ -60,6 +63,7 @@ export function KonuKazanDashboard() {
         <main className="kk-study-desk-primary">
           <MemoTodayRouteCard plan={todayPlan} onStart={openRoute} onVideo={openVideo} onMiniTest={openMiniTest} onNotes={openNotes} />
           <MemoDerslitPanel weakTopic={weakTopic} plan={todayPlan} onApply={openDerslit} />
+          <PlanStatusCard game={game} />
         </main>
         <section className="kk-study-desk-secondary">
           <MemoSubjectsPanel subjects={subjects} onOpen={openSubject} />

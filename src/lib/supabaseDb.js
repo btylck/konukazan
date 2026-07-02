@@ -1,5 +1,6 @@
 import { clerkUserEmail, normalizeRoleForBtylck } from "../config/adminAccess";
 import { brandConfig } from "../config/brand";
+import { normalizePlanState } from "./plans";
 import { getAccessToken, getStoredSession, isClerkSession, SUPABASE_ANON_KEY, SUPABASE_URL, supabaseReady } from "./supabaseAuth";
 
 function headers({ prefer } = {}) {
@@ -136,6 +137,7 @@ export async function upsertProfile(profile) {
   const usernameCheck = await validateProfileUsername(username, isUuid(userId) ? userId : null);
   if (!usernameCheck?.ok) throw new Error(usernameCheck?.message || "Bu kullanıcı adı uygun değil.");
   const displayName = profile.displayName || profile.display_name || profile.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName;
+  const planState = normalizePlanState(profile);
   return rest(usingClerk ? "profiles?on_conflict=clerk_user_id" : "profiles", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=representation",
@@ -158,6 +160,15 @@ export async function upsertProfile(profile) {
       bio: profile.bio || null,
       profile_link: `@${username}`,
       theme: "light",
+      plan: planState.plan,
+      is_plus: planState.isPlus,
+      plus_started_at: profile.plusStartedAt || profile.plus_started_at || null,
+      plus_expires_at: profile.plusExpiresAt || profile.plus_expires_at || null,
+      plus_source: profile.plusSource || profile.plus_source || null,
+      daily_test_limit: planState.dailyTestLimit,
+      used_daily_tests: planState.usedDailyTests || 0,
+      last_limit_reset_at: planState.lastLimitResetAt || null,
+      plus_badges: planState.plusBadges || [],
       xp: profile.xp || 0,
       coins: profile.coins || 0,
       hearts: profile.hearts || 5,
@@ -193,6 +204,7 @@ export async function updateProfileFields(state, fields) {
     if (!usernameCheck?.ok) throw new Error(usernameCheck?.message || "Bu kullanıcı adı uygun değil.");
   }
   const displayName = fields.displayName || fields.name;
+  const planState = normalizePlanState({ ...state, ...fields });
   return rest(`profiles?id=eq.${encodeValue(profileId)}`, {
     method: "PATCH",
     prefer: "return=representation",
@@ -210,6 +222,17 @@ export async function updateProfileFields(state, fields) {
       ...(fields.profileCompleted != null ? { profile_completed: Boolean(fields.profileCompleted) } : {}),
       ...(fields.bio != null ? { bio: fields.bio } : {}),
       ...(fields.theme ? { theme: fields.theme } : {}),
+      ...(fields.plan || fields.isPlus != null || fields.plusStartedAt || fields.plusExpiresAt || fields.plusSource || fields.usedDailyTests != null || fields.plusBadges ? {
+        plan: planState.plan,
+        is_plus: planState.isPlus,
+        plus_started_at: fields.plusStartedAt || state.plusStartedAt || null,
+        plus_expires_at: fields.plusExpiresAt || state.plusExpiresAt || null,
+        plus_source: fields.plusSource || state.plusSource || null,
+        daily_test_limit: planState.dailyTestLimit,
+        used_daily_tests: planState.usedDailyTests || 0,
+        last_limit_reset_at: planState.lastLimitResetAt || null,
+        plus_badges: planState.plusBadges || [],
+      } : {}),
       updated_at: new Date().toISOString(),
     },
   });
@@ -283,6 +306,15 @@ export async function ensureClerkProfile(rawUser) {
     avatar_url: isLegacyBrandAvatar(existing?.avatar_url) ? defaultBrandAvatar : (existing?.avatar_url || defaultBrandAvatar),
     profile_completed: Boolean(existing?.profile_completed),
     theme: "light",
+    plan: existing?.plan || "free",
+    is_plus: Boolean(existing?.is_plus),
+    plus_started_at: existing?.plus_started_at || null,
+    plus_expires_at: existing?.plus_expires_at || null,
+    plus_source: existing?.plus_source || null,
+    daily_test_limit: existing?.daily_test_limit || 3,
+    used_daily_tests: existing?.used_daily_tests || 0,
+    last_limit_reset_at: existing?.last_limit_reset_at || null,
+    plus_badges: existing?.plus_badges || [],
     last_login_at: now,
     last_seen_at: now,
     login_count: (Number(existing?.login_count) || 0) + 1,

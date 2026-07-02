@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Target, Trophy, User, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, Trophy, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -11,6 +11,7 @@ import { normalizeUsername, validateSafeName, validateUsername } from "../../uti
 import { CoinCounter, HeartCounter } from "../ui/Counters";
 import { Logo } from "../ui/Logo";
 import { ProfilePhoto } from "../ui/ProfilePhoto";
+import { PremiumBadge } from "../plus/PlanComponents";
 
 const mainTabs = [
   { to: "/app/dashboard", label: "Ana Sayfa", icon: Home },
@@ -30,6 +31,7 @@ const sideTabs = [
   { to: "/app/stats", label: "İstatistik", icon: BarChart3 },
   { to: "/app/reports", label: "Raporlar", icon: ClipboardCheck },
   { to: "/app/coach", label: "Derslit", icon: Bot },
+  { to: "/app/plus", label: "KonuKazan+", icon: Sparkles },
   { to: "/app/shop", label: "Mağaza", icon: ShoppingBag },
   { to: "/app/admin", label: "Admin Paneli", icon: ShieldCheck, roles: ["admin"] },
   { to: "/app/teacher", label: "Öğretmen", icon: School, roles: ["teacher"] },
@@ -211,6 +213,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         <div className="kk-header-streak-chip hidden rounded-2xl border border-slate-200 bg-[#FFFFFF] px-4 py-3 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:block">
           {game.state.streak || 0} günlük seri
         </div>
+        <PremiumBadge user={game.state} compact />
         <HeartCounter count={game.state.hearts} />
         <CoinCounter count={game.state.coins} />
         <button type="button" onClick={logout} aria-label="Çıkış yap" className="button-pop hidden h-12 items-center gap-2 rounded-2xl border border-rose-100 bg-[#FFFFFF] px-3 text-sm font-black text-rose-600 shadow-sm shadow-neutral-950/5 md:flex">
@@ -333,9 +336,13 @@ function ProfileMenu({ game }) {
             <div>
               <p className="text-lg font-black text-slate-900">{studentDisplayName(game.state)}</p>
               <p className="text-sm font-bold text-[#5D5953]">{game.state.email || "E-posta bekleniyor"}</p>
+              <div className="mt-2">
+                <PremiumBadge user={game.state} compact />
+              </div>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black">
+            <Info label="Üyelik" value={game.state.isPlus ? "KonuKazan+" : "Ücretsiz"} />
             <Info label="Günlük seri" value={`🔥 ${game.state.streak || 0}`} />
             <Info label="En uzun seri" value={`${game.state.longestStreak || 0} gün`} />
             <Info label="Son aktif gün" value={game.state.lastActiveDate || "Bugün"} />

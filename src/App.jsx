@@ -39,6 +39,7 @@ const ShopPage = lazyPage("ShopPage");
 const StatsPage = lazyPage("StatsPage");
 const NotesPage = lazyPage("SummariesPage");
 const ObpCalculatorPage = lazyPage("ObpCalculatorPage");
+const PlusPage = lazyPage("PlusPage");
 const TeacherPanelPage = lazyPage("TeacherPanelPage");
 const TestsPage = lazyPage("TestsPage");
 const TopicDetailPage = lazyPage("TopicDetailPage");
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="/obp-hesaplama" element={<PageShell><ObpCalculatorPage standalone /></PageShell>} />
         <Route path="/hakkinda" element={<AboutPage />} />
         <Route path="/profile" element={<RequireAuth><Navigate to="/app/profile" replace /></RequireAuth>} />
+        <Route path="/plus" element={<RequireAuth><Navigate to="/app/plus" replace /></RequireAuth>} />
         <Route path="/exams" element={<RequireAuth><Navigate to="/app/exams" replace /></RequireAuth>} />
         <Route path="/exam/:examId" element={<RequireAuth><NavigateToAppExam /></RequireAuth>} />
         <Route path="/exam/:examId/result" element={<RequireAuth><NavigateToAppExamResult /></RequireAuth>} />
@@ -95,6 +97,7 @@ export default function App() {
           <Route path="summaries" element={<Navigate to="/app/notes" replace />} />
           <Route path="league" element={<PageShell><LeaguePage /></PageShell>} />
           <Route path="profile" element={<PageShell><ProfilePage /></PageShell>} />
+          <Route path="plus" element={<PageShell><PlusPage /></PageShell>} />
           <Route path="profile/:username" element={<PageShell><PublicProfilePage /></PageShell>} />
           <Route path="wrongs" element={<PageShell><WrongsPage /></PageShell>} />
           <Route path="stats" element={<PageShell><StatsPage /></PageShell>} />

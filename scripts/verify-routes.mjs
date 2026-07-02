@@ -22,6 +22,7 @@ const routes = [
   "/app/notes",
   "/app/coach",
   "/app/profile",
+  "/app/plus",
   "/app/stats",
   "/app/reports",
   "/app/shop",

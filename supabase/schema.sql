@@ -26,6 +26,15 @@ create table if not exists public.profiles (
   theme text not null default 'dark',
   bio text,
   profile_link text,
+  plan text not null default 'free' check (plan in ('free', 'plus')),
+  is_plus boolean not null default false,
+  plus_started_at timestamptz,
+  plus_expires_at timestamptz,
+  plus_source text,
+  daily_test_limit integer default 3,
+  used_daily_tests integer not null default 0,
+  last_limit_reset_at date,
+  plus_badges text[] not null default '{}'::text[],
   xp integer not null default 0,
   coins integer not null default 0,
   hearts integer not null default 5,
@@ -61,6 +70,15 @@ alter table public.profiles add column if not exists total_correct integer not n
 alter table public.profiles add column if not exists total_wrong integer not null default 0;
 alter table public.profiles add column if not exists best_lesson text;
 alter table public.profiles add column if not exists weak_topic text;
+alter table public.profiles add column if not exists plan text not null default 'free';
+alter table public.profiles add column if not exists is_plus boolean not null default false;
+alter table public.profiles add column if not exists plus_started_at timestamptz;
+alter table public.profiles add column if not exists plus_expires_at timestamptz;
+alter table public.profiles add column if not exists plus_source text;
+alter table public.profiles add column if not exists daily_test_limit integer default 3;
+alter table public.profiles add column if not exists used_daily_tests integer not null default 0;
+alter table public.profiles add column if not exists last_limit_reset_at date;
+alter table public.profiles add column if not exists plus_badges text[] not null default '{}'::text[];
 
 update public.profiles set user_id = id where user_id is null;
 create unique index if not exists profiles_user_id_unique on public.profiles(user_id);
