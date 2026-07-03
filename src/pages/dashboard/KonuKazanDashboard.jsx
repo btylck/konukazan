@@ -171,9 +171,9 @@ function ExamBridgeCard({ plan, onOpen }) {
         <p>{plan.lesson} rotanı tamamladıktan sonra seviyeni gerçek sınav düzeninde ölç.</p>
       </div>
       <div className="kk-study-exam-metrics" aria-label="Deneme sınavı bilgileri">
-        <span><ClipboardCheck size={15} /> 50 soru</span>
-        <span><Timer size={15} /> 90 dk</span>
-        <span><Trophy size={15} /> Net analizi</span>
+        <span data-kind="question"><ClipboardCheck size={15} /> 50 soru</span>
+        <span data-kind="time"><Timer size={15} /> 90 dk</span>
+        <span data-kind="score"><Trophy size={15} /> Net analizi</span>
       </div>
       <button type="button" className="kk-study-exam-action" onClick={onOpen}>
         Bu sınava git <ArrowRight size={16} />
@@ -264,7 +264,7 @@ function ActivitiesPanel({ activities, onOpenAll }) {
       </div>
       <div className="kk-study-activity-list">
         {activities.slice(0, 4).map((item, index) => (
-          <article key={`${item.title}-${index}`} className="kk-study-activity-row" style={{ "--stagger": index }}>
+          <article key={`${item.title}-${index}`} className="kk-study-activity-row" data-kind={item.kind} style={{ "--stagger": index }}>
             <span>{item.icon ? <item.icon size={17} /> : index + 1}</span>
             <div>
               <strong>{item.title}</strong>
