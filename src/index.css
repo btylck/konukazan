@@ -26366,6 +26366,31 @@ body.theme-night,
   }
 }
 
+/* Keep Lucide navigation icons as line icons on active items */
+.kk-app-shell.theme-light :where(
+  .kk-sidebar-link,
+  .kk-mobile-nav-link,
+  .kk-bottom-nav a
+) svg,
+.kk-app-shell.theme-light :where(
+  .kk-sidebar-link,
+  .kk-mobile-nav-link,
+  .kk-bottom-nav a
+) svg * {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+.kk-app-shell.theme-light :where(
+  .kk-sidebar-link[aria-current="page"],
+  .kk-sidebar-link.active,
+  .kk-mobile-nav-link.is-active,
+  .kk-bottom-nav a[aria-current="page"],
+  .kk-bottom-nav a.active
+) svg {
+  color: var(--accent-text) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
