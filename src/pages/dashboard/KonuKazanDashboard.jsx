@@ -84,8 +84,8 @@ function Hero({ name, stats }) {
         <p>Bugünkü çalışma rotan hazır. Önerilen konuyu tamamla, mini testi çöz ve eksiklerini Derslit ile kapat.</p>
       </div>
       <div className="kk-study-status-strip" aria-label="Özet durum">
-        {stats.cards.slice(0, 4).map((item) => (
-          <StudyStat key={item.label} label={item.label} value={item.value} detail={item.detail} />
+        {stats.cards.slice(0, 4).map((item, index) => (
+          <StudyStat key={item.label} label={item.label} value={item.value} detail={item.detail} index={index} />
         ))}
       </div>
     </header>
@@ -190,19 +190,19 @@ function SubjectsPanel({ subjects, onOpen }) {
         </div>
       </div>
       <div className="kk-study-subject-grid">
-        {subjects.map((subject) => (
+        {subjects.map((subject, index) => (
           <button
             key={subject.id}
             type="button"
             className="kk-study-subject-card"
-            style={{ "--subject-accent": subject.accent, "--subject-soft": subject.soft }}
+            style={{ "--subject-accent": subject.accent, "--subject-soft": subject.soft, "--progress": `${subject.progress}%`, "--stagger": index }}
             onClick={() => onOpen(subject)}
           >
             <span className="kk-study-subject-icon">{subject.icon ? <subject.icon size={17} /> : subject.short}</span>
             <strong>{subject.name}</strong>
             <p>{subject.lastTopic}</p>
             <div className="kk-study-progress" aria-label={`${subject.name} ilerleme yüzde ${subject.progress}`}>
-              <span style={{ width: `${subject.progress}%` }} />
+              <span />
             </div>
             <footer>
               <span>%{subject.progress}</span>
@@ -227,7 +227,7 @@ function ActivitiesPanel({ activities, onOpenAll }) {
       </div>
       <div className="kk-study-activity-list">
         {activities.slice(0, 4).map((item, index) => (
-          <article key={`${item.title}-${index}`} className="kk-study-activity-row">
+          <article key={`${item.title}-${index}`} className="kk-study-activity-row" style={{ "--stagger": index }}>
             <span>{item.icon ? <item.icon size={17} /> : index + 1}</span>
             <div>
               <strong>{item.title}</strong>
@@ -251,12 +251,12 @@ function WeeklyPanel({ weekly }) {
         </div>
       </div>
       <div className="kk-study-weekly-grid">
-        {weekly.map((item) => (
-          <article key={item.label}>
+        {weekly.map((item, index) => (
+          <article key={item.label} style={{ "--progress": `${item.percent}%`, "--stagger": index }}>
             <span>{item.label}</span>
             <strong>{item.value}</strong>
             <small>{item.detail}</small>
-            <i aria-hidden="true"><b style={{ width: `${item.percent}%` }} /></i>
+            <i aria-hidden="true"><b /></i>
           </article>
         ))}
       </div>
@@ -264,9 +264,9 @@ function WeeklyPanel({ weekly }) {
   );
 }
 
-function StudyStat({ label, value, detail }) {
+function StudyStat({ label, value, detail, index = 0 }) {
   return (
-    <article>
+    <article style={{ "--stagger": index }}>
       <span>{label}</span>
       <strong>{value}</strong>
       <small>{detail}</small>
