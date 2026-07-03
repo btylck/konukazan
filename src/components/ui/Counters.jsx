@@ -11,7 +11,8 @@ export function HeartCounter({ count }) {
 export function CoinCounter({ count }) {
   return (
     <div className="kk-resource-counter kk-coin-counter inline-flex items-center gap-2 rounded-xl border border-amber-100 bg-indigo-50/70 px-3 py-2 font-black text-indigo-800 shadow-sm shadow-neutral-950/5">
-      <Coins size={18} /> {count}
+      <span className="kk-coin-icon coin-spin" aria-hidden="true"><Coins size={18} /></span>
+      <span>{count}</span>
     </div>
   );
 }

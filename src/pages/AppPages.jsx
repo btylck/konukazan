@@ -68,7 +68,6 @@ import { lgsPreferenceSchools } from "../data/lgsPreferenceSchools";
 import { turkeyLocations } from "../data/turkeyLocations";
 import { buildWeeklyExamQuestions, getActiveWeeklyExam, getPastWeeklyExams, lgsExamLessons, lgsScoreSettings, lgsSessions } from "../data/exams";
 import { buildFeedbackPayload, feedbackTypes, sendFeedback } from "../lib/feedback";
-import { startPlusCheckout } from "../lib/plusPayments";
 import { clearAuthSession } from "../lib/supabaseAuth";
 import { fetchAdminOverview, fetchLeagueState, fetchOfficialExamDefinition, fetchOfficialExamLeaderboard, fetchOfficialExamResult, fetchPublicProfile, finalizeOfficialExamRankings, recordWatchedVideo, startOfficialExamAttempt, submitOfficialExamAttempt, updateProfileFields } from "../lib/supabaseDb";
 import { badges } from "../data/badges";
@@ -93,7 +92,7 @@ import {
 import { KonuKazanDashboard } from "./dashboard/KonuKazanDashboard";
 import { isTopicUnlocked, previousTopicName, topicProgress } from "../utils/progress";
 import { usePlan } from "../hooks/usePlan";
-import { FEATURES, PLUS_BADGES } from "../lib/plans";
+import { FEATURES, PLUS_BADGES, PLUS_COIN_COST } from "../lib/plans";
 import { normalizeUsername, usernameErrorFromBackend, validateSafeName, validateUsername } from "../utils/profileValidation";
 import { studentDisplayName } from "../utils/displayName";
 import {
@@ -931,7 +930,7 @@ export function QuizPage() {
             Ücretsiz planda günde {plan.dailyTestLimit} test çözebilirsin. KonuKazan+ ile test limiti kalkar ve zor seviye pratiklere kesintisiz devam edersin.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <PrimaryButton onClick={() => navigate("/app/plus?feature=unlimited_tests")}>Ödeme Yap ve Plus'a Geç</PrimaryButton>
+            <PrimaryButton onClick={() => navigate("/app/plus?feature=unlimited_tests")}>{PLUS_COIN_COST} Coin ile Plus'a Geç</PrimaryButton>
             <GhostButton onClick={() => navigate("/app/dashboard")}>Dashboard'a Dön</GhostButton>
           </div>
         </div>
@@ -1482,31 +1481,28 @@ const plusComparisonRows = [
 
 const plusFaq = [
   ["Ücretsiz kullanım kapanıyor mu?", "Hayır. KonuKazan ücretsiz kullanılmaya devam eder; Plus sadece daha yoğun çalışan öğrenciler için sınırları genişletir."],
-  ["Ödeme olmadan Plus açılır mı?", "Hayır. Plus üyelik yalnızca Shopier ödeme onayı Supabase profiline yazıldıktan sonra aktifleşir."],
-  ["Plus süresi bitince ne olur?", "Shopier ödemesiyle açılan Plus üyelik 1 ay geçerlidir; süresi bitince ücretsiz plana dönebilirsin, çözülen test ve ilerleme verileri silinmez."],
+  ["Gerçek para gerekiyor mu?", "Hayır. KonuKazan+ sadece platform içinde kazanılan 500 coin ile açılır; coinler gerçek parayla satın alınmaz."],
+  ["Plus süresi bitince ne olur?", "Her 500 coin harcaması Plus üyeliği 1 ay açar veya aktif üyeliği 1 ay uzatır; çözülen test ve ilerleme verileri silinmez."],
 ];
 
 export function PlusPage() {
   const game = useGame();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [checkoutState, setCheckoutState] = useState({ loading: false, error: "" });
+  const [coinPurchaseState, setCoinPurchaseState] = useState({ message: "", error: "" });
   const plan = usePlan(game.state);
   const featureKey = searchParams.get("feature");
-  const checkoutStatus = searchParams.get("checkout");
   const focusedFeature = plusComparisonRows.find((item) => item.key === featureKey);
+  const coinBalance = Number(game.state.coins || 0);
+  const coinShortfall = Math.max(0, PLUS_COIN_COST - coinBalance);
 
-  async function startCheckout() {
-    setCheckoutState({ loading: true, error: "" });
-    try {
-      const result = await startPlusCheckout({ user: game.state });
-      if (result.active) {
-        setCheckoutState({ loading: false, error: "" });
-        return;
-      }
-    } catch (error) {
-      setCheckoutState({ loading: false, error: error?.message || "Ödeme başlatılamadı." });
+  function buyPlusWithCoins() {
+    const result = game.purchasePlusWithCoins();
+    if (result.ok) {
+      setCoinPurchaseState({ message: `${result.reason}. Bitiş: ${new Date(result.expiresAt).toLocaleDateString("tr-TR")}`, error: "" });
+      return;
     }
+    setCoinPurchaseState({ message: "", error: result.reason || "Bu işlem için yeterli coin yok." });
   }
 
   return (
@@ -1517,7 +1513,7 @@ export function PlusPage() {
           <p className="mt-5 text-sm font-black uppercase tracking-[0.14em] text-indigo-200">KonuKazan+ Premium</p>
           <h1>KonuKazan+'a geç, çalışma limitlerini kaldır.</h1>
           <p>
-            Ücretsiz planı bozmadan; sınırsız test, gelişmiş analiz, Derslit önerileri ve üyelik durumunu tek sistemde topladık.
+            Ücretsiz planı bozmadan; sınırsız test, gelişmiş analiz ve Derslit önerilerini gerçek para olmadan, sadece çalışarak kazandığın coinlerle aç.
           </p>
           {focusedFeature ? (
             <div className="kk-plus-focus-note">
@@ -1525,27 +1521,25 @@ export function PlusPage() {
               <span>{focusedFeature.label} KonuKazan+ ile açılır.</span>
             </div>
           ) : null}
-          {checkoutStatus === "success" && !plan.isPlus ? (
+          <div className="kk-plus-focus-note">
+            <CoinCounter count={coinBalance} />
+            <span>{coinShortfall > 0 ? `Plus için ${coinShortfall} coin daha kazanmalısın.` : "500 coin hazır; Plus'ı 1 ay açabilirsin."}</span>
+          </div>
+          {coinPurchaseState.message ? (
             <div className="kk-plus-focus-note">
               <Clock size={17} />
-              <span>Ödeme tamamlandıysa üyeliğin Shopier onayı Supabase'e işlenince aktifleşir.</span>
+              <span>{coinPurchaseState.message}</span>
             </div>
           ) : null}
-          {checkoutStatus === "cancelled" ? (
-            <div className="kk-plus-focus-note">
-              <AlertTriangle size={17} />
-              <span>Ödeme tamamlanmadı; Plus üyelik aktifleşmedi.</span>
-            </div>
-          ) : null}
-          {checkoutState.error ? (
+          {coinPurchaseState.error ? (
             <div className="kk-plus-focus-note is-error">
               <AlertTriangle size={17} />
-              <span>{checkoutState.error}</span>
+              <span>{coinPurchaseState.error}</span>
             </div>
           ) : null}
           <div className="mt-6 flex flex-wrap gap-3">
-            <PrimaryButton disabled={checkoutState.loading} onClick={plan.isPlus ? () => navigate("/app/dashboard") : startCheckout} className="bg-white text-indigo-700 hover:bg-white">
-              {plan.isPlus ? "Dashboard'a Dön" : checkoutState.loading ? "Ödeme Açılıyor..." : "Ödeme Yap"}
+            <PrimaryButton onClick={buyPlusWithCoins} className="bg-white text-indigo-700 hover:bg-white">
+              {plan.isPlus ? `${PLUS_COIN_COST} Coin ile 1 Ay Uzat` : `${PLUS_COIN_COST} Coin ile Plus'a Geç`}
             </PrimaryButton>
             <GhostButton onClick={() => navigate("/app/dashboard")} className="border-white/25 bg-white/12 text-white hover:bg-white/20">Ücretsiz Devam Et</GhostButton>
           </div>
@@ -1556,7 +1550,7 @@ export function PlusPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <PlusPricingCard
           title="Ücretsiz"
-          price="0 TL"
+          price="Ücretsiz"
           detail="KonuKazan'ın temel çalışma akışı açık kalır."
           active={!plan.isPlus}
           features={["Günde 3 test hakkı", "Ders yolu ve konu anlatımları", "Temel profil ve lig takibi", "Özet istatistikler"]}
@@ -1565,14 +1559,13 @@ export function PlusPage() {
         />
         <PlusPricingCard
           title="KonuKazan+"
-          price="Ödeme"
-          detail="Yoğun LGS çalışması için limitsiz ve daha kişisel deneyim. Ödeme onayı gelmeden aktifleşmez."
+          price={`${PLUS_COIN_COST} coin / ay`}
+          detail="Yoğun LGS çalışması için limitsiz ve daha kişisel deneyim. Coinler sadece test, görev ve sandık ödüllerinden kazanılır."
           featured
           active={plan.isPlus}
           features={["Sınırsız test çözümü", "Derslit kişisel koçluk kapısı", "Gelişmiş zayıf konu analizi", "Plus üyelik rozeti ve vitrin"]}
-          actionLabel={plan.isPlus ? "Plus Aktif" : checkoutState.loading ? "Ödeme Açılıyor..." : "Ödeme Yap"}
-          disabled={checkoutState.loading}
-          onAction={plan.isPlus ? () => navigate("/app/profile") : startCheckout}
+          actionLabel={plan.isPlus ? `${PLUS_COIN_COST} Coin ile 1 Ay Uzat` : `${PLUS_COIN_COST} Coin ile Aç`}
+          onAction={buyPlusWithCoins}
         />
       </div>
 

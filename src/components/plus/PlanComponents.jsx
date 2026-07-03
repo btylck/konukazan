@@ -1,7 +1,7 @@
 import { Lock, Sparkles, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePlan } from "../../hooks/usePlan";
-import { canUseFeature, getUserPlan, lockedFeatureMessage } from "../../lib/plans";
+import { canUseFeature, getUserPlan, lockedFeatureMessage, PLUS_COIN_COST } from "../../lib/plans";
 
 export function PremiumBadge({ user, compact = false }) {
   const plan = getUserPlan(user);
@@ -29,7 +29,7 @@ export function PlanStatusCard({ game, variant = "dashboard" }) {
       <p className="kk-plus-status-copy">
         {plan.isPlus
           ? "KonuKazan+ aktif. Sınırsız test, AI koç ve gelişmiş analizler açık."
-          : "Günlük test limitin ve temel özelliklerin açık. Plus ile sınırsız ve daha akıllı çalışabilirsin."}
+          : `${PLUS_COIN_COST} coin ile 1 aylık Plus açabilirsin. Coinler gerçek parayla satılmaz, çalışarak kazanılır.`}
       </p>
       {isProfile && plan.isPlus ? (
         <div className="kk-plus-date-grid">
@@ -41,7 +41,7 @@ export function PlanStatusCard({ game, variant = "dashboard" }) {
         <p className="kk-plus-usage">Bugünkü test hakkı: {plan.usageLabel}</p>
       ) : null}
       <button type="button" className="kk-plus-status-action" onClick={() => navigate("/app/plus")}>
-        {plan.isPlus ? "Plus Özelliklerini Gör" : "KonuKazan+'a Geç"}
+        {plan.isPlus ? "Plus Özelliklerini Gör" : `${PLUS_COIN_COST} Coin ile Geç`}
       </button>
     </section>
   );
@@ -62,7 +62,7 @@ export function UpgradeModal({ featureLabel = "Bu özellik", onClose }) {
         <h2 id="upgrade-title">{message.title}</h2>
         <p>{message.description}</p>
         <div className="kk-upgrade-actions">
-          <button type="button" className="kk-plus-primary" onClick={upgrade}>Ödeme Sayfasına Git</button>
+          <button type="button" className="kk-plus-primary" onClick={upgrade}>{PLUS_COIN_COST} Coin ile Aç</button>
           <button type="button" className="kk-plus-secondary" onClick={onClose}>Şimdilik devam et</button>
         </div>
       </section>

@@ -4,8 +4,8 @@ import { brandConfig } from "../config/brand";
 import { isDemoAdminProfile } from "../config/demoAdmin";
 import { defaultUser, levelFromXp } from "../data/user";
 import { getAccessToken, getStoredSession } from "../lib/supabaseAuth";
-import { deleteUserNote, fetchDailyActivity, fetchProfile, fetchProgressSnapshot, fetchSubjectProgress, fetchUserExamResults, fetchUserNotes, fetchUserStats, fetchUserTestResults, fetchUserWrongAnswers, fetchWeakTopics, handleDailyActivity, markWrongAnswerFixed, recordExamAttempt, recordQuizAttempt, recordWrongAnswer, saveProgressSnapshot, submitTeacherVerification, suggestProfileUsername, upsertProfile, upsertUserNote } from "../lib/supabaseDb";
-import { normalizePlanState, recordDailyTestUse } from "../lib/plans";
+import { deleteUserNote, fetchDailyActivity, fetchProfile, fetchProgressSnapshot, fetchSubjectProgress, fetchUserExamResults, fetchUserNotes, fetchUserStats, fetchUserTestResults, fetchUserWrongAnswers, fetchWeakTopics, handleDailyActivity, markWrongAnswerFixed, recordExamAttempt, recordQuizAttempt, recordWrongAnswer, saveProgressSnapshot, submitTeacherVerification, suggestProfileUsername, updateProfileFields, upsertProfile, upsertUserNote } from "../lib/supabaseDb";
+import { nextMonthlyPlusExpiry, normalizePlanState, PLUS_BADGES, PLUS_COIN_COST, recordDailyTestUse } from "../lib/plans";
 
 const STORAGE_KEY = "konukazan-state-v2";
 const DEMO_SESSION_KEY = "konukazan-demo-session";
@@ -759,6 +759,53 @@ export function useGameState() {
     });
   }, [update]);
 
+  const purchasePlusWithCoins = useCallback(() => {
+    let response = { ok: false, reason: "Yetersiz coin" };
+    update((current) => {
+      if (Number(current.coins || 0) < PLUS_COIN_COST) {
+        response = { ok: false, reason: `KonuKazan+ için ${PLUS_COIN_COST} coin gerekiyor.` };
+        return current;
+      }
+
+      const now = new Date();
+      const planState = normalizePlanState(current);
+      const startedAt = planState.isPlus ? current.plusStartedAt || now.toISOString() : now.toISOString();
+      const plusExpiresAt = nextMonthlyPlusExpiry(planState.plusExpiresAt || current.plusExpiresAt, now);
+      const plusBadges = Array.from(new Set([...(current.plusBadges || []), PLUS_BADGES[0], "Coin ile Plus"]));
+      const next = {
+        ...current,
+        plan: "plus",
+        isPlus: true,
+        plusStartedAt: startedAt,
+        plusExpiresAt,
+        plusSource: "coins",
+        dailyTestLimit: null,
+        usedDailyTests: 0,
+        lastLimitResetAt: localDateString(now),
+        plusBadges,
+        coins: Number(current.coins || 0) - PLUS_COIN_COST,
+        mascotMessage: `KonuKazan+ 1 ay aktif. ${PLUS_COIN_COST} coin harcandı; gerçek para kullanılmadı.`,
+      };
+      response = {
+        ok: true,
+        reason: planState.isPlus ? "KonuKazan+ 1 ay uzatıldı" : "KonuKazan+ 1 ay aktif",
+        expiresAt: plusExpiresAt,
+      };
+      updateProfileFields(next, {
+        plan: "plus",
+        isPlus: true,
+        plusStartedAt: startedAt,
+        plusExpiresAt,
+        plusSource: "coins",
+        usedDailyTests: 0,
+        plusBadges,
+      }).catch(() => {});
+      saveProgressSnapshot(next).catch(() => {});
+      return next;
+    });
+    return response;
+  }, [update]);
+
   const saveNote = useCallback((note) => {
     const now = new Date().toISOString();
     const id = note.id || `note-${Date.now()}`;
@@ -838,6 +885,7 @@ export function useGameState() {
     finishExam,
     mergeExamResult,
     purchase,
+    purchasePlusWithCoins,
     saveNote,
     deleteNote,
     toggleNoteFavorite,

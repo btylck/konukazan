@@ -3,6 +3,8 @@ export const PLAN_IDS = {
   PLUS: "plus",
 };
 
+export const PLUS_COIN_COST = 500;
+
 export const FEATURES = {
   UNLIMITED_TESTS: "unlimited_tests",
   AI_COACH: "ai_coach",
@@ -31,6 +33,7 @@ export const PLAN_LIMITS = {
 
 export const PLUS_BADGES = [
   "KonuKazan+",
+  "Coin ile Plus",
   "Kurucu Üye",
   "Seri Ustası",
   "Analizci",
@@ -123,10 +126,19 @@ export function recordDailyTestUse(user = {}) {
   };
 }
 
+export function nextMonthlyPlusExpiry(currentExpiresAt = "", now = new Date()) {
+  const currentExpiryTime = new Date(currentExpiresAt || 0).getTime();
+  const base = Number.isFinite(currentExpiryTime) && currentExpiryTime > now.getTime()
+    ? new Date(currentExpiryTime)
+    : new Date(now);
+  base.setMonth(base.getMonth() + 1);
+  return base.toISOString();
+}
+
 export function lockedFeatureMessage(featureLabel = "Bu ozellik") {
   return {
     title: "Bu özellik KonuKazan+ ile açılır",
-    description: `${featureLabel}, daha detaylı analiz, sınırsız test ve kişisel çalışma planıyla birlikte KonuKazan+ üyelerine açılır.`,
+    description: `${featureLabel}, 500 coin ile 1 aylık açılan KonuKazan+ üyelerine sunulur. Coinler yalnızca uygulama içi çalışma ödüllerinden kazanılır.`,
   };
 }
 

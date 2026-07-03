@@ -137,6 +137,7 @@ export async function upsertProfile(profile) {
   const usernameCheck = await validateProfileUsername(username, isUuid(userId) ? userId : null);
   if (!usernameCheck?.ok) throw new Error(usernameCheck?.message || "Bu kullanıcı adı uygun değil.");
   const displayName = profile.displayName || profile.display_name || profile.name || `${firstName} ${lastName}`.trim() || brandConfig.defaultStudentName;
+  const planState = normalizePlanState(profile);
   return rest(usingClerk ? "profiles?on_conflict=clerk_user_id" : "profiles", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=representation",
@@ -159,6 +160,15 @@ export async function upsertProfile(profile) {
       bio: profile.bio || null,
       profile_link: `@${username}`,
       theme: "light",
+      plan: planState.plan,
+      is_plus: planState.isPlus,
+      plus_started_at: planState.plusStartedAt || null,
+      plus_expires_at: planState.plusExpiresAt || null,
+      plus_source: planState.plusSource || null,
+      daily_test_limit: planState.dailyTestLimit,
+      used_daily_tests: planState.usedDailyTests || 0,
+      last_limit_reset_at: planState.lastLimitResetAt || null,
+      plus_badges: planState.plusBadges || [],
       xp: profile.xp || 0,
       coins: profile.coins || 0,
       hearts: profile.hearts || 5,

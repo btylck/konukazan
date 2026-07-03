@@ -19,24 +19,7 @@ SUPABASE_DB_URL=postgresql://postgres:YOUR_PASSWORD@db.YOUR_PROJECT_ID.supabase.
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
 ```
 
-KonuKazan+ odeme akisi icin Supabase Edge Functions secrets olarak sunlari ekle:
-
-```env
-PUBLIC_SITE_URL=https://konukazan.com
-SHOPIER_API_KEY=REPLACE_WITH_SHOPIER_API_KEY
-SHOPIER_API_SECRET=REPLACE_WITH_SHOPIER_API_SECRET
-SHOPIER_PLUS_AMOUNT=149.00
-SHOPIER_WEBSITE_INDEX=1
-SHOPIER_PAYMENT_URL=https://www.shopier.com/ShowProduct/api_pay4.php
-```
-
-Shopier callback URL'i:
-
-```text
-https://YOUR_PROJECT_ID.supabase.co/functions/v1/shopier-callback
-```
-
-`create-plus-checkout` JWT dogrular ve Shopier icin imzali odeme formu uretir. `shopier-callback` JWT istemez; Shopier imzasi dogrulanmadan profil guncellemez. Plus uyelik sadece `status=success` Shopier odemesi onaylaninca `profiles.plan = 'plus'` olarak 1 ay acilir.
+KonuKazan+ gercek para odemesi kullanmaz. Plus uyelik uygulama icinde kazanilan 500 coin ile 1 ay acilir veya uzatilir; coin satisi icin harici odeme saglayicisi ve Edge Function secret'i gerekmez.
 
 Canliya almadan once:
 
