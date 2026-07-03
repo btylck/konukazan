@@ -52,6 +52,7 @@ export function KonuKazanDashboard() {
   const openVideo = useCallback(() => navigate("/app/videos"), [navigate]);
   const openMiniTest = useCallback(() => navigate(`/app/quiz/${todayPlan.topicId}?count=10&difficulty=all`), [navigate, todayPlan.topicId]);
   const openNotes = useCallback(() => navigate(`/app/lesson/${todayPlan.topicId}/mini-anlatim`), [navigate, todayPlan.topicId]);
+  const openExam = useCallback(() => navigate("/app/exams"), [navigate]);
   const canUseDerslit = canUseFeature(game.state, FEATURES.AI_COACH);
   const openDerslit = useCallback(() => navigate(canUseDerslit ? "/app/coach" : "/app/plus?feature=ai_coach"), [navigate, canUseDerslit]);
   const openSubject = useCallback((subject) => navigate(`/app/topic/${subject.topicId}`), [navigate]);
@@ -64,6 +65,7 @@ export function KonuKazanDashboard() {
         <main className="kk-study-desk-primary" aria-label="Bugünkü çalışma kontrol merkezi">
           <div className="kk-study-command-stack">
             <MemoTodayRouteCard plan={todayPlan} onStart={openRoute} onVideo={openVideo} onMiniTest={openMiniTest} onNotes={openNotes} />
+            <MemoExamBridgeCard plan={todayPlan} onOpen={openExam} />
           </div>
           <aside className="kk-study-insight-stack" aria-label="Öneriler ve üyelik">
             <MemoDerslitPanel weakTopic={weakTopic} plan={todayPlan} onApply={openDerslit} />
@@ -156,6 +158,26 @@ function TodayRouteCard({ plan, onStart, onVideo, onMiniTest, onNotes }) {
           ))}
         </ol>
       </div>
+    </section>
+  );
+}
+
+function ExamBridgeCard({ plan, onOpen }) {
+  return (
+    <section className="kk-study-exam-bridge" aria-labelledby="dashboard-exam-title">
+      <div className="kk-study-exam-copy">
+        <p className="kk-study-kicker">Sıradaki Büyük Adım</p>
+        <h2 id="dashboard-exam-title">LGS denemesi hazır</h2>
+        <p>{plan.lesson} rotanı tamamladıktan sonra seviyeni gerçek sınav düzeninde ölç.</p>
+      </div>
+      <div className="kk-study-exam-metrics" aria-label="Deneme sınavı bilgileri">
+        <span><ClipboardCheck size={15} /> 50 soru</span>
+        <span><Timer size={15} /> 90 dk</span>
+        <span><Trophy size={15} /> Net analizi</span>
+      </div>
+      <button type="button" className="kk-study-exam-action" onClick={onOpen}>
+        Bu sınava git <ArrowRight size={16} />
+      </button>
     </section>
   );
 }
@@ -315,6 +337,7 @@ function CountUpValue({ value }) {
 
 const MemoHero = memo(Hero);
 const MemoTodayRouteCard = memo(TodayRouteCard);
+const MemoExamBridgeCard = memo(ExamBridgeCard);
 const MemoDerslitPanel = memo(DerslitPanel);
 const MemoSubjectsPanel = memo(SubjectsPanel);
 const MemoActivitiesPanel = memo(ActivitiesPanel);
