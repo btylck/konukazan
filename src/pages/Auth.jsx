@@ -170,37 +170,17 @@ export function Auth({ game }) {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center overflow-x-hidden bg-gradient-to-br from-indigo-50 via-white to-violet-50 px-4 py-10 text-slate-900">
-      <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
-        <div className="relative hidden overflow-hidden rounded-[2.4rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-8 text-white shadow-2xl shadow-indigo-950/25 lg:block">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-fuchsia-300/25 blur-3xl" />
-          <div className="relative inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
-            Yerel KonuKazan hesabı
-          </div>
-          <h1 className="relative mt-6 text-5xl font-black leading-tight">Konularını öğren, ilerlemeni bu cihazda güvenle sakla.</h1>
-          <p className="relative mt-4 max-w-xl font-bold leading-7 text-white/82">
-            Ek kurulum gerekmez. E-posta ve şifreyle gerçek bir yerel hesap oluşturulur; profil, XP, coin, kalp ve tema bilgilerin tarayıcıda kalıcı tutulur.
-          </p>
-          <div className="relative mt-6 grid gap-3">
-            {[
-              "Kurulum yapmadan kayıt ve giriş çalışır.",
-              "İlerlemen, XP ve serin hesabına kaydedilir.",
-              "Sayfa yenilense bile yerel oturum korunur.",
-            ].map((item) => (
-              <div key={item} className="flex items-center gap-3 rounded-3xl border border-white/16 bg-white/14 p-4 font-black backdrop-blur">
-                <ShieldCheck size={20} /> {item}
-              </div>
-            ))}
-          </div>
-        </div>
-
+    <main className="kk-clerk-auth-page kk-local-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
+      <section className="kk-auth-single-shell w-full max-w-[calc(100vw-2rem)]">
         <form onSubmit={submit} className="kk-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
           <div className="kk-auth-card-header flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
               Blog
             </Link>
+          </div>
+          <div className="kk-auth-secure-pill mx-auto mt-7">
+            <ShieldCheck size={16} /> Güvenli giriş
           </div>
           <h1 className="mt-8 text-3xl font-black">{title}</h1>
           <p className="mt-2 font-semibold text-slate-500">
@@ -338,34 +318,16 @@ function ClerkAuthPage({ mode }) {
 
   return (
     <main className="kk-clerk-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
-      <section className="grid w-full max-w-[calc(100vw-2rem)] gap-5 lg:max-w-5xl lg:grid-cols-[1fr_430px] lg:items-center">
-        <div className="kk-clerk-side-panel hidden rounded-[2.4rem] p-8 text-white shadow-2xl shadow-indigo-950/20 lg:block">
-          <div className="inline-flex rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
-            Clerk ile güvenli giriş
-          </div>
-          <h1 className="mt-6 text-5xl font-black leading-tight">Hesabını güvenli aç, ilerlemeni Supabase profilinle eşleştir.</h1>
-          <p className="mt-4 max-w-xl font-bold leading-7 text-white/82">
-            KonuKazan canlı ortamda Clerk oturumu kullanır. Supabase tarafında profil kaydı Clerk user id ile otomatik bağlanır.
-          </p>
-          <div className="mt-6 grid gap-3">
-            {[
-              "Frontend tarafında sadece publishable/public key kullanılır.",
-              "Supabase RLS, Clerk session token içindeki kullanıcı kimliğini doğrular.",
-              "İlk girişte profil yoksa otomatik oluşturulur.",
-            ].map((item) => (
-              <div key={item} className="flex items-center gap-3 rounded-3xl border border-white/16 bg-white/14 p-4 font-black backdrop-blur">
-                <ShieldCheck size={20} /> {item}
-              </div>
-            ))}
-          </div>
-        </div>
-
+      <section className="kk-auth-single-shell w-full max-w-[calc(100vw-2rem)]">
         <div className="kk-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
           <div className="kk-auth-card-header mb-6 flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
               Blog
             </Link>
+          </div>
+          <div className="kk-auth-secure-pill mx-auto mb-5">
+            <ShieldCheck size={16} /> Güvenli giriş
           </div>
           {register ? (
             <SignUp
