@@ -3514,9 +3514,9 @@ export function ShopPage() {
     setNotice(result.reason);
   }
   return (
-    <section className="page-enter">
+    <section className="kk-shop-page page-enter">
       <PageTitle title="Mağaza" subtitle="Coinlerini güçlendirme, kalp ve profil eşyalarına harca." action={<div className="premium-card rounded-3xl p-3"><CoinCounter count={game.state.coins} /></div>} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="kk-shop-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {shopItems.map((item) => {
           const repeatable = item.id === "heart-pack";
           const bought = !repeatable && game.state.purchasedItems.includes(item.id);

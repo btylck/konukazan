@@ -37,6 +37,16 @@
   --surface-light-strong: #ffffff;
   --surface-border-light: rgba(226, 224, 245, 0.82);
   --text-muted-light: #64748b;
+  --scale: 0.9;
+  --ui-scale: 0.9;
+  --page-max-width: 1390px;
+  --space-xs: 0.38rem;
+  --space-sm: 0.63rem;
+  --space-md: 0.9rem;
+  --space-lg: 1.15rem;
+  --card-padding: 18px;
+  --nav-height: 64px;
+  --sidebar-width: 236px;
   --radius-card: 22px;
   --radius-panel: 24px;
   --radius-button: 16px;
@@ -21830,6 +21840,366 @@ body.theme-light .kk-study-section-head {
   body.theme-light .kk-study-section-head {
     align-items: start;
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Global compact density: 100% browser zoom, 90% UI feel without transform scaling. */
+@media (min-width: 1024px) {
+  :root {
+    --scale: 0.9;
+    --ui-scale: 0.9;
+    --page-max-width: 1390px;
+    --space-xs: 0.36rem;
+    --space-sm: 0.6rem;
+    --space-md: 0.86rem;
+    --space-lg: 1.08rem;
+    --card-padding: 18px;
+    --nav-height: 64px;
+    --sidebar-width: 236px;
+    --radius-card: 18px;
+    --radius-panel: 20px;
+    --radius-button: 13px;
+  }
+
+  html {
+    font-size: 87.5%;
+  }
+
+  body.theme-light .kk-app-shell {
+    font-size: 0.97rem;
+  }
+
+  .kk-app-shell > aside {
+    width: var(--sidebar-width) !important;
+    padding: 0.72rem !important;
+  }
+
+  .kk-app-shell > aside .kk-sidebar-brand-card {
+    border-radius: 1rem !important;
+    padding: 0.65rem 0.72rem !important;
+  }
+
+  .kk-app-shell > aside .kk-sidebar-nav {
+    max-height: calc(100vh - 12.6rem);
+    margin-top: 0.72rem !important;
+    border-radius: 1.1rem !important;
+    padding: 0.42rem !important;
+    gap: 0.26rem;
+  }
+
+  .kk-app-shell > aside .kk-sidebar-link {
+    min-height: 38px !important;
+    border-radius: 0.82rem !important;
+    gap: 0.58rem !important;
+    padding: 0.55rem 0.68rem !important;
+    font-size: 0.86rem !important;
+  }
+
+  .kk-app-shell > aside .kk-sidebar-link svg {
+    width: 1rem !important;
+    height: 1rem !important;
+  }
+
+  .kk-app-shell > aside .kk-sidebar-mini-card {
+    margin-top: 0.72rem !important;
+    border-radius: 1rem !important;
+    padding: 0.75rem !important;
+  }
+
+  .kk-app-shell > aside > button {
+    min-height: 38px !important;
+    border-radius: 0.85rem !important;
+    padding-block: 0.48rem !important;
+    font-size: 0.84rem !important;
+  }
+
+  main.app-stage,
+  .kk-app-shell main.app-stage,
+  .kk-app-shell.theme-light main.app-stage {
+    max-width: none !important;
+    padding: 1rem 1.15rem 1.15rem calc(var(--sidebar-width) + 1rem) !important;
+  }
+
+  .app-stage > div,
+  .kk-app-shell .app-stage > div {
+    max-width: var(--page-max-width) !important;
+  }
+
+  .kk-app-shell.theme-light .app-stage > div > header,
+  .theme-light .app-stage > div > header,
+  .app-stage > div > header,
+  .kk-top-header {
+    height: var(--nav-height) !important;
+    min-height: var(--nav-height) !important;
+    margin-bottom: 1rem !important;
+    border-radius: 1.05rem !important;
+    padding: 0.62rem 0.82rem !important;
+    gap: 0.72rem !important;
+  }
+
+  .kk-top-header > div:first-child,
+  .kk-top-header > div:last-child {
+    gap: 0.55rem !important;
+  }
+
+  .kk-top-header .kk-header-copy p:first-child,
+  .kk-top-header .kk-header-copy p:nth-child(3) {
+    font-size: 0.78rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .kk-top-header .kk-header-copy p:nth-child(2) {
+    font-size: 1.14rem !important;
+    line-height: 1.08 !important;
+  }
+
+  .kk-top-header .kk-profile-trigger,
+  .kk-top-header .profile-photo {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .kk-top-header .kk-header-blog-button,
+  .kk-top-header .kk-header-streak-chip,
+  .kk-top-header .kk-heart-counter,
+  .kk-top-header .kk-coin-counter,
+  .kk-top-header .kk-resource-counter,
+  .kk-top-header button[aria-label="Çıkış yap"] {
+    min-height: 40px !important;
+    height: 40px !important;
+    border-radius: 0.9rem !important;
+    padding-inline: 0.82rem !important;
+    padding-block: 0.42rem !important;
+    font-size: 0.82rem !important;
+  }
+
+  .kk-top-header .kk-coin-icon {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .kk-top-header .kk-coin-icon svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .app-stage :where(.premium-card, .interactive-card, .level-map-panel, .kk-dashboard-card, .kk-premium-test-card, .kk-video-card, .kk-note-list-card) {
+    border-radius: var(--radius-card) !important;
+    padding: var(--card-padding) !important;
+  }
+
+  .app-stage :where(h1) {
+    font-size: clamp(2.15rem, 3.5vw, 2.72rem) !important;
+    line-height: 0.98 !important;
+  }
+
+  .app-stage :where(h2) {
+    font-size: clamp(1.36rem, 2.2vw, 1.92rem) !important;
+    line-height: 1.08 !important;
+  }
+
+  .app-stage :where(h3) {
+    font-size: clamp(1rem, 1.55vw, 1.28rem) !important;
+    line-height: 1.16 !important;
+  }
+
+  .app-stage :where(p, li, label, small, span, button, a, input, select, textarea) {
+    letter-spacing: 0 !important;
+  }
+
+  .app-stage :where(button, a[role="button"], input, select) {
+    min-height: 40px;
+  }
+
+  .app-stage .page-enter {
+    gap: var(--space-md) !important;
+  }
+
+  .app-stage .page-enter > .mb-6 {
+    margin-bottom: 1rem !important;
+    gap: 0.82rem !important;
+  }
+
+  .app-stage .page-enter > .mb-6 h1 {
+    font-size: clamp(2.25rem, 3.3vw, 2.7rem) !important;
+  }
+
+  .app-stage .page-enter > .mb-6 p {
+    margin-top: 0.35rem !important;
+    font-size: 0.92rem !important;
+  }
+
+  body.theme-light .kk-study-desk {
+    border-radius: 1.45rem;
+    padding: 0.72rem;
+  }
+
+  body.theme-light .kk-study-desk-shell {
+    width: min(100%, var(--page-max-width));
+    gap: 0.9rem;
+  }
+
+  body.theme-light .kk-study-hero,
+  body.theme-light .kk-study-route-card,
+  body.theme-light .kk-study-derslit,
+  body.theme-light .kk-study-subjects,
+  body.theme-light .kk-study-activities,
+  body.theme-light .kk-study-weekly {
+    border-radius: 1.35rem !important;
+    padding: 1rem !important;
+  }
+
+  body.theme-light .kk-study-desk-primary,
+  body.theme-light .kk-study-desk-secondary {
+    gap: 0.9rem !important;
+  }
+
+  body.theme-light .kk-study-hero h1 {
+    font-size: clamp(2rem, 3.1vw, 2.55rem) !important;
+  }
+
+  body.theme-light .kk-study-status-strip {
+    gap: 0.68rem !important;
+  }
+
+  body.theme-light .kk-study-status-strip article,
+  body.theme-light .kk-study-subject-card,
+  body.theme-light .kk-study-activity-row,
+  body.theme-light .kk-study-weekly-grid article,
+  body.theme-light .kk-study-route-facts > div,
+  body.theme-light .kk-study-route-plan {
+    border-radius: 1rem !important;
+    padding: 0.86rem !important;
+  }
+
+  body.theme-light .kk-study-subject-grid,
+  body.theme-light .kk-study-weekly-grid,
+  body.theme-light .kk-study-route-facts,
+  body.theme-light .kk-study-activity-list {
+    gap: 0.72rem !important;
+  }
+
+  body.theme-light .kk-study-subject-card {
+    min-height: 10.65rem;
+  }
+
+  body.theme-light .kk-study-weekly-grid article {
+    min-height: 7.75rem;
+  }
+
+  .kk-shop-page {
+    padding-bottom: 0.5rem;
+  }
+
+  .kk-shop-page .premium-card {
+    border-radius: 1rem !important;
+    padding: 0.62rem 0.78rem !important;
+  }
+
+  .kk-shop-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.85rem !important;
+  }
+
+  .kk-shop-page .shop-card {
+    min-height: 0 !important;
+    border-radius: 1.15rem !important;
+    padding: 1.05rem !important;
+  }
+
+  .kk-shop-page .shop-card .coin-spin {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .kk-shop-page .shop-card h3 {
+    margin-top: 1rem !important;
+    font-size: 1.06rem !important;
+    line-height: 1.18 !important;
+  }
+
+  .kk-shop-page .shop-card p {
+    min-height: 2.3rem !important;
+    font-size: 0.86rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .kk-shop-page .shop-card button {
+    min-height: 2.42rem !important;
+    margin-top: 1rem !important;
+    border-radius: 0.9rem !important;
+    padding: 0.54rem 0.75rem !important;
+    font-size: 0.84rem !important;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1180px) {
+  :root {
+    --sidebar-width: 224px;
+    --page-max-width: 1220px;
+  }
+
+  .kk-shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  :root {
+    --scale: 0.96;
+    --ui-scale: 0.96;
+    --page-max-width: 100%;
+    --card-padding: 1rem;
+    --nav-height: 4rem;
+    --radius-card: 18px;
+  }
+
+  html {
+    font-size: 92.5%;
+  }
+
+  main.app-stage,
+  .kk-app-shell main.app-stage {
+    padding: 0.85rem 0.95rem 5.4rem !important;
+  }
+
+  .kk-top-header {
+    margin-bottom: 0.9rem !important;
+    border-radius: 1.05rem !important;
+    padding: 0.72rem !important;
+  }
+
+  .kk-shop-grid {
+    gap: 0.9rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --scale: 1;
+    --ui-scale: 1;
+    --page-max-width: 100%;
+    --space-xs: 0.45rem;
+    --space-sm: 0.7rem;
+    --space-md: 1rem;
+    --space-lg: 1.2rem;
+    --card-padding: 1rem;
+    --nav-height: 4.25rem;
+    --radius-card: 18px;
+  }
+
+  html {
+    font-size: 94%;
+  }
+
+  .app-stage :where(button, a[role="button"], input, select) {
+    min-height: 2.75rem;
+  }
+
+  .kk-shop-page .shop-card {
+    border-radius: 1.15rem !important;
+    padding: 1rem !important;
   }
 }
 
