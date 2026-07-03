@@ -46,7 +46,7 @@ const bottomTabs = [
 ];
 
 function navClass({ isActive }) {
-  return `kk-sidebar-link button-pop relative isolate flex min-h-10 items-center gap-2.5 overflow-hidden rounded-[1rem] px-3 py-2.5 text-[0.92rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/35 ${
+  return `kk-sidebar-link button-pop relative isolate flex min-h-[44px] items-center gap-2 overflow-hidden rounded-[0.9rem] px-2.5 py-2 text-[0.86rem] font-black leading-tight outline-none transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/35 ${
     isActive
       ? "bg-indigo-900 text-white shadow-none"
       : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
@@ -80,39 +80,39 @@ export function AppLayout({ game }) {
 
   return (
     <div className={`theme-light kk-paper-page text-slate-900 kk-app-shell min-h-screen overflow-x-hidden pb-5 lg:pb-0`}>
-      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-60 flex-col border-r border-slate-200 bg-[#F8FAFC]/95 p-3 shadow-none lg:flex xl:w-64">
-        <div className="kk-sidebar-brand-card rounded-[1.25rem] border border-slate-200 bg-[#FFFFFF] px-3 py-3 shadow-sm shadow-neutral-950/5">
+      <aside className="kk-desktop-sidebar fixed left-0 top-0 z-20 hidden h-[100dvh] w-[240px] flex-col overflow-hidden border-r border-slate-200 bg-[#F8FAFC]/95 p-2.5 shadow-none lg:flex">
+        <div className="kk-sidebar-brand-card shrink-0 rounded-[1rem] border border-slate-200 bg-[#FFFFFF] px-2.5 py-2.5 shadow-sm shadow-neutral-950/5">
           <Logo />
         </div>
-        <nav className="kk-sidebar-nav mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded-[1.45rem] border border-slate-200 bg-[#FFFFFF]/80 p-2 shadow-inner shadow-neutral-950/5">
+        <nav className="kk-sidebar-nav mt-2.5 min-h-0 flex-1 space-y-1 overflow-y-auto rounded-[1rem] border border-slate-200 bg-[#FFFFFF]/80 p-1.5 pb-3 shadow-inner shadow-neutral-950/5">
           {visibleSideTabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <NavLink key={tab.to} to={tab.to} className={navClass}>
-                <Icon className="shrink-0" size={18} /> <span className="min-w-0 truncate">{tab.label}</span>
+                <Icon className="shrink-0" size={17} /> <span className="min-w-0 truncate">{tab.label}</span>
               </NavLink>
             );
           })}
         </nav>
-        <div className="kk-sidebar-mini-card relative mt-3 shrink-0 overflow-hidden rounded-[1.35rem] border border-neutral-800 bg-indigo-900 p-3.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
-          <div className="relative grid grid-cols-2 gap-2">
+        <div className="kk-sidebar-mini-card relative mt-2.5 shrink-0 overflow-hidden rounded-[1rem] border border-neutral-800 bg-indigo-900 p-2.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
+          <div className="relative grid grid-cols-2 gap-1.5">
             <div>
-              <p className="text-xs font-bold text-white/68">Seri</p>
-              <p className="text-base font-black">{game.state.streak || 0} gün</p>
+              <p className="text-[0.68rem] font-bold leading-none text-white/68">Seri</p>
+              <p className="mt-1 text-sm font-black leading-none">{game.state.streak || 0} gün</p>
             </div>
             <div>
-              <p className="text-xs font-bold text-white/68">XP</p>
-              <p className="text-base font-black">{game.state.xp || 0}</p>
+              <p className="text-[0.68rem] font-bold leading-none text-white/68">XP</p>
+              <p className="mt-1 text-sm font-black leading-none">{game.state.xp || 0}</p>
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className="button-pop mt-2 flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[1rem] border border-slate-200 bg-[#FFFFFF] px-3 py-2 text-sm font-black text-slate-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
+        <button type="button" onClick={logout} className="kk-sidebar-logout button-pop mt-2 flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] border border-slate-200 bg-[#FFFFFF] px-2.5 py-1.5 text-[0.82rem] font-black text-slate-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
           <LogOut size={17} />
           Çıkış yap
         </button>
       </aside>
 
-      <main className="app-stage mx-auto max-w-[1680px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-64 lg:pr-6 lg:pt-6 xl:pl-72">
+      <main className="app-stage mx-auto max-w-[1680px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-[256px] lg:pr-6 lg:pt-5 xl:pl-[256px]">
         <div className="mx-auto max-w-[1480px]">
           <TopHeader game={game} desktop onMenuClick={() => setMobileMenuOpen(true)} />
           <Outlet context={game} />

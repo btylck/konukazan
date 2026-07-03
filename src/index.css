@@ -25595,6 +25595,172 @@ body.theme-light .kk-study-activity-row[data-kind="video"]:hover > span {
   box-shadow: 0 16px 34px rgba(219, 39, 119, 0.16);
 }
 
+/* Desktop sidebar density and fit */
+@media (min-width: 1024px) {
+  .kk-app-shell.theme-light .kk-desktop-sidebar {
+    width: 240px !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding: 0.625rem !important;
+    background:
+      linear-gradient(135deg, rgba(246, 251, 255, 0.94), rgba(242, 238, 231, 0.78)),
+      #f8fafc !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-brand-card {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    max-height: 4.75rem !important;
+    padding: 0.62rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-brand-card .kk-logo {
+    min-width: 0;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-brand-card .kk-logo-icon,
+  .kk-app-shell.theme-light .kk-sidebar-brand-card img {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-brand-card .kk-logo-brand {
+    font-size: 0.92rem !important;
+    line-height: 1.05 !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-brand-card .kk-logo-subtitle {
+    font-size: 0.66rem !important;
+    line-height: 1.05 !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    margin-top: 0.625rem !important;
+    padding: 0.375rem 0.375rem 0.75rem !important;
+    border-radius: 1rem !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(79, 70, 229, 0.34) transparent;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-nav::-webkit-scrollbar {
+    width: 0.38rem;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-nav::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(79, 70, 229, 0.28);
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-link {
+    min-height: 44px !important;
+    max-height: 44px !important;
+    gap: 0.5rem !important;
+    border-radius: 0.9rem !important;
+    padding: 0.5rem 0.62rem !important;
+    font-size: 0.86rem !important;
+    line-height: 1 !important;
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 170ms ease,
+      color 170ms ease,
+      border-color 170ms ease;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-link span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-link svg {
+    width: 1.05rem !important;
+    height: 1.05rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-link:not([aria-current="page"]):hover {
+    transform: translate3d(2px, 0, 0);
+    background: rgba(79, 70, 229, 0.075) !important;
+    color: #3730a3 !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card {
+    flex: 0 0 auto !important;
+    min-height: 3.45rem !important;
+    margin-top: 0.625rem !important;
+    padding: 0.62rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card .grid > div {
+    min-width: 0;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.42rem 0.5rem;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card p {
+    margin: 0 !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-logout {
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    margin-top: 0.5rem !important;
+    border-radius: 0.9rem !important;
+    font-size: 0.82rem !important;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 760px) {
+  .kk-app-shell.theme-light .kk-sidebar-brand-card {
+    max-height: 4rem !important;
+    padding: 0.48rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-link {
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding-block: 0.42rem !important;
+    font-size: 0.82rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card {
+    min-height: 2.9rem !important;
+    padding: 0.5rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card .grid > div {
+    padding: 0.32rem 0.42rem;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card p:first-child {
+    font-size: 0.62rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-mini-card p:last-child {
+    font-size: 0.78rem !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-logout {
+    min-height: 34px !important;
+    font-size: 0.78rem !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
