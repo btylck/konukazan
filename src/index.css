@@ -26746,6 +26746,464 @@ body.theme-light .learning-path-page :is(.primary-button, .primary-button *, .kk
   color: var(--accent-text, #ffffff) !important;
 }
 
+/* Global contrast hardening: readable text and icons on every surface */
+body.theme-light,
+.theme-light,
+.kk-app-shell.theme-light {
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-raised: #ffffff;
+  --surface-tinted: #eef2ff;
+  --border-contrast: #dbe3ef;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #ffffff;
+  --on-accent: #ffffff;
+  --on-light: #0f172a;
+  --on-light-muted: #475569;
+}
+
+body.theme-night,
+.theme-night,
+.theme-night-root {
+  --text-primary: #f8fafc;
+  --text-secondary: #dbe4f0;
+  --text-tertiary: #aebbd0;
+  --surface: #111827;
+  --surface-muted: #0b1020;
+  --surface-raised: #172033;
+  --surface-tinted: #202a44;
+  --border-contrast: rgba(226, 232, 240, 0.2);
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-text: #ffffff;
+  --on-accent: #ffffff;
+  --on-light: #0f172a;
+  --on-light-muted: #475569;
+}
+
+:where(.theme-light, .theme-night) :where(
+  [class*="bg-gradient-to"],
+  .game-hero,
+  .confetti-burst,
+  .kk-reco-card.gradient,
+  .kk-topic-detail-hero,
+  .kk-video-recommendation-card,
+  .kk-plus-hero,
+  .kk-plus-pricing-card.is-featured,
+  .kk-test-summary,
+  .kk-featured-test-hero,
+  .kk-video-hero,
+  .kk-lgs-score-summary,
+  .kk-sidebar-mini-card,
+  [class*="bg-indigo-600"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-900"],
+  [class*="bg-blue-600"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-violet-600"],
+  [class*="bg-violet-700"],
+  [class*="bg-violet-800"],
+  [class*="bg-violet-900"],
+  [class*="bg-purple-600"],
+  [class*="bg-purple-700"],
+  [class*="bg-purple-800"],
+  [class*="bg-purple-900"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-neutral-800"],
+  [class*="bg-neutral-900"]
+) {
+  color: var(--on-accent, #ffffff) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  [class*="bg-gradient-to"],
+  .game-hero,
+  .confetti-burst,
+  .kk-reco-card.gradient,
+  .kk-topic-detail-hero,
+  .kk-video-recommendation-card,
+  .kk-plus-hero,
+  .kk-plus-pricing-card.is-featured,
+  .kk-test-summary,
+  .kk-featured-test-hero,
+  .kk-video-hero,
+  .kk-lgs-score-summary,
+  .kk-sidebar-mini-card,
+  [class*="bg-indigo-600"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-900"],
+  [class*="bg-blue-600"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-violet-600"],
+  [class*="bg-violet-700"],
+  [class*="bg-violet-800"],
+  [class*="bg-violet-900"],
+  [class*="bg-purple-600"],
+  [class*="bg-purple-700"],
+  [class*="bg-purple-800"],
+  [class*="bg-purple-900"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-neutral-800"],
+  [class*="bg-neutral-900"]
+) :where(h1, h2, h3, h4, h5, h6, p, small, span, strong, b, li, label, a, button, div, svg) {
+  color: var(--on-accent, #ffffff) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .primary-button.bg-white,
+  .primary-button[class*="bg-white"],
+  button.bg-white,
+  a.bg-white,
+  .kk-video-hero-primary,
+  .kk-reco-card.gradient .primary-button,
+  .kk-topic-detail-hero .primary-button,
+  .kk-video-recommendation-card .primary-button
+) {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .primary-button.bg-white,
+  .primary-button[class*="bg-white"],
+  button.bg-white,
+  a.bg-white,
+  .kk-video-hero-primary,
+  .kk-reco-card.gradient .primary-button,
+  .kk-topic-detail-hero .primary-button,
+  .kk-video-recommendation-card .primary-button
+) :where(*) {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+  stroke: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-top-header,
+  .kk-bottom-nav,
+  .kk-mobile-nav-panel,
+  .kk-blog-post-card,
+  .kk-blog-featured-card,
+  .kk-lgs-file-card,
+  .kk-study-route-card,
+  .kk-study-derslit,
+  .kk-study-subject-card,
+  .kk-study-activity-row,
+  .kk-study-weekly,
+  .kk-study-exam-bridge,
+  .kk-plus-status-card,
+  .kk-plus-preview-card,
+  .kk-plus-comparison,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-video-search-panel,
+  .kk-tests-side-panel,
+  .kk-video-side-panel,
+  .level-map-panel,
+  .kk-reco-card.light,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-warning,
+  .kk-sidebar-brand-card,
+  .kk-sidebar-nav,
+  .kk-sidebar-link:not([aria-current="page"]):not(.active),
+  [class~="bg-white"],
+  [class*="bg-white/7"],
+  [class*="bg-white/8"],
+  [class*="bg-white/9"],
+  [class*="bg-slate-50"],
+  [class*="bg-slate-100"],
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-purple-50"]
+) {
+  color: var(--text-primary, #0f172a) !important;
+  border-color: var(--border-contrast, #dbe3ef) !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-top-header,
+  .kk-bottom-nav,
+  .kk-mobile-nav-panel,
+  .kk-blog-post-card,
+  .kk-blog-featured-card,
+  .kk-lgs-file-card,
+  .kk-study-route-card,
+  .kk-study-derslit,
+  .kk-study-subject-card,
+  .kk-study-activity-row,
+  .kk-study-weekly,
+  .kk-study-exam-bridge,
+  .kk-plus-status-card,
+  .kk-plus-preview-card,
+  .kk-plus-comparison,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-video-search-panel,
+  .kk-tests-side-panel,
+  .kk-video-side-panel,
+  .level-map-panel,
+  .kk-reco-card.light,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-warning,
+  .kk-sidebar-brand-card,
+  .kk-sidebar-nav,
+  [class~="bg-white"],
+  [class*="bg-white/7"],
+  [class*="bg-white/8"],
+  [class*="bg-white/9"],
+  [class*="bg-slate-50"],
+  [class*="bg-slate-100"],
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-purple-50"]
+) :where(h1, h2, h3, h4, h5, h6, strong, b, .font-black, .font-bold) {
+  color: var(--text-primary, #0f172a) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-top-header,
+  .kk-bottom-nav,
+  .kk-mobile-nav-panel,
+  .kk-blog-post-card,
+  .kk-blog-featured-card,
+  .kk-lgs-file-card,
+  .kk-study-route-card,
+  .kk-study-derslit,
+  .kk-study-subject-card,
+  .kk-study-activity-row,
+  .kk-study-weekly,
+  .kk-study-exam-bridge,
+  .kk-plus-status-card,
+  .kk-plus-preview-card,
+  .kk-plus-comparison,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-video-search-panel,
+  .kk-tests-side-panel,
+  .kk-video-side-panel,
+  .level-map-panel,
+  .kk-reco-card.light,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-warning,
+  .kk-sidebar-brand-card,
+  .kk-sidebar-nav,
+  [class~="bg-white"],
+  [class*="bg-white/7"],
+  [class*="bg-white/8"],
+  [class*="bg-white/9"],
+  [class*="bg-slate-50"],
+  [class*="bg-slate-100"],
+  [class*="bg-indigo-50"],
+  [class*="bg-blue-50"],
+  [class*="bg-violet-50"],
+  [class*="bg-purple-50"]
+) :where(p, small, li, label, figcaption, .text-slate-400, .text-slate-500, .text-slate-600, .text-white\/60, .text-white\/70, .text-white\/75, .text-white\/78, .text-white\/80, .text-white\/85) {
+  color: var(--text-secondary, #475569) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  [class~="bg-emerald-50"],
+  [class~="bg-green-50"],
+  [class~="bg-emerald-100"],
+  [class~="bg-green-100"]
+) {
+  background: var(--success-surface, #ecfdf5) !important;
+  color: var(--success, #047857) !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  [class~="bg-rose-50"],
+  [class~="bg-red-50"],
+  [class~="bg-rose-100"],
+  [class~="bg-red-100"]
+) {
+  background: var(--danger-surface, #fef2f2) !important;
+  color: var(--danger, #b91c1c) !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  [class~="bg-amber-50"],
+  [class~="bg-yellow-50"],
+  [class~="bg-amber-100"],
+  [class~="bg-yellow-100"],
+  .kk-coin-counter
+) {
+  background: var(--warning-surface, #fffbeb) !important;
+  color: var(--warning, #92400e) !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  [class*="text-transparent"],
+  .bg-clip-text
+) {
+  color: var(--text-primary, #0f172a) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(svg) {
+  color: currentColor;
+  stroke: currentColor;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-study-route-card,
+  .kk-study-subject-card,
+  .kk-ai-map-card,
+  .kk-map-tip-card,
+  .kk-today-plan-card,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-sidebar-nav
+) :where(svg:not([class*="text-white"])) {
+  color: var(--accent, #4f46e5) !important;
+  stroke: currentColor !important;
+}
+
+:where(.theme-light, .theme-night) :where(
+  .primary-button,
+  .primary-button *,
+  .kk-card-cta,
+  .kk-card-cta *,
+  .kk-sidebar-link[aria-current="page"],
+  .kk-sidebar-link[aria-current="page"] *,
+  .kk-mobile-nav-link.is-active,
+  .kk-mobile-nav-link.is-active *,
+  .kk-bottom-nav a[aria-current="page"],
+  .kk-bottom-nav a[aria-current="page"] *,
+  .kk-topic-orb,
+  .kk-topic-orb *,
+  .kk-plan-row span,
+  .kk-plan-row span *
+) {
+  color: var(--on-accent, #ffffff) !important;
+  -webkit-text-fill-color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+body.theme-light .kk-plus-pricing-card,
+body.theme-light .kk-plus-pricing-card.is-featured,
+body.theme-light .kk-plus-badges,
+body.theme-light .kk-plus-comparison,
+body.theme-light .kk-plus-preview-card {
+  color: var(--text-primary, #0f172a) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+body.theme-light .kk-plus-pricing-card :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold),
+body.theme-light .kk-plus-pricing-card.is-featured :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold),
+body.theme-light .kk-plus-badges :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold),
+body.theme-light .kk-plus-comparison :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold),
+body.theme-light .kk-plus-preview-card :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold) {
+  color: var(--text-primary, #0f172a) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+body.theme-light .kk-plus-pricing-card :where(p, li, small, span:not(.kk-plus-active-pill):not(.kk-plus-badge)),
+body.theme-light .kk-plus-pricing-card.is-featured :where(p, li, small, span:not(.kk-plus-active-pill):not(.kk-plus-badge)),
+body.theme-light .kk-plus-badges :where(p, li, small, span:not(.kk-plus-active-pill):not(.kk-plus-badge)),
+body.theme-light .kk-plus-comparison :where(p, li, small, span:not(.kk-plus-active-pill):not(.kk-plus-badge)),
+body.theme-light .kk-plus-preview-card :where(p, li, small, span:not(.kk-plus-active-pill):not(.kk-plus-badge)) {
+  color: var(--text-secondary, #475569) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+body.theme-light .kk-plus-pricing-card li,
+body.theme-light .kk-plus-pricing-card.is-featured li {
+  color: #1f2937 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+}
+
+body.theme-light .kk-plus-badge,
+body.theme-light .kk-plus-badge.is-free,
+body.theme-light .kk-plus-active-pill {
+  background: #eef2ff !important;
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+  border-color: rgba(79, 70, 229, 0.18) !important;
+}
+
+body.theme-light .kk-plus-badge.is-plus {
+  background: linear-gradient(135deg, #111827, #312e81) !important;
+  color: #fef3c7 !important;
+  -webkit-text-fill-color: #fef3c7 !important;
+  border-color: rgba(250, 204, 21, 0.4) !important;
+}
+
+body.theme-light .kk-plus-pricing-card .kk-plus-plan-button,
+body.theme-light .kk-plus-pricing-card .kk-plus-plan-button *,
+body.theme-light .kk-plus-pricing-card.is-featured .kk-plus-plan-button,
+body.theme-light .kk-plus-pricing-card.is-featured .kk-plus-plan-button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
