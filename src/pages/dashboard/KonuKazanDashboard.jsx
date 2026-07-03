@@ -86,7 +86,6 @@ function Hero({ name, stats, plan, weakTopic }) {
   return (
     <header className="kk-study-hero">
       <div className="kk-study-hero-copy">
-        <p className="kk-study-kicker">Premium Study Desk</p>
         <h1>Merhaba {name}</h1>
         <p>Bugünkü çalışma rotan hazır. {plan.topic} ile başla, 10 soruluk mini testle pekiştir ve eksiklerini Derslit ile kapat.</p>
         <div className="kk-study-hero-actions" aria-label="Bugünkü öncelik">

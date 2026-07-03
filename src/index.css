@@ -22994,6 +22994,113 @@ body.theme-light .kk-study-weekly-grid article {
   }
 }
 
+/* Dashboard sizing tune: match latest visual notes. */
+body.theme-light .kk-study-hero {
+  min-height: clamp(17.5rem, 22vw, 21rem) !important;
+  padding: clamp(1.75rem, 3vw, 2.7rem) !important;
+}
+
+body.theme-light .kk-study-hero-copy h1 {
+  font-size: clamp(2.85rem, 5vw, 4.85rem) !important;
+}
+
+body.theme-light .kk-study-hero-copy > p {
+  max-width: 52rem !important;
+  font-size: clamp(1.02rem, 1.18vw, 1.16rem) !important;
+}
+
+body.theme-light .kk-study-desk-primary {
+  align-items: start !important;
+}
+
+body.theme-light .kk-study-route-card {
+  min-height: 0 !important;
+  grid-template-columns: minmax(0, 1.06fr) minmax(16.5rem, 0.5fr) !important;
+  gap: 0.85rem !important;
+  padding: 1rem !important;
+}
+
+body.theme-light .kk-study-route-main {
+  align-content: start !important;
+  gap: 0.85rem !important;
+}
+
+body.theme-light .kk-study-route-card h2 {
+  font-size: clamp(1.85rem, 2.65vw, 2.75rem) !important;
+}
+
+body.theme-light .kk-study-route-card p,
+body.theme-light .kk-study-derslit-lead {
+  font-size: 0.88rem !important;
+}
+
+body.theme-light .kk-study-route-facts {
+  gap: 0.5rem !important;
+}
+
+body.theme-light .kk-study-route-facts div {
+  padding: 0.62rem !important;
+}
+
+body.theme-light .kk-study-route-plan {
+  padding: 0.82rem !important;
+}
+
+body.theme-light .kk-study-route-plan ol {
+  gap: 0.42rem !important;
+}
+
+body.theme-light .kk-study-route-plan li {
+  padding: 0.42rem !important;
+}
+
+body.theme-light .kk-study-desk-secondary {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body.theme-light .kk-study-subjects {
+  width: 100% !important;
+}
+
+body.theme-light .kk-study-subject-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
+body.theme-light .kk-study-subject-card {
+  min-height: 12.25rem !important;
+  padding: 1.05rem !important;
+}
+
+@media (max-width: 1180px) {
+  body.theme-light .kk-study-route-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.theme-light .kk-study-subject-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body.theme-light .kk-study-hero {
+    min-height: auto !important;
+  }
+
+  body.theme-light .kk-study-hero-copy h1 {
+    font-size: clamp(2.2rem, 10vw, 3rem) !important;
+  }
+
+  body.theme-light .kk-study-subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  body.theme-light .kk-study-subject-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
