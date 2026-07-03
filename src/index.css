@@ -26391,6 +26391,134 @@ body.theme-night,
   color: var(--accent-text) !important;
 }
 
+/* Ders Yolu light theme contrast repair */
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-header,
+  .kk-path-current-card,
+  .kk-path-summary-tile,
+  .kk-island-card,
+  .kk-island-hero,
+  .kk-island-progress-card,
+  .kk-route-card,
+  .kk-topic-node,
+  .kk-learning-selected-card,
+  .kk-ai-map-card,
+  .kk-today-plan-card,
+  .kk-map-tip-card,
+  .kk-reward-card,
+  .kk-final-card
+) {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-header,
+  .kk-path-current-card,
+  .kk-island-card,
+  .kk-island-hero,
+  .kk-learning-selected-card
+) :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold, [class*="text-white"]) {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-header,
+  .kk-path-current-card,
+  .kk-island-card,
+  .kk-island-hero,
+  .kk-learning-selected-card,
+  .kk-ai-map-card,
+  .kk-today-plan-card,
+  .kk-map-tip-card
+) :where(p, small, li, .text-slate-500, .text-slate-600, .text-white\/60, .text-white\/70, .text-white\/75, .text-white\/80) {
+  color: var(--text-secondary, #475569) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-current-card [class*="bg-white"],
+  .kk-island-progress-card,
+  .kk-island-hero [class*="bg-white"],
+  .kk-learning-selected-card [class*="bg-white"]
+) {
+  background: rgba(248, 250, 252, 0.92) !important;
+  border-color: var(--border-contrast, #dbe3ef) !important;
+  color: var(--text-primary, #0f172a) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-current-card [class*="bg-white"] *,
+  .kk-island-progress-card *,
+  .kk-island-hero [class*="bg-white"] *,
+  .kk-learning-selected-card [class*="bg-white"] *
+) {
+  color: inherit !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-current-card .bg-slate-950,
+  .kk-island-icon-box,
+  .kk-learning-selected-card .bg-slate-950
+) {
+  background: linear-gradient(135deg, var(--accent, #4f46e5), var(--accent-hover, #4338ca)) !important;
+  color: var(--accent-text, #ffffff) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-current-card .bg-slate-950 *,
+  .kk-island-icon-box *,
+  .kk-learning-selected-card .bg-slate-950 *
+) {
+  color: var(--accent-text, #ffffff) !important;
+  stroke: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) .learning-path-page :where(
+  .kk-path-filter.is-active,
+  .kk-path-filter.is-active *,
+  .primary-button,
+  .primary-button *,
+  .kk-topic-orb,
+  .kk-topic-orb *,
+  .kk-plan-row span,
+  .kk-plan-row span *,
+  .kk-final-card [class*="from-violet"],
+  .kk-final-card [class*="from-violet"] *
+) {
+  color: var(--accent-text, #ffffff) !important;
+}
+
+body.theme-light .learning-path-page .kk-path-current-card :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-island-hero :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-learning-selected-card :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-ai-map-card :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-today-plan-card :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-map-tip-card :is(h1, h2, h3, h4, strong, b, .font-black) {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+body.theme-light .learning-path-page .kk-path-current-card :is(p, small, li, .text-slate-500, .text-slate-600, [class*="text-white"]),
+body.theme-light .learning-path-page .kk-island-hero :is(p, small, li, .text-slate-500, .text-slate-600, [class*="text-white"]),
+body.theme-light .learning-path-page .kk-learning-selected-card :is(p, small, li, .text-slate-500, .text-slate-600, [class*="text-white"]),
+body.theme-light .learning-path-page .kk-ai-map-card :is(p, small, li, .text-slate-500, .text-slate-600, [class*="text-white"]),
+body.theme-light .learning-path-page .kk-today-plan-card :is(p, small, li, .text-slate-500, .text-slate-600, [class*="text-white"]),
+body.theme-light .learning-path-page .kk-map-tip-card :is(p, small, li, .text-slate-500, .text-slate-600, [class*="text-white"]) {
+  color: var(--text-secondary, #475569) !important;
+}
+
+body.theme-light .learning-path-page .kk-path-current-card [class*="bg-white"] :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-island-hero [class*="bg-white"] :is(h1, h2, h3, h4, strong, b, .font-black),
+body.theme-light .learning-path-page .kk-learning-selected-card [class*="bg-white"] :is(h1, h2, h3, h4, strong, b, .font-black) {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+body.theme-light .learning-path-page :is(.primary-button, .primary-button *, .kk-path-filter.is-active, .kk-path-filter.is-active *, .kk-topic-orb, .kk-topic-orb *, .kk-plan-row span, .kk-plan-row span *) {
+  color: var(--accent-text, #ffffff) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
