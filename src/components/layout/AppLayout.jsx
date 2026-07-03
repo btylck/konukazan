@@ -88,27 +88,29 @@ export function AppLayout({ game }) {
           {visibleSideTabs.map((tab) => {
             const Icon = tab.icon;
             return (
-              <NavLink key={tab.to} to={tab.to} className={navClass}>
-                <Icon className="shrink-0" size={17} /> <span className="min-w-0 truncate">{tab.label}</span>
+              <NavLink key={tab.to} to={tab.to} className={navClass} aria-label={tab.label} title={tab.label}>
+                <Icon className="shrink-0" size={17} /> <span className="kk-sidebar-label min-w-0 truncate">{tab.label}</span>
               </NavLink>
             );
           })}
         </nav>
         <div className="kk-sidebar-mini-card relative mt-2.5 shrink-0 overflow-hidden rounded-[1rem] border border-neutral-800 bg-indigo-900 p-2.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
           <div className="relative grid grid-cols-2 gap-1.5">
-            <div>
+            <div className="kk-sidebar-stat-chip" aria-label={`${game.state.streak || 0} günlük seri`} title={`${game.state.streak || 0} günlük seri`}>
+              <Trophy size={15} aria-hidden="true" />
               <p className="text-[0.68rem] font-bold leading-none text-white/68">Seri</p>
-              <p className="mt-1 text-sm font-black leading-none">{game.state.streak || 0} gün</p>
+              <p className="mt-1 text-sm font-black leading-none">{game.state.streak || 0}</p>
             </div>
-            <div>
+            <div className="kk-sidebar-stat-chip" aria-label={`${game.state.xp || 0} XP`} title={`${game.state.xp || 0} XP`}>
+              <BarChart3 size={15} aria-hidden="true" />
               <p className="text-[0.68rem] font-bold leading-none text-white/68">XP</p>
               <p className="mt-1 text-sm font-black leading-none">{game.state.xp || 0}</p>
             </div>
           </div>
         </div>
-        <button type="button" onClick={logout} className="kk-sidebar-logout button-pop mt-2 flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] border border-slate-200 bg-[#FFFFFF] px-2.5 py-1.5 text-[0.82rem] font-black text-slate-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
+        <button type="button" onClick={logout} aria-label="Çıkış yap" title="Çıkış yap" className="kk-sidebar-logout button-pop mt-2 flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] border border-slate-200 bg-[#FFFFFF] px-2.5 py-1.5 text-[0.82rem] font-black text-slate-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
           <LogOut size={17} />
-          Çıkış yap
+          <span className="kk-sidebar-logout-label">Çıkış yap</span>
         </button>
       </aside>
 
