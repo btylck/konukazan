@@ -10,6 +10,8 @@ import {
   Brain,
   Calculator,
   Check,
+  CheckSquare,
+  ChevronLeft,
   ClipboardList,
   Clock,
   Code,
@@ -17,6 +19,7 @@ import {
   FileCheck2,
   FileText,
   Filter,
+  FolderOpen,
   Flag,
   Flame,
   Gift,
@@ -31,16 +34,17 @@ import {
   Bold,
   Heading1,
   Heading2,
-  Image,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
+  LayoutGrid,
   NotebookPen,
   Plus,
   Play,
   Printer,
   Quote,
+  Rows3,
   RotateCcw,
   Save as SaveIcon,
   Search,
@@ -50,12 +54,14 @@ import {
   Sparkles,
   Star,
   Target,
+  Tag,
   Trash2,
   Trophy,
   Underline,
   UserRound,
   Users,
   Wand2,
+  X,
   Zap,
 } from "lucide-react";
 import { subjects } from "../data/subjects";
@@ -3014,14 +3020,23 @@ export function SummariesPage() {
       })
     : null;
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [lessonFilter, setLessonFilter] = useState("Tümü");
   const [topicFilter, setTopicFilter] = useState("Tümü");
   const [typeFilter, setTypeFilter] = useState("Tümü");
+  const [libraryFilter, setLibraryFilter] = useState("all");
+  const [sortMode, setSortMode] = useState("updated");
+  const [viewMode, setViewMode] = useState("list");
+  const [mobilePane, setMobilePane] = useState(topicFromParam ? "editor" : "library");
+  const [showFilters, setShowFilters] = useState(false);
+  const [quickTitle, setQuickTitle] = useState("");
+  const [newTag, setNewTag] = useState("");
   const [selectedId, setSelectedId] = useState(topicFromParam ? "" : game.state.notes?.[0]?.id || "");
   const [draft, setDraft] = useState(() => initialNote || (game.state.notes?.[0] ? { ...game.state.notes[0] } : null));
   const [saveStatus, setSaveStatus] = useState("Kaydedildi");
   const [aiSuggestion, setAiSuggestion] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const editorRef = useRef(null);
   const notes = useMemo(() => game.state.notes || [], [game.state.notes]);
   const [renderedAt] = useState(() => Date.now());
   const { saveNote } = game;
@@ -3032,16 +3047,25 @@ export function SummariesPage() {
   const weeklyCount = notes.filter((note) => new Date(note.createdAt || note.updatedAt || 0).getTime() >= weekAgo).length;
   const lessonCounts = notes.reduce((acc, note) => ({ ...acc, [note.lesson]: (acc[note.lesson] || 0) + 1 }), {});
   const topLesson = Object.entries(lessonCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Henüz yok";
+  const allTags = Array.from(new Set(notes.flatMap((note) => note.tags || []))).sort((a, b) => a.localeCompare(b, "tr"));
+  const wordCount = String(draft?.content || "").trim() ? String(draft.content).trim().split(/\s+/).length : 0;
+  const characterCount = String(draft?.content || "").length;
   const topicFilterOptions = topics
     .filter((topic) => lessonFilter === "Tümü" || subjectOf(topic).name === lessonFilter)
     .map((topic) => topic.name);
   const filteredNotes = notes.filter((note) => {
     const text = `${note.title} ${note.lesson} ${note.topic} ${note.content} ${(note.tags || []).join(" ")}`.toLocaleLowerCase("tr");
-    const queryMatch = !search.trim() || text.includes(search.toLocaleLowerCase("tr"));
+    const queryMatch = !deferredSearch.trim() || text.includes(deferredSearch.toLocaleLowerCase("tr"));
     const lessonMatch = lessonFilter === "Tümü" || note.lesson === lessonFilter;
     const topicMatch = topicFilter === "Tümü" || note.topic === topicFilter;
     const typeMatch = typeFilter === "Tümü" || note.type === typeFilter;
-    return queryMatch && lessonMatch && topicMatch && typeMatch;
+    const libraryMatch = libraryFilter === "all" || (libraryFilter === "favorites" && note.isFavorite) || (libraryFilter === "recent" && new Date(note.updatedAt || note.createdAt || 0).getTime() >= weekAgo);
+    return queryMatch && lessonMatch && topicMatch && typeMatch && libraryMatch;
+  }).sort((a, b) => {
+    if (a.isFavorite !== b.isFavorite) return Number(b.isFavorite) - Number(a.isFavorite);
+    if (sortMode === "title") return String(a.title || "Başlıksız Not").localeCompare(String(b.title || "Başlıksız Not"), "tr");
+    if (sortMode === "lesson") return String(a.lesson || "").localeCompare(String(b.lesson || ""), "tr");
+    return new Date(b.updatedAt || b.createdAt || 0).getTime() - new Date(a.updatedAt || a.createdAt || 0).getTime();
   });
 
   useEffect(() => {
@@ -3065,12 +3089,25 @@ export function SummariesPage() {
     setSelectedId("");
     setDraft(next);
     setAiSuggestion(null);
+    setMobilePane("editor");
+  }
+
+  function quickCreateNote(event) {
+    event.preventDefault();
+    const title = quickTitle.trim();
+    const next = emptyNote({ title, type: "summary", tags: ["tekrar"] });
+    setSelectedId("");
+    setDraft(next);
+    setAiSuggestion(null);
+    setQuickTitle("");
+    setMobilePane("editor");
   }
 
   function selectNote(note) {
     setSelectedId(note.id);
     setDraft({ ...note });
     setAiSuggestion(null);
+    setMobilePane("editor");
   }
 
   function updateDraft(patch) {
@@ -3092,6 +3129,17 @@ export function SummariesPage() {
     updateDraft({ tags: current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag] });
   }
 
+  function addCustomTag(event) {
+    event.preventDefault();
+    const tag = newTag.trim().replace(/^#/, "").replace(/\s+/g, "-").toLocaleLowerCase("tr");
+    if (!tag || draft?.tags?.includes(tag)) {
+      setNewTag("");
+      return;
+    }
+    updateDraft({ tags: [...(draft?.tags || []), tag] });
+    setNewTag("");
+  }
+
   function applyTemplate(type) {
     updateDraft({
       type,
@@ -3106,6 +3154,7 @@ export function SummariesPage() {
       const next = notes.find((note) => note.id !== deleteTarget.id);
       setSelectedId(next?.id || "");
       setDraft(next ? { ...next } : null);
+      if (!next) setMobilePane("library");
     }
     setDeleteTarget(null);
   }
@@ -3147,12 +3196,42 @@ export function SummariesPage() {
     updateDraft({ content: `${draft?.content || ""}\n\n${snippet}`.trim() });
   }
 
+  function formatSelection(prefix, suffix = "", placeholder = "metin") {
+    const editor = editorRef.current;
+    const content = draft?.content || "";
+    if (!editor) {
+      insertSnippet(`${prefix}${placeholder}${suffix}`);
+      return;
+    }
+    const start = editor.selectionStart ?? content.length;
+    const end = editor.selectionEnd ?? start;
+    const selected = content.slice(start, end) || placeholder;
+    const inserted = `${prefix}${selected}${suffix}`;
+    updateDraft({ content: `${content.slice(0, start)}${inserted}${content.slice(end)}` });
+    window.requestAnimationFrame(() => {
+      editor.focus();
+      editor.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+    });
+  }
+
   function saveNow() {
     if (!draft) return;
     const saved = saveNote(draft);
     setSelectedId(saved.id);
     setDraft({ ...saved });
     setSaveStatus("Kaydedildi");
+  }
+
+  function handleNotesShortcut(event) {
+    if (!(event.ctrlKey || event.metaKey)) return;
+    if (event.key.toLocaleLowerCase("tr") === "s") {
+      event.preventDefault();
+      saveNow();
+    }
+    if (event.key.toLocaleLowerCase("tr") === "n") {
+      event.preventDefault();
+      createNote("summary");
+    }
   }
 
   function printDraft() {
@@ -3201,88 +3280,127 @@ export function SummariesPage() {
   }
 
   return (
-    <section className="kk-notes-page page-enter space-y-4">
-      <div className="kk-notes-hero premium-card">
-        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700 ring-1 ring-indigo-100">
-              <NotebookPen size={15} /> Öğrenci defteri
-            </div>
-            <h1 className="mt-3 text-3xl font-black leading-tight text-slate-900 md:text-4xl">Notlar</h1>
-            <p className="mt-2 max-w-3xl font-bold leading-6 text-slate-500">Kendi notlarını oluştur, düzenle, kaydet ve tekrar için tek yerde sakla.</p>
-          </div>
-          <div className="flex flex-wrap gap-2 lg:justify-end">
-            <SummaryHeroMetric label="Toplam" value={notes.length} />
-            <SummaryHeroMetric label="Bu hafta" value={weeklyCount} />
-            <SummaryHeroMetric label="Favori" value={favoriteCount} />
+    <section className="kk-notes-page kk-notes-v2 page-enter" onKeyDown={handleNotesShortcut}>
+      <header className="kk-notes-commandbar">
+        <div className="kk-notes-commandbar-copy">
+          <span className="kk-notes-eyebrow"><NotebookPen size={15} /> Çalışma defterim</span>
+          <div>
+            <h1>Notlar</h1>
+            <p>Düşünceni yakala, dersine bağla, sınavdan önce saniyeler içinde bul.</p>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <PrimaryButton icon={Plus} onClick={() => createNote("summary")}>Yeni not oluştur</PrimaryButton>
-          <GhostButton icon={Wand2} onClick={() => { if (!draft) createNote("summary"); buildAiSuggestion("tidy"); }}>Derslit notumu toparlasın</GhostButton>
-          {notes[0] ? <GhostButton icon={FileText} onClick={() => selectNote(notes[0])}>Son notu aç</GhostButton> : null}
+        <div className="kk-notes-commandbar-actions">
+          <span className="kk-notes-sync"><Check size={14} /> Supabase ile eşitlenir</span>
+          <button type="button" className="kk-notes-primary-action" onClick={() => createNote("summary")}><Plus size={18} /> Yeni not <kbd>Ctrl N</kbd></button>
         </div>
-      </div>
+      </header>
 
-      <div className="kk-notes-layout">
-        <aside className="kk-notes-left space-y-3 xl:sticky xl:top-5 xl:self-start">
-          <div className="kk-notes-panel-card">
-            <div className="flex items-center gap-2 rounded-2xl border border-white/70 bg-white/72 px-3 py-3 shadow-inner backdrop-blur">
-              <Search size={18} className="text-indigo-600" />
-              <input value={search} onChange={(event) => setSearch(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none placeholder:text-slate-400" placeholder="Not, konu veya ders ara..." />
+      <form className="kk-notes-quick-capture" onSubmit={quickCreateNote}>
+        <div className="kk-notes-quick-icon"><Plus size={20} /></div>
+        <input value={quickTitle} onChange={(event) => setQuickTitle(event.target.value)} placeholder="Hızlı bir not başlat…" aria-label="Hızlı not başlığı" />
+        <div className="kk-notes-quick-hints">
+          <span>{notes.length} not</span>
+          <span>{favoriteCount} sabit</span>
+        </div>
+        <button type="submit">Yazmaya başla <ChevronLeft size={16} /></button>
+      </form>
+
+      <div className={`kk-notes-layout ${mobilePane === "editor" ? "is-editor-open" : "is-library-open"}`}>
+        <aside className="kk-notes-left">
+          <div className="kk-notes-library-head">
+            <div>
+              <p className="kk-notes-section-kicker">Kütüphane</p>
+              <h2>Notlarım</h2>
             </div>
-            <div className="mt-3 grid gap-2">
+            <div className="kk-notes-view-toggle" aria-label="Not görünümü">
+              <button type="button" className={viewMode === "list" ? "is-active" : ""} onClick={() => setViewMode("list")} aria-label="Liste görünümü"><Rows3 size={16} /></button>
+              <button type="button" className={viewMode === "grid" ? "is-active" : ""} onClick={() => setViewMode("grid")} aria-label="Kart görünümü"><LayoutGrid size={16} /></button>
+            </div>
+          </div>
+
+          <div className="kk-notes-library-nav">
+            {[
+              ["all", "Tüm notlar", notes.length, FolderOpen],
+              ["favorites", "Sabitlenenler", favoriteCount, Star],
+              ["recent", "Son 7 gün", weeklyCount, Clock],
+            ].map(([id, label, count, Icon]) => (
+              <button key={id} type="button" className={libraryFilter === id ? "is-active" : ""} onClick={() => setLibraryFilter(id)}><Icon size={16} /><span>{label}</span><b>{count}</b></button>
+            ))}
+          </div>
+
+          <div className="kk-notes-searchbox">
+            <Search size={17} />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Başlık, içerik veya etiket ara" aria-label="Notlarda ara" />
+            {search ? <button type="button" onClick={() => setSearch("")} aria-label="Aramayı temizle"><X size={15} /></button> : null}
+          </div>
+
+          <div className="kk-notes-library-tools">
+            <button type="button" className={showFilters ? "is-active" : ""} onClick={() => setShowFilters((value) => !value)}><Filter size={15} /> Filtrele</button>
+            <select value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Notları sırala">
+              <option value="updated">Son düzenlenen</option>
+              <option value="title">Başlığa göre</option>
+              <option value="lesson">Derse göre</option>
+            </select>
+          </div>
+
+          {showFilters ? (
+            <div className="kk-notes-filter-drawer">
               <SummarySelect value={lessonFilter} onChange={(value) => { setLessonFilter(value); setTopicFilter("Tümü"); }} options={["Tümü", ...subjects.map((subject) => subject.name)]} />
               <SummarySelect value={topicFilter} onChange={setTopicFilter} options={["Tümü", ...topicFilterOptions]} />
               <SummarySelect value={typeFilter} onChange={setTypeFilter} options={["Tümü", ...noteTypes.map((type) => type.id)]} labels={Object.fromEntries(noteTypes.map((type) => [type.id, type.label]))} />
             </div>
-          </div>
+          ) : null}
 
-          <div className="space-y-2.5">
+          <div className={`kk-notes-library-list is-${viewMode}`}>
             {filteredNotes.length ? filteredNotes.map((note) => (
-              <button key={note.id} type="button" onClick={() => selectNote(note)} className={`kk-note-list-card interactive-card w-full text-left transition ${selectedId === note.id ? "is-active" : ""}`}>
+              <button key={note.id} type="button" onClick={() => selectNote(note)} className={`kk-note-list-card ${selectedId === note.id ? "is-active" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="line-clamp-1 font-black text-slate-900">{note.title || "Başlıksız Not"}</h3>
                   <Star size={18} className={note.isFavorite ? "fill-yellow-400 text-yellow-500" : "text-slate-300"} />
                 </div>
-                <p className="mt-1 text-xs font-black text-indigo-600">{note.lesson} · {note.topic}</p>
+                <p className="kk-note-list-meta">{note.lesson} <span>·</span> {note.topic}</p>
                 <p className="mt-2 line-clamp-2 text-sm font-semibold leading-5 text-slate-500">{notePreview(note)}</p>
-                <div className="mt-3 flex flex-wrap gap-1">
-                  {(note.tags || []).slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-black text-slate-500">#{tag}</span>)}
+                <div className="kk-note-list-footer">
+                  <div>{(note.tags || []).slice(0, 2).map((tag) => <span key={tag}>#{tag}</span>)}</div>
+                  <time>{relativeTime(note.updatedAt)}</time>
                 </div>
-                <p className="mt-3 text-xs font-bold text-slate-400">Son düzenleme: {relativeTime(note.updatedAt)}</p>
               </button>
             )) : (
-              <div className="kk-notes-panel-card text-center">
-                <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-400 text-white"><NotebookPen /></div>
+              <div className="kk-notes-library-empty">
+                <div><NotebookPen /></div>
                 <h3 className="mt-3 font-black text-slate-900">Henüz notun yok</h3>
-                <p className="mt-1 text-sm font-bold leading-5 text-slate-500">İlk notunu oluştur ve konuları kendi cümlelerinle düzenle.</p>
-                <PrimaryButton className="mt-4" onClick={() => createNote("summary")}>İlk notunu oluştur</PrimaryButton>
+                <p>Aramana uygun not bulunamadı. Filtreleri temizleyebilir veya yeni bir not açabilirsin.</p>
+                <button type="button" onClick={() => createNote("summary")}><Plus size={15} /> Yeni not</button>
               </div>
             )}
           </div>
         </aside>
 
-        <main className="kk-notes-main kk-summary-editor-shell rounded-[2rem] bg-transparent p-0">
+        <main className="kk-notes-main kk-summary-editor-shell">
           {draft ? (
             <div className="kk-doc-editor">
+              <div className="kk-notes-mobile-editor-head">
+                <button type="button" onClick={() => setMobilePane("library")}><ChevronLeft size={18} /> Notlarım</button>
+                <span>{saveStatus}</span>
+              </div>
               <div className="kk-doc-toolbar">
                 <div className="kk-doc-toolbar-row">
-                  <EditorIconButton label="Başlık 1" onClick={() => insertSnippet("# Başlık")}><Heading1 size={18} /></EditorIconButton>
-                  <EditorIconButton label="Başlık 2" onClick={() => insertSnippet("## Alt başlık")}><Heading2 size={17} /></EditorIconButton>
-                  <EditorIconButton label="Küçük başlık" onClick={() => insertSnippet("Ara başlık: ")}><span className="text-[11px] font-black">Aa</span></EditorIconButton>
+                  <EditorIconButton label="Başlık 1" onClick={() => formatSelection("# ", "", "Başlık")}><Heading1 size={18} /></EditorIconButton>
+                  <EditorIconButton label="Başlık 2" onClick={() => formatSelection("## ", "", "Alt başlık")}><Heading2 size={17} /></EditorIconButton>
                   <ToolbarDivider />
-                  <EditorIconButton label="Kalın" onClick={() => insertSnippet("**Önemli:** ")}><Bold size={17} /></EditorIconButton>
-                  <EditorIconButton label="İtalik" onClick={() => insertSnippet("_Vurgu:_ ")}><Italic size={17} /></EditorIconButton>
-                  <EditorIconButton label="Altı çizili" onClick={() => insertSnippet("__Altı çizili not__")}><Underline size={17} /></EditorIconButton>
+                  <EditorIconButton label="Kalın" onClick={() => formatSelection("**", "**")}><Bold size={17} /></EditorIconButton>
+                  <EditorIconButton label="İtalik" onClick={() => formatSelection("_", "_")}><Italic size={17} /></EditorIconButton>
+                  <EditorIconButton label="Altı çizili" onClick={() => formatSelection("__", "__")}><Underline size={17} /></EditorIconButton>
                   <ToolbarDivider />
-                  <EditorIconButton label="Görsel notu" onClick={() => insertSnippet("Görsel: ")}><Image size={17} /></EditorIconButton>
                   <EditorIconButton label="Bağlantı" onClick={() => insertSnippet("Bağlantı: ")}><LinkIcon size={17} /></EditorIconButton>
                   <EditorIconButton label="Kod" onClick={() => insertSnippet("Kod / formül:\n")}><Code size={17} /></EditorIconButton>
                   <ToolbarDivider />
-                  <EditorIconButton label="Madde" onClick={() => insertSnippet("- ")}><List size={17} /></EditorIconButton>
-                  <EditorIconButton label="Numaralı liste" onClick={() => insertSnippet("1. ")}><ListOrdered size={17} /></EditorIconButton>
-                  <EditorIconButton label="Alıntı" onClick={() => insertSnippet("> Not: ")}><Quote size={17} /></EditorIconButton>
+                  <EditorIconButton label="Madde" onClick={() => formatSelection("- ")}><List size={17} /></EditorIconButton>
+                  <EditorIconButton label="Numaralı liste" onClick={() => formatSelection("1. ")}><ListOrdered size={17} /></EditorIconButton>
+                  <EditorIconButton label="Kontrol listesi" onClick={() => formatSelection("- [ ] ")}><CheckSquare size={17} /></EditorIconButton>
+                  <EditorIconButton label="Alıntı" onClick={() => formatSelection("> ")}><Quote size={17} /></EditorIconButton>
+                  <span className="kk-doc-toolbar-spacer" />
+                  <span className="kk-doc-save-state"><Check size={13} /> {saveStatus}</span>
                 </div>
                 <div className="kk-doc-toolbar-row">
                   <InlineEditorSelect value={draft.lesson} onChange={(value) => updateDraft({ lesson: value })} options={subjects.map((subject) => subject.name)} />
@@ -3292,35 +3410,43 @@ export function SummariesPage() {
                   <EditorIconButton label="Favori" disabled={!draft.id} onClick={() => { game.toggleNoteFavorite(draft.id); updateDraft({ isFavorite: !draft.isFavorite }); }}><Star size={17} className={draft.isFavorite ? "fill-yellow-400 text-yellow-500" : ""} /></EditorIconButton>
                   <EditorIconButton label="Sil" onClick={() => setDeleteTarget(draft)}><Trash2 size={17} /></EditorIconButton>
                   <ToolbarDivider />
-                  <button type="button" onClick={saveNow} className="kk-doc-action primary"><SaveIcon size={15} /> Kaydet</button>
-                  <button type="button" onClick={() => createNote("summary")} className="kk-doc-action"><FileText size={15} /> Yeni</button>
+                  <button type="button" onClick={saveNow} className="kk-doc-action primary"><SaveIcon size={15} /> Kaydet <kbd>Ctrl S</kbd></button>
                   <button type="button" onClick={printDraft} className="kk-doc-action"><Printer size={15} /> Çıktı Al</button>
                   <button type="button" onClick={() => insertSnippet(noteTemplates[draft.type] || noteTemplates.summary)} className="kk-doc-action"><Download size={15} /> Şablon</button>
-                  <span className="kk-doc-save-state">{saveStatus} · {relativeTime(draft.updatedAt)}</span>
                 </div>
               </div>
 
               <div className="kk-doc-meta-strip">
-                {noteTags.map((tag) => (
+                <Tag size={15} />
+                {Array.from(new Set([...noteTags, ...allTags])).slice(0, 10).map((tag) => (
                   <button key={tag} type="button" onClick={() => toggleTag(tag)} className={`kk-doc-tag ${draft.tags?.includes(tag) ? "is-active" : ""}`}>#{tag}</button>
                 ))}
+                <form className="kk-doc-tag-form" onSubmit={addCustomTag}>
+                  <input value={newTag} onChange={(event) => setNewTag(event.target.value)} placeholder="Etiket ekle" aria-label="Yeni etiket" />
+                  <button type="submit" aria-label="Etiketi ekle"><Plus size={14} /></button>
+                </form>
               </div>
 
               <div className="kk-summary-writing-surface kk-doc-page">
+                <div className="kk-doc-breadcrumb"><span>{draft.lesson}</span><b>/</b><span>{draft.topic}</span><b>/</b><span>{noteTypes.find((type) => type.id === draft.type)?.label}</span></div>
                 <input value={draft.title} onChange={(event) => updateDraft({ title: event.target.value })} className="kk-doc-title-input" placeholder="Not başlığını yaz" />
                 <textarea
+                  ref={editorRef}
                   value={draft.content}
                   onChange={(event) => updateDraft({ content: event.target.value })}
                   className="kk-summary-textarea w-full resize-y border-0 bg-transparent font-semibold text-slate-800 outline-none placeholder:text-slate-400"
                   placeholder="Buraya kendi notunu yaz..."
                 />
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                  <span className="text-sm font-black text-slate-500">Şablondan başla:</span>
+                <div className="kk-doc-footer">
+                  <div><span>{wordCount} kelime</span><span>{characterCount} karakter</span><span>Son düzenleme {relativeTime(draft.updatedAt)}</span></div>
+                  <div className="kk-doc-template-row">
+                  <span>Şablon:</span>
                   {noteTypes.slice(0, 4).map((type) => (
-                    <button key={type.id} type="button" onClick={() => applyTemplate(type.id)} className="button-pop rounded-full border border-slate-100 bg-slate-50 px-3 py-2 text-xs font-black text-slate-600 hover:text-indigo-700">
+                    <button key={type.id} type="button" onClick={() => applyTemplate(type.id)}>
                       {type.label}
                     </button>
                   ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -3392,15 +3518,6 @@ export function SummariesPage() {
         </Modal>
       ) : null}
     </section>
-  );
-}
-
-function SummaryHeroMetric({ label, value }) {
-  return (
-    <div className="rounded-2xl border border-white/70 bg-white/72 px-4 py-3 shadow-inner backdrop-blur">
-      <p className="text-[11px] font-black uppercase tracking-[0.08em] text-slate-500">{label}</p>
-      <p className="mt-0.5 text-xl font-black text-slate-900">{value}</p>
-    </div>
   );
 }
 
