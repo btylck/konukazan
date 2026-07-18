@@ -1,0 +1,466 @@
+/* Rebuilt KonuKazan application header. */
+
+body.theme-light #root .kk-topbar-rebuilt {
+  position: relative !important;
+  isolation: isolate;
+  z-index: 45 !important;
+  display: grid !important;
+  width: 100% !important;
+  height: 86px !important;
+  min-height: 86px !important;
+  grid-template-columns: minmax(230px, 0.8fr) minmax(270px, 1fr) auto !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  margin: 0 0 1.15rem !important;
+  padding: 0.7rem 0.8rem 0.7rem 0.9rem !important;
+  overflow: visible !important;
+  border: 1px solid #dbe4f0 !important;
+  border-radius: 1.45rem !important;
+  background:
+    radial-gradient(circle at 4% 50%, rgba(79, 70, 229, 0.09), transparent 25%),
+    radial-gradient(circle at 96% 50%, rgba(245, 158, 11, 0.08), transparent 24%),
+    rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  box-shadow:
+    0 18px 45px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(18px);
+}
+
+body.theme-light #root .kk-topbar-rebuilt::before {
+  position: absolute;
+  inset: auto 1.35rem -1px 1.35rem;
+  height: 2px;
+  content: "";
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #6366f1 22%, #a855f7 52%, #f59e0b 82%, transparent);
+  opacity: 0.52;
+}
+
+body.theme-light #root .kk-topbar-mobile-brand {
+  display: none !important;
+}
+
+body.theme-light #root .kk-topbar-identity {
+  display: flex !important;
+  min-width: 0;
+  align-items: center !important;
+  gap: 0.72rem !important;
+}
+
+body.theme-light #root .kk-topbar-identity .kk-profile-trigger,
+body.theme-light #root .kk-topbar-identity .profile-photo {
+  width: 48px !important;
+  height: 48px !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: 0 0 0 1px #cbd5e1, 0 9px 22px rgba(79, 70, 229, 0.16) !important;
+}
+
+body.theme-light #root .kk-topbar-identity-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.08rem;
+}
+
+body.theme-light #root .kk-topbar-identity-copy > span {
+  color: #4f46e5 !important;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+body.theme-light #root .kk-topbar-identity-copy strong {
+  overflow: hidden;
+  color: #0f172a !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-light #root .kk-topbar-identity-copy small {
+  color: #64748b !important;
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1.15;
+  text-transform: capitalize;
+}
+
+body.theme-light #root .kk-topbar-focus {
+  display: grid !important;
+  min-width: 0;
+  height: 60px !important;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.72rem !important;
+  border: 1px solid rgba(99, 102, 241, 0.16) !important;
+  border-radius: 1.05rem !important;
+  background: linear-gradient(115deg, rgba(238, 242, 255, 0.92), rgba(250, 245, 255, 0.74)) !important;
+  color: #312e81 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  text-align: left;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease !important;
+}
+
+body.theme-light #root .kk-topbar-focus:hover,
+body.theme-light #root .kk-topbar-focus:focus-visible {
+  border-color: rgba(79, 70, 229, 0.36) !important;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.11), inset 0 1px 0 #ffffff !important;
+  transform: translateY(-1px);
+}
+
+body.theme-light #root .kk-topbar-focus-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: linear-gradient(145deg, #6366f1, #4338ca);
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
+}
+
+body.theme-light #root .kk-app-shell .kk-topbar-rebuilt .kk-topbar-focus-icon svg.lucide {
+  --kk-icon-color: #ffffff;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  filter: drop-shadow(0 2px 3px rgba(30, 27, 75, 0.28)) !important;
+}
+
+body.theme-light #root .kk-topbar-focus-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+body.theme-light #root .kk-topbar-focus-copy small {
+  color: #6366f1 !important;
+  font-size: 0.58rem;
+  font-weight: 950;
+  letter-spacing: 0.1em;
+}
+
+body.theme-light #root .kk-topbar-focus-copy strong {
+  overflow: hidden;
+  color: #1e1b4b !important;
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1.12;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-light #root .kk-topbar-focus-track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.13);
+}
+
+body.theme-light #root .kk-topbar-focus-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  transition: width 500ms ease;
+}
+
+body.theme-light #root .kk-topbar-actions {
+  display: flex !important;
+  min-width: 0;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 0.48rem !important;
+}
+
+body.theme-light #root :where(.kk-topbar-menu, .kk-topbar-link, .kk-topbar-plus, .kk-topbar-logout) {
+  height: 44px !important;
+  min-height: 44px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.42rem !important;
+  border-radius: 0.9rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+}
+
+body.theme-light #root .kk-topbar-menu {
+  display: none !important;
+  width: 44px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+}
+
+body.theme-light #root .kk-topbar-link {
+  position: relative;
+  display: inline-flex !important;
+  padding: 0 0.72rem !important;
+  border: 1px solid #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  color: #334155 !important;
+}
+
+body.theme-light #root .kk-topbar-link b {
+  position: absolute;
+  top: -0.38rem;
+  right: -0.3rem;
+  display: grid;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  place-items: center;
+  padding: 0 0.22rem;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff !important;
+  font-size: 0.58rem;
+  box-shadow: 0 5px 12px rgba(239, 68, 68, 0.28);
+}
+
+body.theme-light #root .kk-topbar-plus {
+  display: inline-flex !important;
+  padding: 0 0.8rem !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
+  background: linear-gradient(135deg, #1e1b4b, #312e81) !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 8px 18px rgba(49, 46, 129, 0.16) !important;
+}
+
+body.theme-light #root .kk-topbar-plus span,
+body.theme-light #root .kk-app-shell .kk-topbar-rebuilt .kk-topbar-plus svg.lucide {
+  --kk-icon-color: #fef3c7;
+  color: #fef3c7 !important;
+  stroke: currentColor !important;
+}
+
+body.theme-light #root .kk-topbar-resources {
+  display: flex !important;
+  height: 48px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: rgba(248, 250, 252, 0.86);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+body.theme-light #root .kk-topbar-resources button {
+  position: relative;
+  display: grid !important;
+  min-width: 54px;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-content: center;
+  column-gap: 0.3rem;
+  padding: 0.26rem 0.56rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #334155 !important;
+  transition: background-color 160ms ease !important;
+}
+
+body.theme-light #root .kk-topbar-resources button + button {
+  border-left: 1px solid #e2e8f0 !important;
+}
+
+body.theme-light #root .kk-topbar-resources button:hover,
+body.theme-light #root .kk-topbar-resources button:focus-visible {
+  background: #ffffff !important;
+}
+
+body.theme-light #root .kk-topbar-resources button svg {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+body.theme-light #root .kk-topbar-resources button:nth-child(1) svg { color: #ea580c !important; }
+body.theme-light #root .kk-topbar-resources button:nth-child(2) svg { color: #e11d48 !important; }
+body.theme-light #root .kk-topbar-resources button:nth-child(3) svg { color: #d97706 !important; }
+
+body.theme-light #root .kk-topbar-resources button span {
+  align-self: end;
+  color: #0f172a !important;
+  font-size: 0.72rem;
+  font-weight: 950;
+  line-height: 1;
+}
+
+body.theme-light #root .kk-topbar-resources button small {
+  align-self: start;
+  color: #64748b !important;
+  font-size: 0.5rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+body.theme-light #root .kk-topbar-logout {
+  display: inline-flex !important;
+  padding: 0 0.68rem !important;
+  border: 1px solid #fee2e2 !important;
+  background: #fffafa !important;
+  color: #be123c !important;
+}
+
+body.theme-light #root :where(.kk-topbar-link, .kk-topbar-logout):hover,
+body.theme-light #root :where(.kk-topbar-link, .kk-topbar-logout):focus-visible {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 1279px) {
+  body.theme-light #root .kk-topbar-rebuilt {
+    grid-template-columns: minmax(210px, 1fr) minmax(235px, 0.85fr) auto !important;
+    gap: 0.65rem !important;
+  }
+
+  body.theme-light #root .kk-topbar-link span,
+  body.theme-light #root .kk-topbar-logout span,
+  body.theme-light #root .kk-topbar-resources small {
+    display: none !important;
+  }
+
+  body.theme-light #root .kk-topbar-link,
+  body.theme-light #root .kk-topbar-logout {
+    width: 44px !important;
+    padding: 0 !important;
+  }
+
+  body.theme-light #root .kk-topbar-resources button {
+    min-width: 44px;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr;
+    gap: 0.22rem;
+    padding-inline: 0.4rem !important;
+  }
+
+  body.theme-light #root .kk-topbar-resources button svg {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 1050px) {
+  body.theme-light #root .kk-topbar-rebuilt {
+    grid-template-columns: minmax(205px, 1fr) auto !important;
+  }
+
+  body.theme-light #root .kk-topbar-focus {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  body.theme-light #root .kk-topbar-rebuilt {
+    display: flex !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+    margin: 0 0 1rem !important;
+    padding: 0.5rem 0.58rem 0.5rem 0.72rem !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 1.15rem !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
+  }
+
+  body.theme-light #root .kk-topbar-rebuilt::before {
+    right: 1rem;
+    left: 1rem;
+  }
+
+  body.theme-light #root .kk-topbar-mobile-brand {
+    display: flex !important;
+    min-width: 0;
+    align-items: center;
+  }
+
+  body.theme-light #root .kk-topbar-mobile-brand .kk-logo-lockup {
+    display: flex !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  body.theme-light #root .kk-topbar-mobile-brand .kk-logo-mark,
+  body.theme-light #root .kk-topbar-mobile-brand .kk-logo-icon,
+  body.theme-light #root .kk-topbar-mobile-brand img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  body.theme-light #root .kk-topbar-mobile-brand .kk-logo-brand {
+    display: inline !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    color: #312e81 !important;
+    font-size: 0.94rem !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
+
+  body.theme-light #root .kk-topbar-mobile-brand .kk-logo-subtitle {
+    display: none !important;
+  }
+
+  body.theme-light #root .kk-topbar-identity,
+  body.theme-light #root .kk-topbar-focus,
+  body.theme-light #root .kk-topbar-link,
+  body.theme-light #root .kk-topbar-resources,
+  body.theme-light #root .kk-topbar-logout {
+    display: none !important;
+  }
+
+  body.theme-light #root .kk-topbar-actions {
+    display: flex !important;
+    flex: 0 0 auto;
+    gap: 0.4rem !important;
+  }
+
+  body.theme-light #root .kk-topbar-menu {
+    display: grid !important;
+  }
+
+  body.theme-light #root .kk-topbar-plus {
+    display: inline-flex !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+  }
+
+  body.theme-light #root .kk-topbar-plus span {
+    display: none !important;
+  }
+}
+
+@media (max-width: 380px) {
+  body.theme-light #root .kk-topbar-mobile-brand .kk-logo-brand {
+    font-size: 0.88rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-light #root .kk-topbar-rebuilt *,
+  body.theme-light #root .kk-topbar-rebuilt *::before,
+  body.theme-light #root .kk-topbar-rebuilt *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}

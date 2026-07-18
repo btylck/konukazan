@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, Calculator, ClipboardCheck, FileCheck2, Home, LogOut, Menu, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, Trophy, User, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Calculator, ChevronRight, ClipboardCheck, Coins, FileCheck2, Flame, Heart, Home, LogOut, Menu, Newspaper, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, Trophy, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -8,7 +8,6 @@ import { clearAuthSession, updateLocalUserMetadata } from "../../lib/supabaseAut
 import { updateProfileFields } from "../../lib/supabaseDb";
 import { studentDisplayName } from "../../utils/displayName";
 import { normalizeUsername, validateSafeName, validateUsername } from "../../utils/profileValidation";
-import { CoinCounter, HeartCounter } from "../ui/Counters";
 import { Logo } from "../ui/Logo";
 import { ProfilePhoto } from "../ui/ProfilePhoto";
 import { PremiumBadge } from "../plus/PlanComponents";
@@ -210,7 +209,12 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const greetingName = studentDisplayName(game.state);
+  const headerName = greetingName.replace(/^Merhaba\s+/i, "").trim() || greetingName;
   const isDashboard = location.pathname === "/app" || location.pathname === "/app/dashboard";
+  const dailyGoal = Math.max(1, Number(game.state.dailyGoal || 3));
+  const dailyCompleted = Math.min(dailyGoal, Math.max(0, Number(game.state.dailyCompleted || 0)));
+  const dailyProgress = Math.round((dailyCompleted / dailyGoal) * 100);
+  const todayLabel = new Intl.DateTimeFormat("tr-TR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   async function logout() {
     await clearAuthSession();
@@ -218,35 +222,67 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
   }
 
   return (
-    <header className={`kk-top-header ${isDashboard ? "is-dashboard" : ""} relative z-30 mb-6 flex items-center justify-between gap-3 ${desktop ? "" : "lg:hidden"}`}>
-      <div className="flex items-center gap-3">
-        <ProfileMenu key={location.pathname} game={game} />
-        <div className={`kk-header-copy ${desktop ? "lg:block" : ""}`}>
-          <p className="text-sm font-black text-neutral-700">{brandConfig.appName}</p>
-          <p className="text-xl font-black text-slate-900">
-            Merhaba {greetingName} 👋
-          </p>
-          <p className="text-sm font-bold text-slate-500">Bugünkü rotan hazır.</p>
-        </div>
-        <div className={desktop ? "hidden" : ""}><Logo compact /></div>
+    <header className={`kk-top-header kk-topbar-rebuilt ${isDashboard ? "is-dashboard" : ""} ${desktop ? "" : "lg:hidden"}`}>
+      <div className="kk-topbar-mobile-brand" aria-hidden="true">
+        <Logo compact />
       </div>
-      <div className="flex items-center gap-2">
-        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="button-pop grid h-12 w-12 place-items-center rounded-2xl border border-slate-200 bg-[#FFFFFF] font-black text-slate-900 shadow-sm shadow-neutral-950/5 lg:hidden">
+
+      <div className="kk-topbar-identity">
+        <ProfileMenu key={location.pathname} game={game} />
+        <div className="kk-topbar-identity-copy">
+          <span>{brandConfig.appName} · {game.state.grade || "8. sınıf"}</span>
+          <strong>Merhaba, {headerName}</strong>
+          <small>{todayLabel}</small>
+        </div>
+      </div>
+
+      <button type="button" className="kk-topbar-focus" onClick={() => navigate("/app/path")} aria-label="Bugünün çalışma rotasını aç">
+        <span className="kk-topbar-focus-icon"><Target size={20} /></span>
+        <span className="kk-topbar-focus-copy">
+          <small>BUGÜNÜN ROTASI</small>
+          <strong>{dailyCompleted}/{dailyGoal} görev tamamlandı</strong>
+          <span className="kk-topbar-focus-track" aria-hidden="true"><i style={{ width: `${dailyProgress}%` }} /></span>
+        </span>
+        <ChevronRight size={18} />
+      </button>
+
+      <div className="kk-topbar-actions">
+        <button type="button" onClick={onMenuClick} aria-label="Tüm menüyü aç" className="kk-topbar-menu button-pop">
           <Menu size={20} />
         </button>
-        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-header-blog-button button-pop relative hidden h-12 items-center justify-center rounded-2xl border border-slate-200 bg-[#FFFFFF] px-4 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:inline-flex">
-          Bloglar
-          <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-red-500 px-1 text-[0.68rem] font-black leading-none text-white shadow-md shadow-red-500/30">1</span>
+
+        <button type="button" onClick={() => navigate("/blog")} aria-label="Bloglar sayfasını aç" className="kk-topbar-link button-pop">
+          <Newspaper size={17} />
+          <span>Bloglar</span>
+          <b aria-label="1 yeni blog">1</b>
         </button>
-        <div className="kk-header-streak-chip hidden rounded-2xl border border-slate-200 bg-[#FFFFFF] px-4 py-3 text-sm font-black text-slate-900 shadow-sm shadow-neutral-950/5 sm:block">
-          {game.state.streak || 0} günlük seri
+
+        <button type="button" onClick={() => navigate("/app/plus")} aria-label="KonuKazan Plus sayfasını aç" className="kk-topbar-plus button-pop">
+          <Sparkles size={16} />
+          <span>{game.state.isPlus ? "Plus aktif" : "Plus'a geç"}</span>
+        </button>
+
+        <div className="kk-topbar-resources" aria-label="Hesap kaynakları">
+          <button type="button" onClick={() => navigate("/app/league")} aria-label={`${game.state.streak || 0} günlük seri`}>
+            <Flame size={18} />
+            <span>{game.state.streak || 0}</span>
+            <small>Seri</small>
+          </button>
+          <button type="button" onClick={() => navigate("/app/shop")} aria-label={`${game.state.hearts || 0} kalp`}>
+            <Heart size={18} />
+            <span>{game.state.hearts || 0}</span>
+            <small>Kalp</small>
+          </button>
+          <button type="button" onClick={() => navigate("/app/shop")} aria-label={`${game.state.coins || 0} coin`}>
+            <Coins size={18} />
+            <span>{game.state.coins || 0}</span>
+            <small>Coin</small>
+          </button>
         </div>
-        <PremiumBadge user={game.state} compact />
-        <HeartCounter count={game.state.hearts} />
-        <CoinCounter count={game.state.coins} />
-        <button type="button" onClick={logout} aria-label="Çıkış yap" className="button-pop hidden h-12 items-center gap-2 rounded-2xl border border-rose-100 bg-[#FFFFFF] px-3 text-sm font-black text-rose-600 shadow-sm shadow-neutral-950/5 md:flex">
+
+        <button type="button" onClick={logout} aria-label="Çıkış yap" className="kk-topbar-logout button-pop">
           <LogOut size={18} />
-          Çıkış
+          <span>Çıkış</span>
         </button>
       </div>
     </header>
