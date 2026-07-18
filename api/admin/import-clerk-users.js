@@ -113,6 +113,12 @@ async function listClerkUsers() {
   return users;
 }
 
+function connectionError(error, source) {
+  const cause = error?.cause;
+  const detail = cause?.code || cause?.message || error?.message || "unknown_error";
+  return `${source}: ${detail}`;
+}
+
 function clerkUserToProfileRow(user, usedUsernames) {
   const email = primaryEmail(user).toLowerCase();
   const seed = cleanUsername(user.username || email.split("@")[0] || user.first_name || "ogrenci");
@@ -211,7 +217,13 @@ export default async function handler(req, res) {
 
   try {
     let imported = 0;
-    const users = CLERK_SECRET_KEY ? await listClerkUsers() : [];
+    let importWarning = "";
+    const users = CLERK_SECRET_KEY
+      ? await listClerkUsers().catch((error) => {
+        importWarning = connectionError(error, "clerk_sync_failed");
+        return [];
+      })
+      : [];
     const usedUsernames = new Set();
     const rows = users.map((user) => clerkUserToProfileRow(user, usedUsernames)).filter((row) => row.clerk_user_id && row.email);
 
@@ -252,11 +264,12 @@ export default async function handler(req, res) {
       ok: true,
       imported,
       clerkImportSkipped: !CLERK_SECRET_KEY,
+      importWarning,
       metrics,
       users: usersPayload,
       leagueFlags,
     });
   } catch (error) {
-    return json(res, 500, { ok: false, error: error?.message || "import_failed" });
+    return json(res, 500, { ok: false, error: connectionError(error, "supabase_read_failed") });
   }
 }

@@ -495,10 +495,29 @@ export async function fetchAdminOverview(state = {}) {
       if (payload) return { ...payload, status: response.status, httpOk: response.ok };
       return response.ok ? { ok: true, status: response.status, httpOk: true } : { ok: false, status: response.status, httpOk: false, error: "admin_overview_failed" };
     })
-    .catch(() => null);
-  if (serverOverview) return serverOverview;
-  if (!supabaseReady) return null;
-  return rpc("admin_overview", {}).catch(() => null);
+    .catch((error) => ({
+      ok: false,
+      error: error?.message || "admin_api_unreachable",
+      httpOk: false,
+    }));
+  if (serverOverview?.ok) return serverOverview;
+  if (!supabaseReady) return serverOverview;
+
+  try {
+    const directOverview = normalizeRpcJson(await rpc("admin_overview", {}));
+    if (!directOverview) return serverOverview;
+    return {
+      ...directOverview,
+      ok: true,
+      source: "supabase_rpc",
+      importWarning: serverOverview?.error || serverOverview?.reason || "",
+    };
+  } catch (error) {
+    return serverOverview || {
+      ok: false,
+      error: error?.message || "admin_overview_failed",
+    };
+  }
 }
 
 export async function handleDailyActivity(state) {

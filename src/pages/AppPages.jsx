@@ -6592,7 +6592,7 @@ export function AdminPanelPage() {
   const overviewStatusText = overviewLoading
     ? "Canlı kullanıcı kayıtları yükleniyor..."
     : overview?.ok
-      ? `${realUsers.length} gerçek profil kaydı okundu${overview.clerkImportSkipped ? "; Clerk import env olmadığı için atlandı" : ""}.`
+      ? `${realUsers.length} gerçek profil kaydı okundu${overview.source === "supabase_rpc" ? "; doğrudan Supabase bağlantısı kullanıldı" : ""}${overview.clerkImportSkipped ? "; Clerk aktarımı yapılandırılmadığı için atlandı" : ""}.`
       : overviewError === "admin_required"
         ? "Admin yetkisi doğrulanamadı. Sadece btylck hesabı bu listeyi görebilir."
         : overviewError === "missing_supabase_server_env"
