@@ -7,9 +7,10 @@ import { Logo } from "../ui/Logo";
 
 const publicLinks = [
   { label: "Ana Sayfa", to: "/", end: true },
-  { label: "Hakkında", to: "/hakkinda" },
+  { label: "Özellikler", to: "/#features" },
+  { label: "Derslit", to: "/#derslit" },
   { label: "Bloglar", to: "/bloglar" },
-  { label: "İletişim", to: "/#contact" },
+  { label: "Hakkında", to: "/hakkinda" },
 ];
 
 export function PublicHeader() {
@@ -52,9 +53,9 @@ export function PublicHeader() {
 
   function handleAnchorClick(event, to) {
     setMenuOpen(false);
-    if (to !== "/#contact" || location.pathname !== "/") return;
+    if (!to.startsWith("/#") || location.pathname !== "/") return;
     event.preventDefault();
-    document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+    document.querySelector(to.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -71,7 +72,7 @@ export function PublicHeader() {
               to={item.to}
               end={item.end}
               onClick={(event) => handleAnchorClick(event, item.to)}
-              className={({ isActive }) => `kk-public-nav-link ${isActive && item.to !== "/#contact" ? "is-active" : ""}`}
+              className={({ isActive }) => `kk-public-nav-link ${isActive && !item.to.startsWith("/#") ? "is-active" : ""}`}
             >
               {item.label}
             </NavLink>
@@ -104,7 +105,7 @@ export function PublicHeader() {
                 to={item.to}
                 end={item.end}
                 onClick={(event) => handleAnchorClick(event, item.to)}
-                className={({ isActive }) => isActive && item.to !== "/#contact" ? "is-active" : ""}
+                className={({ isActive }) => isActive && !item.to.startsWith("/#") ? "is-active" : ""}
               >
                 {item.label}<ArrowRight size={18} />
               </NavLink>
