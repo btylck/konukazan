@@ -144,7 +144,7 @@ export function AppLayout({ game }) {
           <TopHeader game={game} desktop onMenuClick={() => setMobileMenuOpen(true)} />
           <Outlet context={game} />
           <footer className="mt-8 pb-6 text-center text-xs font-semibold text-slate-500">
-            KonuKazan © 2026 — YLCK Labs
+            KonuKazan © 2026 — Batu Yalçuk tarafından geliştirilmiştir.
           </footer>
         </div>
       </main>

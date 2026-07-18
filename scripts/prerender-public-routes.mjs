@@ -57,11 +57,11 @@ function routeBody(route) {
 
   if (route.pathname === "/bloglar") return `${intro}${blogListMarkup()}`;
   if (route.pathname === "/obp-hesaplama") return `${intro}<section><h2>OBP nasıl hesaplanır?</h2><p>Ortaokul başarı puanı için 6, 7 ve 8. sınıf yıl sonu başarı puanları kullanılır. KonuKazan hesaplama aracı sonucu görünür hale getirirken tercih listenizi düzenlemenize yardımcı olur.</p></section>`;
-  return `${intro}<section><h2>Öğrencinin bir sonraki adımını netleştirmek</h2><p>Batu Yalçuk ve YLCK Labs tarafından geliştirilen KonuKazan, LGS hazırlığını anlaşılır, ölçülebilir ve sürdürülebilir hale getirmeyi amaçlar.</p></section>`;
+  return `${intro}<section><h2>Batu Yalçuk kimdir?</h2><p>Batu Yalçuk, LGS odaklı eğitim platformu KonuKazan'ın kurucusu ve geliştiricisidir. Platformun ürün fikrini, öğrenci deneyimini ve yazılımını geliştirmektedir.</p></section><section><h2>Öğrencinin bir sonraki adımını netleştirmek</h2><p>Batu Yalçuk tarafından geliştirilen KonuKazan, LGS hazırlığını anlaşılır, ölçülebilir ve sürdürülebilir hale getirmeyi amaçlar.</p></section>`;
 }
 
 function prerenderMarkup(route) {
-  return `<div id="root"><div class="seo-prerender">${navMarkup()}<main>${routeBody(route)}</main><footer><p>© 2026 KonuKazan · YLCK Labs</p></footer></div></div>`;
+  return `<div id="root"><div class="seo-prerender">${navMarkup()}<main>${routeBody(route)}</main><footer><p>© 2026 KonuKazan · Batu Yalçuk tarafından geliştirilmiştir.</p></footer></div></div>`;
 }
 
 function renderRoute(route) {

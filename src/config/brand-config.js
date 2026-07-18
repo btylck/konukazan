@@ -1,7 +1,7 @@
 export const BRAND = {
   name: "KonuKazan",
   domain: "KonuKazan.com",
-  tagline: "KonuKazan | YLCK Labs",
+  tagline: "KonuKazan | Batu Yalçuk tarafından geliştirildi",
   description:
     "KonuKazan ile ders calismayi oyunlastir. Gorevleri tamamla, ilerlemeni takip et ve basariya ulas.",
   colors: {

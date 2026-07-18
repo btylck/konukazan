@@ -1,7 +1,7 @@
 {
   "name": "KonuKazan",
   "short_name": "KonuKazan",
-  "description": "KonuKazan | YLCK Labs ile ders çalışmayı düzenle. Görevleri tamamla, ilerlemeni takip et, konuları daha iyi öğren ve başarıya ulaş.",
+  "description": "Batu Yalçuk tarafından geliştirilen KonuKazan ile ders çalışmayı düzenle, ilerlemeni takip et ve LGS çalışma rotanı oluştur.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

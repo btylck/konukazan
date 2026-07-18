@@ -248,8 +248,8 @@ function PageLoading() {
     <section className="nexa-loading-screen" aria-label="Yukleniyor" role="status">
       <div className="nexa-loading-stack">
         <div className="nexa-loading-spinner" aria-hidden="true" />
-        <img className="nexa-loading-logo" src="/brand/ylck-labs-logo.png" alt="YLCK Labs" width="64" height="64" />
-        <p className="nexa-loading-title">YLCK Labs</p>
+        <img className="nexa-loading-logo" src="/brand/konukazan-icon-64.png?v=8" alt="KonuKazan" width="64" height="64" />
+        <p className="nexa-loading-title">KonuKazan</p>
       </div>
     </section>
   );

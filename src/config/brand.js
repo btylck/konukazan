@@ -6,7 +6,7 @@ export const brandConfig = {
   title: "KonuKazan | LGS Calisma Platformu",
   description:
     "KonuKazan ile ders calismayi duzenle. Gorevleri tamamla, ilerlemeni takip et ve basariya ulas.",
-  slogan: "KonuKazan | YLCK Labs",
+  slogan: "KonuKazan | Batu Yalçuk tarafından geliştirildi",
   shortSlogan: "Ogret, ilerle, kazan.",
   brandImage: BRAND_ICON,
   profileImage: BRAND_ICON,

@@ -15,7 +15,7 @@ export function PublicFooter() {
           <Link to="/bloglar">Bloglar</Link>
           <Link to="/sign-in">Giriş Yap</Link>
         </nav>
-        <small>KonuKazan © 2026 — YLCK Labs</small>
+        <small>KonuKazan © 2026 — Batu Yalçuk tarafından geliştirilmiştir.</small>
       </div>
     </footer>
   );

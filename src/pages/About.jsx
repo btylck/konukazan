@@ -14,38 +14,11 @@ import { Link } from "react-router-dom";
 import { PublicFooter } from "../components/public/PublicFooter";
 import { PublicHeader } from "../components/public/PublicHeader";
 
-const siteUrl = "https://www.konukazan.com";
-
-const aboutSchema = {
-  "@context": "https://schema.org",
-  "@type": "AboutPage",
-  "@id": `${siteUrl}/hakkinda#about-page`,
-  url: `${siteUrl}/hakkinda`,
-  name: "KonuKazan Hakkında",
-  description: "KonuKazan’ın LGS öğrencileri için geliştirdiği konu, test, analiz ve çalışma rotası sistemini keşfedin.",
-  mainEntity: {
-    "@type": ["Organization", "EducationalOrganization"],
-    "@id": `${siteUrl}/#organization`,
-    name: "KonuKazan",
-    url: siteUrl,
-    founder: {
-      "@type": "Person",
-      "@id": `${siteUrl}/hakkinda#batu-yalcuk`,
-      name: "Batu Yalçuk",
-      description: "KonuKazan’ın kurucusu ve geliştiricisi.",
-      worksFor: {
-        "@type": "Organization",
-        name: "YLCK Labs",
-      },
-    },
-  },
-};
-
 const identityItems = [
   ["01", "Platform", "KonuKazan"],
   ["02", "Odak", "8. sınıf ve LGS"],
   ["03", "Sistem", "Konu • Test • Analiz • Rota"],
-  ["04", "Geliştirici", "Batu Yalçuk / YLCK Labs"],
+  ["04", "Kurucu / geliştirici", "Batu Yalçuk"],
 ];
 
 const problemFlow = [
@@ -72,18 +45,17 @@ const principles = [
 export function AboutPage() {
   return (
     <main className="kk-public-about-page kk-journal-page min-h-dvh">
-      <script type="application/ld+json">{JSON.stringify(aboutSchema)}</script>
       <PublicHeader />
 
       <section className="kk-journal-about-hero" aria-labelledby="about-heading">
         <div className="kk-journal-about-copy">
           <p className="kk-journal-eyebrow">KonuKazan hakkında</p>
-          <h1 id="about-heading">LGS çalışmasını <em>daha sakin</em> ve anlaşılır hâle getiriyoruz.</h1>
+          <h1 id="about-heading">Batu Yalçuk ve <em>KonuKazan</em> hakkında.</h1>
           <p className="kk-journal-lead">
             KonuKazan; konu anlatımı, mini test, yanlış analizi ve günlük çalışma rotasını tek bir yerde
             birleştiren, 8. sınıf öğrencileri için geliştirilmiş modern bir LGS platformudur.
           </p>
-          <p className="kk-journal-founder-line">Batu Yalçuk tarafından, YLCK Labs çatısı altında geliştiriliyor.</p>
+          <p className="kk-journal-founder-line">KonuKazan, Batu Yalçuk tarafından geliştirilmiştir.</p>
           <div className="kk-journal-actions">
             <Link to="/sign-up" className="kk-journal-primary">Platformu Keşfet <ArrowRight size={18} /></Link>
             <Link to="/sign-in" className="kk-journal-secondary">Giriş Yap</Link>
@@ -119,12 +91,13 @@ export function AboutPage() {
           <p>Kurucu / geliştirici</p>
           <div className="kk-journal-monogram" aria-hidden="true">BY</div>
           <h2>Batu Yalçuk</h2>
-          <strong>YLCK Labs</strong>
-          <span>KonuKazan’ın kurucusu ve geliştiricisi</span>
+          <strong>KonuKazan’ın kurucusu</strong>
+          <span>Platformun kurucusu ve geliştiricisi</span>
         </div>
         <div className="kk-journal-founder-story">
-          <p className="kk-journal-eyebrow">Ürünün arkasındaki fikir</p>
-          <h2>Bir öğrencinin gözünden tasarlandı.</h2>
+          <p className="kk-journal-eyebrow">Batu Yalçuk kimdir?</p>
+          <h2>KonuKazan’ın kurucusu ve geliştiricisi.</h2>
+          <p>Batu Yalçuk, LGS odaklı eğitim platformu KonuKazan’ın kurucusu ve geliştiricisidir. Platformun ürün fikrini, öğrenci deneyimini ve yazılımını geliştirmektedir.</p>
           <p>KonuKazan’ı yalnızca test çözülen sıradan bir site olarak değil; öğrencinin hangi konuda zorlandığını görebildiği, gelişimini takip edebildiği ve bugün ne çalışacağını anlayabildiği modern bir çalışma sistemi olarak tasarlıyorum.</p>
           <p>KonuKazan’ın temel fikri basit: iyi bir eğitim platformu yalnızca bilgi vermemeli; öğrencinin bir sonraki adımını netleştirmeli, gelişimini görünür hâle getirmeli ve düzenli çalışmayı kolaylaştırmalıdır.</p>
           <small>Batu Yalçuk — Kurucu ve geliştirici</small>

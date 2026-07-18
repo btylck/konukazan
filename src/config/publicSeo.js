@@ -17,10 +17,10 @@ const coreRoutes = [
   },
   {
     pathname: "/hakkinda",
-    title: "KonuKazan Hakkında | Batu Yalçuk ve YLCK Labs",
-    description: "Batu Yalçuk ve YLCK Labs tarafından geliştirilen KonuKazan'ın LGS çalışma sürecini nasıl daha sakin, anlaşılır ve düzenli hâle getirdiğini keşfedin.",
-    heading: "KonuKazan hakkında",
-    summary: "KonuKazan, LGS öğrencilerinin bugün ne çalışacağını netleştiren sade ve ölçülebilir bir çalışma deneyimi oluşturmak için geliştiriliyor.",
+    title: "Batu Yalçuk | KonuKazan Kurucusu ve Geliştiricisi",
+    description: "Batu Yalçuk, LGS odaklı eğitim platformu KonuKazan'ın kurucusu ve geliştiricisidir. KonuKazan'ın amacı ve geliştirme yaklaşımı hakkında bilgi alın.",
+    heading: "Batu Yalçuk ve KonuKazan hakkında",
+    summary: "KonuKazan, kurucusu ve geliştiricisi Batu Yalçuk tarafından LGS öğrencilerinin bugün ne çalışacağını netleştirmek için geliştirilmektedir.",
     priority: "0.8",
     changefreq: "monthly",
     schemaType: "AboutPage",
@@ -92,6 +92,17 @@ export function createPageStructuredData(route) {
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#organization` },
   };
+
+  if (route.pathname === "/hakkinda") {
+    return {
+      ...base,
+      mainEntity: { "@id": `${SITE_URL}/hakkinda#batu-yalcuk` },
+      about: [
+        { "@id": `${SITE_URL}/hakkinda#batu-yalcuk` },
+        { "@id": `${SITE_URL}/#organization` },
+      ],
+    };
+  }
 
   if (route.schemaType !== "BlogPosting") return base;
 
