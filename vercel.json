@@ -1,8 +1,25 @@
 {
+  "redirects": [
+    { "source": "/blog", "destination": "/bloglar", "permanent": true },
+    { "source": "/obp-hesapla", "destination": "/obp-hesaplama", "permanent": true }
+  ],
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/app/:path*", "destination": "/noindex.html" },
+    { "source": "/login", "destination": "/noindex.html" },
+    { "source": "/register", "destination": "/noindex.html" },
+    { "source": "/sign-in", "destination": "/noindex.html" },
+    { "source": "/sign-up", "destination": "/noindex.html" },
+    { "source": "/forgot-password", "destination": "/noindex.html" },
+    { "source": "/onboarding", "destination": "/noindex.html" },
+    { "source": "/profile-complete", "destination": "/noindex.html" },
+    { "source": "/profile", "destination": "/noindex.html" },
+    { "source": "/plus", "destination": "/noindex.html" },
+    { "source": "/exams", "destination": "/noindex.html" },
+    { "source": "/exam/:path*", "destination": "/noindex.html" },
+    { "source": "/hakkinda", "destination": "/hakkinda/index.html" },
+    { "source": "/bloglar", "destination": "/bloglar/index.html" },
+    { "source": "/bloglar/:slug", "destination": "/bloglar/:slug/index.html" },
+    { "source": "/obp-hesaplama", "destination": "/obp-hesaplama/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

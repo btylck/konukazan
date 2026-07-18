@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "dev:host": "vite --host 0.0.0.0 --port 5173",
-    "build": "vite build",
+    "prebuild": "node scripts/generate-seo-assets.mjs",
+    "build": "vite build && node scripts/prerender-public-routes.mjs",
+    "seo:generate": "node scripts/generate-seo-assets.mjs",
     "lint": "eslint .",
     "verify:routes": "node scripts/verify-routes.mjs",
     "validate:questions": "node scripts/validateQuestions.mjs",

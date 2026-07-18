@@ -17,6 +17,7 @@
       content="KonuKazan ile LGS konu anlatımı, mini test, gelişim takibi ve günlük çalışma rotasını tek yerde yönetin."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KonuKazan" />
     <meta property="og:url" content="https://www.konukazan.com/" />
     <meta property="og:image" content="https://www.konukazan.com/og-image.png?v=8" />
     <meta property="og:image:width" content="1200" />
@@ -45,22 +46,41 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png?v=8" />
     <link rel="manifest" href="/site.webmanifest?v=8" />
 
-    <script type="application/ld+json">
+    <script type="application/ld+json" data-konukazan-site-schema>
       {
         "@context": "https://schema.org",
-        "@type": ["Organization", "EducationalOrganization"],
-        "@id": "https://www.konukazan.com/#organization",
-        "name": "KonuKazan",
-        "url": "https://www.konukazan.com/",
-        "logo": "https://www.konukazan.com/brand/konukazan-icon.png?v=8",
-        "description": "KonuKazan, YLCK Labs tarafından geliştirilen; LGS öğrencileri için konu anlatımı, mini test, gelişim analizi ve günlük çalışma takibi sunan eğitim platformudur.",
-        "founder": {
-          "@type": "Person",
-          "@id": "https://www.konukazan.com/hakkinda#batu-yalcuk",
-          "name": "Batu Yalçuk",
-          "description": "Batu Yalçuk, KonuKazan adlı LGS odaklı eğitim platformunun kurucusu ve geliştiricisidir."
-        },
-        "sameAs": ["https://www.konukazan.com/hakkinda"]
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.konukazan.com/#website",
+            "url": "https://www.konukazan.com/",
+            "name": "KonuKazan",
+            "alternateName": ["Konu Kazan", "konukazan.com"],
+            "inLanguage": "tr-TR",
+            "publisher": { "@id": "https://www.konukazan.com/#organization" }
+          },
+          {
+            "@type": ["Organization", "EducationalOrganization"],
+            "@id": "https://www.konukazan.com/#organization",
+            "name": "KonuKazan",
+            "alternateName": "Konu Kazan",
+            "url": "https://www.konukazan.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://www.konukazan.com/brand/konukazan-icon.png?v=8",
+              "width": 1024,
+              "height": 1024
+            },
+            "description": "KonuKazan, YLCK Labs tarafından geliştirilen; LGS öğrencileri için konu anlatımı, mini test, gelişim analizi ve günlük çalışma takibi sunan eğitim platformudur.",
+            "founder": {
+              "@type": "Person",
+              "@id": "https://www.konukazan.com/hakkinda#batu-yalcuk",
+              "name": "Batu Yalçuk",
+              "description": "Batu Yalçuk, KonuKazan adlı LGS odaklı eğitim platformunun kurucusu ve geliştiricisidir."
+            },
+            "sameAs": ["https://www.konukazan.com/hakkinda"]
+          }
+        ]
       }
     </script>
     <style>

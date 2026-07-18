@@ -1,5 +1,4 @@
-const SITE_URL = "https://www.konukazan.com";
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png?v=7`;
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "../config/publicSeo";
 
 function ensureMeta(name, attribute = "name") {
   let tag = document.head.querySelector(`meta[${attribute}="${name}"]`);
@@ -21,6 +20,17 @@ function ensureCanonical() {
   return link;
 }
 
+function ensureStructuredData() {
+  let script = document.head.querySelector('script[data-konukazan-page-schema]');
+  if (!script) {
+    script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.konukazanPageSchema = "true";
+    document.head.appendChild(script);
+  }
+  return script;
+}
+
 export function absoluteUrl(pathname = "/") {
   const normalizedPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
   return new URL(normalizedPath, SITE_URL).toString();
@@ -34,6 +44,8 @@ export function applySeo({
   robots = "index,follow,max-image-preview:large",
   ogType = "website",
   image = DEFAULT_OG_IMAGE,
+  structuredData = null,
+  publishedTime = null,
 }) {
   const canonicalUrl = absoluteUrl(canonicalPath);
   const pageUrl = absoluteUrl(pathname);
@@ -44,6 +56,7 @@ export function applySeo({
   ensureMeta("og:title", "property").setAttribute("content", title);
   ensureMeta("og:description", "property").setAttribute("content", description);
   ensureMeta("og:type", "property").setAttribute("content", ogType);
+  ensureMeta("og:site_name", "property").setAttribute("content", SITE_NAME);
   ensureMeta("og:url", "property").setAttribute("content", canonicalUrl);
   ensureMeta("og:image", "property").setAttribute("content", image);
   ensureMeta("twitter:card").setAttribute("content", "summary_large_image");
@@ -52,6 +65,20 @@ export function applySeo({
   ensureMeta("twitter:image").setAttribute("content", image);
   ensureMeta("twitter:url").setAttribute("content", canonicalUrl);
   ensureCanonical().setAttribute("href", canonicalUrl);
+
+  const publishedMeta = document.head.querySelector('meta[property="article:published_time"]');
+  if (publishedTime) {
+    ensureMeta("article:published_time", "property").setAttribute("content", publishedTime);
+  } else if (publishedMeta) {
+    publishedMeta.remove();
+  }
+
+  const schemaScript = document.head.querySelector('script[data-konukazan-page-schema]');
+  if (structuredData) {
+    ensureStructuredData().textContent = JSON.stringify(structuredData);
+  } else if (schemaScript) {
+    schemaScript.remove();
+  }
 
   return { canonicalUrl, pageUrl };
 }

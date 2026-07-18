@@ -5,6 +5,7 @@ import { AppLayout } from "./components/layout/AppLayout";
 import { ScrollToTop } from "./components/layout/ScrollToTop";
 import { CookieBanner } from "./components/ui/CookieBanner";
 import { isBtylckAdminIdentity } from "./config/adminAccess";
+import { createPageStructuredData, getPublicSeo } from "./config/publicSeo";
 import { ClerkSessionBridge } from "./integrations/ClerkSessionBridge";
 import { clerkAuthReady, hasAuthSession } from "./lib/supabaseAuth";
 import { applySeo } from "./lib/seo";
@@ -12,6 +13,7 @@ import { useGameState } from "./store/useGameState";
 import { Auth } from "./pages/Auth";
 import { AboutPage } from "./pages/About";
 import { Blog } from "./pages/Blog";
+import { BlogPost } from "./pages/BlogPost";
 import { Landing } from "./pages/Landing";
 import { Onboarding } from "./pages/Onboarding";
 import { ProfileComplete } from "./pages/ProfileComplete";
@@ -67,6 +69,7 @@ export default function App() {
         <Route path="/forgot-password" element={<PublicOnlyRoute><Auth game={game} /></PublicOnlyRoute>} />
         <Route path="/blog" element={<Navigate to="/bloglar" replace />} />
         <Route path="/bloglar" element={<Blog />} />
+        <Route path="/bloglar/:slug" element={<BlogPost />} />
         <Route path="/obp-hesapla" element={<Navigate to="/obp-hesaplama" replace />} />
         <Route path="/obp-hesaplama" element={<PageShell><ObpCalculatorPage standalone /></PageShell>} />
         <Route path="/hakkinda" element={<AboutPage />} />
@@ -122,46 +125,16 @@ function SeoController() {
   const location = useLocation();
   const pathname = location.pathname;
 
-  if (pathname === "/") {
+  const publicSeo = getPublicSeo(pathname);
+  if (publicSeo) {
     applySeo({
-      title: "KonuKazan | LGS Konu Anlatımı, Mini Test ve Çalışma Takibi",
-      description:
-        "KonuKazan, 8. sınıf ve LGS öğrencileri için konu anlatımı, mini test, gelişim takibi ve günlük çalışma rotası sunan eğitim platformudur.",
+      title: publicSeo.title,
+      description: publicSeo.description,
       pathname,
-      canonicalPath: "/",
-    });
-    return null;
-  }
-
-  if (pathname === "/hakkinda") {
-    applySeo({
-      title: "KonuKazan Hakkında | Batu Yalçuk ve YLCK Labs",
-      description:
-        "Batu Yalçuk ve YLCK Labs tarafından geliştirilen KonuKazan'ın LGS çalışma sürecini nasıl daha sakin, anlaşılır ve düzenli hâle getirdiğini keşfedin.",
-      pathname,
-      canonicalPath: "/hakkinda",
-    });
-    return null;
-  }
-
-  if (pathname === "/bloglar" || pathname === "/blog") {
-    applySeo({
-      title: "KonuKazan Blog | 2026 LGS Kaynaklari, Duyurular ve Rehberler",
-      description:
-        "2026 LGS kaynaklari, soru kitapciklari, duyurular ve calisma rehberleri KonuKazan Blog sayfasinda bir arada.",
-      pathname,
-      canonicalPath: "/bloglar",
-    });
-    return null;
-  }
-
-  if (pathname === "/obp-hesaplama" || pathname === "/obp-hesapla") {
-    applySeo({
-      title: "LGS Tercih Merkezi | OBP Hesaplama ve Tercihlerim | KonuKazan",
-      description:
-        "KonuKazan LGS Tercih Merkezi ile OBP hesapla, il ve ilceye gore okullari filtrele, tercih listeni olustur ve Derslit AI ile tercih risk analizini gor.",
-      pathname,
-      canonicalPath: "/obp-hesaplama",
+      canonicalPath: publicSeo.pathname,
+      ogType: publicSeo.schemaType === "BlogPosting" ? "article" : "website",
+      structuredData: createPageStructuredData(publicSeo),
+      publishedTime: publicSeo.post?.publishedAt || null,
     });
     return null;
   }

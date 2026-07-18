@@ -73,8 +73,8 @@ export function Blog() {
           </div>
           <h2>{featured.title}</h2>
           <p>{featured.description}</p>
-          <Link to={featured.id === "2026-lgs-sorulari-ve-cevaplari" ? "/app/tests" : "/register"} className="kk-blog-card-button">
-            {featured.id === "2026-lgs-sorulari-ve-cevaplari" ? "Benzer Soruları Çöz" : "Denemelere göz at"} <ArrowRight size={18} />
+          <Link to={`/bloglar/${featured.id}`} className="kk-blog-card-button">
+            Yazıyı oku <ArrowRight size={18} />
           </Link>
         </article>
         <aside className="kk-blog-side-note">
@@ -94,6 +94,7 @@ export function Blog() {
             <h2>{post.title}</h2>
             <p>{post.description}</p>
             <time>{post.date}</time>
+            <Link to={`/bloglar/${post.id}`} className="kk-blog-card-button">Yazıyı oku <ArrowRight size={17} /></Link>
           </article>
         ))}
       </section>
