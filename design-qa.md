@@ -1,38 +1,45 @@
-# KonuKazan Public Entry Redesign — Design QA
+# KonuKazan Hakkında ve Giriş Yenilemesi — Design QA
 
-## Source
+## Kaynak ve hedef
 
-- Selected direction: option 3
-- Reference image: `C:\Users\batuy\.codex\generated_images\019f74cc-0788-7ac3-9add-baf6f452ea30\exec-6d002992-0aa5-4e30-93e8-6337e93a20e0.png`
+- Seçilen görsel yön: mevcut canlı ana sayfanın editoryal, sakin ve grid tabanlı tasarım dili.
+- Ana yön referansı: `C:\Users\batuy\.codex\generated_images\019f74cc-0788-7ac3-9add-baf6f452ea30\exec-6d002992-0aa5-4e30-93e8-6337e93a20e0.png`
+- Canlı ana sayfa: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\source-live-home-1440.jpg`
+- Önceki canlı Hakkında: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\source-live-about-1440.jpg`
+- Önceki canlı giriş: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\source-live-sign-in-1440.jpg`
 
-## Implementation evidence
+## Uygulama kanıtları
 
-- Landing desktop, signed-out state, 1440×1024: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\public-entry-redesign\01-landing-desktop.jpg`
-- Sign-in desktop, 1440×1024: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\public-entry-redesign\02-sign-in-desktop.jpg`
-- Landing mobile, signed-in state, 390×844: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\public-entry-redesign\03-landing-mobile.jpg`
-- Sign-in mobile, 390×844: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\public-entry-redesign\04-sign-in-mobile.jpg`
+- Hakkında masaüstü, 1440×900: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\implementation-about-1440.jpg`
+- Giriş masaüstü, 1440×900: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\implementation-sign-in-1440.jpg`
+- Hakkında mobil, 390×844: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\implementation-about-390.jpg`
+- Giriş mobil, 390×844: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\about-auth-redesign\implementation-sign-in-390.jpg`
 
-## Comparison history
+## Karşılaştırma geçmişi
 
-1. Full-view comparison placed the selected reference and the first landing capture in the same visual input. The editorial grid, split hero, three-benefit strip and navy sign-in band matched the selected direction. The live implementation deliberately uses the real KonuKazan brand asset instead of recreating the more detailed generated cube.
-2. A second full-view comparison used the signed-out implementation state. This confirmed the `Ücretsiz Başla` and `Giriş yap` actions, headline hierarchy, benefit rhythm and sign-in band were all present in the same conversion path as the reference.
-3. Focused authentication comparison placed the reference's dark sign-in language and the implemented sign-in route in the same input. This exposed a legacy `-webkit-text-fill-color` rule that made the dark-panel heading unreadable.
-4. The heading, supporting copy and benefit labels were given explicit dark-surface foregrounds, then the desktop and mobile sign-in captures were repeated.
+1. Canlı ana sayfa ve yeni Hakkında ekranı aynı görsel girdide karşılaştırıldı. Instrument Serif/Inter dengesi, ince grid, mor vurgu, koyu metin ve gerçek KonuKazan logosu ortak bir ürün ailesi oluşturuyor.
+2. Eski canlı giriş ve yeni giriş aynı girdide karşılaştırıldı. Yeni çözüm Clerk davranışını bozmadan marka tarafını daha sakin bir editoryal kompozisyona, form tarafını da kalıcı etiketlere ve belirgin odak durumlarına taşıyor.
+3. 390 px Hakkında ve giriş ekranları birlikte incelendi. Başlık sarımları, kart genişlikleri, form alanları ve kenar boşlukları taşmadan korunuyor.
+4. 320 px sınırında ek taşma ve mobil menü testi yapıldı. Menü açıldığında ilk bağlantıya odaklanıyor, gövdeyi kilitliyor; Escape ile kapanıp odağı menü düğmesine döndürüyor.
 
-## Findings and fixes
+## Bulgular ve düzeltmeler
 
-- P0: none.
-- P1 fixed: dark sign-in brand-panel heading inherited a navy text fill from the legacy readability layer. It now renders white on `#061a3a`.
-- P1 fixed: the public landing conversion path previously separated the main message from sign-in. The new navy entry band keeps Google/email entry and registration within the first-page flow.
-- P2 fixed: mobile hero typography, real brand mark and benefit cards now stack without horizontal overflow at 390 px.
-- P2 accepted: the production brand cube is intentionally flatter than the generated reference asset; using the real product asset preserves identity and avoids a fabricated approximation.
+- P0: yok.
+- P1 düzeltildi: Hakkında sayfasındaki ürün hikâyesi eski eşdeğer kart yığınından ürün odaklı bir akışa dönüştürüldü; problem, süreç, kurucu, ilkeler ve gelecek birbirinden ayırt ediliyor.
+- P1 düzeltildi: giriş ekranındaki marka ve form hiyerarşisi yenilendi; Clerk resmi görünüm anahtarları ve yerel hesap dalı aynı tasarım sistemine bağlandı.
+- P1 düzeltildi: herkese açık sayfalardaki ayrı üst barlar tek erişilebilir bileşende birleştirildi; `/blog` yönlendirmesi `/bloglar` kanonik rotasını koruyor.
+- P2 düzeltildi: `Giriş yap`, `Giriş` ve `Blog` varyasyonları ana dönüşüm rotasında `Giriş Yap` ve `Bloglar` olarak standardize edildi.
+- P2 düzeltildi: 390 ve 320 px genişliklerde Hakkında ve giriş sayfalarının `scrollWidth` değeri viewport genişliğiyle aynı.
+- P2 kabul edildi: kurucu fotoğrafı olmadığı için briefte izin verilen `BY` monogramı kullanıldı; sahte portre veya yaklaşık görsel üretilmedi.
 
-## Interaction and responsive checks
+## Etkileşim, erişilebilirlik ve teknik kontroller
 
-- Landing email `Devam` opens the sign-in flow.
-- `Ücretsiz Başla` opens the registration flow.
-- Sign-in and registration forms remain functional in the existing local/Clerk branches.
-- Landing mobile: `clientWidth 390`, `scrollWidth 390`.
-- Sign-in mobile: `clientWidth 390`, `scrollWidth 390`.
+- Ortak mobil menü: odak tuzağı, Escape ile kapanma, odağı geri verme ve body scroll lock doğrulandı.
+- Giriş formu: kalıcı etiketler, e-posta/şifre alanları, şifre göster/gizle ve mevcut gönderim akışı doğrulandı.
+- Hakkında masaüstü: `clientWidth 1440`, `scrollWidth 1440`.
+- Hakkında mobil: `clientWidth 390`, `scrollWidth 390`.
+- Hakkında 320 sınırı: `clientWidth 320`, `scrollWidth 320`.
+- Giriş mobil: `clientWidth 390`, `scrollWidth 390`.
+- Üretim derlemesi, ESLint, route doğrulaması ve production veri denetimi geçti.
 
 final result: passed

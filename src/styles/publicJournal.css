@@ -1,0 +1,1544 @@
+/* KonuKazan public journal system — shared navigation, About and authentication. */
+
+:where(.kk-entry-landing, .kk-journal-page, .kk-entry-auth-page, .kk-blog-page) {
+  --kk-background: #f8f7ff;
+  --kk-background-soft: #f3f5ff;
+  --kk-paper: #fcfcff;
+  --kk-surface: rgba(255, 255, 255, 0.82);
+  --kk-surface-solid: #ffffff;
+  --kk-primary: #4f46e5;
+  --kk-primary-hover: #4338ca;
+  --kk-accent: #7c3aed;
+  --kk-heading: #111827;
+  --kk-body: #334155;
+  --kk-muted: #64748b;
+  --kk-border: rgba(199, 210, 254, 0.78);
+  --kk-border-neutral: #e5e7eb;
+  --kk-error: #dc2626;
+  --kk-success: #15803d;
+  --kk-focus: #6366f1;
+  --kk-display: "Instrument Serif", "Playfair Display", Georgia, serif;
+  --kk-ui: Inter, Nunito, system-ui, sans-serif;
+}
+
+body #root .kk-public-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  width: 100%;
+  border-bottom: 1px solid var(--kk-border);
+  background: rgba(252, 252, 255, 0.9);
+  box-shadow: 0 8px 24px rgba(49, 46, 129, 0.035);
+  backdrop-filter: blur(16px);
+}
+
+body #root .kk-public-header-inner {
+  display: grid;
+  width: min(100% - 2rem, 1240px);
+  min-height: 76px;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0 auto;
+}
+
+body #root .kk-public-brand {
+  width: fit-content;
+  text-decoration: none;
+}
+
+body #root .kk-public-header .kk-logo-mark {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+body #root .kk-public-header .kk-logo-brand {
+  color: #3730a3 !important;
+  font-family: var(--kk-display) !important;
+  font-size: 1.32rem !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+}
+
+body #root .kk-public-header .kk-logo-subtitle {
+  color: var(--kk-muted) !important;
+  font-size: 0.66rem !important;
+  font-weight: 750 !important;
+}
+
+body #root .kk-public-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+body #root .kk-public-nav-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  padding: 0 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--kk-body) !important;
+  font-size: 0.86rem;
+  font-weight: 760;
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+body #root .kk-public-nav-link:hover {
+  transform: translateY(-1px);
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-public-nav-link.is-active,
+body #root .kk-public-nav-link[aria-current="page"] {
+  border-color: var(--kk-border);
+  background: #f0efff;
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-public-header-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+body #root :where(.kk-public-sign-in, .kk-public-dashboard-link) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 1rem;
+  border: 1px solid rgba(99, 102, 241, 0.48);
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--kk-primary) !important;
+  font-size: 0.84rem;
+  font-weight: 820;
+  text-decoration: none;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+body #root :where(.kk-public-sign-in, .kk-public-dashboard-link):hover {
+  transform: translateY(-1px);
+  background: var(--kk-primary);
+  color: #ffffff !important;
+}
+
+body #root :where(.kk-public-sign-in, .kk-public-dashboard-link, .kk-public-nav-link, .kk-public-menu-button):focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.3);
+  outline-offset: 3px;
+}
+
+body #root .kk-public-auth-skeleton {
+  width: 104px;
+  height: 44px;
+  border-radius: 0.8rem;
+  background: #eef2ff;
+}
+
+body #root .kk-public-menu-button {
+  display: none;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--kk-border);
+  border-radius: 0.8rem;
+  background: #ffffff;
+  color: var(--kk-heading);
+}
+
+body #root .kk-public-mobile-layer {
+  position: fixed;
+  inset: 76px 0 0;
+  z-index: 88;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(17, 24, 39, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+body #root .kk-public-mobile-menu {
+  display: flex;
+  width: min(100%, 360px);
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  border-left: 1px solid var(--kk-border);
+  background: var(--kk-paper);
+  box-shadow: -20px 0 60px rgba(49, 46, 129, 0.1);
+}
+
+body #root .kk-public-mobile-menu > span {
+  margin-bottom: 0.7rem;
+  color: var(--kk-muted);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body #root .kk-public-mobile-menu a {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.85rem;
+  color: var(--kk-heading) !important;
+  font-size: 1rem;
+  font-weight: 780;
+  text-decoration: none;
+}
+
+body #root .kk-public-mobile-menu a.is-active {
+  border-color: var(--kk-border);
+  background: var(--kk-background-soft);
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-public-footer {
+  border-top: 1px solid var(--kk-border);
+  background: rgba(252, 252, 255, 0.84);
+}
+
+body #root .kk-public-footer-inner {
+  display: grid;
+  width: min(100% - 2rem, 1240px);
+  grid-template-columns: minmax(260px, 1.3fr) auto minmax(190px, 0.7fr);
+  align-items: end;
+  gap: 2rem;
+  margin: 0 auto;
+  padding: 2.4rem 0 2rem;
+}
+
+body #root .kk-public-footer p {
+  max-width: 410px;
+  margin: 1rem 0 0 !important;
+  color: var(--kk-muted) !important;
+  font-size: 0.86rem !important;
+  line-height: 1.65 !important;
+}
+
+body #root .kk-public-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.1rem;
+}
+
+body #root .kk-public-footer nav a {
+  color: var(--kk-body) !important;
+  font-size: 0.82rem;
+  font-weight: 760;
+  text-decoration: none;
+}
+
+body #root .kk-public-footer small {
+  color: var(--kk-muted) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* About — Calm Study Journal */
+body #root .kk-journal-page {
+  overflow: clip;
+  background-color: var(--kk-background);
+  background-image:
+    linear-gradient(rgba(79, 70, 229, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.028) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--kk-heading) !important;
+  font-family: var(--kk-ui);
+}
+
+body #root .kk-journal-about-hero {
+  display: grid;
+  width: min(100% - 2.5rem, 1240px);
+  grid-template-columns: minmax(0, 7fr) minmax(390px, 5fr);
+  align-items: center;
+  gap: clamp(3rem, 7vw, 6.5rem);
+  margin: 0 auto;
+  padding: clamp(5.5rem, 9vw, 7.5rem) 0 clamp(4.8rem, 8vw, 6.2rem);
+}
+
+body #root .kk-journal-eyebrow {
+  margin: 0 !important;
+  color: var(--kk-primary) !important;
+  -webkit-text-fill-color: var(--kk-primary) !important;
+  font-size: 0.72rem !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+body #root .kk-journal-about-copy h1 {
+  max-width: 780px;
+  margin: 1.25rem 0 0 !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: clamp(3.5rem, 6.6vw, 6.8rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 0.93 !important;
+}
+
+body #root .kk-journal-about-copy h1 em {
+  color: var(--kk-primary) !important;
+  -webkit-text-fill-color: var(--kk-primary) !important;
+  font-weight: 400;
+}
+
+body #root .kk-journal-lead {
+  max-width: 700px;
+  margin: 1.8rem 0 0 !important;
+  color: var(--kk-body) !important;
+  -webkit-text-fill-color: var(--kk-body) !important;
+  font-size: clamp(1rem, 1.5vw, 1.16rem) !important;
+  line-height: 1.75 !important;
+}
+
+body #root .kk-journal-founder-line {
+  margin: 1rem 0 0 !important;
+  color: var(--kk-muted) !important;
+  -webkit-text-fill-color: var(--kk-muted) !important;
+  font-size: 0.9rem !important;
+  font-weight: 680 !important;
+}
+
+body #root .kk-journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+body #root :where(.kk-journal-primary, .kk-journal-secondary) {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0 1.25rem;
+  border-radius: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 820;
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+body #root .kk-journal-primary {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--kk-primary), var(--kk-accent));
+  color: #ffffff !important;
+}
+
+body #root .kk-journal-secondary {
+  border: 1px solid var(--kk-border);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--kk-primary) !important;
+}
+
+body #root :where(.kk-journal-primary, .kk-journal-secondary):hover {
+  transform: translateY(-2px);
+}
+
+body #root .kk-journal-product-preview {
+  position: relative;
+  padding: 1.45rem;
+  border: 1px solid var(--kk-border);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 22px 48px rgba(49, 46, 129, 0.08);
+  transform: rotate(1.2deg);
+}
+
+body #root .kk-journal-product-preview::before {
+  position: absolute;
+  inset: -1.1rem 1.2rem 1.1rem -1.2rem;
+  z-index: -1;
+  border: 1px solid rgba(199, 210, 254, 0.55);
+  border-radius: 1.35rem;
+  background: rgba(243, 245, 255, 0.7);
+  content: "";
+  transform: rotate(-2deg);
+}
+
+body #root .kk-journal-preview-topline,
+body #root .kk-journal-product-preview > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body #root .kk-journal-preview-topline span,
+body #root .kk-journal-product-preview > div:first-child span {
+  color: var(--kk-primary);
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body #root .kk-journal-product-preview h2 {
+  margin: 2rem 0 0 !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: 2.6rem !important;
+  font-weight: 400 !important;
+}
+
+body #root .kk-journal-product-preview > p {
+  margin: 0.35rem 0 0 !important;
+  color: var(--kk-muted) !important;
+}
+
+body #root .kk-journal-preview-progress {
+  height: 7px;
+  margin-top: 1.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8eafc;
+}
+
+body #root .kk-journal-preview-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kk-primary);
+}
+
+body #root .kk-journal-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+body #root .kk-journal-preview-grid article {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid var(--kk-border-neutral);
+  border-radius: 0.9rem;
+  background: #ffffff;
+}
+
+body #root .kk-journal-preview-grid svg,
+body #root .kk-journal-derslit-note svg {
+  color: var(--kk-primary);
+}
+
+body #root .kk-journal-preview-grid span,
+body #root .kk-journal-derslit-note span {
+  color: var(--kk-muted);
+  font-size: 0.72rem;
+  font-weight: 720;
+}
+
+body #root .kk-journal-preview-grid strong,
+body #root .kk-journal-derslit-note strong {
+  color: var(--kk-heading) !important;
+  font-size: 0.86rem;
+}
+
+body #root .kk-journal-derslit-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 0.7rem;
+  padding: 1rem;
+  border-top: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-derslit-note div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+body #root .kk-journal-identity {
+  display: grid;
+  width: min(100%, 1440px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 auto;
+  border-block: 1px solid var(--kk-border);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+body #root .kk-journal-identity article {
+  display: grid;
+  min-height: 150px;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem clamp(1rem, 2.3vw, 2.2rem);
+}
+
+body #root .kk-journal-identity article + article {
+  border-left: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-identity article > span {
+  color: rgba(79, 70, 229, 0.18);
+  font-family: var(--kk-display);
+  font-size: 3.4rem;
+}
+
+body #root .kk-journal-identity div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+body #root .kk-journal-identity small {
+  color: var(--kk-muted);
+  font-size: 0.66rem;
+  font-weight: 820;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body #root .kk-journal-identity strong {
+  color: var(--kk-heading) !important;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+body #root .kk-journal-section,
+body #root .kk-journal-section-block,
+body #root .kk-journal-founder,
+body #root .kk-journal-final-wrap {
+  width: min(100% - 2.5rem, 1240px);
+  margin: 0 auto;
+}
+
+body #root .kk-journal-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(420px, 1.04fr);
+  gap: clamp(3rem, 8vw, 7rem);
+  padding: clamp(5rem, 10vw, 8rem) 0;
+}
+
+body #root .kk-journal-section h2,
+body #root .kk-journal-section-heading h2,
+body #root .kk-journal-founder-story h2,
+body #root .kk-journal-final-cta h2 {
+  margin: 1rem 0 0 !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: clamp(2.8rem, 5vw, 5rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 0.98 !important;
+}
+
+body #root .kk-journal-section-copy > p:last-child {
+  max-width: 580px;
+  margin: 1.5rem 0 0 !important;
+  color: var(--kk-body) !important;
+  font-size: 1rem !important;
+  line-height: 1.8 !important;
+}
+
+body #root .kk-journal-flow {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body #root .kk-journal-flow::before {
+  position: absolute;
+  top: 2rem;
+  bottom: 2rem;
+  left: 2rem;
+  width: 1px;
+  content: "";
+  background: var(--kk-border);
+}
+
+body #root .kk-journal-flow li {
+  position: relative;
+  display: grid;
+  min-height: 86px;
+  grid-template-columns: 4rem 1fr;
+  align-items: center;
+  border-top: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-flow li:last-child {
+  border-bottom: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-flow span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--kk-border);
+  border-radius: 50%;
+  background: var(--kk-paper);
+  color: var(--kk-primary);
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+body #root .kk-journal-flow strong {
+  color: var(--kk-heading) !important;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+}
+
+body #root .kk-journal-flow li:hover strong {
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-journal-founder {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.65fr) minmax(0, 1.35fr);
+  overflow: hidden;
+  border-block: 1px solid var(--kk-border);
+  background: rgba(243, 245, 255, 0.78);
+}
+
+body #root .kk-journal-founder-card,
+body #root .kk-journal-founder-story {
+  padding: clamp(2.5rem, 6vw, 5.5rem);
+}
+
+body #root .kk-journal-founder-card {
+  border-right: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-founder-card > p {
+  margin: 0 !important;
+  color: var(--kk-muted) !important;
+  font-size: 0.68rem !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body #root .kk-journal-monogram {
+  display: grid;
+  width: 116px;
+  height: 116px;
+  margin-top: 2rem;
+  place-items: center;
+  border: 1px solid var(--kk-border);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--kk-primary);
+  font-family: var(--kk-display);
+  font-size: 3.35rem;
+}
+
+body #root .kk-journal-founder-card h2 {
+  margin: 1.6rem 0 0 !important;
+  color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: 2.3rem !important;
+  font-weight: 400 !important;
+}
+
+body #root .kk-journal-founder-card > strong {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-journal-founder-card > span {
+  display: block;
+  max-width: 230px;
+  margin-top: 0.75rem;
+  color: var(--kk-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+body #root .kk-journal-founder-story > p:not(.kk-journal-eyebrow) {
+  max-width: 720px;
+  margin: 1.25rem 0 0 !important;
+  color: var(--kk-body) !important;
+  font-size: 1rem !important;
+  line-height: 1.8 !important;
+}
+
+body #root .kk-journal-founder-story > small {
+  display: block;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--kk-border);
+  color: var(--kk-heading) !important;
+  font-size: 0.82rem;
+  font-weight: 780;
+}
+
+body #root .kk-journal-section-block {
+  padding: clamp(5rem, 10vw, 8rem) 0 0;
+}
+
+body #root .kk-journal-section-heading {
+  max-width: 820px;
+}
+
+body #root .kk-journal-system-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 3.5rem;
+  border-top: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-system-grid article {
+  position: relative;
+  min-height: 270px;
+  padding: 1.5rem 1.5rem 2rem 0;
+}
+
+body #root .kk-journal-system-grid article + article {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-system-grid span {
+  color: var(--kk-primary);
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+body #root .kk-journal-system-grid svg {
+  position: absolute;
+  top: 1.4rem;
+  right: 1.5rem;
+  color: var(--kk-primary);
+}
+
+body #root .kk-journal-system-grid h3,
+body #root .kk-journal-principles-grid h3 {
+  margin: 3.7rem 0 0 !important;
+  color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: clamp(1.7rem, 3vw, 2.25rem) !important;
+  font-weight: 400 !important;
+}
+
+body #root .kk-journal-system-grid p,
+body #root .kk-journal-principles-grid p {
+  margin: 0.8rem 0 0 !important;
+  color: var(--kk-muted) !important;
+  font-size: 0.9rem !important;
+  line-height: 1.7 !important;
+}
+
+body #root .kk-journal-principles-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 1rem;
+  margin-top: 3.5rem;
+}
+
+body #root .kk-journal-principles-grid article {
+  min-height: 260px;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--kk-border);
+  background: rgba(255, 255, 255, 0.54);
+  transition: transform 180ms ease;
+}
+
+body #root .kk-journal-principles-grid article:nth-child(2),
+body #root .kk-journal-principles-grid article:nth-child(3) {
+  background: rgba(243, 245, 255, 0.85);
+}
+
+body #root .kk-journal-principles-grid article:nth-child(2) {
+  transform: translateY(1.8rem);
+}
+
+body #root .kk-journal-principles-grid article:hover {
+  transform: translateY(-2px);
+}
+
+body #root .kk-journal-principles-grid article:nth-child(2):hover {
+  transform: translateY(calc(1.8rem - 2px));
+}
+
+body #root .kk-journal-principles-grid article > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--kk-primary);
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+body #root .kk-journal-future {
+  align-items: start;
+}
+
+body #root .kk-journal-future-copy article {
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-future-copy article:last-child {
+  border-bottom: 1px solid var(--kk-border);
+}
+
+body #root .kk-journal-future-copy span {
+  color: var(--kk-primary);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body #root .kk-journal-future-copy p {
+  margin: 0.8rem 0 0 !important;
+  color: var(--kk-body) !important;
+  font-size: 1rem !important;
+  line-height: 1.75 !important;
+}
+
+body #root .kk-journal-final-wrap {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+body #root .kk-journal-final-cta {
+  padding: clamp(2.5rem, 7vw, 5.5rem);
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, #111827, #312e81);
+  color: #ffffff;
+}
+
+body #root .kk-journal-final-cta > p {
+  margin: 0 !important;
+  color: #c7d2fe !important;
+  -webkit-text-fill-color: #c7d2fe !important;
+  font-size: 0.7rem !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body #root .kk-journal-final-cta h2 {
+  max-width: 760px;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body #root .kk-journal-final-cta > span {
+  display: block;
+  max-width: 650px;
+  margin-top: 1.2rem;
+  color: #dbe4ff;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+body #root .kk-journal-final-cta > div {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 2rem;
+}
+
+body #root .kk-journal-final-cta a {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 0.8rem;
+  color: #ffffff !important;
+  font-size: 0.88rem;
+  font-weight: 820;
+  text-decoration: none;
+}
+
+body #root .kk-journal-final-cta a:first-child {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #312e81 !important;
+}
+
+/* Authentication journal */
+body:has(.kk-entry-auth-page) {
+  background: var(--kk-background, #f8f7ff) !important;
+}
+
+body #root .kk-entry-auth-page {
+  min-height: 100dvh !important;
+  padding: clamp(2rem, 4vw, 3rem) !important;
+  background-color: var(--kk-background) !important;
+  background-image:
+    radial-gradient(circle at 8% 8%, rgba(99, 102, 241, 0.09), transparent 25rem),
+    linear-gradient(rgba(79, 70, 229, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.026) 1px, transparent 1px) !important;
+  background-size: auto, 32px 32px, 32px 32px !important;
+  color: var(--kk-heading) !important;
+  font-family: var(--kk-ui) !important;
+}
+
+body #root .kk-entry-auth-shell {
+  display: grid !important;
+  width: min(100%, 1180px) !important;
+  max-width: 1180px !important;
+  min-height: min(780px, calc(100dvh - 4rem));
+  grid-template-columns: minmax(0, 1.04fr) minmax(440px, 0.96fr) !important;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--kk-border) !important;
+  border-radius: 1.7rem !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  box-shadow: 0 26px 70px rgba(49, 46, 129, 0.09) !important;
+}
+
+body #root .kk-entry-auth-brand {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(2.3rem, 5vw, 4rem) !important;
+  border-right: 1px solid var(--kk-border);
+  background: rgba(243, 245, 255, 0.78) !important;
+  color: var(--kk-heading) !important;
+}
+
+body #root .kk-entry-auth-brand .kk-logo-brand {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+  font-family: var(--kk-display) !important;
+  font-size: 1.35rem !important;
+  font-weight: 400 !important;
+}
+
+body #root .kk-entry-auth-brand .kk-logo-subtitle {
+  color: var(--kk-muted) !important;
+  -webkit-text-fill-color: var(--kk-muted) !important;
+}
+
+body #root .kk-entry-auth-brand-copy {
+  margin: clamp(3.5rem, 8vh, 6rem) 0 0 !important;
+}
+
+body #root .kk-entry-auth-brand-copy > span {
+  color: var(--kk-primary) !important;
+  -webkit-text-fill-color: var(--kk-primary) !important;
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+body #root .kk-entry-auth-brand-copy h2 {
+  max-width: 540px;
+  margin: 1.2rem 0 0 !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: clamp(3rem, 5vw, 4.8rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 0.95 !important;
+}
+
+body #root .kk-entry-auth-brand-copy h2 em {
+  color: var(--kk-primary) !important;
+  -webkit-text-fill-color: var(--kk-primary) !important;
+  font-weight: 400;
+}
+
+body #root .kk-entry-auth-brand-copy p {
+  max-width: 500px;
+  margin: 1.25rem 0 0 !important;
+  color: var(--kk-body) !important;
+  -webkit-text-fill-color: var(--kk-body) !important;
+  font-size: 0.96rem !important;
+  line-height: 1.75 !important;
+}
+
+body #root .kk-entry-auth-benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 2rem;
+  color: var(--kk-body);
+  -webkit-text-fill-color: currentColor;
+}
+
+body #root .kk-entry-auth-benefits span {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.55rem;
+  border-bottom: 1px solid var(--kk-border);
+  color: var(--kk-body) !important;
+  -webkit-text-fill-color: var(--kk-body) !important;
+  font-size: 0.82rem;
+  font-weight: 720;
+}
+
+body #root .kk-entry-auth-benefits span:nth-child(odd) {
+  margin-right: 0.8rem;
+}
+
+body #root .kk-entry-auth-benefits svg {
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-entry-auth-preview {
+  margin-top: auto;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--kk-border);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+body #root .kk-entry-auth-preview > div:first-child,
+body #root .kk-entry-auth-preview > div:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+body #root .kk-entry-auth-preview span,
+body #root .kk-entry-auth-preview small {
+  color: var(--kk-muted) !important;
+  -webkit-text-fill-color: var(--kk-muted) !important;
+  font-size: 0.7rem;
+  font-weight: 740;
+}
+
+body #root .kk-entry-auth-preview > strong {
+  display: block;
+  margin-top: 0.8rem;
+  color: var(--kk-heading) !important;
+  font-size: 0.94rem;
+}
+
+body #root .kk-entry-auth-preview > p {
+  margin: 0.3rem 0 0.9rem !important;
+  color: var(--kk-muted) !important;
+  font-size: 0.76rem !important;
+}
+
+body #root .kk-entry-auth-preview > div:last-child {
+  justify-content: flex-start;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--kk-border);
+  color: var(--kk-primary);
+}
+
+body #root .kk-entry-auth-card {
+  align-self: center;
+  width: calc(100% - clamp(2rem, 6vw, 4.5rem)) !important;
+  max-width: 460px !important;
+  min-width: 0 !important;
+  min-height: auto !important;
+  margin: clamp(1.5rem, 4vw, 3rem) auto !important;
+  padding: clamp(1.5rem, 3vw, 2.5rem) !important;
+  border: 1px solid var(--kk-border) !important;
+  border-radius: 1.55rem !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 16px 45px rgba(49, 46, 129, 0.07) !important;
+}
+
+body #root .kk-entry-auth-card .kk-auth-card-header {
+  position: static !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem !important;
+}
+
+body #root .kk-entry-auth-card .kk-auth-secure-pill {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--kk-primary) !important;
+  -webkit-text-fill-color: var(--kk-primary) !important;
+  font-size: 0.72rem !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-auth-home-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--kk-muted) !important;
+  font-size: 0.72rem;
+  font-weight: 760;
+  text-decoration: none;
+}
+
+body #root .kk-auth-card-logo {
+  width: fit-content;
+  margin-bottom: 1.2rem;
+}
+
+body #root .kk-auth-card-logo .kk-logo-mark {
+  width: 46px !important;
+  height: 46px !important;
+}
+
+body #root .kk-entry-auth-card > h1,
+body #root .kk-entry-auth-card .kk-clerk-title {
+  margin: 0 !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-family: var(--kk-display) !important;
+  font-size: clamp(2.7rem, 4vw, 4rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1 !important;
+  text-align: left !important;
+}
+
+body #root .kk-entry-auth-card > h1 + p,
+body #root .kk-entry-auth-card .kk-clerk-subtitle {
+  margin: 0.65rem 0 0 !important;
+  color: var(--kk-muted) !important;
+  -webkit-text-fill-color: var(--kk-muted) !important;
+  font-size: 0.9rem !important;
+  font-weight: 620 !important;
+  line-height: 1.6 !important;
+  text-align: left !important;
+}
+
+body #root .kk-auth-field {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--kk-body) !important;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+body #root .kk-auth-field > span,
+body #root .kk-clerk-form-field-label {
+  color: var(--kk-body) !important;
+  -webkit-text-fill-color: var(--kk-body) !important;
+  font-size: 0.78rem !important;
+  font-weight: 760 !important;
+}
+
+body #root .kk-auth-field input,
+body #root .kk-entry-auth-card .kk-clerk-input,
+body #root .kk-entry-auth-card select {
+  width: 100%;
+  min-height: 52px !important;
+  padding: 0 0.95rem !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 0.9rem !important;
+  background: #ffffff !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+body #root :where(.kk-auth-field input, .kk-entry-auth-card .kk-clerk-input, .kk-entry-auth-card select):focus {
+  border-color: var(--kk-focus) !important;
+  outline: 3px solid rgba(99, 102, 241, 0.18) !important;
+  outline-offset: 1px;
+}
+
+body #root .kk-auth-password-wrap {
+  position: relative;
+}
+
+body #root .kk-auth-password-wrap input {
+  padding-right: 3.5rem !important;
+}
+
+body #root .kk-auth-password-wrap button,
+body #root .kk-clerk-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transform: translateY(-50%);
+  color: var(--kk-primary) !important;
+}
+
+body #root .kk-entry-auth-card .kk-clerk-root,
+body #root .kk-entry-auth-card .kk-clerk-card-box,
+body #root .kk-entry-auth-card .kk-clerk-card {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+body #root .kk-entry-auth-card .kk-clerk-card {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-clerk-social-button {
+  min-height: 52px !important;
+  border: 1px solid var(--kk-border-neutral) !important;
+  border-radius: 0.9rem !important;
+  background: #ffffff !important;
+  color: var(--kk-heading) !important;
+  -webkit-text-fill-color: var(--kk-heading) !important;
+  font-size: 0.88rem !important;
+  font-weight: 720 !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-clerk-social-button:hover {
+  background: var(--kk-background-soft) !important;
+}
+
+body #root .kk-clerk-divider-line {
+  background: var(--kk-border-neutral) !important;
+}
+
+body #root .kk-clerk-divider-text {
+  color: var(--kk-muted) !important;
+  -webkit-text-fill-color: var(--kk-muted) !important;
+  font-size: 0.72rem !important;
+}
+
+body #root .kk-entry-auth-card :where(.kk-clerk-primary, .primary-button, button[type="submit"]) {
+  min-height: 52px !important;
+  border: 0 !important;
+  border-radius: 0.9rem !important;
+  background: linear-gradient(135deg, var(--kk-primary), var(--kk-accent)) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 0.9rem !important;
+  font-weight: 820 !important;
+  box-shadow: none !important;
+  transition: transform 180ms ease;
+}
+
+body #root .kk-entry-auth-card :where(.kk-clerk-primary, .primary-button, button[type="submit"]):hover {
+  transform: translateY(-1px);
+}
+
+body #root .kk-clerk-error-text {
+  color: var(--kk-error) !important;
+  -webkit-text-fill-color: var(--kk-error) !important;
+  font-size: 0.76rem !important;
+  font-weight: 650 !important;
+}
+
+body #root :where(.kk-clerk-footer-text, .kk-clerk-footer-action) {
+  color: var(--kk-muted) !important;
+  -webkit-text-fill-color: var(--kk-muted) !important;
+  font-size: 0.78rem !important;
+}
+
+body #root .kk-clerk-footer-link {
+  color: var(--kk-primary) !important;
+  -webkit-text-fill-color: var(--kk-primary) !important;
+  font-weight: 780 !important;
+}
+
+body #root .kk-entry-auth-brand,
+body #root .kk-entry-auth-card {
+  animation: kk-journal-rise 500ms ease both;
+}
+
+body #root .kk-entry-auth-card {
+  animation-delay: 80ms;
+}
+
+@keyframes kk-journal-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1023px) {
+  body #root .kk-public-header-inner {
+    grid-template-columns: minmax(190px, 1fr) auto;
+  }
+
+  body #root .kk-public-navigation {
+    display: none;
+  }
+
+  body #root .kk-public-menu-button {
+    display: grid;
+  }
+
+  body #root .kk-journal-about-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(330px, 0.9fr);
+    gap: 2.5rem;
+  }
+
+  body #root .kk-journal-identity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body #root .kk-journal-identity article:nth-child(3) {
+    border-left: 0;
+  }
+
+  body #root .kk-journal-identity article:nth-child(n + 3) {
+    border-top: 1px solid var(--kk-border);
+  }
+
+  body #root .kk-journal-system-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body #root .kk-journal-system-grid article:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--kk-border);
+  }
+
+  body #root .kk-journal-system-grid article:nth-child(4) {
+    border-top: 1px solid var(--kk-border);
+  }
+
+  body #root .kk-entry-auth-shell {
+    grid-template-columns: minmax(0, 0.92fr) minmax(410px, 1.08fr) !important;
+  }
+
+  body #root .kk-entry-auth-brand {
+    padding: 2.2rem !important;
+  }
+
+  body #root .kk-entry-auth-benefits {
+    grid-template-columns: 1fr;
+  }
+
+  body #root .kk-entry-auth-benefits span:nth-child(odd) {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  body #root .kk-public-header-inner {
+    width: min(100% - 1.25rem, 1240px);
+    min-height: 70px;
+    gap: 0.5rem;
+  }
+
+  body #root .kk-public-header .kk-logo-mark {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  body #root .kk-public-header .kk-logo-copy {
+    display: none;
+  }
+
+  body #root .kk-public-sign-in,
+  body #root .kk-public-dashboard-link {
+    min-height: 44px;
+    padding: 0 0.78rem;
+    font-size: 0.76rem;
+  }
+
+  body #root .kk-public-mobile-layer {
+    inset-block-start: 70px;
+  }
+
+  body #root .kk-public-footer-inner {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  body #root .kk-public-footer nav {
+    justify-content: flex-start;
+  }
+
+  body #root .kk-public-footer small {
+    text-align: left;
+  }
+
+  body #root .kk-journal-about-hero {
+    width: min(100% - 2rem, 1240px);
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding: 4.5rem 0 4rem;
+  }
+
+  body #root .kk-journal-about-copy h1 {
+    font-size: clamp(3.4rem, 17vw, 5.2rem) !important;
+  }
+
+  body #root .kk-journal-actions > a {
+    flex: 1 1 100%;
+  }
+
+  body #root .kk-journal-product-preview {
+    transform: none;
+  }
+
+  body #root .kk-journal-product-preview::before {
+    display: none;
+  }
+
+  body #root .kk-journal-identity {
+    grid-template-columns: 1fr;
+  }
+
+  body #root .kk-journal-identity article + article,
+  body #root .kk-journal-identity article:nth-child(3) {
+    border-top: 1px solid var(--kk-border);
+    border-left: 0;
+  }
+
+  body #root .kk-journal-section,
+  body #root .kk-journal-founder,
+  body #root .kk-journal-system-grid,
+  body #root .kk-journal-principles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body #root .kk-journal-section,
+  body #root .kk-journal-section-block,
+  body #root .kk-journal-founder,
+  body #root .kk-journal-final-wrap {
+    width: min(100% - 2rem, 1240px);
+  }
+
+  body #root .kk-journal-section {
+    gap: 3rem;
+    padding: 5rem 0;
+  }
+
+  body #root .kk-journal-founder-card {
+    border-right: 0;
+    border-bottom: 1px solid var(--kk-border);
+  }
+
+  body #root .kk-journal-system-grid article,
+  body #root .kk-journal-system-grid article + article,
+  body #root .kk-journal-system-grid article:nth-child(3) {
+    min-height: 190px;
+    padding: 1.5rem 0 !important;
+    border-top: 1px solid var(--kk-border);
+    border-left: 0;
+  }
+
+  body #root .kk-journal-principles-grid article:nth-child(2),
+  body #root .kk-journal-principles-grid article:nth-child(2):hover {
+    transform: none;
+  }
+
+  body #root .kk-journal-final-cta > div {
+    flex-direction: column;
+  }
+
+  body #root .kk-entry-auth-page {
+    display: block !important;
+    padding: 1rem !important;
+  }
+
+  body #root .kk-entry-auth-shell {
+    min-height: auto;
+    grid-template-columns: 1fr !important;
+    overflow: visible;
+    border-radius: 1.25rem !important;
+  }
+
+  body #root .kk-entry-auth-brand {
+    min-height: 0;
+    padding: 1.4rem 1.35rem 2rem !important;
+    border-right: 0;
+    border-bottom: 1px solid var(--kk-border);
+  }
+
+  body #root .kk-entry-auth-brand-copy {
+    margin: 2.5rem 0 0 !important;
+  }
+
+  body #root .kk-entry-auth-brand-copy h2 {
+    max-width: 500px;
+    font-size: clamp(2.6rem, 12vw, 3.7rem) !important;
+  }
+
+  body #root .kk-entry-auth-brand-copy p {
+    font-size: 0.9rem !important;
+  }
+
+  body #root .kk-entry-auth-benefits,
+  body #root .kk-entry-auth-preview {
+    display: none;
+  }
+
+  body #root .kk-entry-auth-card {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 1.5rem 1.35rem 2rem !important;
+    border: 0 !important;
+    border-radius: 0 0 1.25rem 1.25rem !important;
+    box-shadow: none !important;
+  }
+
+  body #root .kk-entry-auth-card > h1,
+  body #root .kk-entry-auth-card .kk-clerk-title {
+    font-size: clamp(2.6rem, 12vw, 3.4rem) !important;
+  }
+}
+
+@media (max-width: 359px) {
+  body #root .kk-public-header-inner {
+    width: calc(100% - 0.75rem);
+  }
+
+  body #root .kk-public-sign-in,
+  body #root .kk-public-dashboard-link {
+    padding: 0 0.6rem;
+  }
+
+  body #root .kk-journal-preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body #root .kk-journal-about-hero,
+  body #root .kk-journal-section,
+  body #root .kk-journal-section-block,
+  body #root .kk-journal-founder,
+  body #root .kk-journal-final-wrap {
+    width: calc(100% - 1.5rem);
+  }
+
+  body #root .kk-entry-auth-page {
+    padding: 0.65rem !important;
+  }
+
+  body #root .kk-entry-auth-brand,
+  body #root .kk-entry-auth-card {
+    padding-inline: 1rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #root .kk-journal-page *,
+  body #root .kk-entry-auth-page *,
+  body #root .kk-public-header * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -124,9 +124,9 @@ function SeoController() {
 
   if (pathname === "/") {
     applySeo({
-      title: "KonuKazan | LGS Konu Anlatimi, Mini Test ve Calisma Takibi",
+      title: "KonuKazan | LGS Konu Anlatımı, Mini Test ve Çalışma Takibi",
       description:
-        "KonuKazan, 8. sinif ve LGS ogrencileri icin konu anlatimi, mini test, gelisim takibi ve gunluk calisma rotasi sunan egitim platformudur.",
+        "KonuKazan, 8. sınıf ve LGS öğrencileri için konu anlatımı, mini test, gelişim takibi ve günlük çalışma rotası sunan eğitim platformudur.",
       pathname,
       canonicalPath: "/",
     });
@@ -135,9 +135,9 @@ function SeoController() {
 
   if (pathname === "/hakkinda") {
     applySeo({
-      title: "KonuKazan | YLCK Labs Hakkinda",
+      title: "KonuKazan Hakkında | Batu Yalçuk ve YLCK Labs",
       description:
-        "KonuKazan ve YLCK Labs hakkinda bilgi alin. Platformun amaci, ogrenci odakli yapi ve LGS hazirlik vizyonunu inceleyin.",
+        "Batu Yalçuk ve YLCK Labs tarafından geliştirilen KonuKazan'ın LGS çalışma sürecini nasıl daha sakin, anlaşılır ve düzenli hâle getirdiğini keşfedin.",
       pathname,
       canonicalPath: "/hakkinda",
     });
@@ -175,9 +175,12 @@ function SeoController() {
     pathname === "/onboarding" ||
     pathname === "/profile-complete"
   ) {
+    const isSignUp = pathname === "/register" || pathname === "/sign-up";
     applySeo({
-      title: "KonuKazan Giris",
-      description: "KonuKazan hesabina giris yapin veya yeni hesap olusturun.",
+      title: isSignUp ? "Ücretsiz Hesap Oluştur | KonuKazan" : "Giriş Yap | KonuKazan",
+      description: isSignUp
+        ? "KonuKazan hesabını ücretsiz oluştur ve LGS çalışma rotanı başlat."
+        : "KonuKazan hesabına giriş yap ve LGS çalışma rotana kaldığın yerden devam et.",
       pathname,
       canonicalPath: pathname,
       robots: "noindex,nofollow",

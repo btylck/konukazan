@@ -1,214 +1,206 @@
-import { CheckCircle2, UserRound } from "lucide-react";
-import { useEffect } from "react";
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  BrainCircuit,
+  CheckCircle2,
+  Compass,
+  Lightbulb,
+  Route,
+  Sparkles,
+  Target,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import { Logo } from "../components/ui/Logo";
-import { brandConfig } from "../config/brand";
+import { PublicFooter } from "../components/public/PublicFooter";
+import { PublicHeader } from "../components/public/PublicHeader";
 
 const siteUrl = "https://www.konukazan.com";
-const aboutTitle = "KonuKazan | YLCK Labs Hakkında";
-const aboutDescription = "KonuKazan, YLCK Labs tarafından geliştirilen LGS öğrencilerine yönelik konu anlatımı, test, gelişim takibi ve çalışma motivasyonu platformudur.";
-const aboutOgTitle = "KonuKazan | YLCK Labs";
-const aboutOgDescription = "KonuKazan, YLCK Labs tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.";
-const aboutUrl = `${siteUrl}/hakkinda`;
 
-const personSchema = {
+const aboutSchema = {
   "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "@id": `${siteUrl}/hakkinda#profile`,
+  "@type": "AboutPage",
+  "@id": `${siteUrl}/hakkinda#about-page`,
   url: `${siteUrl}/hakkinda`,
-  name: "Batu Yalçuk - KonuKazan Kurucusu",
-  about: {
-    "@type": "Person",
-    "@id": `${siteUrl}/hakkinda#batu-yalcuk`,
-    name: "Batu Yalçuk",
-    description: "Batu Yalçuk, KonuKazan adlı LGS odaklı eğitim platformunun kurucusu ve geliştiricisidir.",
-    url: aboutUrl,
-    worksFor: {
-      "@type": "EducationalOrganization",
-      "@id": `${siteUrl}/#organization`,
-      name: "KonuKazan",
-      url: siteUrl,
-    },
-  },
+  name: "KonuKazan Hakkında",
+  description: "KonuKazan’ın LGS öğrencileri için geliştirdiği konu, test, analiz ve çalışma rotası sistemini keşfedin.",
   mainEntity: {
-    "@type": "Person",
-    "@id": `${siteUrl}/hakkinda#batu-yalcuk`,
-    name: "Batu Yalçuk",
-    description: "Batu Yalçuk, KonuKazan adlı LGS odaklı eğitim platformunun kurucusu ve geliştiricisidir.",
-    url: aboutUrl,
-    worksFor: {
-      "@type": "EducationalOrganization",
-      "@id": `${siteUrl}/#organization`,
-      name: "KonuKazan",
-      url: siteUrl,
+    "@type": ["Organization", "EducationalOrganization"],
+    "@id": `${siteUrl}/#organization`,
+    name: "KonuKazan",
+    url: siteUrl,
+    founder: {
+      "@type": "Person",
+      "@id": `${siteUrl}/hakkinda#batu-yalcuk`,
+      name: "Batu Yalçuk",
+      description: "KonuKazan’ın kurucusu ve geliştiricisi.",
+      worksFor: {
+        "@type": "Organization",
+        name: "YLCK Labs",
+      },
     },
   },
 };
 
-const values = [
-  ["Öğrenci odaklı", "LGS öğrencisinin her gün neye çalışacağını daha net görmesini hedefler."],
-  ["Sade ve anlaşılır", "Konu, test, yanlış ve gelişim takibini karmaşıklaştırmadan sunar."],
-  ["Gelişim takibi", "Öğrencinin eksiklerini ve ilerlemesini görünür hale getirir."],
-  ["Motive edici çalışma", "Düzenli çalışma alışkanlığını destekleyen sakin bir deneyim oluşturur."],
+const identityItems = [
+  ["01", "Platform", "KonuKazan"],
+  ["02", "Odak", "8. sınıf ve LGS"],
+  ["03", "Sistem", "Konu • Test • Analiz • Rota"],
+  ["04", "Geliştirici", "Batu Yalçuk / YLCK Labs"],
+];
+
+const problemFlow = [
+  "Konunu seç",
+  "Kısa anlatımı öğren",
+  "Mini testle ölç",
+  "Eksiklerini çalışma rotasına dönüştür",
+];
+
+const studySystem = [
+  ["01", "Konu", "Kısa ve odaklı konu anlatımlarıyla ana fikri öğren.", BookOpen],
+  ["02", "Test", "Mini testlerle konuyu hemen ölç.", Target],
+  ["03", "Analiz", "Yanlışlarını ders ve konu bazında gör.", BarChart3],
+  ["04", "Rota", "Derslit önerileriyle sonraki adımını belirle.", Route],
+];
+
+const principles = [
+  ["01", "Öğrenci odaklı", "Öğrencinin her gün neye çalışacağını daha net görmesini sağlar.", Compass],
+  ["02", "Sade ve anlaşılır", "Konu, test ve gelişim takibini karmaşıklaştırmadan bir araya getirir.", Lightbulb],
+  ["03", "Gelişim takibi", "Eksikleri ve ilerlemeyi görünür hâle getirir.", BrainCircuit],
+  ["04", "Motive edici çalışma", "Düzenli çalışma alışkanlığını sakin bir deneyimle destekler.", Sparkles],
 ];
 
 export function AboutPage() {
-  useEffect(() => {
-    const previousTitle = document.title;
-    const previousMeta = captureFounderMeta();
-
-    document.title = aboutTitle;
-    setMetaAttribute("name", "description", aboutDescription);
-    setMetaAttribute("property", "og:title", aboutOgTitle);
-    setMetaAttribute("property", "og:description", aboutOgDescription);
-    setMetaAttribute("property", "og:url", aboutUrl);
-    setMetaAttribute("property", "og:type", "profile");
-    setMetaAttribute("name", "twitter:card", "summary_large_image");
-    setMetaAttribute("name", "twitter:title", aboutOgTitle);
-    setMetaAttribute("name", "twitter:description", aboutOgDescription);
-    setMetaAttribute("name", "twitter:url", aboutUrl);
-
-    return () => {
-      document.title = previousTitle;
-      restoreFounderMeta(previousMeta);
-    };
-  }, []);
-
   return (
-    <main className="kk-public-about-page min-h-dvh">
-      <script type="application/ld+json">{JSON.stringify(personSchema)}</script>
+    <main className="kk-public-about-page kk-journal-page min-h-dvh">
+      <script type="application/ld+json">{JSON.stringify(aboutSchema)}</script>
+      <PublicHeader />
 
-      <nav className="kk-about-page-nav">
-        <div>
-          <Logo />
-          <div>
-            <Link to="/">Ana Sayfa</Link>
-            <Link to="/bloglar">Bloglar</Link>
-            <Link to="/sign-in">Giriş</Link>
+      <section className="kk-journal-about-hero" aria-labelledby="about-heading">
+        <div className="kk-journal-about-copy">
+          <p className="kk-journal-eyebrow">KonuKazan hakkında</p>
+          <h1 id="about-heading">LGS çalışmasını <em>daha sakin</em> ve anlaşılır hâle getiriyoruz.</h1>
+          <p className="kk-journal-lead">
+            KonuKazan; konu anlatımı, mini test, yanlış analizi ve günlük çalışma rotasını tek bir yerde
+            birleştiren, 8. sınıf öğrencileri için geliştirilmiş modern bir LGS platformudur.
+          </p>
+          <p className="kk-journal-founder-line">Batu Yalçuk tarafından, YLCK Labs çatısı altında geliştiriliyor.</p>
+          <div className="kk-journal-actions">
+            <Link to="/sign-up" className="kk-journal-primary">Platformu Keşfet <ArrowRight size={18} /></Link>
+            <Link to="/sign-in" className="kk-journal-secondary">Giriş Yap</Link>
           </div>
         </div>
-      </nav>
-
-      <section className="kk-about-page-hero">
-        <p>KonuKazan hakkında</p>
-        <h1>KonuKazan’ın Kurucusu Batu Yalçuk</h1>
-        <span>KonuKazan, YLCK Labs tarafından geliştirilen LGS odaklı modern bir eğitim platformudur.</span>
+        <AboutProductPreview />
       </section>
 
-      <section className="kk-about-page-content">
-        <article className="kk-about-identity-card" aria-label="KonuKazan kurucu kimliği">
-          <dl>
-            <div>
-              <dt>Kurucu ve geliştirici</dt>
-              <dd>Batu Yalçuk</dd>
-            </div>
-            <div>
-              <dt>Platform</dt>
-              <dd>KonuKazan</dd>
-            </div>
-            <div>
-              <dt>Alan adı</dt>
-              <dd>konukazan.com</dd>
-            </div>
-            <div>
-              <dt>Odak</dt>
-              <dd>LGS öğrencileri için konu anlatımı, test, gelişim takibi ve çalışma motivasyonu</dd>
-            </div>
-            <div>
-              <dt>Amaç</dt>
-              <dd>Öğrencilerin LGS’ye daha düzenli ve motive hazırlanmasına yardımcı olmak</dd>
-            </div>
-          </dl>
-        </article>
-
-        <article className="kk-about-page-founder">
-          <div className="kk-founder-mark">
-            <UserRound size={24} />
-          </div>
-          <div>
-            <p className="kk-about-eyebrow">Kurucu / geliştirici</p>
-            <h2>Ben Batu Yalçuk.</h2>
-            <p>
-              KonuKazan’ı, öğrencilerin sadece test çözdüğü sıradan bir site olarak değil; hangi konuda zorlandığını
-              görebildiği, gelişimini takip edebildiği ve her gün neye çalışması gerektiğini anlayabildiği modern
-              bir çalışma sistemi olarak tasarlıyorum.
-            </p>
-            <p>
-              Amacım, LGS’ye hazırlanan öğrenciler için sade, hızlı, anlaşılır ve gerçekten işe yarayan bir platform
-              oluşturmak. KonuKazan’da öğrenciler konu çalışabilir, test çözebilir, yanlışlarını görebilir, ilerlemesini
-              takip edebilir ve çalışma düzenini daha motive edici hale getirebilir.
-            </p>
-            <p>
-              KonuKazan, öğrenci gözüyle düşünülmüş bir projedir. Çünkü iyi bir eğitim platformu sadece bilgi vermemeli;
-              öğrencinin ne yapacağını netleştirmeli, gelişimini göstermeli ve çalışmayı daha kolay hale getirmelidir.
-            </p>
-          </div>
-        </article>
-
-        <div className="kk-about-page-grid">
-          <article>
-            <span>Amacımız</span>
-            <p>KonuKazan’ın amacı, LGS öğrencilerine daha planlı, daha anlaşılır ve daha motive edici bir çalışma deneyimi sunmak.</p>
+      <section className="kk-journal-identity" aria-label="KonuKazan ürün kimliği">
+        {identityItems.map(([number, label, value]) => (
+          <article key={number}>
+            <span>{number}</span>
+            <div><small>{label}</small><strong>{value}</strong></div>
           </article>
-          <article>
-            <span>Hedefimiz</span>
-            <p>KonuKazan’ı öğrencilerin her gün girip gelişimini takip ettiği, konu eksiklerini gördüğü ve çalışmaya motive olduğu güçlü bir eğitim platformuna dönüştürmek.</p>
-          </article>
+        ))}
+      </section>
+
+      <section className="kk-journal-problem kk-journal-section">
+        <div className="kk-journal-section-copy">
+          <p className="kk-journal-eyebrow">Neden KonuKazan?</p>
+          <h2>Kaynak çok. Asıl sorun, bugün ne çalışacağını bilmek.</h2>
+          <p>LGS’ye hazırlanan öğrenciler video, test, not ve denemeler arasında kolayca dağılabilir. KonuKazan, bu dağınıklığı tek bir anlaşılır çalışma rotasına dönüştürür.</p>
         </div>
+        <ol className="kk-journal-flow">
+          {problemFlow.map((item, index) => (
+            <li key={item}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item}</strong></li>
+          ))}
+        </ol>
+      </section>
 
-        <div className="kk-about-page-values">
-          {values.map(([title, detail]) => (
-            <article key={title}>
-              <CheckCircle2 size={18} />
-              <h3>{title}</h3>
-              <p>{detail}</p>
+      <section className="kk-journal-founder">
+        <div className="kk-journal-founder-card">
+          <p>Kurucu / geliştirici</p>
+          <div className="kk-journal-monogram" aria-hidden="true">BY</div>
+          <h2>Batu Yalçuk</h2>
+          <strong>YLCK Labs</strong>
+          <span>KonuKazan’ın kurucusu ve geliştiricisi</span>
+        </div>
+        <div className="kk-journal-founder-story">
+          <p className="kk-journal-eyebrow">Ürünün arkasındaki fikir</p>
+          <h2>Bir öğrencinin gözünden tasarlandı.</h2>
+          <p>KonuKazan’ı yalnızca test çözülen sıradan bir site olarak değil; öğrencinin hangi konuda zorlandığını görebildiği, gelişimini takip edebildiği ve bugün ne çalışacağını anlayabildiği modern bir çalışma sistemi olarak tasarlıyorum.</p>
+          <p>KonuKazan’ın temel fikri basit: iyi bir eğitim platformu yalnızca bilgi vermemeli; öğrencinin bir sonraki adımını netleştirmeli, gelişimini görünür hâle getirmeli ve düzenli çalışmayı kolaylaştırmalıdır.</p>
+          <small>Batu Yalçuk — Kurucu ve geliştirici</small>
+        </div>
+      </section>
+
+      <section className="kk-journal-system kk-journal-section-block">
+        <div className="kk-journal-section-heading">
+          <p className="kk-journal-eyebrow">KonuKazan nasıl çalışır?</p>
+          <h2>Her adım, bir sonraki çalışmanı daha net hâle getirir.</h2>
+        </div>
+        <div className="kk-journal-system-grid">
+          {studySystem.map(([number, title, detail, Icon]) => (
+            <article key={number}>
+              <span>{number}</span><Icon size={22} />
+              <h3>{title}</h3><p>{detail}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <footer className="kk-about-page-footer">
-        <span>{brandConfig.appName} © 2026 — YLCK Labs</span>
-      </footer>
+      <section className="kk-journal-principles kk-journal-section-block">
+        <div className="kk-journal-section-heading">
+          <p className="kk-journal-eyebrow">Dört temel ilke</p>
+          <h2>Sade görünen her kararın arkasında öğrenci deneyimi var.</h2>
+        </div>
+        <div className="kk-journal-principles-grid">
+          {principles.map(([number, title, detail, Icon]) => (
+            <article key={number}>
+              <div><span>{number}</span><Icon size={21} /></div>
+              <h3>{title}</h3><p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="kk-journal-future kk-journal-section">
+        <div>
+          <p className="kk-journal-eyebrow">Amacımız</p>
+          <h2>Çalışmayı daha ağır değil, daha anlaşılır hâle getirmek.</h2>
+        </div>
+        <div className="kk-journal-future-copy">
+          <article><span>Bugün</span><p>LGS öğrencilerine planlı, anlaşılır ve motive edici bir çalışma deneyimi sunmak.</p></article>
+          <article><span>Gelecek</span><p>KonuKazan’ı öğrencilerin ilerlemesini takip ettiği, eksiklerini gördüğü ve sonraki adımını netleştirdiği güçlü bir eğitim platformuna dönüştürmek.</p></article>
+        </div>
+      </section>
+
+      <section className="kk-journal-final-wrap">
+        <div className="kk-journal-final-cta">
+          <p>Çalışma rotan hazır</p>
+          <h2>Bugün ne çalışacağını netleştir.</h2>
+          <span>Konu anlatımları, mini testler, yanlış analizi ve Derslit önerileriyle kaldığın yerden devam et.</span>
+          <div>
+            <Link to="/sign-up">Ücretsiz Başla <ArrowRight size={18} /></Link>
+            <Link to="/sign-in">Giriş Yap</Link>
+          </div>
+        </div>
+      </section>
+
+      <PublicFooter />
     </main>
   );
 }
 
-function setMetaAttribute(attribute, key, content) {
-  let tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
-  if (!tag) {
-    tag = document.createElement("meta");
-    tag.setAttribute(attribute, key);
-    document.head.appendChild(tag);
-  }
-  tag.setAttribute("content", content);
-}
-
-function captureFounderMeta() {
-  return [
-    ["name", "description"],
-    ["property", "og:title"],
-    ["property", "og:description"],
-    ["property", "og:url"],
-    ["property", "og:type"],
-    ["name", "twitter:card"],
-    ["name", "twitter:title"],
-    ["name", "twitter:description"],
-    ["name", "twitter:url"],
-  ].map(([attribute, key]) => {
-    const tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
-    return { attribute, key, content: tag?.getAttribute("content") || null, existed: Boolean(tag) };
-  });
-}
-
-function restoreFounderMeta(previousMeta) {
-  previousMeta.forEach(({ attribute, key, content, existed }) => {
-    const tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
-    if (!tag) return;
-    if (!existed) {
-      tag.remove();
-      return;
-    }
-    tag.setAttribute("content", content || "");
-  });
+function AboutProductPreview() {
+  return (
+    <aside className="kk-journal-product-preview" aria-label="KonuKazan ürün akışı önizlemesi">
+      <div className="kk-journal-preview-topline"><span>Bugünkü rota</span><small>18 Temmuz</small></div>
+      <h2>Matematik odağı</h2>
+      <p>Problem sorularında hız ve doğruluk</p>
+      <div className="kk-journal-preview-progress" aria-label="Konu ilerlemesi yüzde 72"><i style={{ width: "72%" }} /></div>
+      <div className="kk-journal-preview-grid">
+        <article><Target size={20} /><span>Mini test</span><strong>12/15 doğru</strong></article>
+        <article><CheckCircle2 size={20} /><span>Tekrar önerisi</span><strong>15 dakika</strong></article>
+      </div>
+      <div className="kk-journal-derslit-note"><Sparkles size={18} /><div><span>Derslit önerisi</span><strong>Önce problem çözme stratejilerini tekrar et.</strong></div></div>
+    </aside>
+  );
 }

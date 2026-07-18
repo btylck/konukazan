@@ -10,29 +10,21 @@ import {
   LockKeyhole,
   LogIn,
   Mail,
-  Menu,
   ShieldCheck,
   Sparkles,
   Target,
   Trophy,
   UserRound,
   Video,
-  X,
 } from "lucide-react";
-import { ClerkLoaded, ClerkLoading, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { ClerkLoaded, ClerkLoading, SignedIn, SignedOut } from "@clerk/clerk-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { PublicFooter } from "../components/public/PublicFooter";
+import { PublicHeader } from "../components/public/PublicHeader";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
-import { Logo } from "../components/ui/Logo";
 import { brandConfig } from "../config/brand";
 import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
-
-const navItems = [
-  { label: "Ana Sayfa", target: "#hero" },
-  { label: "Hakkında", path: "/hakkinda", featured: true },
-  { label: "Bloglar", path: "/bloglar" },
-  { label: "İletişim", target: "#contact" },
-];
 
 const entryBenefits = [
   ["Kişisel rota", "Hedeflerine göre günlük çalışma planın oluşur.", Target],
@@ -74,21 +66,10 @@ const faqs = [
 
 export function Landing() {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function go(path) {
-    setMenuOpen(false);
-    navigate(path);
-  }
-
-  function scrollTo(target) {
-    setMenuOpen(false);
-    document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
 
   return (
     <main className="kk-editorial-landing kk-entry-landing page-enter min-h-dvh overflow-hidden" id="hero">
-      <LandingNavbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} go={go} scrollTo={scrollTo} navigate={navigate} />
+      <PublicHeader />
 
       <section className="kk-entry-hero mx-auto">
         <div className="kk-entry-hero-copy">
@@ -220,124 +201,8 @@ export function Landing() {
         </div>
       </section>
 
-      <footer className="kk-editorial-footer mx-auto flex max-w-7xl flex-col gap-5 px-5 pb-10 pt-6 md:flex-row md:items-center md:justify-between">
-        <div>
-          <Logo />
-          <p>Konu takibi, mini testler, yanlış analizi ve Derslit önerileriyle modern LGS hazırlığı.</p>
-        </div>
-        <nav>
-          <button type="button" onClick={() => scrollTo("#hero")}>Ana Sayfa</button>
-          <button type="button" onClick={() => navigate("/hakkinda")}>Hakkında</button>
-          <button type="button" onClick={() => navigate("/bloglar")}>Bloglar</button>
-          <button type="button" onClick={() => scrollTo("#contact")}>İletişim</button>
-        </nav>
-        <small>KonuKazan © 2026 — YLCK Labs</small>
-      </footer>
+      <PublicFooter />
     </main>
-  );
-}
-
-function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
-  return (
-    <nav className="kk-editorial-nav kk-entry-nav sticky top-0 z-40">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        <Logo />
-        <div className="kk-editorial-nav-links">
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className={item.featured ? "is-featured" : ""}
-              onClick={() => item.path ? go(item.path) : scrollTo(item.target)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <div className="kk-editorial-nav-actions">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((value) => !value)}
-            aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-            aria-expanded={menuOpen}
-            className="kk-editorial-menu-button"
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-          <PublicAuthHeaderActions navigate={navigate} />
-        </div>
-      </div>
-      {menuOpen ? (
-        <div className="kk-editorial-mobile-menu">
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className={item.featured ? "is-featured" : ""}
-              onClick={() => item.path ? go(item.path) : scrollTo(item.target)}
-            >
-              {item.label}
-            </button>
-          ))}
-          <PublicAuthMenuActions go={go} />
-        </div>
-      ) : null}
-    </nav>
-  );
-}
-
-function PublicAuthHeaderActions({ navigate }) {
-  if (!clerkAuthReady) {
-    return hasAuthSession() ? (
-      <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
-        <span className="sm:hidden">Panele Git</span>
-        <span className="hidden sm:inline">Dashboard’a Git</span>
-      </PrimaryButton>
-    ) : (
-      <>
-        <button type="button" onClick={() => navigate("/sign-up")} className="kk-entry-nav-primary">Ücretsiz Başla <ArrowRight size={16} /></button>
-        <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş yap</button>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <ClerkLoading><span className="hidden h-10 w-28 rounded-2xl bg-neutral-200 sm:inline-block" /></ClerkLoading>
-      <ClerkLoaded>
-        <SignedOut>
-          <button type="button" onClick={() => navigate("/sign-up")} className="kk-entry-nav-primary">Ücretsiz Başla <ArrowRight size={16} /></button>
-          <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş yap</button>
-        </SignedOut>
-        <SignedIn>
-          <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
-            <span className="sm:hidden">Panele Git</span>
-            <span className="hidden sm:inline">Dashboard’a Git</span>
-          </PrimaryButton>
-          <UserButton afterSignOutUrl="/" />
-        </SignedIn>
-      </ClerkLoaded>
-    </>
-  );
-}
-
-function PublicAuthMenuActions({ go }) {
-  if (!clerkAuthReady) {
-    return hasAuthSession() ? <button type="button" onClick={() => go("/app/dashboard")}>Dashboard’a Git</button> : <button type="button" onClick={() => go("/sign-in")}>Giriş Yap</button>;
-  }
-  return (
-    <>
-      <ClerkLoading><button type="button" disabled>Yükleniyor</button></ClerkLoading>
-      <ClerkLoaded>
-        <SignedOut>
-          <button type="button" onClick={() => go("/sign-in")}>Giriş Yap</button>
-          <button type="button" onClick={() => go("/sign-up")}>Ücretsiz Başla</button>
-        </SignedOut>
-        <SignedIn>
-          <button type="button" onClick={() => go("/app/dashboard")}>Dashboard’a Git</button>
-        </SignedIn>
-      </ClerkLoaded>
-    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpen, CalendarCheck2, Eye, EyeOff, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { SignIn, SignUp, useAuth } from "@clerk/clerk-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -60,8 +60,8 @@ export function Auth({ game }) {
 
   const title = useMemo(() => {
     if (forgot) return "Şifreni yenile";
-    if (register) return "Hesabını oluştur";
-    return "Tekrar hoş geldin";
+    if (register) return "Ücretsiz hesap oluştur";
+    return "Giriş Yap";
   }, [forgot, register]);
 
   useEffect(() => {
@@ -76,7 +76,7 @@ export function Auth({ game }) {
     };
   }, []);
 
-  if (clerkAuthReady) return <ClerkAuthPage game={game} mode={mode} />;
+  if (clerkAuthReady) return <ClerkAuthPage game={game} mode={mode} initialIdentifier={new URLSearchParams(location.search).get("identifier") || ""} />;
 
   if (!checkingSession && hasAuthSession() && !forgot) {
     return <Navigate to={game.state.profileCompleted ? "/app/dashboard" : "/profile-complete"} replace />;
@@ -174,18 +174,11 @@ export function Auth({ game }) {
       <section className="kk-auth-single-shell kk-entry-auth-shell w-full max-w-[calc(100vw-2rem)]">
         <AuthBrandPanel register={register} forgot={forgot} />
         <form onSubmit={submit} className="kk-auth-card kk-entry-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
-          <div className="kk-auth-card-header flex items-center justify-between gap-3">
-            <Logo />
-            <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
-              Blog
-            </Link>
-          </div>
-          <div className="kk-auth-secure-pill mx-auto mt-7">
-            <ShieldCheck size={16} /> Güvenli giriş
-          </div>
+          <AuthCardHeader />
+          <div className="kk-auth-card-logo"><Logo compact /></div>
           <h1 className="mt-8 text-3xl font-black">{title}</h1>
           <p className="mt-2 font-semibold text-slate-500">
-            {forgot ? "E-posta adresindeki yerel hesabı kontrol edelim." : register ? "Birkaç bilgiyle hesabını oluştur." : "Serini korumak için giriş yap."}
+            {forgot ? "E-posta adresindeki hesabını güvenle kontrol edelim." : register ? "Birkaç bilgiyle sakin çalışma alanını oluştur." : "KonuKazan çalışma alanına devam et."}
           </p>
 
           <p className="mt-5 flex items-center gap-2 rounded-2xl bg-indigo-50 p-3 text-sm font-black text-indigo-800">
@@ -195,24 +188,24 @@ export function Auth({ game }) {
           <div className="mt-6 space-y-3">
             {register ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="Ad" />
-                <input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="İsim" />
-                <input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400 sm:col-span-2" placeholder="Kullanıcı adı" />
+                <label className="kk-auth-field"><span>Ad</span><input value={form.firstName} maxLength={10} onChange={(event) => setForm({ ...form, firstName: event.target.value })} placeholder="Adınız" /></label>
+                <label className="kk-auth-field"><span>Soyad</span><input value={form.lastName} maxLength={10} onChange={(event) => setForm({ ...form, lastName: event.target.value })} placeholder="Soyadınız" /></label>
+                <label className="kk-auth-field sm:col-span-2"><span>Kullanıcı adı</span><input value={form.username} maxLength={10} onChange={(event) => setForm({ ...form, username: event.target.value })} placeholder="kullanici_adi" /></label>
               </div>
             ) : null}
 
-            <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="E-posta" type="email" />
+            <label className="kk-auth-field"><span>E-posta adresi</span><input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="ornek@email.com" type="email" autoComplete="email" /></label>
 
             {!forgot ? (
               <>
-                <div className="relative">
-                  <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 pr-12 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="Şifre" type={showPassword ? "text" : "password"} />
-                  <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">
+                <label className="kk-auth-field"><span>Şifre</span><div className="kk-auth-password-wrap">
+                  <input value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Şifrenizi girin" type={showPassword ? "text" : "password"} autoComplete={register ? "new-password" : "current-password"} />
+                  <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}>
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
-                </div>
+                </div></label>
                 {register ? (
-                  <input value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} className="w-full rounded-2xl border-2 border-slate-100 bg-white p-4 font-bold text-slate-900 outline-indigo-400 placeholder:text-slate-400" placeholder="Şifre tekrar" type={showPassword ? "text" : "password"} />
+                  <label className="kk-auth-field"><span>Şifre tekrar</span><input value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} placeholder="Şifrenizi tekrar girin" type={showPassword ? "text" : "password"} autoComplete="new-password" /></label>
                 ) : (
                   <div className="flex items-center justify-between gap-3 text-sm font-black">
                     <label className="flex items-center gap-2 text-slate-600">
@@ -239,7 +232,7 @@ export function Auth({ game }) {
               </>
             ) : null}
 
-            {status ? <div className={`rounded-2xl p-3 text-sm font-black ${status.includes("bulundu") || status.includes("oluşturuldu") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{status}</div> : null}
+            {status ? <div aria-live="polite" className={`rounded-2xl p-3 text-sm font-black ${status.includes("bulundu") || status.includes("oluşturuldu") ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{status}</div> : null}
             <PrimaryButton type="submit" disabled={loading || checkingSession} className="w-full">
               {loading ? "Bağlanıyor..." : forgot ? "Hesabı kontrol et" : register ? "Kayıt Ol" : "Giriş Yap"}
             </PrimaryButton>
@@ -250,9 +243,8 @@ export function Auth({ game }) {
             ) : null}
           </div>
           <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm font-black">
-            {register ? <Link to="/login" className="text-indigo-600">Zaten hesabın var mı? Giriş yap</Link> : <Link to="/register" className="text-indigo-600">Hesabın yok mu? Kayıt ol</Link>}
+            {register ? <Link to="/sign-in" className="text-indigo-600">Zaten hesabın var mı? Giriş Yap</Link> : <Link to="/sign-up" className="text-indigo-600">Henüz hesabın yok mu? Ücretsiz hesap oluştur</Link>}
             {forgot ? <Link to="/login" className="text-indigo-600">Giriş sayfasına dön</Link> : null}
-            <Link to="/blog" className="text-indigo-600">Blog</Link>
           </div>
         </form>
       </section>
@@ -272,7 +264,7 @@ function AuthLoading() {
   );
 }
 
-function ClerkAuthPage({ mode }) {
+function ClerkAuthPage({ mode, initialIdentifier = "" }) {
   const { isLoaded, isSignedIn } = useAuth();
   const register = mode === "register";
   const signInRedirect = import.meta.env.VITE_CLERK_SIGN_IN_FORCE_REDIRECT_URL || "/app/dashboard";
@@ -303,10 +295,17 @@ function ClerkAuthPage({ mode }) {
       headerTitle: "kk-clerk-title",
       headerSubtitle: "kk-clerk-subtitle",
       socialButtonsBlockButton: "kk-clerk-social-button",
+      dividerLine: "kk-clerk-divider-line",
+      dividerText: "kk-clerk-divider-text",
+      formFieldLabel: "kk-clerk-form-field-label",
       formButtonPrimary: "kk-clerk-primary",
       formFieldInput: "kk-clerk-input",
+      formFieldErrorText: "kk-clerk-error-text",
+      formFieldInputShowPasswordButton: "kk-clerk-password-toggle",
       footer: "kk-clerk-footer",
       footerAction: "kk-clerk-footer-action",
+      footerActionText: "kk-clerk-footer-text",
+      footerActionLink: "kk-clerk-footer-link",
       footerPages: "kk-clerk-footer-pages",
     },
   };
@@ -322,15 +321,7 @@ function ClerkAuthPage({ mode }) {
       <section className="kk-auth-single-shell kk-entry-auth-shell w-full max-w-[calc(100vw-2rem)]">
         <AuthBrandPanel register={register} />
         <div className="kk-auth-card kk-entry-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
-          <div className="kk-auth-card-header mb-6 flex items-center justify-between gap-3">
-            <Logo />
-            <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
-              Blog
-            </Link>
-          </div>
-          <div className="kk-auth-secure-pill mx-auto mb-5">
-            <ShieldCheck size={16} /> Güvenli giriş
-          </div>
+          <AuthCardHeader />
           {register ? (
             <SignUp
               appearance={clerkAppearance}
@@ -342,6 +333,7 @@ function ClerkAuthPage({ mode }) {
             <SignIn
               appearance={clerkAppearance}
               signUpUrl="/sign-up"
+              initialValues={initialIdentifier ? { identifier: initialIdentifier } : undefined}
               fallbackRedirectUrl={signInFallback}
               forceRedirectUrl={signInRedirect}
             />
@@ -359,16 +351,31 @@ function AuthBrandPanel({ register = false, forgot = false }) {
         <Logo />
       </Link>
       <div className="kk-entry-auth-brand-copy">
-        <span><ShieldCheck size={17} /> Güvenli öğrenci alanı</span>
-        <h1>{forgot ? "Hesabına yeniden ulaş." : register ? "Sakin bir LGS rotası oluştur." : "Çalışmana kaldığın yerden devam et."}</h1>
-        <p>{register ? "Kişisel çalışma rotanı birkaç adımda oluştur." : "Konu takibin, testlerin ve ilerlemen seni bekliyor."}</p>
+        <span><ShieldCheck size={17} /> KonuKazan’a hoş geldin</span>
+        <h2>{forgot ? "Hesabına yeniden ulaş." : register ? "Sakin bir LGS rotası oluştur." : <>Çalışma rotana <em>kaldığın yerden</em> devam et.</>}</h2>
+        <p>{register ? "Kişisel çalışma rotanı birkaç adımda oluştur." : "Konu takibin, mini testlerin, yanlış analizin ve Derslit önerilerin tek bir sakin çalışma alanında seni bekliyor."}</p>
       </div>
-      <div className="kk-entry-auth-benefits" aria-label="KonuKazan avantajları">
-        <span>Kişisel rota</span>
-        <span>Mini testler</span>
-        <span>Yanlış analizi</span>
+      <div className="kk-entry-auth-benefits" aria-label="KonuKazan çalışma araçları">
+        <span><BookOpen size={16} /> Konu takibi</span>
+        <span><Target size={16} /> Mini testler</span>
+        <span><BarChart3 size={16} /> Yanlış analizi</span>
+        <span><CalendarCheck2 size={16} /> Günlük çalışma rotası</span>
       </div>
-      <img src={brandConfig.brandImage || brandConfig.appIcon} alt="" aria-hidden="true" />
+      <div className="kk-entry-auth-preview">
+        <div><span>Bugünkü rota</span><small>15 dakika</small></div>
+        <strong>Matematik — Problem soruları</strong>
+        <p>20 soru · kısa tekrar</p>
+        <div><Sparkles size={16} /><span>Derslit önerisi hazır</span></div>
+      </div>
     </aside>
+  );
+}
+
+function AuthCardHeader() {
+  return (
+    <div className="kk-auth-card-header">
+      <span className="kk-auth-secure-pill"><ShieldCheck size={16} /> Güvenli giriş</span>
+      <Link to="/" className="kk-auth-home-link"><ArrowLeft size={16} /> Ana sayfaya dön</Link>
+    </div>
   );
 }
