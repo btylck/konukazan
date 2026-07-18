@@ -170,9 +170,10 @@ export function Auth({ game }) {
   }
 
   return (
-    <main className="kk-clerk-auth-page kk-local-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
-      <section className="kk-auth-single-shell w-full max-w-[calc(100vw-2rem)]">
-        <form onSubmit={submit} className="kk-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
+    <main className="kk-clerk-auth-page kk-local-auth-page kk-entry-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
+      <section className="kk-auth-single-shell kk-entry-auth-shell w-full max-w-[calc(100vw-2rem)]">
+        <AuthBrandPanel register={register} forgot={forgot} />
+        <form onSubmit={submit} className="kk-auth-card kk-entry-auth-card min-w-0 w-full rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
           <div className="kk-auth-card-header flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
@@ -317,9 +318,10 @@ function ClerkAuthPage({ mode }) {
   }
 
   return (
-    <main className="kk-clerk-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
-      <section className="kk-auth-single-shell w-full max-w-[calc(100vw-2rem)]">
-        <div className="kk-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
+    <main className="kk-clerk-auth-page kk-entry-auth-page grid min-h-dvh place-items-center overflow-x-hidden px-4 py-10 text-slate-900">
+      <section className="kk-auth-single-shell kk-entry-auth-shell w-full max-w-[calc(100vw-2rem)]">
+        <AuthBrandPanel register={register} />
+        <div className="kk-auth-card kk-entry-auth-card min-w-0 w-full overflow-hidden rounded-[2rem] border border-white/80 bg-white/92 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-2xl sm:p-6">
           <div className="kk-auth-card-header mb-6 flex items-center justify-between gap-3">
             <Logo />
             <Link to="/blog" className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-indigo-600 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-100">
@@ -347,5 +349,26 @@ function ClerkAuthPage({ mode }) {
         </div>
       </section>
     </main>
+  );
+}
+
+function AuthBrandPanel({ register = false, forgot = false }) {
+  return (
+    <aside className="kk-entry-auth-brand">
+      <Link to="/" className="kk-entry-auth-home" aria-label="KonuKazan ana sayfasına dön">
+        <Logo />
+      </Link>
+      <div className="kk-entry-auth-brand-copy">
+        <span><ShieldCheck size={17} /> Güvenli öğrenci alanı</span>
+        <h1>{forgot ? "Hesabına yeniden ulaş." : register ? "Sakin bir LGS rotası oluştur." : "Çalışmana kaldığın yerden devam et."}</h1>
+        <p>{register ? "Kişisel çalışma rotanı birkaç adımda oluştur." : "Konu takibin, testlerin ve ilerlemen seni bekliyor."}</p>
+      </div>
+      <div className="kk-entry-auth-benefits" aria-label="KonuKazan avantajları">
+        <span>Kişisel rota</span>
+        <span>Mini testler</span>
+        <span>Yanlış analizi</span>
+      </div>
+      <img src={brandConfig.brandImage || brandConfig.appIcon} alt="" aria-hidden="true" />
+    </aside>
   );
 }

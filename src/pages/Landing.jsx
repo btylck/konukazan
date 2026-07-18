@@ -6,7 +6,12 @@ import {
   CheckCircle2,
   ChevronDown,
   Flame,
+  GraduationCap,
+  LockKeyhole,
+  LogIn,
+  Mail,
   Menu,
+  ShieldCheck,
   Sparkles,
   Target,
   Trophy,
@@ -19,6 +24,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GhostButton, PrimaryButton } from "../components/ui/Buttons";
 import { Logo } from "../components/ui/Logo";
+import { brandConfig } from "../config/brand";
 import { clerkAuthReady, hasAuthSession } from "../lib/supabaseAuth";
 
 const navItems = [
@@ -28,10 +34,10 @@ const navItems = [
   { label: "İletişim", target: "#contact" },
 ];
 
-const editorialStats = [
-  ["5", "ana LGS dersi"],
-  ["40+", "odaklı konu ve test akışı"],
-  ["1", "sade çalışma rotası"],
+const entryBenefits = [
+  ["Kişisel rota", "Hedeflerine göre günlük çalışma planın oluşur.", Target],
+  ["Mini test", "Kısa testlerle konularını pekiştir, ilerlemeni gör.", BookOpen],
+  ["Yanlış analizi", "Yanlışlarını anla, aynı hatayı tekrar etme.", BarChart3],
 ];
 
 const features = [
@@ -81,45 +87,47 @@ export function Landing() {
   }
 
   return (
-    <main className="kk-editorial-landing page-enter min-h-dvh overflow-hidden" id="hero">
+    <main className="kk-editorial-landing kk-entry-landing page-enter min-h-dvh overflow-hidden" id="hero">
       <LandingNavbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} go={go} scrollTo={scrollTo} navigate={navigate} />
 
-      <section className="kk-editorial-hero kk-editorial-centered-hero mx-auto px-5">
-        <div className="kk-editorial-hero-copy">
-          <div className="kk-editorial-kicker">
-            <Sparkles size={16} />
-            8. sınıf öğrencileri için sakin LGS çalışma alanı
+      <section className="kk-entry-hero mx-auto">
+        <div className="kk-entry-hero-copy">
+          <div className="kk-entry-kicker">
+            <GraduationCap size={18} />
+            8. sınıf öğrencileri için
           </div>
           <h1>
             LGS çalışmasını
-            <em>daha sakin yönet.</em>
+            <em>daha akıllıca yönet.</em>
           </h1>
           <p>
-            KonuKazan, YLCK Labs tarafından geliştirilen; konu takibi, mini test, yanlış analizi
-            ve günlük çalışma rotasını tek yerde toplayan modern bir LGS platformudur.
+            Konu takibi, mini test, yanlış analizi ve günlük çalışma rotan tek bir sakin alanda.
           </p>
-          <div className="kk-editorial-actions">
+          <div className="kk-entry-hero-actions">
             <LandingHeroPrimaryAction navigate={navigate} />
-            <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-outline">
-              Platformu İncele
-              <ArrowRight size={18} />
-            </button>
+            <span><ShieldCheck size={17} /> Ücretsiz ve taahhütsüz</span>
           </div>
-          <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-scroll-hint" aria-label="Özellikler bölümüne kaydır">
-            <span>SCROLL</span>
-            <i />
-          </button>
+        </div>
+
+        <div className="kk-entry-hero-mark" aria-hidden="true">
+          <img src={brandConfig.brandImage || brandConfig.appIcon} alt="" />
+          <span>Her gün<br />daha iyi</span>
         </div>
       </section>
 
-      <section className="kk-editorial-stats-strip" aria-label="KonuKazan özet istatistikleri">
-        {editorialStats.map(([value, detail]) => (
-          <article key={value}>
-            <strong>{value}</strong>
-            <span>{detail}</span>
+      <section className="kk-entry-benefits" aria-label="KonuKazan temel faydaları">
+        {entryBenefits.map(([title, detail, Icon]) => (
+          <article key={title}>
+            <span><Icon size={22} /></span>
+            <div>
+              <strong>{title}</strong>
+              <p>{detail}</p>
+            </div>
           </article>
         ))}
       </section>
+
+      <LandingSignInBand navigate={navigate} />
 
       <section aria-label="LGS dersleri" className="mx-auto max-w-7xl px-5 pb-2 pt-3">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -231,7 +239,7 @@ export function Landing() {
 
 function LandingNavbar({ menuOpen, setMenuOpen, go, scrollTo, navigate }) {
   return (
-    <nav className="kk-editorial-nav sticky top-0 z-40">
+    <nav className="kk-editorial-nav kk-entry-nav sticky top-0 z-40">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
         <Logo />
         <div className="kk-editorial-nav-links">
@@ -286,7 +294,10 @@ function PublicAuthHeaderActions({ navigate }) {
         <span className="hidden sm:inline">Dashboard’a Git</span>
       </PrimaryButton>
     ) : (
-      <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
+      <>
+        <button type="button" onClick={() => navigate("/sign-up")} className="kk-entry-nav-primary">Ücretsiz Başla <ArrowRight size={16} /></button>
+        <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş yap</button>
+      </>
     );
   }
 
@@ -295,7 +306,8 @@ function PublicAuthHeaderActions({ navigate }) {
       <ClerkLoading><span className="hidden h-10 w-28 rounded-2xl bg-neutral-200 sm:inline-block" /></ClerkLoading>
       <ClerkLoaded>
         <SignedOut>
-          <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş</button>
+          <button type="button" onClick={() => navigate("/sign-up")} className="kk-entry-nav-primary">Ücretsiz Başla <ArrowRight size={16} /></button>
+          <button type="button" onClick={() => navigate("/sign-in")} className="kk-auth-subtle-link">Giriş yap</button>
         </SignedOut>
         <SignedIn>
           <PrimaryButton onClick={() => navigate("/app/dashboard")} className="min-h-10 px-4">
@@ -373,6 +385,40 @@ function LandingHeroPrimaryAction({ navigate }) {
         <SignedOut>{signUpButton}</SignedOut>
       </ClerkLoaded>
     </>
+  );
+}
+
+function LandingSignInBand({ navigate }) {
+  const [email, setEmail] = useState("");
+
+  function continueWithEmail(event) {
+    event.preventDefault();
+    const query = email.trim() ? `?identifier=${encodeURIComponent(email.trim())}` : "";
+    navigate(`/sign-in${query}`);
+  }
+
+  return (
+    <section className="kk-entry-signin-band" aria-labelledby="entry-signin-title">
+      <div className="kk-entry-signin-copy">
+        <span><LockKeyhole size={17} /> Zaten hesabın varsa</span>
+        <h2 id="entry-signin-title">Kaldığın yerden devam et.</h2>
+        <p>Kişisel rotana ve tüm ilerlemene giriş yaparak ulaş.</p>
+      </div>
+      <div className="kk-entry-signin-divider"><span>veya</span></div>
+      <div className="kk-entry-signin-form-wrap">
+        <button type="button" className="kk-entry-google-button" onClick={() => navigate("/sign-in")}>
+          <LogIn size={18} /> Google ile giriş yap
+        </button>
+        <form onSubmit={continueWithEmail}>
+          <label>
+            <Mail size={18} />
+            <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" placeholder="E-posta adresin" aria-label="E-posta adresin" />
+          </label>
+          <button type="submit">Devam</button>
+        </form>
+        <p>Hesabın yok mu? <button type="button" onClick={() => navigate("/sign-up")}>Ücretsiz kayıt ol</button></p>
+      </div>
+    </section>
   );
 }
 

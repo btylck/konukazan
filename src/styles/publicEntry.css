@@ -1,0 +1,837 @@
+/* KonuKazan public landing and authentication experience — selected direction 3. */
+
+body:has(.kk-entry-landing),
+body:has(.kk-entry-auth-page) {
+  background: #fbfdff !important;
+}
+
+body #root .kk-entry-landing {
+  --entry-ink: #071a3b;
+  --entry-muted: #5f6f89;
+  --entry-line: #dce5f2;
+  --entry-indigo: #3447e8;
+  --entry-indigo-dark: #2434c7;
+  --entry-navy: #061a3a;
+  background: #fbfdff !important;
+  color: var(--entry-ink) !important;
+  font-family: Inter, Manrope, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+body #root .kk-entry-nav {
+  position: sticky !important;
+  top: 0;
+  z-index: 70 !important;
+  border-bottom: 1px solid var(--entry-line) !important;
+  background: rgba(251, 253, 255, 0.97) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(18px);
+}
+
+body #root .kk-entry-nav > div {
+  max-width: 1440px !important;
+  min-height: 82px;
+  padding: 0.85rem clamp(1.25rem, 4.6vw, 4.75rem) !important;
+}
+
+body #root .kk-entry-nav .kk-logo-mark {
+  width: 46px !important;
+  height: 46px !important;
+}
+
+body #root .kk-entry-nav .kk-logo-brand {
+  color: #2439cf !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+}
+
+body #root .kk-entry-nav .kk-logo-subtitle {
+  color: #64748b !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+}
+
+body #root .kk-entry-nav .kk-editorial-nav-links {
+  display: flex !important;
+  gap: clamp(1.45rem, 2.5vw, 2.7rem) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-entry-nav .kk-editorial-nav-links button {
+  position: relative;
+  min-height: 42px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #101d39 !important;
+  font-size: 0.83rem !important;
+  font-weight: 850 !important;
+}
+
+body #root .kk-entry-nav .kk-editorial-nav-links button:first-child {
+  color: var(--entry-indigo) !important;
+}
+
+body #root .kk-entry-nav .kk-editorial-nav-links button:first-child::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: var(--entry-indigo);
+}
+
+body #root .kk-entry-nav-primary {
+  display: inline-flex !important;
+  min-height: 46px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.15rem !important;
+  border: 1px solid var(--entry-indigo) !important;
+  border-radius: 0.65rem !important;
+  background: var(--entry-indigo) !important;
+  color: #ffffff !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-entry-nav .kk-auth-subtle-link {
+  min-height: 46px;
+  padding: 0 0.72rem !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #101d39 !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+}
+
+body #root .kk-entry-hero {
+  display: grid;
+  width: min(100%, 1440px);
+  min-height: 550px;
+  grid-template-columns: minmax(0, 1.02fr) minmax(420px, 0.98fr);
+  align-items: stretch;
+  padding: 0 clamp(1.25rem, 4.6vw, 4.75rem) !important;
+  border-bottom: 1px solid var(--entry-line);
+}
+
+body #root .kk-entry-hero-copy {
+  display: flex;
+  max-width: 650px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4.7rem 0 4.3rem;
+}
+
+body #root .kk-entry-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--entry-indigo) !important;
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+body #root .kk-entry-kicker svg {
+  color: var(--entry-indigo) !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-hero-copy h1 {
+  display: grid;
+  max-width: 620px;
+  gap: 0.04em;
+  margin: 2.15rem 0 0 !important;
+  color: var(--entry-ink) !important;
+  font-family: Inter, Manrope, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: clamp(3.55rem, 5.5vw, 5.25rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.065em !important;
+  line-height: 0.99 !important;
+}
+
+body #root .kk-entry-hero-copy h1 em {
+  color: var(--entry-indigo) !important;
+  font-family: inherit !important;
+  font-style: normal !important;
+  font-weight: inherit !important;
+}
+
+body #root .kk-entry-hero-copy > p {
+  max-width: 570px;
+  margin: 1.75rem 0 0 !important;
+  color: var(--entry-muted) !important;
+  font-size: clamp(1rem, 1.3vw, 1.18rem) !important;
+  font-weight: 650 !important;
+  line-height: 1.65 !important;
+}
+
+body #root .kk-entry-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin-top: 2.15rem;
+}
+
+body #root .kk-entry-hero-actions .kk-editorial-story-button {
+  min-height: 52px !important;
+  padding: 0 1.45rem !important;
+  border: 1px solid var(--entry-indigo) !important;
+  border-radius: 0.65rem !important;
+  background: var(--entry-indigo) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-entry-hero-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #66748d !important;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+body #root .kk-entry-hero-actions > span svg {
+  color: #64748b !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-hero-mark {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  border-left: 1px solid #edf2f8;
+}
+
+body #root .kk-entry-hero-mark img {
+  width: min(69%, 400px);
+  height: auto;
+  opacity: 0.42;
+  filter: saturate(0.72) brightness(1.12);
+}
+
+body #root .kk-entry-hero-mark > span {
+  position: absolute;
+  top: 18%;
+  right: 1.2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #cfd9ea;
+  color: #53627d !important;
+  font-size: 0.66rem;
+  font-weight: 950;
+  letter-spacing: 0.16em;
+  line-height: 1.65;
+  text-transform: uppercase;
+}
+
+body #root .kk-entry-benefits {
+  display: grid;
+  width: min(100%, 1440px);
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 auto;
+  padding: 1.6rem clamp(1.25rem, 4.6vw, 4.75rem);
+  border-bottom: 1px solid var(--entry-line);
+  background: #ffffff;
+}
+
+body #root .kk-entry-benefits article {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem clamp(1rem, 2.4vw, 2.4rem);
+}
+
+body #root .kk-entry-benefits article:first-child {
+  padding-left: 0;
+}
+
+body #root .kk-entry-benefits article + article {
+  border-left: 1px solid var(--entry-line);
+}
+
+body #root .kk-entry-benefits article > span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #dce3ff;
+  border-radius: 0.8rem;
+  background: #f3f5ff;
+  color: var(--entry-indigo) !important;
+}
+
+body #root .kk-entry-benefits svg {
+  color: var(--entry-indigo) !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-benefits strong {
+  color: var(--entry-ink) !important;
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+body #root .kk-entry-benefits p {
+  max-width: 245px;
+  margin: 0.22rem 0 0 !important;
+  color: #687791 !important;
+  font-size: 0.76rem !important;
+  font-weight: 620 !important;
+  line-height: 1.45 !important;
+}
+
+body #root .kk-entry-signin-band {
+  display: grid;
+  width: 100%;
+  min-height: 250px;
+  grid-template-columns: minmax(0, 1fr) 78px minmax(420px, 0.9fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 2.4rem max(1.25rem, calc((100vw - 1290px) / 2));
+  background: var(--entry-navy);
+  color: #ffffff !important;
+}
+
+body #root .kk-entry-signin-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #7692ff !important;
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+body #root .kk-entry-signin-copy svg {
+  color: #7692ff !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-signin-copy h2 {
+  margin: 1.15rem 0 0 !important;
+  color: #ffffff !important;
+  font-family: Inter, Manrope, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: clamp(1.65rem, 2.6vw, 2.35rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 1.08 !important;
+}
+
+body #root .kk-entry-signin-copy p {
+  max-width: 520px;
+  margin: 0.7rem 0 0 !important;
+  color: #a9b8d0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.55 !important;
+}
+
+body #root .kk-entry-signin-divider {
+  display: grid;
+  height: 145px;
+  place-items: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  color: #c6d1e2 !important;
+  font-size: 0.68rem;
+}
+
+body #root .kk-entry-signin-divider span {
+  padding: 0.6rem 0;
+  background: var(--entry-navy);
+}
+
+body #root .kk-entry-signin-form-wrap {
+  display: grid;
+  gap: 0.85rem;
+}
+
+body #root .kk-entry-google-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border: 1px solid #d8e0ec !important;
+  border-radius: 0.65rem !important;
+  background: #ffffff !important;
+  color: var(--entry-ink) !important;
+  font-size: 0.82rem !important;
+  font-weight: 900 !important;
+}
+
+body #root .kk-entry-google-button svg {
+  color: var(--entry-indigo) !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-signin-form-wrap form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+}
+
+body #root .kk-entry-signin-form-wrap label {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0 0.9rem;
+  border: 1px solid #6d7c95;
+  border-radius: 0.65rem;
+  color: #c0cce0 !important;
+}
+
+body #root .kk-entry-signin-form-wrap label svg {
+  flex: 0 0 auto;
+  color: #c0cce0 !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-signin-form-wrap input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+body #root .kk-entry-signin-form-wrap input::placeholder {
+  color: #9babc3;
+}
+
+body #root .kk-entry-signin-form-wrap form > button {
+  min-width: 92px;
+  border: 1px solid #70819d !important;
+  border-radius: 0.65rem !important;
+  background: #10274d !important;
+  color: #ffffff !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+}
+
+body #root .kk-entry-signin-form-wrap > p {
+  margin: 0 !important;
+  color: #a9b8d0 !important;
+  font-size: 0.75rem !important;
+  text-align: center;
+}
+
+body #root .kk-entry-signin-form-wrap > p button {
+  border: 0 !important;
+  background: transparent !important;
+  color: #7085ff !important;
+  font-weight: 900 !important;
+}
+
+/* Authentication route */
+body #root .kk-entry-auth-page {
+  min-height: 100dvh !important;
+  padding: clamp(1rem, 3vw, 2.5rem) !important;
+  background: #f7faff !important;
+  color: #071a3b !important;
+}
+
+body #root .kk-entry-auth-shell {
+  display: grid !important;
+  width: min(100%, 1160px) !important;
+  max-width: 1160px !important;
+  min-height: min(760px, calc(100dvh - 5rem));
+  grid-template-columns: minmax(390px, 0.88fr) minmax(440px, 1.12fr);
+  overflow: hidden;
+  border: 1px solid #dce5f2;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow: 0 22px 60px rgba(7, 26, 59, 0.1);
+}
+
+body #root .kk-entry-auth-brand {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(2rem, 4vw, 3.6rem);
+  background: #061a3a;
+  color: #ffffff;
+}
+
+body #root .kk-entry-auth-home {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  width: fit-content;
+}
+
+body #root .kk-entry-auth-brand .kk-logo-brand,
+body #root .kk-entry-auth-brand .kk-logo-subtitle {
+  color: #ffffff !important;
+}
+
+body #root .kk-entry-auth-brand .kk-logo-mark {
+  width: 46px !important;
+  height: 46px !important;
+}
+
+body #root .kk-entry-auth-brand-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+body #root .kk-entry-auth-brand-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #8195ff !important;
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body #root .kk-entry-auth-brand-copy svg {
+  color: #8195ff !important;
+  stroke: currentColor !important;
+}
+
+body #root .kk-entry-auth-brand-copy h1 {
+  max-width: 430px;
+  margin: 1.25rem 0 0 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-family: Inter, Manrope, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: clamp(2.35rem, 4vw, 3.7rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.065em !important;
+  line-height: 1 !important;
+}
+
+body #root .kk-entry-auth-brand-copy p {
+  max-width: 390px;
+  margin: 1.15rem 0 0 !important;
+  color: #b1bfd4 !important;
+  -webkit-text-fill-color: #b1bfd4 !important;
+  font-size: 0.95rem !important;
+  line-height: 1.65 !important;
+}
+
+body #root .kk-entry-auth-benefits {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.1rem;
+  color: #d6dfed;
+  -webkit-text-fill-color: #d6dfed;
+  font-size: 0.7rem;
+  font-weight: 850;
+}
+
+body #root .kk-entry-auth-brand > img {
+  position: absolute;
+  z-index: 1;
+  right: -4rem;
+  bottom: -4rem;
+  width: 320px;
+  height: auto;
+  opacity: 0.12;
+  filter: saturate(0.6) brightness(1.45);
+}
+
+body #root .kk-entry-auth-card {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex-direction: column;
+  justify-content: center;
+  overflow: visible !important;
+  padding: clamp(2rem, 4.5vw, 4.5rem) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+body #root .kk-entry-auth-card .kk-auth-card-header {
+  position: absolute;
+  top: 1.45rem;
+  right: 1.45rem;
+  left: auto;
+  margin: 0 !important;
+}
+
+body #root .kk-entry-auth-card .kk-auth-card-header .kk-logo-lockup {
+  display: none !important;
+}
+
+body #root .kk-entry-auth-card .kk-auth-card-header a {
+  border: 0 !important;
+  background: transparent !important;
+  color: #3447e8 !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-entry-auth-card .kk-auth-secure-pill {
+  margin: 0 0 1.25rem !important;
+  align-self: flex-start;
+  border: 0 !important;
+  background: #f1f4ff !important;
+  color: #3447e8 !important;
+}
+
+body #root .kk-entry-auth-card .kk-clerk-root,
+body #root .kk-entry-auth-card .kk-clerk-card-box,
+body #root .kk-entry-auth-card .kk-clerk-card {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+body #root .kk-entry-auth-card .kk-clerk-card {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-entry-auth-card :where(.kk-clerk-title, h1) {
+  color: #071a3b !important;
+  font-family: Inter, Manrope, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: clamp(2rem, 3.3vw, 2.75rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.05em !important;
+}
+
+body #root .kk-entry-auth-card :where(.kk-clerk-input, input, select) {
+  min-height: 52px !important;
+  border: 1px solid #cfd9e8 !important;
+  border-radius: 0.7rem !important;
+  background: #fbfdff !important;
+  color: #071a3b !important;
+  box-shadow: none !important;
+}
+
+body #root .kk-entry-auth-card :where(.kk-clerk-primary, .primary-button, button[type="submit"]) {
+  min-height: 52px !important;
+  border-radius: 0.7rem !important;
+  background: #3447e8 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 1023px) {
+  body #root .kk-entry-nav .kk-editorial-nav-links {
+    display: none !important;
+  }
+
+  body #root .kk-entry-hero {
+    min-height: 500px;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.7fr);
+  }
+
+  body #root .kk-entry-hero-copy h1 {
+    font-size: clamp(3.1rem, 6.4vw, 4.3rem) !important;
+  }
+
+  body #root .kk-entry-signin-band {
+    grid-template-columns: minmax(0, 0.85fr) 54px minmax(380px, 1.15fr);
+  }
+
+  body #root .kk-entry-auth-shell {
+    grid-template-columns: minmax(300px, 0.75fr) minmax(400px, 1.25fr);
+  }
+}
+
+@media (max-width: 767px) {
+  body #root .kk-entry-nav > div {
+    min-height: 68px;
+    padding: 0.6rem 1rem !important;
+  }
+
+  body #root .kk-entry-nav .kk-logo-mark {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  body #root .kk-entry-nav .kk-logo-subtitle,
+  body #root .kk-entry-nav-primary,
+  body #root .kk-entry-nav .kk-auth-subtle-link {
+    display: none !important;
+  }
+
+  body #root .kk-entry-nav .kk-editorial-menu-button {
+    display: grid !important;
+    border: 1px solid #dce5f2 !important;
+    background: #ffffff !important;
+    color: #071a3b !important;
+  }
+
+  body #root .kk-entry-hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    padding: 0 1.2rem !important;
+  }
+
+  body #root .kk-entry-hero-copy {
+    padding: 3.2rem 0 2rem;
+  }
+
+  body #root .kk-entry-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  body #root .kk-entry-hero-copy h1 {
+    margin-top: 1.6rem !important;
+    font-size: clamp(2.65rem, 13vw, 3.55rem) !important;
+    letter-spacing: -0.06em !important;
+  }
+
+  body #root .kk-entry-hero-copy > p {
+    margin-top: 1.3rem !important;
+    font-size: 0.94rem !important;
+  }
+
+  body #root .kk-entry-hero-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 1.7rem;
+  }
+
+  body #root .kk-entry-hero-actions .kk-editorial-story-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  body #root .kk-entry-hero-mark {
+    min-height: 210px;
+    border-top: 1px solid #edf2f8;
+    border-left: 0;
+  }
+
+  body #root .kk-entry-hero-mark img {
+    width: 180px;
+  }
+
+  body #root .kk-entry-hero-mark > span {
+    top: 1.25rem;
+    right: 0;
+  }
+
+  body #root .kk-entry-benefits {
+    grid-template-columns: 1fr;
+    padding: 0.8rem 1.2rem;
+  }
+
+  body #root .kk-entry-benefits article,
+  body #root .kk-entry-benefits article:first-child {
+    padding: 1rem 0;
+  }
+
+  body #root .kk-entry-benefits article + article {
+    border-top: 1px solid var(--entry-line);
+    border-left: 0;
+  }
+
+  body #root .kk-entry-signin-band {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 1.45rem;
+    padding: 2.4rem 1.2rem;
+  }
+
+  body #root .kk-entry-signin-divider {
+    display: none;
+  }
+
+  body #root .kk-entry-signin-form-wrap form {
+    grid-template-columns: 1fr;
+  }
+
+  body #root .kk-entry-signin-form-wrap form > button {
+    min-height: 50px;
+  }
+
+  body #root .kk-entry-auth-page {
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body #root .kk-entry-auth-shell {
+    min-height: 100dvh;
+    grid-template-columns: 1fr;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  body #root .kk-entry-auth-brand {
+    min-height: 260px;
+    padding: 1.35rem 1.2rem 2rem;
+  }
+
+  body #root .kk-entry-auth-brand-copy {
+    margin-top: 2.7rem;
+    margin-bottom: 1.5rem;
+  }
+
+  body #root .kk-entry-auth-brand-copy h1 {
+    max-width: 330px;
+    font-size: clamp(2.1rem, 10vw, 2.85rem) !important;
+  }
+
+  body #root .kk-entry-auth-benefits {
+    display: none;
+  }
+
+  body #root .kk-entry-auth-brand > img {
+    right: -2rem;
+    bottom: -2rem;
+    width: 190px;
+  }
+
+  body #root .kk-entry-auth-card {
+    min-height: 580px;
+    justify-content: flex-start;
+    padding: 3.7rem 1.2rem 2rem !important;
+  }
+
+  body #root .kk-entry-auth-card .kk-auth-card-header {
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #root .kk-entry-landing *,
+  body #root .kk-entry-auth-page * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
