@@ -1,0 +1,1051 @@
+/* Horizontal public landing experience — source-aligned with the KonuKazan hero. */
+
+body:has(.kk-horizontal-landing) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body #root .kk-horizontal-landing {
+  height: 100dvh;
+  min-height: 0 !important;
+  background: #f8faff;
+  color: #061a3a;
+  isolation: isolate;
+}
+
+body #root .kk-horizontal-landing > .kk-public-header {
+  position: relative;
+  z-index: 50;
+  height: 78px;
+}
+
+body #root .kk-horizontal-rail {
+  display: flex;
+  width: 100%;
+  height: calc(100dvh - 78px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  outline: none;
+  overscroll-behavior-inline: contain;
+  touch-action: pan-x pan-y;
+}
+
+body #root .kk-horizontal-rail::-webkit-scrollbar {
+  display: none;
+}
+
+body #root .kk-horizontal-slide {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+body #root .kk-horizontal-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(74, 96, 166, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 96, 166, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* First frame: preserve the selected source composition. */
+body #root .kk-horizontal-hero {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 98px;
+  background: linear-gradient(180deg, #f9fbff 0%, #f6f8ff 100%);
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: clamp(48px, 7vh, 76px) clamp(64px, 5.4vw, 88px) 36px;
+  grid-template-columns: minmax(0, 1.04fr) minmax(420px, 0.96fr);
+  border: 0;
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero-copy {
+  align-self: center;
+  max-width: 690px;
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero-copy h1 {
+  margin: 32px 0 25px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(58px, 5.15vw, 80px);
+  font-weight: 850;
+  line-height: 0.96;
+  letter-spacing: -0.065em;
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero-copy h1 em {
+  display: block;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  color: #3348ed;
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero-copy > p {
+  max-width: 590px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.65;
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero-mark {
+  height: 100%;
+  min-height: 360px;
+  border-left: 1px solid rgba(104, 122, 175, 0.13);
+}
+
+body #root .kk-horizontal-hero .kk-entry-hero-mark img {
+  width: min(44%, 310px);
+  opacity: 0.54;
+  filter: saturate(0.85);
+}
+
+body #root .kk-horizontal-hero .kk-entry-benefits {
+  width: 100%;
+  height: 98px;
+  padding: 0 clamp(48px, 5.4vw, 88px);
+  border-top: 1px solid #dfe5f2;
+  border-bottom: 0;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+body #root .kk-horizontal-hero .kk-entry-benefits article {
+  height: 100%;
+  align-items: center;
+}
+
+/* Shared slide typography. */
+body #root .kk-horizontal-slide-intro {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 760px);
+  align-items: start;
+  gap: 28px;
+}
+
+body #root .kk-horizontal-slide-intro > span {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 70px;
+  line-height: 0.9;
+  color: rgba(79, 70, 229, 0.2);
+}
+
+body #root .kk-horizontal-slide-intro p,
+body #root .kk-horizontal-dark-copy > span,
+body #root .kk-horizontal-final-copy > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 13px;
+  color: #4f46e5;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body #root .kk-horizontal-slide-intro h2,
+body #root .kk-horizontal-dark-copy h2,
+body #root .kk-horizontal-final-copy h2 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(52px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+/* Tools frame. */
+body #root .kk-horizontal-tools {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 30px;
+  padding: clamp(42px, 6vh, 68px) clamp(48px, 6vw, 96px) 78px;
+  background: #fbfcff;
+}
+
+body #root .kk-horizontal-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  align-self: stretch;
+  overflow: hidden;
+  border: 1px solid #dfe4ef;
+  background: #dfe4ef;
+}
+
+body #root .kk-horizontal-feature-grid article {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: clamp(20px, 2.2vw, 32px);
+  background: rgba(255, 255, 255, 0.94);
+  transition: background 180ms ease, color 180ms ease;
+}
+
+body #root .kk-horizontal-feature-grid article > svg:first-child {
+  box-sizing: content-box;
+  padding: 10px;
+  border: 1px solid #dce2f4;
+  border-radius: 12px;
+  color: #4152ec;
+  background: #f7f8ff;
+}
+
+body #root .kk-horizontal-feature-grid article > svg:last-child {
+  margin-top: 12px;
+  color: #a2aac0;
+  transition: transform 180ms ease;
+}
+
+body #root .kk-horizontal-feature-grid article:hover {
+  background: #f1f3ff;
+}
+
+body #root .kk-horizontal-feature-grid article:hover > svg:last-child {
+  transform: translateX(4px);
+}
+
+body #root .kk-horizontal-feature-grid h3 {
+  margin: 3px 0 8px;
+  font-size: 16px;
+  font-weight: 850;
+}
+
+body #root .kk-horizontal-feature-grid p {
+  margin: 0;
+  color: #66738c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+body #root .kk-horizontal-lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body #root .kk-horizontal-lesson-row::before {
+  content: "Dersler";
+  margin-right: 8px;
+  color: #7b8497;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+body #root .kk-horizontal-lesson-row button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid #dce2ef;
+  border-radius: 999px;
+  color: #33405a;
+  background: white;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+body #root .kk-horizontal-lesson-row button:hover {
+  border-color: #8d95f2;
+  color: #4338ca;
+}
+
+/* Derslit dark frame. */
+body #root .kk-horizontal-derslit {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(400px, 0.78fr);
+  align-items: center;
+  gap: clamp(70px, 10vw, 170px);
+  padding: 60px clamp(64px, 8vw, 130px) 82px;
+  color: white;
+  background: #061a3a;
+}
+
+body #root .kk-horizontal-derslit::before {
+  background-image:
+    linear-gradient(rgba(149, 169, 226, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(149, 169, 226, 0.075) 1px, transparent 1px);
+}
+
+body #root .kk-horizontal-dark-copy > span {
+  color: #98a6ff;
+}
+
+body #root .kk-horizontal-dark-copy h2 {
+  max-width: 690px;
+  font-size: clamp(64px, 6vw, 92px);
+  color: #fff;
+}
+
+body #root .kk-horizontal-dark-copy h2 em,
+body #root .kk-horizontal-final-copy h2 em {
+  display: block;
+  color: #8d85ff;
+  font-weight: inherit;
+}
+
+body #root .kk-horizontal-dark-copy > p {
+  max-width: 620px;
+  margin: 28px 0 34px;
+  color: #b7c1d4;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #b7c1d4 !important;
+  -webkit-text-fill-color: #b7c1d4 !important;
+}
+
+body #root .kk-horizontal-dark-copy > button {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  border-radius: 8px;
+  color: #061a3a;
+  background: white;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+body #root .kk-horizontal-insight {
+  padding: clamp(28px, 3vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+body #root .kk-horizontal-insight-head {
+  display: flex;
+  justify-content: space-between;
+  color: #aab5cb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  -webkit-text-fill-color: #aab5cb !important;
+}
+
+body #root .kk-horizontal-insight h3 {
+  margin: 32px 0 10px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(32px, 3vw, 46px);
+  font-weight: 400;
+  line-height: 1.02;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body #root .kk-horizontal-insight > p {
+  margin: 0 0 24px;
+  color: #b6c0d3;
+  line-height: 1.6;
+  color: #b6c0d3 !important;
+  -webkit-text-fill-color: #b6c0d3 !important;
+}
+
+body #root .kk-horizontal-progress {
+  height: 5px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body #root .kk-horizontal-progress span {
+  display: block;
+  width: 72%;
+  height: 100%;
+  background: #8d85ff;
+}
+
+body #root .kk-horizontal-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #dce2ef;
+  font-size: 13px;
+  font-weight: 700;
+  color: #dce2ef !important;
+  -webkit-text-fill-color: #dce2ef !important;
+}
+
+body #root .kk-horizontal-check svg {
+  color: #9f98ff;
+}
+
+/* Process frame. */
+body #root .kk-horizontal-process {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(28px, 5vh, 54px);
+  padding: clamp(44px, 7vh, 76px) clamp(54px, 7vw, 110px) 84px;
+  background: #fff;
+}
+
+body #root .kk-horizontal-step-line {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  border-top: 1px solid #d9dfeb;
+  border-bottom: 1px solid #d9dfeb;
+}
+
+body #root .kk-horizontal-step-line article {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 34px;
+  padding: clamp(24px, 3vw, 42px);
+  border-right: 1px solid #d9dfeb;
+}
+
+body #root .kk-horizontal-step-line article:last-child {
+  border-right: 0;
+}
+
+body #root .kk-horizontal-step-line article > span {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 56px;
+  color: #b7befc;
+}
+
+body #root .kk-horizontal-step-line h3 {
+  margin: 0 0 12px;
+  font-size: clamp(18px, 1.6vw, 25px);
+  font-weight: 850;
+}
+
+body #root .kk-horizontal-step-line p {
+  margin: 0;
+  color: #66738c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body #root .kk-horizontal-process-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+body #root .kk-horizontal-process-note p { margin: 0; }
+
+/* FAQ frame. */
+body #root .kk-horizontal-faq {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.72fr) minmax(560px, 1fr);
+  align-items: center;
+  gap: clamp(70px, 10vw, 170px);
+  padding: 50px clamp(62px, 7vw, 110px) 82px;
+  background: #f4f4ff;
+}
+
+body #root .kk-horizontal-faq .kk-horizontal-slide-intro {
+  display: block;
+}
+
+body #root .kk-horizontal-faq .kk-horizontal-slide-intro > span {
+  display: block;
+  margin-bottom: 26px;
+  font-size: 96px;
+}
+
+body #root .kk-horizontal-faq-grid {
+  border-top: 1px solid #ccd3e4;
+}
+
+body #root .kk-horizontal-faq-grid details {
+  border-bottom: 1px solid #ccd3e4;
+}
+
+body #root .kk-horizontal-faq-grid summary {
+  display: flex;
+  min-height: 72px;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: #16213d;
+  font-size: 15px;
+  font-weight: 820;
+}
+
+body #root .kk-horizontal-faq-grid summary::-webkit-details-marker { display: none; }
+
+body #root .kk-horizontal-faq-grid summary svg { flex: 0 0 auto; transition: transform 180ms ease; }
+body #root .kk-horizontal-faq-grid details[open] summary svg { transform: rotate(180deg); }
+
+body #root .kk-horizontal-faq-grid details p {
+  max-width: 660px;
+  margin: -4px 40px 24px 0;
+  color: #66738c;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Final conversion frame. */
+body #root .kk-horizontal-final {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(440px, 0.78fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 30px clamp(60px, 8vw, 130px);
+  padding: 48px clamp(62px, 7vw, 110px) 0;
+  color: white;
+  background: #061a3a;
+}
+
+body #root .kk-horizontal-landing #contact.kk-horizontal-final {
+  width: 100vw !important;
+  max-width: none !important;
+  padding: 48px clamp(62px, 7vw, 110px) 0 !important;
+}
+
+body #root .kk-horizontal-final::before {
+  background-image:
+    linear-gradient(rgba(149, 169, 226, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(149, 169, 226, 0.075) 1px, transparent 1px);
+}
+
+body #root .kk-horizontal-final-copy > span { color: #9fa7ff; }
+
+body #root .kk-horizontal-final-copy h2 {
+  max-width: 700px;
+  font-size: clamp(64px, 6vw, 92px);
+  color: white;
+}
+
+body #root .kk-horizontal-final-copy > p {
+  max-width: 650px;
+  margin: 25px 0 30px;
+  color: #b7c1d4;
+  line-height: 1.7;
+  color: #b7c1d4 !important;
+  -webkit-text-fill-color: #b7c1d4 !important;
+}
+
+body #root .kk-horizontal-final-copy > div {
+  display: flex;
+  gap: 10px;
+}
+
+body #root .kk-horizontal-final-copy .primary-button,
+body #root .kk-horizontal-final-copy .secondary-button {
+  min-height: 50px;
+  border-radius: 8px;
+}
+
+body #root .kk-horizontal-final-copy .primary-button {
+  background: #5548ee;
+  color: white;
+}
+
+body #root .kk-horizontal-final-copy .secondary-button {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: white;
+  background: transparent;
+}
+
+body #root .kk-horizontal-signin-card {
+  padding: clamp(28px, 3.2vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: white;
+  color: #061a3a;
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.22);
+}
+
+body #root .kk-horizontal-signin-card > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body #root .kk-horizontal-signin-card h3 {
+  margin: 22px 0 26px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 42px;
+  font-weight: 400;
+}
+
+body #root .kk-horizontal-signin-card form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+body #root .kk-horizontal-signin-card label {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  border: 1px solid #d8deea;
+  border-radius: 8px;
+}
+
+body #root .kk-horizontal-signin-card label svg { color: #7c86a0; }
+
+body #root .kk-horizontal-signin-card input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+body #root .kk-horizontal-signin-card form > button {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 8px;
+  color: white;
+  background: #4f46e5;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+body #root .kk-horizontal-signin-card > p {
+  margin: 18px 0 0;
+  color: #6e7890;
+  font-size: 12px;
+}
+
+body #root .kk-horizontal-signin-card.is-member > p {
+  max-width: 410px;
+  margin: -8px 0 26px;
+  color: #69758c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+body #root .kk-horizontal-signin-card.is-member > button {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-radius: 8px;
+  color: white;
+  background: #4f46e5;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+body #root .kk-horizontal-signin-card.is-loading {
+  min-height: 260px;
+  background: linear-gradient(110deg, #ffffff 20%, #f2f4fb 40%, #ffffff 60%);
+  background-size: 220% 100%;
+  animation: kk-horizontal-loading 1.4s linear infinite;
+}
+
+@keyframes kk-horizontal-loading {
+  to { background-position: -220% 0; }
+}
+
+body #root .kk-horizontal-signin-card > p button {
+  color: #4f46e5;
+  font-weight: 800;
+}
+
+body #root .kk-horizontal-final > .kk-public-footer {
+  grid-column: 1 / -1;
+  align-self: end;
+  margin: 0 calc(clamp(62px, 7vw, 110px) * -1);
+  padding: 14px clamp(62px, 7vw, 110px) 66px;
+  border-top-color: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.08);
+  color: #c3ccdc;
+}
+
+body #root .kk-horizontal-final .kk-public-footer-inner {
+  min-height: 44px;
+}
+
+body #root .kk-horizontal-final .kk-public-footer p,
+body #root .kk-horizontal-final .kk-logo-subtitle,
+body #root .kk-horizontal-final .kk-public-footer small {
+  color: #c8d1df !important;
+  -webkit-text-fill-color: #c8d1df !important;
+}
+body #root .kk-horizontal-final .kk-logo-brand,
+body #root .kk-horizontal-final .kk-public-footer nav a {
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+}
+
+/* Persistent horizontal navigation. */
+body #root .kk-horizontal-pagination {
+  position: fixed;
+  z-index: 45;
+  right: 28px;
+  bottom: 18px;
+  left: 28px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 40px;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 6px;
+  border: 1px solid rgba(162, 173, 203, 0.34);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16px 45px rgba(31, 45, 79, 0.13);
+  backdrop-filter: blur(18px);
+  width: auto !important;
+  max-width: none !important;
+}
+
+body #root .kk-horizontal-pagination > button {
+  display: grid;
+  width: 38px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  color: #2f3a55;
+  background: #f4f6fb;
+}
+
+body #root .kk-horizontal-pagination > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.32;
+}
+
+body #root .kk-horizontal-pagination > div {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px;
+}
+
+body #root .kk-horizontal-pagination > div button {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 7px;
+  color: #7a849a;
+  font-size: 10px;
+  font-weight: 750;
+  text-align: center;
+}
+
+body #root .kk-horizontal-pagination > div button::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 3px;
+  left: 8px;
+  height: 2px;
+  background: #d8deeb;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+body #root .kk-horizontal-pagination > div button.is-active {
+  color: #343ee8;
+  background: #f1f2ff;
+}
+
+body #root .kk-horizontal-pagination > div button.is-active::after {
+  background: #4f46e5;
+  transform: scaleX(1.03);
+}
+
+body #root .kk-horizontal-pagination > span {
+  min-width: 54px;
+  color: #5d687f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+body #root .kk-horizontal-landing :where(button, a, input, summary):focus-visible {
+  outline: 3px solid rgba(79, 70, 229, 0.4);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  body #root .kk-horizontal-hero .kk-entry-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 0.78fr);
+    padding-inline: 48px;
+  }
+
+  body #root .kk-horizontal-feature-grid article {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  body #root .kk-horizontal-feature-grid article > svg:last-child { display: none; }
+
+  body #root .kk-horizontal-derslit,
+  body #root .kk-horizontal-final {
+    gap: 50px;
+    padding-inline: 60px;
+  }
+
+  body #root .kk-horizontal-faq {
+    grid-template-columns: minmax(300px, 0.62fr) minmax(460px, 1fr);
+    gap: 55px;
+    padding-inline: 54px;
+  }
+}
+
+@media (max-width: 767px) {
+  body #root .kk-horizontal-landing > .kk-public-header { height: 70px; }
+
+  body #root .kk-horizontal-rail {
+    height: calc(100dvh - 70px);
+    scroll-snap-type: x mandatory;
+  }
+
+  body #root .kk-horizontal-slide {
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 32px 16px 84px;
+  }
+
+  body #root .kk-horizontal-slide::before { background-size: 48px 48px; }
+
+  body #root .kk-horizontal-hero {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 84px;
+    overflow-y: auto;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100dvh - 154px);
+    padding: 56px 15px 38px;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero-copy h1 {
+    margin: 25px 0 26px;
+    font-size: clamp(49px, 15.5vw, 62px);
+    line-height: 0.99;
+    letter-spacing: -0.06em;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero-copy > p {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero-actions {
+    display: grid;
+    width: 100%;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero-actions .kk-editorial-story-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero-mark {
+    min-height: 270px;
+    margin-top: 26px;
+    border-top: 1px solid #dfe5f2;
+    border-left: 0;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-hero-mark img { width: 45%; }
+
+  body #root .kk-horizontal-hero .kk-entry-benefits {
+    display: grid;
+    height: auto;
+    padding: 0 16px;
+    border-top: 1px solid #dfe5f2;
+  }
+
+  body #root .kk-horizontal-hero .kk-entry-benefits article {
+    min-height: 86px;
+    border-right: 0;
+    border-bottom: 1px solid #e2e7f0;
+  }
+
+  body #root .kk-horizontal-slide-intro {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  body #root .kk-horizontal-slide-intro > span {
+    font-size: 44px;
+  }
+
+  body #root .kk-horizontal-slide-intro h2,
+  body #root .kk-horizontal-dark-copy h2,
+  body #root .kk-horizontal-final-copy h2 {
+    font-size: clamp(43px, 13vw, 58px);
+  }
+
+  body #root .kk-horizontal-tools {
+    display: block;
+  }
+
+  body #root .kk-horizontal-feature-grid {
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+
+  body #root .kk-horizontal-feature-grid article {
+    padding: 17px;
+  }
+
+  body #root .kk-horizontal-lesson-row {
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  body #root .kk-horizontal-lesson-row::before { width: 100%; }
+
+  body #root .kk-horizontal-derslit,
+  body #root .kk-horizontal-final,
+  body #root .kk-horizontal-faq {
+    display: block;
+  }
+
+  body #root .kk-horizontal-landing #contact.kk-horizontal-final {
+    padding: 32px 16px 84px !important;
+  }
+
+  body #root .kk-horizontal-dark-copy h2,
+  body #root .kk-horizontal-final-copy h2 { margin-top: 18px; }
+
+  body #root .kk-horizontal-dark-copy > p,
+  body #root .kk-horizontal-final-copy > p { font-size: 15px; }
+
+  body #root .kk-horizontal-insight,
+  body #root .kk-horizontal-signin-card {
+    margin-top: 38px;
+    padding: 24px 20px;
+  }
+
+  body #root .kk-horizontal-insight h3 { font-size: 34px; }
+
+  body #root .kk-horizontal-process { display: block; }
+
+  body #root .kk-horizontal-step-line {
+    grid-template-columns: 1fr;
+    margin-top: 32px;
+  }
+
+  body #root .kk-horizontal-step-line article {
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 15px;
+    padding: 20px 4px;
+    border-right: 0;
+    border-bottom: 1px solid #d9dfeb;
+  }
+
+  body #root .kk-horizontal-step-line article:last-child { border-bottom: 0; }
+  body #root .kk-horizontal-step-line article > span { font-size: 40px; }
+  body #root .kk-horizontal-process-note { margin-top: 22px; }
+
+  body #root .kk-horizontal-faq .kk-horizontal-slide-intro { display: grid; }
+  body #root .kk-horizontal-faq .kk-horizontal-slide-intro > span { margin: 0; font-size: 44px; }
+  body #root .kk-horizontal-faq-grid { margin-top: 34px; }
+  body #root .kk-horizontal-faq-grid summary { min-height: 68px; }
+
+  body #root .kk-horizontal-final-copy > div {
+    display: grid;
+  }
+
+  body #root .kk-horizontal-signin-card form {
+    grid-template-columns: 1fr;
+  }
+
+  body #root .kk-horizontal-final > .kk-public-footer {
+    margin: 40px -16px -84px;
+    padding: 28px 16px 100px;
+  }
+
+  body #root .kk-horizontal-final .kk-public-footer-inner {
+    display: grid;
+  }
+
+  body #root .kk-horizontal-pagination {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    grid-template-columns: 40px minmax(0, 1fr) auto 40px;
+    gap: 7px;
+  }
+
+  body #root .kk-horizontal-pagination > div {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  body #root .kk-horizontal-pagination > div button {
+    width: 19px;
+    height: 28px;
+    padding: 0;
+  }
+
+  body #root .kk-horizontal-pagination > div button span { display: none; }
+
+  body #root .kk-horizontal-pagination > div button::after {
+    right: 4px;
+    bottom: 12px;
+    left: 4px;
+    height: 4px;
+    border-radius: 99px;
+  }
+
+  body #root .kk-horizontal-pagination > span { min-width: 42px; font-size: 10px; }
+}
+
+@media (max-width: 359px) {
+  body #root .kk-horizontal-hero .kk-entry-hero-copy h1 { font-size: 46px; }
+  body #root .kk-horizontal-slide { padding-inline: 13px; }
+  body #root .kk-horizontal-pagination { right: 8px; left: 8px; }
+  body #root .kk-horizontal-pagination > div { gap: 3px; }
+  body #root .kk-horizontal-pagination > div button { width: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #root .kk-horizontal-rail { scroll-behavior: auto; }
+  body #root .kk-horizontal-feature-grid article,
+  body #root .kk-horizontal-feature-grid article > svg:last-child,
+  body #root .kk-horizontal-faq-grid summary svg { transition: none; }
+}

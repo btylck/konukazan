@@ -54,7 +54,7 @@ export function PublicHeader() {
     setMenuOpen(false);
     if (to !== "/#contact" || location.pathname !== "/") return;
     event.preventDefault();
-    document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
   }
 
   return (
