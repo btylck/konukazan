@@ -3658,7 +3658,7 @@ export function LeaguePage() {
                 <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-base font-black ${player.rank === 1 ? "bg-amber-100 text-amber-700" : player.rank === 2 ? "bg-slate-200 text-slate-700" : player.rank === 3 ? "bg-orange-100 text-orange-700" : "bg-indigo-50 text-indigo-700"}`}>
                   #{player.rank}
                 </div>
-                <LeagueAvatar player={player} className="h-12 w-12 text-lg" />
+                <ProfileAvatar player={player} className="h-12 w-12 text-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-black text-slate-900">{player.username || player.name}</p>
                   <p className="truncate text-sm font-bold text-slate-500">{player.name} · {player.tierLabel || leagueTierForXp(player.xp).name}</p>
@@ -3736,7 +3736,7 @@ function leagueTierForXp(xp = 0) {
   return { name: "Bronz Lig", color: "orange" };
 }
 
-function LeagueAvatar({ player, className = "" }) {
+function ProfileAvatar({ player, className = "" }) {
   const [broken, setBroken] = useState(false);
   const rawAvatarUrl = String(player.avatarUrl || "").trim();
   const frameClass = player.profileFrame === "diamond" ? "kk-diamond-frame" : "";
@@ -3827,8 +3827,8 @@ export function PublicProfilePage() {
         <div className="premium-card max-w-xl rounded-[2rem] p-6 text-center">
           <UserRound className="mx-auto text-indigo-600" size={42} />
           <h1 className="mt-4 text-3xl font-black text-slate-900">{error}</h1>
-          <p className="mt-2 font-bold text-slate-500">Lig sayfasından güncel kullanıcı listesine dönebilirsin.</p>
-          <GhostButton onClick={() => navigate("/app/league")} className="mt-5">Lige dön</GhostButton>
+          <p className="mt-2 font-bold text-slate-500">Kendi profil sayfana dönerek devam edebilirsin.</p>
+          <GhostButton onClick={() => navigate("/app/profile")} className="mt-5">Profile dön</GhostButton>
         </div>
       </section>
     );
@@ -3840,20 +3840,20 @@ export function PublicProfilePage() {
         <div className="hero-shine relative min-h-44 bg-gradient-to-br from-slate-950 via-indigo-700 to-violet-700 p-5 text-white md:p-8">
           <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-end gap-4">
-              <LeagueAvatar player={profile} className="h-24 w-24 text-3xl" />
+              <ProfileAvatar player={profile} className="h-24 w-24 text-3xl" />
               <div className="min-w-0 pb-2">
-                <p className="inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-xs font-black text-violet-100 backdrop-blur">Lig profili</p>
+                <p className="inline-flex rounded-full border border-white/20 bg-white/14 px-3 py-1 text-xs font-black text-violet-100 backdrop-blur">Öğrenci profili</p>
                 <h1 className="mt-3 break-words text-4xl font-black leading-tight md:text-5xl">{displayName}</h1>
                 <p className="mt-1 font-black text-white/78">{profileLink}</p>
               </div>
             </div>
-            <GhostButton onClick={() => navigate("/app/league")} className="bg-white text-indigo-700 hover:bg-white">Lige dön</GhostButton>
+            <GhostButton onClick={() => navigate("/app/profile")} className="bg-white text-indigo-700 hover:bg-white">Kendi profilim</GhostButton>
           </div>
         </div>
         <div className="grid gap-5 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
             <p className="max-w-3xl text-lg font-bold leading-8 text-slate-600">
-              {isOwnProfile ? "Bu senin herkese açık lig profilin. Gmail sadece kendi profilinde görünür." : "Bu kullanıcının herkese açık lig profili."}
+              {isOwnProfile ? "Bu senin herkese açık öğrenci profilin. Gmail sadece kendi profilinde görünür." : "Bu kullanıcının herkese açık öğrenci profili."}
             </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <ProfileInfo icon={Mail} label="E-posta" value={emailValue} truncate />
@@ -3863,7 +3863,7 @@ export function PublicProfilePage() {
             </div>
           </div>
           <div className="rounded-[2rem] border border-white/70 bg-white/70 p-4 shadow-inner backdrop-blur">
-            <p className="font-black text-slate-500">Lig özeti</p>
+            <p className="font-black text-slate-500">Profil özeti</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {[
                 ["XP", profile?.xp || 0],
@@ -5166,7 +5166,7 @@ export function ObpCalculatorPage({ standalone = false }) {
               {[
                 ["Derslit AI", "Kişisel tavsiye"],
                 ["XP Sistemi", "İstikrar takibi"],
-                ["Ligler", "Motivasyon"],
+                ["Gelişim Takibi", "İlerleme görünümü"],
                 ["Günlük Plan", "Düzenli ilerleme"],
               ].map(([title, detail]) => (
                 <div key={title}>
@@ -6587,7 +6587,6 @@ export function AdminPanelPage() {
 
   const metrics = overview?.metrics || {};
   const realUsers = Array.isArray(overview?.users) ? overview.users : [];
-  const leagueFlags = Array.isArray(overview?.leagueFlags) ? overview.leagueFlags : [];
   const overviewError = overview?.error || overview?.reason || "";
   const overviewStatusText = overviewLoading
     ? "Canlı kullanıcı kayıtları yükleniyor..."
@@ -6766,11 +6765,8 @@ export function AdminPanelPage() {
 
           <AdminFeatureCard icon={AlertTriangle} title="Destek ve güvenlik" subtitle="Hata bildirimi, uygunsuz içerik ve hesap inceleme kuyruğu." action="Talepleri aç" onAction={() => navigate("/app/reports")}>
             <div className="mt-4 grid gap-3">
-              {(leagueFlags.length ? leagueFlags.slice(0, 3).map((flag) => [
-                flag.reason === "daily_xp_spike" ? "Günlük XP sıçraması" : "Haftalık XP sıçraması",
-                `${flag.severity} · ${relativeTime(flag.created_at)}`,
-              ]) : [
-                ["Anti-hile", "Açık lig flag kaydı yok"],
+              {([
+                ["Hesap güvenliği", "Oturum ve rol kontrolleri aktif"],
                 ["Soru hatası", "Bildirim kuyruğu hazır"],
                 ["Öğretmen onayı", "Başvuru kuyruğu hazır"],
               ]).map(([label, value]) => (

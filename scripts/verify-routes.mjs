@@ -17,7 +17,6 @@ const routes = [
   "/app/exam/konukazan-lgs-smoke/result",
   "/app/exam/konukazan-lgs-smoke/leaderboard",
   "/app/videos",
-  "/app/league",
   "/app/wrongs",
   "/app/notes",
   "/app/coach",

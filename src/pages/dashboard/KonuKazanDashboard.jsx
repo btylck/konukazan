@@ -374,12 +374,11 @@ function buildDashboardStats(state, subjects) {
   return {
     xp,
     streak: Number(state.streak || 0),
-    level: leagueNameForXp(xp),
+    level: progressLevelForXp(xp),
     cards: [
       { icon: Target, label: "Günlük hedef", value: `${solvedToday}/${dailyGoal}`, detail: `${dailyGoal - solvedToday > 0 ? dailyGoal - solvedToday : 0} adım kaldı`, tone: "blue" },
-      { icon: Trophy, label: "XP", value: xp, detail: leagueNameForXp(xp), tone: "violet" },
+      { icon: Trophy, label: "XP", value: xp, detail: "Toplam deneyim puanı", tone: "violet" },
       { icon: Flame, label: "Seri", value: `${Number(state.streak || 0)} gün`, detail: "Düzenli çalışma", tone: "orange" },
-      { icon: Trophy, label: "Lig", value: leagueNameForXp(xp), detail: `${Math.max(0, 1200 - xp)} XP sonraki lige`, tone: "navy" },
       { icon: BarChart3, label: "Çözülen soru", value: Number(state.solvedQuestions || 0), detail: "Toplam", tone: "green" },
       { icon: CalendarCheck, label: "Tamamlanan konu", value: completedTopics, detail: `${subjects.length} ders içinde`, tone: "navy" },
     ],
@@ -566,10 +565,10 @@ function clampPercent(value, max = 100) {
   return Math.max(0, Math.min(max, Math.round(Number(value || 0))));
 }
 
-function leagueNameForXp(xp = 0) {
+function progressLevelForXp(xp = 0) {
   const value = Number(xp) || 0;
-  if (value >= 2400) return "Elmas Lig";
-  if (value >= 1200) return "Altın Lig";
-  if (value >= 500) return "Gümüş Lig";
-  return "Bronz Lig";
+  if (value >= 2400) return "Usta";
+  if (value >= 1200) return "İleri";
+  if (value >= 500) return "Gelişen";
+  return "Başlangıç";
 }

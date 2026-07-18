@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, Calculator, ChevronRight, ClipboardCheck, Coins, FileCheck2, Flame, Heart, Home, LogOut, Menu, Newspaper, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, Trophy, User, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Calculator, ChevronRight, ClipboardCheck, Coins, FileCheck2, Flame, Heart, Home, LogOut, Menu, Newspaper, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -19,7 +19,6 @@ const mainTabs = [
   { to: "/app/tests", label: "Testler", icon: Target, tone: "#ea580c" },
   { to: "/app/videos", label: "Videolar", icon: PlaySquare, tone: "#0284c7" },
   { to: "/app/notes", label: "Notlar", icon: NotebookPen, tone: "#059669" },
-  { to: "/app/league", label: "Lig", icon: Trophy, tone: "#ca8a04" },
 ];
 
 const sideTabs = [
@@ -112,7 +111,7 @@ export function AppLayout({ game }) {
         <div className="kk-sidebar-mini-card relative mt-2.5 shrink-0 overflow-hidden rounded-[1rem] border border-neutral-800 bg-indigo-900 p-2.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
           <div className="relative grid grid-cols-2 gap-1.5">
             <div className="kk-sidebar-stat-chip" aria-label={`${game.state.streak || 0} günlük seri`} title={`${game.state.streak || 0} günlük seri`}>
-              <Trophy size={15} aria-hidden="true" />
+              <Flame size={15} aria-hidden="true" />
               <p className="text-[0.68rem] font-bold leading-none text-white/68">Seri</p>
               <p className="mt-1 text-sm font-black leading-none">{game.state.streak || 0}</p>
             </div>
@@ -263,7 +262,7 @@ function TopHeader({ game, desktop = false, onMenuClick }) {
         </button>
 
         <div className="kk-topbar-resources" aria-label="Hesap kaynakları">
-          <button type="button" onClick={() => navigate("/app/league")} aria-label={`${game.state.streak || 0} günlük seri`}>
+          <button type="button" onClick={() => navigate("/app/stats")} aria-label={`${game.state.streak || 0} günlük seri`}>
             <Flame size={18} />
             <span>{game.state.streak || 0}</span>
             <small>Seri</small>

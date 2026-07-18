@@ -29,7 +29,6 @@ const EditorPanelPage = lazyPage("EditorPanelPage");
 const ExamPage = lazyPage("ExamPage");
 const ExamResultsPage = lazyPage("ExamResultsPage");
 const InstitutionPanelPage = lazyPage("InstitutionPanelPage");
-const LeaguePage = lazyPage("LeaguePage");
 const LessonPage = lazyPage("LessonPage");
 const LessonPathPage = lazyPage("LessonPathPage");
 const ProfilePage = lazyPage("ProfilePage");
@@ -98,7 +97,7 @@ export default function App() {
           <Route path="notes" element={<PageShell><NotesPage /></PageShell>} />
           <Route path="obp" element={<PageShell><ObpCalculatorPage /></PageShell>} />
           <Route path="summaries" element={<Navigate to="/app/notes" replace />} />
-          <Route path="league" element={<PageShell><LeaguePage /></PageShell>} />
+          <Route path="league" element={<Navigate to="/app/dashboard" replace />} />
           <Route path="profile" element={<PageShell><ProfilePage /></PageShell>} />
           <Route path="plus" element={<PageShell><PlusPage /></PageShell>} />
           <Route path="profile/:username" element={<PageShell><PublicProfilePage /></PageShell>} />
