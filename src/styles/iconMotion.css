@@ -1,0 +1,372 @@
+/* KonuKazan semantic icon palette and motion system. */
+
+body.theme-light #root .kk-app-shell svg.lucide {
+  --kk-icon-color: #4f46e5;
+  --kk-icon-animation: kk-icon-alive;
+  --kk-icon-duration: 5.8s;
+  --kk-icon-delay: 0s;
+  color: var(--kk-icon-color) !important;
+  fill: none;
+  stroke: currentColor !important;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--kk-icon-animation) var(--kk-icon-duration) ease-in-out var(--kk-icon-delay) infinite !important;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--kk-icon-color) 22%, transparent));
+}
+
+body.theme-light #root .kk-app-shell svg.lucide:nth-of-type(3n + 2) {
+  --kk-icon-duration: 6.6s;
+  --kk-icon-delay: -1.35s;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide:nth-of-type(3n + 3) {
+  --kk-icon-duration: 5.1s;
+  --kk-icon-delay: -2.1s;
+}
+
+/* Learning and planning */
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="book"], [class*="notebook"], [class*="file"], [class*="clipboard"], [class*="list"]) {
+  --kk-icon-color: #4f46e5;
+  --kk-icon-animation: kk-icon-page-turn;
+}
+
+/* Goals, analytics and coaching */
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="target"], [class*="brain"], [class*="chart"], [class*="activity"], [class*="calculator"]) {
+  --kk-icon-color: #7c3aed;
+  --kk-icon-animation: kk-icon-focus;
+}
+
+/* Video and media */
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="play"], [class*="video"], [class*="image"]) {
+  --kk-icon-color: #0284c7;
+  --kk-icon-animation: kk-icon-nudge;
+}
+
+/* Progress and rewards */
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="trophy"], [class*="award"], [class*="medal"], [class*="star"], [class*="gift"]) {
+  --kk-icon-color: #d97706;
+  --kk-icon-animation: kk-icon-reward;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide[class*="heart"] {
+  --kk-icon-color: #e11d48;
+  --kk-icon-animation: kk-icon-heart;
+  --kk-icon-duration: 2.45s;
+  fill: color-mix(in srgb, #fb7185 24%, transparent);
+}
+
+body.theme-light #root .kk-app-shell svg.lucide[class*="flame"] {
+  --kk-icon-color: #ea580c;
+  --kk-icon-animation: kk-icon-flame;
+  --kk-icon-duration: 2.1s;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide[class*="zap"] {
+  --kk-icon-color: #ca8a04;
+  --kk-icon-animation: kk-icon-zap;
+  --kk-icon-duration: 2.8s;
+}
+
+/* Identity, trust and communication */
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="user"], [class*="mail"], [class*="message"], [class*="send"]) {
+  --kk-icon-color: #2563eb;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="shield"], [class*="check"], [class*="lock"]) {
+  --kk-icon-color: #059669;
+  --kk-icon-animation: kk-icon-secure;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="bot"], [class*="sparkles"], [class*="wand"], [class*="lightbulb"]) {
+  --kk-icon-color: #9333ea;
+  --kk-icon-animation: kk-icon-coach;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="clock"], [class*="rotate"], [class*="refresh"]) {
+  --kk-icon-color: #0891b2;
+  --kk-icon-animation: kk-icon-clock;
+}
+
+body.theme-light #root .kk-app-shell svg.lucide:is([class*="settings"], [class*="filter"], [class*="search"], [class*="menu"]) {
+  --kk-icon-color: #475569;
+}
+
+/* Navigation uses a stable rainbow so adjacent destinations are distinct. */
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 1) svg { --kk-icon-color: #2563eb; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 2) svg { --kk-icon-color: #7c3aed; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 3) svg { --kk-icon-color: #db2777; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 4) svg { --kk-icon-color: #ea580c; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 5) svg { --kk-icon-color: #0284c7; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 6) svg { --kk-icon-color: #059669; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 7) svg { --kk-icon-color: #ca8a04; }
+body.theme-light #root .kk-app-shell :where(.kk-sidebar-link, .kk-mobile-nav-link, .kk-bottom-nav a):nth-child(8n + 8) svg { --kk-icon-color: #4f46e5; }
+
+/* Shop items receive their own object, color and motion identity. */
+body.theme-light #root .kk-shop-icon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  border-radius: 1.4rem;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.54),
+    inset 0 -10px 22px rgba(15, 23, 42, 0.12),
+    0 14px 28px rgba(15, 23, 42, 0.16);
+  animation: kk-shop-float 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+body.theme-light #root .kk-shop-icon::after {
+  position: absolute;
+  inset: -45% auto -45% -75%;
+  width: 45%;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+  transform: rotate(18deg);
+  animation: kk-shop-glint 4.6s ease-in-out infinite;
+}
+
+body.theme-light #root .kk-shop-icon > svg.lucide {
+  z-index: 1;
+  color: #ffffff !important;
+  fill: none !important;
+  stroke: #ffffff !important;
+  filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.24));
+}
+
+body.theme-light #root .kk-shop-icon.is-freeze { background: linear-gradient(145deg, #0284c7, #2563eb); animation-name: kk-shop-shield; }
+body.theme-light #root .kk-shop-icon.is-heart { background: linear-gradient(145deg, #fb7185, #e11d48); animation-name: kk-icon-heart; }
+body.theme-light #root .kk-shop-icon.is-boost { background: linear-gradient(145deg, #facc15, #ea580c); animation-name: kk-icon-zap; }
+body.theme-light #root .kk-shop-icon.is-frame { background: linear-gradient(145deg, #14b8a6, #0f766e); animation-name: kk-shop-orbit; }
+body.theme-light #root .kk-shop-icon.is-profile { background: linear-gradient(145deg, #6366f1, #4338ca); animation-name: kk-icon-alive; }
+body.theme-light #root .kk-shop-icon.is-avatar { background: linear-gradient(145deg, #c026d3, #7c3aed); animation-name: kk-icon-coach; }
+body.theme-light #root .kk-shop-icon.is-reward { background: linear-gradient(145deg, #f59e0b, #dc2626); animation-name: kk-icon-reward; }
+
+/* Contrast wins over the palette on accent controls and dark surfaces. */
+body.theme-light #root .kk-app-shell :where(
+  .primary-button,
+  .kk-plus-status-action,
+  .kk-card-cta,
+  .kk-sidebar-link[aria-current="page"],
+  .kk-sidebar-link.active,
+  .kk-mobile-nav-link.is-active,
+  .kk-bottom-nav a[aria-current="page"],
+  .kk-test-summary-hero,
+  .kk-coach-hero,
+  .kk-reports-hero,
+  .kk-topic-hero-metric,
+  .kk-island-icon-box
+) svg.lucide {
+  --kk-icon-color: #ffffff;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.24));
+}
+
+body.theme-light #root .kk-app-shell :where(
+  .primary-button.bg-white,
+  .primary-button[class*="bg-white"],
+  .kk-topic-detail-hero .primary-button
+) svg.lucide {
+  --kk-icon-color: #3730a3;
+  color: #3730a3 !important;
+  fill: none !important;
+  stroke: #3730a3 !important;
+  background: none !important;
+}
+
+body.theme-light #root .kk-app-shell :where(a, button, [role="button"], .interactive-card):hover svg.lucide,
+body.theme-light #root .kk-app-shell :where(a, button, [role="button"], .interactive-card):focus-visible svg.lucide {
+  animation-play-state: paused !important;
+  transform: translateY(-1px) scale(1.1) rotate(-3deg);
+  filter: drop-shadow(0 5px 7px color-mix(in srgb, var(--kk-icon-color) 34%, transparent));
+}
+
+body.theme-light #root .kk-plus-status-action,
+body.theme-light #root .kk-plus-status-action :where(*),
+body.theme-light #root .kk-plus-plan-button,
+body.theme-light #root .kk-plus-plan-button :where(*) {
+  border-color: #4338ca !important;
+  background: linear-gradient(135deg, #4f46e5, #4338ca) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-plus-plan-button:disabled,
+body.theme-light #root .kk-plus-plan-button:disabled :where(*) {
+  border-color: #cbd5e1 !important;
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  opacity: 1 !important;
+}
+
+/* Desktop icon rail: replace the browser tooltip with a branded category bar. */
+body.theme-light #root .kk-sidebar-hover-bar {
+  position: fixed;
+  z-index: 80;
+  left: 86px;
+  top: 50%;
+  display: none;
+  min-width: 8.75rem;
+  max-width: 14rem;
+  align-items: center;
+  min-height: 2.65rem;
+  padding: 0.55rem 1rem 0.55rem 1.15rem;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--kk-sidebar-hint-tone, #4f46e5) 34%, #ffffff);
+  border-radius: 0.85rem;
+  background: linear-gradient(105deg, #111827, #1e293b);
+  color: #ffffff;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: kk-sidebar-bar-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.theme-light #root .kk-sidebar-hover-bar::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.34rem;
+  content: "";
+  border-radius: 0.85rem 0 0 0.85rem;
+  background: var(--kk-sidebar-hint-tone, #4f46e5);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--kk-sidebar-hint-tone, #4f46e5) 74%, transparent);
+}
+
+body.theme-light #root .kk-sidebar-hover-bar::after {
+  position: absolute;
+  top: 50%;
+  left: -0.38rem;
+  width: 0.72rem;
+  height: 0.72rem;
+  content: "";
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #111827;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+body.theme-light #root .kk-sidebar-hover-bar span {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  body.theme-light #root .kk-sidebar-hover-bar {
+    display: flex;
+  }
+}
+
+@keyframes kk-icon-alive {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  48% { transform: translate3d(0, -1.5px, 0) rotate(-1.5deg); }
+  58% { transform: translate3d(0, -1px, 0) rotate(1deg); }
+}
+
+@keyframes kk-icon-page-turn {
+  0%, 100% { transform: perspective(80px) rotateY(0deg) translateY(0); }
+  50% { transform: perspective(80px) rotateY(-8deg) translateY(-1px); }
+}
+
+@keyframes kk-icon-focus {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@keyframes kk-icon-nudge {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(1.6px); }
+  60% { transform: translateX(0.7px); }
+}
+
+@keyframes kk-icon-reward {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  42% { transform: translateY(-2px) rotate(-3deg); }
+  58% { transform: translateY(-2px) rotate(3deg); }
+}
+
+@keyframes kk-icon-heart {
+  0%, 72%, 100% { transform: scale(1); }
+  78% { transform: scale(1.12); }
+  84% { transform: scale(0.98); }
+  90% { transform: scale(1.08); }
+}
+
+@keyframes kk-icon-flame {
+  0%, 100% { transform: translateY(0) scale(1) rotate(-1deg); }
+  45% { transform: translateY(-1.8px) scale(1.06, 0.98) rotate(2deg); }
+  65% { transform: translateY(-0.7px) scale(0.98, 1.04) rotate(-2deg); }
+}
+
+@keyframes kk-icon-zap {
+  0%, 74%, 100% { transform: scale(1) rotate(0deg); }
+  80% { transform: scale(1.13) rotate(-5deg); }
+  87% { transform: scale(0.98) rotate(3deg); }
+}
+
+@keyframes kk-icon-secure {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1px) scale(1.045); }
+}
+
+@keyframes kk-icon-coach {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-1.8px) rotate(-2deg); }
+  62% { transform: translateY(-1px) rotate(2deg); }
+}
+
+@keyframes kk-icon-clock {
+  0%, 78%, 100% { transform: rotate(0deg); }
+  88% { transform: rotate(10deg); }
+}
+
+@keyframes kk-shop-float {
+  0%, 100% { transform: translateY(0) rotateX(0deg); }
+  50% { transform: translateY(-4px) rotateX(3deg); }
+}
+
+@keyframes kk-shop-shield {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  48% { transform: translateY(-3px) rotate(-2deg); }
+  58% { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes kk-shop-orbit {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(4deg); }
+}
+
+@keyframes kk-shop-glint {
+  0%, 58% { left: -75%; opacity: 0; }
+  66% { opacity: 1; }
+  82%, 100% { left: 135%; opacity: 0; }
+}
+
+@keyframes kk-sidebar-bar-in {
+  from { opacity: 0; transform: translate(-8px, -50%) scale(0.97); }
+  to { opacity: 1; transform: translate(0, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-light #root .kk-app-shell svg.lucide,
+  body.theme-light #root .kk-shop-icon,
+  body.theme-light #root .kk-shop-icon::after {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  body.theme-light #root .kk-sidebar-hover-bar {
+    animation: none !important;
+    transform: translateY(-50%) !important;
+  }
+}

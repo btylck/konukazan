@@ -99,10 +99,7 @@ export function Landing() {
             ve günlük çalışma rotasını tek yerde toplayan modern bir LGS platformudur.
           </p>
           <div className="kk-editorial-actions">
-            <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-story-button">
-              Dashboard’a Git
-              <ArrowRight size={18} />
-            </button>
+            <LandingHeroPrimaryAction navigate={navigate} />
             <button type="button" onClick={() => scrollTo("#features")} className="kk-editorial-outline">
               Platformu İncele
               <ArrowRight size={18} />
@@ -347,6 +344,33 @@ function LandingBottomAuthActions({ navigate }) {
       <ClerkLoaded>
         <SignedIn>{appButton}</SignedIn>
         <SignedOut>{authButtons}</SignedOut>
+      </ClerkLoaded>
+    </>
+  );
+}
+
+function LandingHeroPrimaryAction({ navigate }) {
+  const dashboardButton = (
+    <button type="button" onClick={() => navigate("/app/dashboard")} className="kk-editorial-story-button">
+      Dashboard’a Git
+      <ArrowRight size={18} />
+    </button>
+  );
+  const signUpButton = (
+    <button type="button" onClick={() => navigate("/sign-up")} className="kk-editorial-story-button">
+      Ücretsiz Başla
+      <ArrowRight size={18} />
+    </button>
+  );
+
+  if (!clerkAuthReady) return hasAuthSession() ? dashboardButton : signUpButton;
+
+  return (
+    <>
+      <ClerkLoading><span className="kk-editorial-action-skeleton" aria-hidden="true" /></ClerkLoading>
+      <ClerkLoaded>
+        <SignedIn>{dashboardButton}</SignedIn>
+        <SignedOut>{signUpButton}</SignedOut>
       </ClerkLoaded>
     </>
   );

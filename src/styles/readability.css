@@ -1,0 +1,1133 @@
+/*
+ * KonuKazan readability contracts
+ *
+ * This file is intentionally loaded after index.css. The legacy stylesheet has
+ * broad color resets, so readable foregrounds are assigned from the surface
+ * that owns them instead of from a text utility in isolation.
+ */
+
+:where(
+  .kk-editorial-landing,
+  .kk-public-about-page,
+  .kk-blog-page,
+  .kk-clerk-auth-page,
+  .kk-local-auth-page
+) {
+  color-scheme: light;
+  --kk-readable-ink: #0f172a;
+  --kk-readable-copy: #475569;
+  --kk-readable-muted: #64748b;
+  --kk-readable-border: #dbe3ef;
+  --kk-readable-accent: #4f46e5;
+  --kk-readable-accent-hover: #3730a3;
+  --kk-readable-on-accent: #ffffff;
+}
+
+/* Public pages stay intentionally light even when the operating system is dark. */
+.kk-editorial-landing,
+.kk-public-about-page,
+.kk-blog-page,
+.kk-clerk-auth-page,
+.kk-local-auth-page {
+  color: var(--kk-readable-ink) !important;
+}
+
+.kk-editorial-landing :where(p, small, label),
+.kk-public-about-page :where(p, small, label),
+.kk-blog-page :where(p, small, label, time),
+.kk-clerk-auth-page :where(p, small, label),
+.kk-local-auth-page :where(p, small, label) {
+  color: var(--kk-readable-copy) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.kk-editorial-story-button,
+.kk-editorial-story-button :where(*) {
+  color: var(--kk-readable-on-accent) !important;
+  -webkit-text-fill-color: var(--kk-readable-on-accent) !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.kk-editorial-action-skeleton {
+  display: inline-block;
+  min-width: 13.4rem;
+  min-height: 4.05rem;
+  border: 1px solid #e0e7ff;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #eef2ff, #ffffff, #eef2ff);
+  background-size: 220% 100%;
+  animation: kk-readability-skeleton 1.2s ease-in-out infinite;
+}
+
+/* Blog had a dark system-theme background with light-theme foregrounds. */
+.kk-blog-page {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(129, 140, 248, 0.18), transparent 32rem),
+    radial-gradient(circle at 92% 10%, rgba(124, 58, 237, 0.16), transparent 30rem),
+    linear-gradient(135deg, #f8fbff 0%, #eef6ff 48%, #f7f3ff 100%) !important;
+  color: var(--kk-readable-ink) !important;
+}
+
+.kk-blog-page .kk-blog-hero h1,
+.kk-blog-page .kk-blog-hero-card strong,
+.kk-blog-page :where(.kk-blog-featured-card, .kk-blog-side-note, .kk-blog-post-card, .kk-blog-contact) :where(h2, h3, strong) {
+  color: var(--kk-readable-ink) !important;
+  -webkit-text-fill-color: var(--kk-readable-ink) !important;
+}
+
+.kk-blog-page .kk-blog-hero p,
+.kk-blog-page .kk-blog-hero-card span,
+.kk-blog-page :where(.kk-blog-featured-card, .kk-blog-side-note, .kk-blog-post-card, .kk-blog-contact) :where(p, time) {
+  color: var(--kk-readable-copy) !important;
+  -webkit-text-fill-color: var(--kk-readable-copy) !important;
+}
+
+.kk-blog-page :where(
+  .kk-blog-nav,
+  .kk-blog-hero-card,
+  .kk-blog-featured-card,
+  .kk-blog-side-note,
+  .kk-blog-post-card,
+  .kk-blog-contact,
+  .kk-blog-kicker,
+  .kk-blog-nav-link
+) {
+  border-color: rgba(203, 213, 225, 0.82) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  color: var(--kk-readable-ink) !important;
+}
+
+.kk-blog-page :where(.kk-blog-kicker, .kk-blog-nav-link, .kk-blog-card-meta span) {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+}
+
+/* Clerk and local auth must remain readable before and after fields are valid. */
+.kk-clerk-auth-page :where(.kk-clerk-title, h1),
+.kk-local-auth-page :where(h1, h2) {
+  color: var(--kk-readable-ink) !important;
+  -webkit-text-fill-color: var(--kk-readable-ink) !important;
+}
+
+.kk-clerk-auth-page :where(.kk-clerk-subtitle, .kk-clerk-form-field-label),
+.kk-local-auth-page :where(.kk-auth-subtitle, label) {
+  color: var(--kk-readable-copy) !important;
+  -webkit-text-fill-color: var(--kk-readable-copy) !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-primary:not(:disabled),
+.kk-clerk-auth-page .kk-clerk-primary:not(:disabled) :where(*) {
+  background: linear-gradient(135deg, #4f46e5, #6d28d9) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.kk-clerk-auth-page .kk-clerk-primary:disabled,
+.kk-clerk-auth-page .kk-clerk-primary:disabled :where(*) {
+  background: #c7d2fe !important;
+  color: #312e81 !important;
+  -webkit-text-fill-color: #312e81 !important;
+  opacity: 1 !important;
+}
+
+/* The consent panel is compact enough to leave the hero action visible. */
+.kk-cookie-banner {
+  color-scheme: light;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 1.15rem !important;
+  background: rgba(255, 255, 255, 0.985) !important;
+  color: #0f172a !important;
+}
+
+.kk-cookie-banner :where(h2, label) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+.kk-cookie-banner :where(p, small) {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+.kk-cookie-button.primary,
+.kk-cookie-button.primary :where(*) {
+  background: #4338ca !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body #root .kk-cookie-banner .kk-cookie-button.primary,
+body #root .kk-cookie-banner .kk-cookie-button.primary :where(*) {
+  border-color: #3730a3 !important;
+  background: #4338ca !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* App shell: light mode is authoritative even on dark-system devices. */
+body.theme-light,
+.theme-light,
+.kk-app-shell.theme-light {
+  color-scheme: light;
+  --kk-readable-ink: #0f172a;
+  --kk-readable-copy: #475569;
+  --kk-readable-muted: #64748b;
+  --kk-readable-border: #dbe3ef;
+  --kk-readable-surface: #ffffff;
+  --kk-readable-surface-muted: #f8fafc;
+  --kk-readable-accent: #4f46e5;
+  --kk-readable-accent-hover: #3730a3;
+  --kk-readable-on-accent: #ffffff;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(h1, h2, h3, h4, h5, h6, strong, b, .font-black, .font-bold) {
+  color: var(--kk-readable-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(p, small, label, li, figcaption) {
+  color: var(--kk-readable-copy) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Dark category heroes and strong action surfaces own a white foreground. */
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .kk-tests-hero,
+  .kk-videos-hero,
+  .kk-plus-hero,
+  .kk-league-hero,
+  .kk-topic-detail-hero,
+  .kk-video-recommendation-card,
+  .kk-test-summary,
+  .kk-featured-test-hero,
+  .kk-lgs-score-summary,
+  .game-hero,
+  [class*="from-slate-950"],
+  [class*="from-slate-900"],
+  [class*="from-indigo-950"],
+  [class*="from-indigo-900"],
+  [class*="from-indigo-800"],
+  [class*="from-indigo-700"],
+  [class*="from-indigo-600"],
+  [class*="from-violet-900"],
+  [class*="from-violet-800"],
+  [class*="from-violet-700"],
+  [class*="from-violet-600"],
+  [class*="from-violet-500"],
+  [class*="from-purple-900"],
+  [class*="from-purple-800"],
+  [class*="from-purple-700"],
+  [class*="from-purple-600"],
+  [class*="from-blue-900"],
+  [class*="from-blue-800"],
+  [class*="from-blue-700"],
+  [class*="from-blue-600"],
+  [class*="from-green-700"],
+  [class*="from-green-600"],
+  [class*="from-green-500"],
+  [class*="from-emerald-700"],
+  [class*="from-emerald-600"],
+  [class*="from-emerald-500"],
+  [class*="from-rose-700"],
+  [class*="from-rose-600"],
+  [class*="from-red-700"],
+  [class*="from-red-600"],
+  [class*="bg-slate-950"],
+  [class*="bg-slate-900"],
+  [class*="bg-indigo-950"],
+  [class*="bg-indigo-900"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-600"],
+  [class*="bg-violet-900"],
+  [class*="bg-violet-800"],
+  [class*="bg-violet-700"],
+  [class*="bg-violet-600"],
+  [class*="bg-purple-900"],
+  [class*="bg-purple-800"],
+  [class*="bg-purple-700"],
+  [class*="bg-purple-600"]
+) {
+  color: var(--kk-readable-on-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .kk-tests-hero,
+  .kk-videos-hero,
+  .kk-plus-hero,
+  .kk-league-hero,
+  .kk-topic-detail-hero,
+  .kk-video-recommendation-card,
+  .kk-test-summary,
+  .kk-featured-test-hero,
+  .kk-lgs-score-summary,
+  .game-hero,
+  [class*="from-slate-950"],
+  [class*="from-slate-900"],
+  [class*="from-indigo-950"],
+  [class*="from-indigo-900"],
+  [class*="from-indigo-800"],
+  [class*="from-indigo-700"],
+  [class*="from-indigo-600"],
+  [class*="from-violet-900"],
+  [class*="from-violet-800"],
+  [class*="from-violet-700"],
+  [class*="from-violet-600"],
+  [class*="from-violet-500"],
+  [class*="from-purple-900"],
+  [class*="from-purple-800"],
+  [class*="from-purple-700"],
+  [class*="from-purple-600"],
+  [class*="from-blue-900"],
+  [class*="from-blue-800"],
+  [class*="from-blue-700"],
+  [class*="from-blue-600"],
+  [class*="from-green-700"],
+  [class*="from-green-600"],
+  [class*="from-green-500"],
+  [class*="from-emerald-700"],
+  [class*="from-emerald-600"],
+  [class*="from-emerald-500"],
+  [class*="from-rose-700"],
+  [class*="from-rose-600"],
+  [class*="from-red-700"],
+  [class*="from-red-600"],
+  [class*="bg-slate-950"],
+  [class*="bg-slate-900"],
+  [class*="bg-indigo-950"],
+  [class*="bg-indigo-900"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-600"],
+  [class*="bg-violet-900"],
+  [class*="bg-violet-800"],
+  [class*="bg-violet-700"],
+  [class*="bg-violet-600"],
+  [class*="bg-purple-900"],
+  [class*="bg-purple-800"],
+  [class*="bg-purple-700"],
+  [class*="bg-purple-600"]
+) :where(h1, h2, h3, h4, h5, h6, p, small, span, strong, b, li, label, svg) {
+  color: var(--kk-readable-on-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Light cards nested inside dark heroes reclaim dark text. */
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-blog-post-card,
+  .kk-blog-featured-card,
+  .kk-lgs-file-card,
+  .kk-study-route-card,
+  .kk-study-derslit,
+  .kk-study-subject-card,
+  .kk-study-activity-row,
+  .kk-study-weekly,
+  .kk-study-exam-bridge,
+  .kk-plus-status-card,
+  .kk-plus-preview-card,
+  .kk-plus-comparison,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-video-search-panel,
+  .kk-tests-side-panel,
+  .kk-video-side-panel,
+  .level-map-panel,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-warning,
+  [class~="bg-white"],
+  [class*="bg-white/6"],
+  [class*="bg-white/7"],
+  [class*="bg-white/8"],
+  [class*="bg-white/9"],
+  [class*="from-slate-50"],
+  [class*="from-slate-100"],
+  [class*="from-indigo-50"],
+  [class*="from-indigo-100"],
+  [class*="from-violet-50"],
+  [class*="from-violet-100"],
+  [class*="from-blue-50"],
+  [class*="from-blue-100"],
+  [class*="from-green-50"],
+  [class*="from-green-100"],
+  [class*="from-emerald-50"],
+  [class*="from-emerald-100"],
+  [class*="from-yellow-50"],
+  [class*="from-yellow-100"],
+  [class*="from-yellow-200"],
+  [class*="from-amber-50"],
+  [class*="from-amber-100"],
+  [class*="from-orange-50"],
+  [class*="from-orange-100"],
+  [class*="from-rose-50"],
+  [class*="from-rose-100"]
+) {
+  color: var(--kk-readable-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-lgs-file-card,
+  .kk-study-route-card,
+  .kk-study-derslit,
+  .kk-study-subject-card,
+  .kk-study-activity-row,
+  .kk-study-weekly,
+  .kk-study-exam-bridge,
+  .kk-plus-status-card,
+  .kk-plus-preview-card,
+  .kk-plus-comparison,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-video-search-panel,
+  .kk-tests-side-panel,
+  .kk-video-side-panel,
+  .level-map-panel,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-warning,
+  [class~="bg-white"],
+  [class*="bg-white/6"],
+  [class*="bg-white/7"],
+  [class*="bg-white/8"],
+  [class*="bg-white/9"],
+  [class*="from-slate-50"],
+  [class*="from-slate-100"],
+  [class*="from-indigo-50"],
+  [class*="from-indigo-100"],
+  [class*="from-violet-50"],
+  [class*="from-violet-100"],
+  [class*="from-blue-50"],
+  [class*="from-blue-100"],
+  [class*="from-green-50"],
+  [class*="from-green-100"],
+  [class*="from-emerald-50"],
+  [class*="from-emerald-100"],
+  [class*="from-yellow-50"],
+  [class*="from-yellow-100"],
+  [class*="from-yellow-200"],
+  [class*="from-amber-50"],
+  [class*="from-amber-100"],
+  [class*="from-orange-50"],
+  [class*="from-orange-100"],
+  [class*="from-rose-50"],
+  [class*="from-rose-100"]
+) :where(h1, h2, h3, h4, h5, h6, strong, b, .font-black, .font-bold) {
+  color: var(--kk-readable-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .premium-card,
+  .interactive-card,
+  .glass-card,
+  .test-card,
+  .shop-card,
+  .kk-dashboard-card,
+  .kk-question-card,
+  .kk-answer-option,
+  .kk-modal-surface,
+  .kk-auth-card,
+  .kk-lgs-file-card,
+  .kk-study-route-card,
+  .kk-study-derslit,
+  .kk-study-subject-card,
+  .kk-study-activity-row,
+  .kk-study-weekly,
+  .kk-study-exam-bridge,
+  .kk-plus-status-card,
+  .kk-plus-preview-card,
+  .kk-plus-comparison,
+  .kk-video-card,
+  .kk-featured-video-card,
+  .kk-video-search-panel,
+  .kk-tests-side-panel,
+  .kk-video-side-panel,
+  .level-map-panel,
+  .kk-progress-card,
+  .kk-meta-card,
+  .kk-action-bar,
+  .kk-test-warning,
+  [class~="bg-white"],
+  [class*="bg-white/6"],
+  [class*="bg-white/7"],
+  [class*="bg-white/8"],
+  [class*="bg-white/9"],
+  [class*="from-slate-50"],
+  [class*="from-indigo-50"],
+  [class*="from-violet-50"],
+  [class*="from-blue-50"],
+  [class*="from-green-50"],
+  [class*="from-emerald-50"],
+  [class*="from-yellow-50"],
+  [class*="from-amber-50"],
+  [class*="from-orange-50"],
+  [class*="from-rose-50"]
+) :where(p, small, label, li, figcaption) {
+  color: var(--kk-readable-copy) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Primary controls always use a verified on-accent foreground. */
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .primary-button,
+  button.primary-button,
+  a.primary-button,
+  .kk-study-primary,
+  .kk-study-exam-action,
+  .kk-card-cta,
+  .kk-blog-nav-cta,
+  .kk-blog-card-button,
+  .kk-clerk-primary,
+  .kk-plus-status-action,
+  .kk-editorial-story-button,
+  .kk-sidebar-link[aria-current="page"],
+  .kk-mobile-nav-link.is-active,
+  .kk-bottom-nav a[aria-current="page"],
+  [class*="bg-indigo-600"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-900"],
+  [class*="bg-violet-600"],
+  [class*="bg-violet-700"],
+  [class*="bg-purple-600"],
+  [class*="bg-blue-600"],
+  [class*="bg-green-600"],
+  [class*="bg-emerald-600"],
+  [class*="bg-rose-600"],
+  [class*="bg-red-600"]
+) {
+  color: var(--kk-readable-on-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .primary-button,
+  .kk-study-primary,
+  .kk-study-exam-action,
+  .kk-card-cta,
+  .kk-clerk-primary,
+  .kk-plus-status-action,
+  .kk-sidebar-link[aria-current="page"],
+  .kk-mobile-nav-link.is-active,
+  .kk-bottom-nav a[aria-current="page"],
+  [class*="bg-indigo-600"],
+  [class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],
+  [class*="bg-indigo-900"],
+  [class*="bg-violet-600"],
+  [class*="bg-violet-700"],
+  [class*="bg-purple-600"],
+  [class*="bg-blue-600"],
+  [class*="bg-green-600"],
+  [class*="bg-emerald-600"],
+  [class*="bg-rose-600"],
+  [class*="bg-red-600"]
+) :where(*) {
+  color: var(--kk-readable-on-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+/* White inverse controls deliberately use an indigo foreground. */
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .primary-button.bg-white,
+  .primary-button[class*="bg-white"],
+  button.bg-white,
+  a.bg-white,
+  .kk-video-hero-primary
+) {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where(
+  .primary-button.bg-white,
+  .primary-button[class*="bg-white"],
+  button.bg-white,
+  a.bg-white,
+  .kk-video-hero-primary
+) :where(*) {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+/* Semantic status surfaces keep their meaning and remain readable. */
+:where(.theme-light, .kk-app-shell.theme-light) :where([class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-emerald-50"], [class*="bg-emerald-100"]) {
+  color: #065f46 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where([class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-red-50"], [class*="bg-red-100"]) {
+  color: #991b1b !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where([class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"]) {
+  color: #92400e !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+:where(.theme-light, .kk-app-shell.theme-light) :where([class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-violet-50"], [class*="bg-violet-100"]) {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* OBP is intentionally dark and is also available outside the app shell. */
+.kk-obp-page,
+.kk-obp-page :where(h1, h2, h3, h4, p, small, span, strong, b, li, label, svg) {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.kk-obp-page :where(input, select, textarea, option) {
+  border-color: rgba(226, 232, 240, 0.24) !important;
+  background: #111827 !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+.kk-obp-page :where(input, textarea)::placeholder {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+  opacity: 1;
+}
+
+/* Keyboard users must be able to see the active control on every category. */
+:where(.kk-editorial-landing, .kk-public-about-page, .kk-blog-page, .kk-clerk-auth-page, .kk-local-auth-page, .theme-light, .kk-obp-page)
+  :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 3px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .kk-editorial-landing,
+  .kk-public-about-page,
+  .kk-blog-page,
+  .kk-clerk-auth-page,
+  .kk-local-auth-page,
+  body.theme-light,
+  .theme-light,
+  .kk-app-shell.theme-light {
+    color-scheme: light;
+  }
+
+  /* Tailwind dark: utilities must not leak into the forced-light app shell. */
+  :where(.theme-light, .kk-app-shell.theme-light) [class*="dark:bg-"] {
+    background-color: var(--kk-readable-surface) !important;
+  }
+
+  :where(.theme-light, .kk-app-shell.theme-light) [class*="dark:from-"] {
+    --tw-gradient-from: #f8fafc var(--tw-gradient-from-position) !important;
+    --tw-gradient-to: rgb(248 250 252 / 0) var(--tw-gradient-to-position) !important;
+  }
+
+  :where(.theme-light, .kk-app-shell.theme-light) [class*="dark:via-"] {
+    --tw-gradient-via: #f8fafc var(--tw-gradient-via-position) !important;
+  }
+
+  :where(.theme-light, .kk-app-shell.theme-light) [class*="dark:to-"] {
+    --tw-gradient-to: #ffffff var(--tw-gradient-to-position) !important;
+  }
+
+  :where(.theme-light, .kk-app-shell.theme-light) [class*="dark:border-"] {
+    border-color: var(--kk-readable-border) !important;
+  }
+
+  :where(.theme-light, .kk-app-shell.theme-light) [class*="dark:text-"] {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .kk-cookie-banner {
+    left: 50% !important;
+    right: auto !important;
+    bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+    width: min(calc(100% - 2rem), 1160px) !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 1rem !important;
+    padding: 0.85rem 1rem !important;
+    transform: translateX(-50%);
+    box-shadow: 0 18px 54px rgba(15, 23, 42, 0.16) !important;
+  }
+
+  .kk-cookie-copy p {
+    margin-top: 0.35rem !important;
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .kk-cookie-more {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .kk-editorial-action-skeleton {
+    width: 100%;
+    min-width: 0;
+    min-height: 3.4rem;
+  }
+
+  .kk-cookie-banner {
+    left: 0.65rem !important;
+    right: 0.65rem !important;
+    bottom: max(0.65rem, env(safe-area-inset-bottom)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.5rem !important;
+    max-height: min(45vh, 20rem) !important;
+    padding: 0.65rem 0.75rem !important;
+  }
+
+  .kk-cookie-title h2 {
+    font-size: 0.92rem !important;
+  }
+
+  .kk-cookie-copy > p:not(.kk-cookie-more) {
+    display: none !important;
+  }
+
+  .kk-cookie-more {
+    display: none !important;
+  }
+
+  .kk-cookie-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.35rem !important;
+    width: 100% !important;
+  }
+
+  .kk-cookie-button {
+    grid-column: auto !important;
+    min-height: 2.25rem !important;
+    padding: 0.45rem 0.3rem !important;
+    font-size: 0.72rem !important;
+  }
+
+  .kk-cookie-button svg {
+    width: 0.8rem !important;
+    height: 0.8rem !important;
+  }
+
+  body #root .kk-cookie-actions > .kk-cookie-button.primary {
+    grid-column: auto !important;
+  }
+}
+
+@keyframes kk-readability-skeleton {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kk-editorial-action-skeleton {
+    animation: none;
+  }
+}
+
+/*
+ * Audited category surfaces
+ *
+ * The legacy mobile editorial layer intentionally repaints some generic
+ * gradient utilities. These named roots make the final surface/foreground
+ * pairing deterministic instead of relying on the original utility name.
+ */
+body.theme-light #root .kk-coach-hero {
+  border-color: rgba(199, 210, 254, 0.22) !important;
+  background:
+    radial-gradient(circle at 88% 5%, rgba(196, 181, 253, 0.26), transparent 17rem),
+    linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #6d28d9 100%) !important;
+  color: #ffffff !important;
+}
+
+body.theme-light #root .kk-coach-hero :where(h1, h2, h3, strong, b) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-coach-hero :where(p, span, small, label) {
+  color: #eef2ff !important;
+  -webkit-text-fill-color: #eef2ff !important;
+}
+
+body.theme-light #root .kk-coach-hero :where(.kk-coach-kicker, .kk-coach-focus, .kk-coach-action) {
+  border-color: rgba(224, 231, 255, 0.24) !important;
+  background: rgba(15, 23, 42, 0.32) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-coach-hero .kk-coach-action {
+  background: rgba(30, 27, 75, 0.52) !important;
+}
+
+body.theme-light #root .kk-coach-message.is-ai {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+body.theme-light #root .kk-coach-message.is-ai :where(h3, strong, b) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+body.theme-light #root .kk-coach-message.is-ai :where(p, span) {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+body.theme-light #root .kk-coach-message.is-ai [class*="text-indigo-"] {
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+}
+
+body.theme-light #root .kk-coach-message.is-user,
+body.theme-light #root .kk-coach-message.is-user :where(h3, p, span, strong, b) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-reports-hero {
+  border-color: rgba(199, 210, 254, 0.18) !important;
+  background:
+    radial-gradient(circle at 88% 5%, rgba(139, 92, 246, 0.28), transparent 18rem),
+    linear-gradient(135deg, #0f172a 0%, #312e81 56%, #5b21b6 100%) !important;
+  color: #ffffff !important;
+}
+
+body.theme-light #root .kk-reports-hero :where(h1, h2, h3, strong, b) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-reports-hero :where(p, li, span, small, label) {
+  color: #e0e7ff !important;
+  -webkit-text-fill-color: #e0e7ff !important;
+}
+
+body.theme-light #root .kk-reports-hero .kk-reports-kicker {
+  border-color: rgba(224, 231, 255, 0.24) !important;
+  background: rgba(15, 23, 42, 0.42) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-reports-hero .kk-reports-ring-core {
+  background: #312e81 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-reports-hero .kk-reports-ring-core :where(p, span, strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-reports-hero :where(button, a) {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #3730a3 !important;
+  -webkit-text-fill-color: #3730a3 !important;
+}
+
+body.theme-light #root .kk-plus-hero > .min-w-0 > :where(h1, h2, h3) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-plus-hero > .min-w-0 > :where(p, small),
+body.theme-light #root .kk-plus-hero > .min-w-0 .kk-plus-focus-note,
+body.theme-light #root .kk-plus-hero > .min-w-0 .kk-plus-focus-note :where(span, strong) {
+  color: #e0e7ff !important;
+  -webkit-text-fill-color: #e0e7ff !important;
+}
+
+body.theme-light #root .kk-plus-hero > .min-w-0 > p:first-of-type {
+  color: #c7d2fe !important;
+  -webkit-text-fill-color: #c7d2fe !important;
+}
+
+body.theme-light #root .kk-study-route-facts dt,
+body.theme-light #root .kk-study-advice span,
+body.theme-light #root .kk-study-weekly-grid article > span {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+/* Ders Yolu has desktop-only summary panels that are absent on mobile. */
+body.theme-light #root .learning-path-page :where(
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-island-hero,
+  .kk-island-progress-card,
+  .kk-ai-map-card,
+  .kk-today-plan-card,
+  .kk-map-tip-card
+) {
+  border-color: #dbe3ef !important;
+  color: #0f172a !important;
+}
+
+body.theme-light #root .learning-path-page :where(
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-island-hero,
+  .kk-island-progress-card,
+  .kk-ai-map-card,
+  .kk-today-plan-card,
+  .kk-map-tip-card
+) :where(h1, h2, h3, h4, strong, b, .font-black, .font-bold) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+body.theme-light #root .learning-path-page :where(
+  .kk-path-current-card,
+  .kk-learning-selected-card,
+  .kk-island-hero,
+  .kk-island-progress-card,
+  .kk-ai-map-card,
+  .kk-today-plan-card,
+  .kk-map-tip-card
+) :where(p, small, li, label) {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+body.theme-light #root .learning-path-page :where(
+  .kk-path-current-card [class*="bg-white"],
+  .kk-learning-selected-card [class*="bg-white"],
+  .kk-island-hero [class*="bg-white"],
+  .kk-island-progress-card
+) {
+  border-color: #dbe3ef !important;
+  background: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+
+body.theme-light #root .learning-path-page :where(
+  .kk-path-current-card .bg-slate-950,
+  .kk-learning-selected-card .bg-slate-950,
+  .kk-island-icon-box
+) {
+  background: linear-gradient(135deg, #4f46e5, #4338ca) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .learning-path-page :where(
+  .kk-path-current-card .bg-slate-950,
+  .kk-learning-selected-card .bg-slate-950,
+  .kk-island-icon-box
+) :where(*) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  stroke: currentColor !important;
+}
+
+body.theme-light #root .learning-path-page .kk-path-filter.is-active,
+body.theme-light #root .learning-path-page .kk-path-filter.is-active :where(*) {
+  border-color: #4338ca !important;
+  background: #4f46e5 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .learning-path-page .kk-path-filter:not(.is-active) {
+  border-color: #dbe3ef !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #4338ca !important;
+  -webkit-text-fill-color: #4338ca !important;
+}
+
+body.theme-light #root .learning-path-page .kk-path-filter:not(.is-active) :where(span, small) {
+  color: #4338ca !important;
+  -webkit-text-fill-color: #4338ca !important;
+}
+
+body.theme-light #root .kk-topic-detail-hero .kk-topic-hero-metric {
+  border: 1px solid rgba(224, 231, 255, 0.24) !important;
+  background: rgba(15, 23, 42, 0.34) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief {
+  border-color: #dbe3ef !important;
+  background: linear-gradient(135deg, #eef2ff, #ffffff 48%, #f5f3ff) !important;
+  color: #0f172a !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief :where(h1, h2, h3, h4, strong, b) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief :where(p, li, span) {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief > div:first-child > a {
+  background: #4f46e5 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief :where(.bg-yellow-50, .bg-rose-50, .bg-emerald-50, [class*="bg-white"]) {
+  border: 1px solid #dbe3ef !important;
+  background-image: none !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief .bg-yellow-50 :where(p, span, strong) {
+  color: #854d0e !important;
+  -webkit-text-fill-color: #854d0e !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief .bg-rose-50 :where(p, span, strong) {
+  color: #9f1239 !important;
+  -webkit-text-fill-color: #9f1239 !important;
+}
+
+body.theme-light #root .kk-lesson-page .kk-lesson-brief .bg-emerald-50 :where(p, span, strong) {
+  color: #065f46 !important;
+  -webkit-text-fill-color: #065f46 !important;
+}
+
+body.theme-light #root .kk-test-summary {
+  color: #0f172a !important;
+}
+
+body.theme-light #root .kk-test-summary > :not(.kk-test-summary-hero) {
+  border-color: #dbe3ef !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+
+body.theme-light #root .kk-test-summary > :not(.kk-test-summary-hero) :where(p, span, strong, b) {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+body.theme-light #root .kk-test-summary .kk-test-summary-hero,
+body.theme-light #root .kk-test-summary .kk-test-summary-hero :where(p, h1, h2, h3, span, strong, b) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body.theme-light #root .kk-test-summary > :not(.kk-test-summary-hero) .text-green-600 {
+  color: #15803d !important;
+  -webkit-text-fill-color: #15803d !important;
+}
+
+body.theme-light #root .kk-test-summary > :not(.kk-test-summary-hero) .text-rose-600 {
+  color: #be123c !important;
+  -webkit-text-fill-color: #be123c !important;
+}
+
+body.theme-light #root .kk-test-summary > :not(.kk-test-summary-hero) :where(.text-indigo-600, .text-violet-600) {
+  color: #4338ca !important;
+  -webkit-text-fill-color: #4338ca !important;
+}
+
+body.theme-light #root .kk-test-summary > :not(.kk-test-summary-hero) .text-amber-600 {
+  color: #b45309 !important;
+  -webkit-text-fill-color: #b45309 !important;
+}
+
+body.theme-light #root .primary-button svg,
+body.theme-light #root button.primary-button svg,
+body.theme-light #root a.primary-button svg {
+  background: none !important;
+  background-image: none !important;
+  color: currentColor !important;
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+body.theme-light #root .primary-button svg :where(*),
+body.theme-light #root button.primary-button svg :where(*),
+body.theme-light #root a.primary-button svg :where(*) {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+@media (max-width: 767px) {
+  body.theme-light #root .learning-path-page .kk-path-header {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  body.theme-light #root .learning-path-page .kk-path-header > .grid {
+    width: 100% !important;
+  }
+
+  body.theme-light #root .learning-path-page .kk-path-header > .mt-6 {
+    display: flex !important;
+    width: 100% !important;
+    height: auto !important;
+    margin-top: 1rem !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  body.theme-light #root .kk-stats-page [class*="dark:text-"] {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+  }
+
+  body.theme-light #root .kk-stats-page :where(.text-slate-900, [class*="dark:text-slate-100"]) {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+
+  body.theme-light #root .kk-stats-page :where(.text-indigo-700, [class*="dark:text-indigo-"], [class*="dark:text-violet-"]) {
+    color: #3730a3 !important;
+    -webkit-text-fill-color: #3730a3 !important;
+  }
+}

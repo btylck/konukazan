@@ -34,15 +34,14 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <section className="kk-cookie-banner" aria-label="Cookie kullanımı">
+    <section className="kk-cookie-banner" aria-label="Çerez kullanımı">
       <div className="kk-cookie-copy">
         <div className="kk-cookie-title">
           <Cookie size={19} />
-          <h2>Cookie Kullanımı</h2>
+          <h2>Çerez Tercihleri</h2>
         </div>
         <p>
-          Size en iyi deneyimi sunmak, oturumunuzu korumak ve KonuKazan kullanımını geliştirmek için çerezler kullanıyoruz.
-          Çerezleri kabul ederek Gizlilik Politikası ve Çerez Politikası koşullarını kabul etmiş olursunuz.
+          Oturumunu korumak ve deneyimi geliştirmek için çerez kullanıyoruz. Tercihini özelleştirebilir veya reddedebilirsin.
         </p>
         {customizing ? (
           <div className="kk-cookie-options">
@@ -51,7 +50,7 @@ export function CookieBanner() {
             <label><input type="checkbox" checked={preferences.personalization} onChange={(event) => setPreferences((current) => ({ ...current, personalization: event.target.checked }))} /> Kişiselleştirme</label>
           </div>
         ) : (
-          <p className="kk-cookie-more">Daha fazla bilgi için Çerez Politikası sayfasını inceleyebilirsiniz.</p>
+          <p className="kk-cookie-more">Ayrıntılar için Çerez Politikası sayfasını inceleyebilirsin.</p>
         )}
       </div>
       <div className="kk-cookie-actions">

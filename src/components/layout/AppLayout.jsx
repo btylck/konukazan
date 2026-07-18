@@ -14,27 +14,27 @@ import { ProfilePhoto } from "../ui/ProfilePhoto";
 import { PremiumBadge } from "../plus/PlanComponents";
 
 const mainTabs = [
-  { to: "/app/dashboard", label: "Ana Sayfa", icon: Home },
-  { to: "/app/path", label: "Ders Yolu", icon: BookOpen },
-  { to: "/app/exams", label: "Sınavlar", icon: FileCheck2 },
-  { to: "/app/tests", label: "Testler", icon: Target },
-  { to: "/app/videos", label: "Videolar", icon: PlaySquare },
-  { to: "/app/notes", label: "Notlar", icon: NotebookPen },
-  { to: "/app/league", label: "Lig", icon: Trophy },
+  { to: "/app/dashboard", label: "Ana Sayfa", icon: Home, tone: "#2563eb" },
+  { to: "/app/path", label: "Ders Yolu", icon: BookOpen, tone: "#7c3aed" },
+  { to: "/app/exams", label: "Sınavlar", icon: FileCheck2, tone: "#db2777" },
+  { to: "/app/tests", label: "Testler", icon: Target, tone: "#ea580c" },
+  { to: "/app/videos", label: "Videolar", icon: PlaySquare, tone: "#0284c7" },
+  { to: "/app/notes", label: "Notlar", icon: NotebookPen, tone: "#059669" },
+  { to: "/app/league", label: "Lig", icon: Trophy, tone: "#ca8a04" },
 ];
 
 const sideTabs = [
   ...mainTabs,
-  { to: "/app/obp", label: "OBP Hesapla", icon: Calculator },
-  { to: "/app/profile", label: "Profil", icon: User },
-  { to: "/app/wrongs", label: "Yanlışlarım", icon: BarChart3 },
-  { to: "/app/stats", label: "İstatistik", icon: BarChart3 },
-  { to: "/app/reports", label: "Raporlar", icon: ClipboardCheck },
-  { to: "/app/coach", label: "Derslit", icon: Bot },
-  { to: "/app/plus", label: "KonuKazan+", icon: Sparkles },
-  { to: "/app/shop", label: "Mağaza", icon: ShoppingBag },
-  { to: "/app/admin", label: "Admin Paneli", icon: ShieldCheck, roles: ["admin"] },
-  { to: "/app/teacher", label: "Öğretmen", icon: School, roles: ["teacher"] },
+  { to: "/app/obp", label: "OBP Hesapla", icon: Calculator, tone: "#4f46e5" },
+  { to: "/app/profile", label: "Profil", icon: User, tone: "#2563eb" },
+  { to: "/app/wrongs", label: "Yanlışlarım", icon: BarChart3, tone: "#dc2626" },
+  { to: "/app/stats", label: "İstatistik", icon: BarChart3, tone: "#7c3aed" },
+  { to: "/app/reports", label: "Raporlar", icon: ClipboardCheck, tone: "#0891b2" },
+  { to: "/app/coach", label: "Derslit", icon: Bot, tone: "#9333ea" },
+  { to: "/app/plus", label: "KonuKazan+", icon: Sparkles, tone: "#d97706" },
+  { to: "/app/shop", label: "Mağaza", icon: ShoppingBag, tone: "#ea580c" },
+  { to: "/app/admin", label: "Admin Paneli", icon: ShieldCheck, tone: "#059669", roles: ["admin"] },
+  { to: "/app/teacher", label: "Öğretmen", icon: School, tone: "#2563eb", roles: ["teacher"] },
 ];
 
 const bottomTabs = [
@@ -59,6 +59,13 @@ export function AppLayout({ game }) {
   const effectiveRole = !privilegedRoleVerified && game.state.role === "admin" ? "student" : game.state.role;
   const visibleSideTabs = sideTabs.filter((tab) => !tab.roles || tab.roles.includes(effectiveRole));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarHint, setSidebarHint] = useState(null);
+
+  function showSidebarHint(event, tab) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const top = Math.max(30, Math.min(window.innerHeight - 30, bounds.top + bounds.height / 2));
+    setSidebarHint({ label: tab.label, top, tone: tab.tone });
+  }
 
   async function logout() {
     await clearAuthSession();
@@ -88,7 +95,16 @@ export function AppLayout({ game }) {
           {visibleSideTabs.map((tab) => {
             const Icon = tab.icon;
             return (
-              <NavLink key={tab.to} to={tab.to} className={navClass} aria-label={tab.label} title={tab.label}>
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                className={navClass}
+                aria-label={tab.label}
+                onMouseEnter={(event) => showSidebarHint(event, tab)}
+                onMouseLeave={() => setSidebarHint(null)}
+                onFocus={(event) => showSidebarHint(event, tab)}
+                onBlur={() => setSidebarHint(null)}
+              >
                 <Icon className="shrink-0" size={17} /> <span className="kk-sidebar-label min-w-0 truncate">{tab.label}</span>
               </NavLink>
             );
@@ -113,6 +129,16 @@ export function AppLayout({ game }) {
           <span className="kk-sidebar-logout-label">Çıkış yap</span>
         </button>
       </aside>
+
+      {sidebarHint ? (
+        <div
+          className="kk-sidebar-hover-bar"
+          style={{ top: `${sidebarHint.top}px`, "--kk-sidebar-hint-tone": sidebarHint.tone }}
+          aria-hidden="true"
+        >
+          <span>{sidebarHint.label}</span>
+        </div>
+      ) : null}
 
       <main className="app-stage mx-auto max-w-[1680px] bg-transparent px-4 pb-5 pt-6 lg:pb-5 lg:pl-[256px] lg:pr-6 lg:pt-5 xl:pl-[256px]">
         <div className="mx-auto max-w-[1480px]">

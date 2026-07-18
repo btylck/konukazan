@@ -20,6 +20,7 @@ import {
   Flag,
   Flame,
   Gift,
+  Heart,
   Lightbulb,
   Lock,
   LogOut,
@@ -47,7 +48,6 @@ import {
   ShieldCheck,
   Settings,
   Sparkles,
-  ShoppingBag,
   Star,
   Target,
   Trash2,
@@ -739,7 +739,7 @@ export function TopicDetailPage() {
         <h1 className="mt-2 text-4xl font-black">{topic.name}</h1>
         <p className="mt-3 max-w-2xl font-semibold text-white/85">Kısa anlatım, örnekler ve seviye seviye testlerle konuyu tamamla.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-4">
-          {[`%${progress} tamamlandı`, `+${topic.xp} XP`, `${topic.minutes} dakika`, topic.difficulty].map((item) => <div key={item} className="rounded-2xl bg-white/18 p-3 font-black">{item}</div>)}
+          {[`%${progress} tamamlandı`, `+${topic.xp} XP`, `${topic.minutes} dakika`, topic.difficulty].map((item) => <div key={item} className="kk-topic-hero-metric rounded-2xl bg-white/18 p-3 font-black">{item}</div>)}
         </div>
         <PrimaryButton onClick={() => navigate(`/app/lesson/${topic.id}/mini-anlatim`)} className="mt-6 bg-white text-indigo-700 shadow-none">Derse Başla</PrimaryButton>
       </div>
@@ -798,7 +798,7 @@ export function LessonPage() {
   }
 
   return (
-    <section className="page-enter mx-auto max-w-3xl rounded-[2.25rem] bg-white/35 p-3 backdrop-blur">
+    <section className="page-enter kk-lesson-page mx-auto max-w-3xl rounded-[2.25rem] bg-white/35 p-3 backdrop-blur">
       <div className="flex items-center justify-between">
         <Link to={`/app/topic/${topicId}`} className="font-black text-slate-500">Konuya dön</Link>
         <div className="flex gap-2"><HeartCounter count={game.state.hearts} /><span className="rounded-2xl bg-indigo-50 px-3 py-2 font-black text-indigo-700">+20 XP</span></div>
@@ -1231,7 +1231,7 @@ function TestSummaryPanel({ current, total, correct, wrong, hearts, coins, xpRew
   ];
   return (
     <div className="kk-test-summary">
-      <div className="rounded-[1.6rem] bg-gradient-to-br from-indigo-600 via-violet-500 to-violet-600 p-5 text-white shadow-xl shadow-indigo-500/20">
+      <div className="kk-test-summary-hero rounded-[1.6rem] bg-gradient-to-br from-indigo-600 via-violet-500 to-violet-600 p-5 text-white shadow-xl shadow-indigo-500/20">
         <p className="text-sm font-black text-white/75">Test özeti</p>
         <h2 className="mt-1 text-2xl font-black">{current}/{total}. soru</h2>
         <p className="mt-2 text-sm font-semibold text-white/80">{question.lesson} · {question.topic}</p>
@@ -2711,20 +2711,20 @@ function planSections() {
 
   return (
     <section className="page-enter space-y-5">
-      <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-indigo-600 via-violet-500 to-violet-700 p-6 text-white shadow-2xl shadow-indigo-500/20 md:p-7">
+      <div className="kk-coach-hero relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-indigo-600 via-violet-500 to-violet-700 p-6 text-white shadow-2xl shadow-indigo-500/20 md:p-7">
         <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/18 blur-3xl" />
         <div className="relative z-10 grid gap-5 lg:grid-cols-[1fr_18rem] lg:items-center">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
+            <div className="kk-coach-kicker inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/14 px-4 py-2 text-sm font-black backdrop-blur">
               <Sparkles size={16} /> Kişisel ders koçun
             </div>
             <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">Derslit</h1>
             <p className="mt-3 max-w-2xl font-bold leading-7 text-white/82">Takıldığın konuyu anlatır, yanlışını açıklar, sana soru sorar ve kısa çalışma planı çıkarır.</p>
-            <div className="mt-5 rounded-3xl border border-white/16 bg-white/14 p-4 font-bold backdrop-blur">
+            <div className="kk-coach-focus mt-5 rounded-3xl border border-white/16 bg-white/14 p-4 font-bold backdrop-blur">
               {coachContext.message} Hazırlık puanın %{coachContext.readinessScore}. Bugün önce kısa tekrar, sonra kişisel mini test mantıklı.
             </div>
           </div>
-          <div className="rounded-[1.8rem] border border-white/16 bg-indigo-900/22 p-4 text-center shadow-inner backdrop-blur">
+          <div className="kk-coach-action rounded-[1.8rem] border border-white/16 bg-indigo-900/22 p-4 text-center shadow-inner backdrop-blur">
             <div className="mx-auto grid h-20 w-20 place-items-center rounded-[1.4rem] bg-white shadow-xl">
               <img src={brandConfig.profileImage} alt="Derslit" className="h-full w-full rounded-[1.4rem] object-cover" />
             </div>
@@ -2852,7 +2852,7 @@ function CoachMessage({ message, actions = [] }) {
   return (
     <div className={`flex gap-3 ${isUser ? "justify-end" : ""}`}>
       {!isUser ? <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-lg"><Bot size={18} /></div> : null}
-      <div className={`max-w-[88%] rounded-3xl p-4 shadow-sm ${isUser ? "bg-gradient-to-br from-indigo-600 to-violet-500 text-white shadow-indigo-500/20" : "bg-white text-slate-700"}`}>
+      <div className={`kk-coach-message ${isUser ? "is-user" : "is-ai"} max-w-[88%] rounded-3xl p-4 shadow-sm ${isUser ? "bg-gradient-to-br from-indigo-600 to-violet-500 text-white shadow-indigo-500/20" : "bg-white text-slate-700"}`}>
         {message.title ? <h3 className={`font-black ${isUser ? "text-white" : "text-slate-900"}`}>{message.title}</h3> : null}
         {message.text ? <p className="mt-1 whitespace-pre-line font-semibold leading-7">{message.text}</p> : null}
         {message.sections?.length ? (
@@ -3410,7 +3410,7 @@ function LessonContentBrief({ content, topic }) {
   const quickCheck = content.quickCheck || content.quickCheckQuestions?.[0];
 
   return (
-    <section className="mt-6 rounded-[2rem] border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-5 shadow-inner">
+    <section className="kk-lesson-brief mt-6 rounded-[2rem] border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-5 shadow-inner">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div>
           <p className="text-sm font-black text-indigo-600">{content.lesson || "8. sınıf"} · {content.unit || "Konu tekrarı"}</p>
@@ -3520,9 +3520,11 @@ export function ShopPage() {
         {shopItems.map((item) => {
           const repeatable = item.id === "heart-pack";
           const bought = !repeatable && game.state.purchasedItems.includes(item.id);
+          const visual = shopItemVisuals[item.id] || { icon: Gift, tone: "reward" };
+          const ShopIcon = visual.icon;
           return (
             <div key={item.id} className="interactive-card shop-card overflow-hidden rounded-3xl p-5">
-              <div className={`coin-spin grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br ${item.color} text-white shadow-xl`}><ShoppingBag /></div>
+              <div className={`kk-shop-icon is-${visual.tone}`} aria-hidden="true"><ShopIcon size={28} strokeWidth={2.35} /></div>
               <h3 className="mt-5 text-xl font-black">{item.name}</h3>
               <p className="mt-1 min-h-10 font-bold text-slate-500">{item.description}</p>
               <button disabled={bought} onClick={() => setSelected(item)} className={`button-pop mt-5 w-full rounded-2xl px-4 py-3 font-black shadow-lg ${bought ? "bg-green-100 text-green-700 shadow-green-300/20" : "gradient-reward text-amber-950 shadow-amber-300/25"}`}>{bought ? "Alındı" : `${item.price} coin`}</button>
@@ -4153,7 +4155,7 @@ export function StatsPage() {
   const examReadiness = latestExamScore ? Math.round((latestExamScore / 500) * 100) : 0;
   const combinedReadiness = Math.round((calculateReadinessScore(game.state) * 0.72) + (examReadiness * 0.28));
   return (
-    <section className="page-enter">
+    <section className="page-enter kk-stats-page">
       <PageTitle title="İstatistik" subtitle="Haftalık gelişimini, doğru oranını ve soru bankası durumunu tek ekranda takip et." />
       <div className="grid gap-4 md:grid-cols-4">
         {[
@@ -4349,11 +4351,11 @@ export function ReportsPage() {
         <p className="mt-1 font-bold text-slate-600">{reportDate} · {game.state.grade || "8. sınıf"} · Hazırlık %{readiness}</p>
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-slate-950 via-indigo-900 to-violet-600 p-6 text-white shadow-2xl shadow-indigo-950/20">
+        <div className="kk-reports-hero relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-slate-950 via-indigo-900 to-violet-600 p-6 text-white shadow-2xl shadow-indigo-950/20">
           <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-300/18 blur-3xl" />
           <div className="relative z-10 grid gap-6 md:grid-cols-[1fr_13rem] md:items-center">
             <div>
-              <p className="inline-flex rounded-full border border-white/18 bg-white/12 px-4 py-2 text-sm font-black">Canlı çalışma raporu</p>
+              <p className="kk-reports-kicker inline-flex rounded-full border border-white/18 bg-white/12 px-4 py-2 text-sm font-black">Canlı çalışma raporu</p>
               <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">%{readiness} hazırlık</h1>
               <p className="mt-3 max-w-2xl font-bold leading-7 text-white/80">Bugünkü hedef: {focusTopicName}. Önce kısa tekrar, sonra kişisel test ve açık yanlış kapatma.</p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -4366,7 +4368,7 @@ export function ReportsPage() {
             </div>
             <div className="mx-auto grid h-48 w-48 place-items-center rounded-full bg-white/12 p-3 shadow-inner backdrop-blur">
               <div className="grid h-full w-full place-items-center rounded-full" style={{ background: `conic-gradient(#22d3ee ${readiness * 3.6}deg, rgba(255,255,255,0.18) 0deg)` }}>
-                <div className="grid h-32 w-32 place-items-center rounded-full bg-indigo-900/88 text-center shadow-2xl">
+                <div className="kk-reports-ring-core grid h-32 w-32 place-items-center rounded-full bg-indigo-900/88 text-center shadow-2xl">
                   <div>
                     <p className="text-4xl font-black">%{readiness}</p>
                     <p className="text-xs font-black uppercase tracking-wide text-violet-100/70">hazır</p>
@@ -4539,6 +4541,16 @@ function BadgeCard({ badge, unlocked }) {
     </div>
   );
 }
+
+const shopItemVisuals = {
+  "streak-freeze": { icon: ShieldCheck, tone: "freeze" },
+  "heart-pack": { icon: Heart, tone: "heart" },
+  "xp-boost": { icon: Zap, tone: "boost" },
+  "turquoise-frame": { icon: Award, tone: "frame" },
+  "profile-card": { icon: UserRound, tone: "profile" },
+  "purple-avatar": { icon: Sparkles, tone: "avatar" },
+  "daily-chest": { icon: Gift, tone: "reward" },
+};
 
 function PlusBadgeCard({ badge }) {
   return (
