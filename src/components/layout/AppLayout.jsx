@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { BarChart3, BookOpen, Bot, Calculator, ChevronRight, ClipboardCheck, Coins, FileCheck2, Flame, Heart, Home, LogOut, Menu, Newspaper, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, User, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Calculator, ChevronRight, ClipboardCheck, Coins, FileCheck2, Flame, Heart, Home, LogIn, LogOut, Menu, Newspaper, NotebookPen, PlaySquare, School, ShieldCheck, ShoppingBag, Sparkles, Target, User, X } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { isBtylckAdminIdentity } from "../../config/adminAccess";
 import { brandConfig } from "../../config/brand";
@@ -108,23 +108,9 @@ export function AppLayout({ game }) {
             );
           })}
         </nav>
-        <div className="kk-sidebar-mini-card relative mt-2.5 shrink-0 overflow-hidden rounded-[1rem] border border-neutral-800 bg-indigo-900 p-2.5 text-[#ffffff] shadow-sm shadow-neutral-950/10">
-          <div className="relative grid grid-cols-2 gap-1.5">
-            <div className="kk-sidebar-stat-chip" aria-label={`${game.state.streak || 0} günlük seri`} title={`${game.state.streak || 0} günlük seri`}>
-              <Flame size={15} aria-hidden="true" />
-              <p className="text-[0.68rem] font-bold leading-none text-white/68">Seri</p>
-              <p className="mt-1 text-sm font-black leading-none">{game.state.streak || 0}</p>
-            </div>
-            <div className="kk-sidebar-stat-chip" aria-label={`${game.state.xp || 0} XP`} title={`${game.state.xp || 0} XP`}>
-              <BarChart3 size={15} aria-hidden="true" />
-              <p className="text-[0.68rem] font-bold leading-none text-white/68">XP</p>
-              <p className="mt-1 text-sm font-black leading-none">{game.state.xp || 0}</p>
-            </div>
-          </div>
-        </div>
-        <button type="button" onClick={logout} aria-label="Çıkış yap" title="Çıkış yap" className="kk-sidebar-logout button-pop mt-2 flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] border border-slate-200 bg-[#FFFFFF] px-2.5 py-1.5 text-[0.82rem] font-black text-slate-600 shadow-sm shadow-neutral-950/5 hover:bg-rose-50 hover:text-rose-700">
-          <LogOut size={17} />
-          <span className="kk-sidebar-logout-label">Çıkış yap</span>
+        <button type="button" onClick={() => navigate("/")} aria-label="Ana giriş sayfasına dön" title="Ana giriş sayfasına dön" className="kk-sidebar-logout kk-sidebar-entry-button button-pop mt-2 flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] border border-slate-200 bg-[#FFFFFF] px-2.5 py-1.5 text-[0.82rem] font-black text-slate-600 shadow-sm shadow-neutral-950/5">
+          <LogIn size={17} />
+          <span className="kk-sidebar-logout-label">Ana giriş</span>
         </button>
       </aside>
 

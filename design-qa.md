@@ -1,43 +1,46 @@
-# KonuKazan Dikey Ana Sayfa — Design QA
+# Sidebar Entry Button Design QA
 
-## Görsel gerçek ve uygulama kanıtları
+- source visual truth path: `C:\Users\batuy\AppData\Local\Temp\codex-clipboard-0ea2e0f5-637d-4227-ac43-b1223c8063a2.png` and `C:\Users\batuy\AppData\Local\Temp\codex-clipboard-11c7ccf2-31f0-41f4-a82b-a755d16e938b.png`
+- implementation screenshot path: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f7652-410c-7643-b3b6-f7758e066b17\sidebar-entry-qa\implementation-full.jpg`
+- combined comparison path: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f7652-410c-7643-b3b6-f7758e066b17\sidebar-entry-qa\comparison.png`
+- viewport: 1280 x 720 desktop
+- state: authenticated student, `/app/dashboard`, light theme, collapsed desktop sidebar
 
-- Kaynak görsel: `C:\Users\batuy\.codex\generated_images\019f74cc-0788-7ac3-9add-baf6f452ea30\exec-f66e0222-8afc-4a04-a6e5-cc744ef1e373.png`
-- Masaüstü hero, 1440×900: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\vertical-landing\implementation-home-1440.jpg`
-- Final CTA ve footer, 1440×900 görünür alan: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f74cc-0788-7ac3-9add-baf6f452ea30\vertical-landing\implementation-final-1914.jpg`
-- Durum: `/`, oturum açık, doğal dikey kaydırma.
+## Full-view comparison evidence
 
-## Tam görünüm ve odaklı karşılaştırma
+The implementation preserves the 76 px icon-only sidebar and its existing white/indigo visual language. The logo remains alone in the top brand card. The former series/XP card is absent, leaving a clean gap before the bottom return control.
 
-- Kaynak görsel ile browser-rendered hero aynı karşılaştırma girdisinde açıldı. İki kolonlu hero, lacivert/elektrik mavisi başlık, gerçek öğrenci fotoğrafı, ürün ilerleme kartı ve güven notu aynı hiyerarşiyi koruyor.
-- Kaynakta görünen aşağı yönlü ürün hikâyesi uygulamada gerçek bileşenlerle kuruldu: Bugünkü Rota, Mini Test, Yanlış Analizi, Derslit ve Kişisel Rota.
-- Final CTA ayrıca odaklı incelendi. Bölüm artık viewport genişliğini bütünüyle kaplıyor; sağdaki açık mavi vurgu, beyaz başlık/açıklama ve beyaz CTA butonu aynı panel içinde taşmadan hizalanıyor.
-- Önemli UI metinleri hero ve final odak görüntülerinde okunabildiği için ek kırpılmış detay görüntüsüne gerek kalmadı.
+## Focused region comparison evidence
 
-## Karşılaştırma geçmişi
+The combined comparison shows the supplied top and bottom sidebar crops beside the rendered implementation. The unwanted logo-adjacent control is absent. The supplied series/XP block is removed. The existing bottom control remains in the same rail position and uses the established Lucide line-icon treatment.
 
-1. İlk masaüstü turu — P1: eski stil katmanı navigasyonu rozet biçimine, CTA'ları düşük kontrastlı yüzeylere çeviriyordu. Sayfa kapsamlı seçiciler ve foreground/background tokenlarıyla düzeltildi.
-2. İkinci masaüstü turu — P2: başlığın iki renkli hiyerarşisi global metin rengi tarafından eziliyordu. İlk satır lacivert, vurgu satırı elektrik mavisi olacak şekilde `color` ve `text-fill-color` kapsamlandı.
-3. Kullanıcı ekranı — P1: final CTA eski `max-width: 1360px` kuralını miras aldığı için geniş ekranda sağda boş alan bırakıyordu; açıklama metni de yetersiz kontrastlıydı. Bölüm `width: 100%`, `max-width: none` yapıldı; sağa beyaz-mavi ışık vurgusu eklendi ve bütün metin renkleri açık foreground tokenlarına sabitlendi.
-4. Son browser turu: final bölüm ölçümü `sectionWidth = viewportWidth = 1440`, `maxWidth = none`, `scrollWidth = 1440`; başlık `rgb(255,255,255)`, açıklama `rgb(240,243,255)` olarak doğrulandı. Görselde sağ kenar boşluğu ve taşma kalmadı.
+## Required fidelity surfaces
 
-## Fidelity yüzeyleri
+- Fonts and typography: no sidebar typography changed; the icon-only rail remains label-free visually while accessible labels are retained.
+- Spacing and layout rhythm: sidebar width, logo card size, navigation alignment, and 44 px bottom control size remain consistent with the source.
+- Colors and visual tokens: the return control uses the existing white surface and indigo accent instead of the former destructive red logout treatment.
+- Image quality and asset fidelity: the supplied KonuKazan logo asset is unchanged; the return symbol uses the project's existing Lucide icon library.
+- Copy and content: accessible name and tooltip now read `Ana giriş sayfasına dön`.
 
-- Tipografi: Kaynaktaki modern ağır sans başlık yapısı Inter/Manrope sistem fallback'iyle korunuyor. Hero ve final başlıklarının satır kırılımları, ağırlığı ve iki renkli ayrımı görünür durumda.
-- Boşluk ve ritim: 1180 px içerik kabı, geniş nefes alan hero ve düzenli 112 px bölüm ritmi kullanılıyor. Final CTA tam genişlikte fakat içeriği aynı ortak kaba bağlı.
-- Renk ve tokenlar: Lacivert `#071a3b`, elektrik mavisi `#3448ef`, açık yüzeyler ve finalde beyaz-mavi gradient kaynak yönle uyumlu. Görünür metin kontrastları düzeltildi.
-- Görsel kalite: Hero ve Derslit için gerçek, yüksek çözünürlüklü 1600×1100 ve 1280×720 raster varlıklar kullanılıyor. Marka için mevcut KonuKazan asset'i, standart ikonlar için Lucide kullanılıyor.
-- Metin ve içerik: Uydurma öğrenci yorumları yerine doğrulanabilir ürün kapsamı ve gerçekçi çalışma verileri kullanılıyor. CTA oturum durumuna göre Panele Git veya Ücretsiz Başla gösteriyor.
+## Interaction verification
 
-## Etkileşim ve erişilebilirlik
+- Clicking the bottom control navigates from `/app/dashboard` to `/`.
+- Returning to `/app/profile` succeeds without authentication loss, proving that the saved profile/session remains intact.
+- The top brand card contains no button.
+- The sidebar contains no `.kk-sidebar-mini-card` instance.
 
-- Header anchor bağlantıları Özellikler ve Derslit bölümlerine yumuşak kaydırıyor.
-- Birincil CTA'lar mevcut kayıt, giriş ve dashboard rotalarına bağlı.
-- Semantik section/header/nav/button yapısı, alt metinler ve reduced-motion desteği mevcut.
-- Konsol ve derleme: görünür sayfa varlıklarının tamamı yüklendi; hero ve Derslit görselleri doğal genişlikleriyle doğrulandı.
+## Findings
 
-## Kalan test boşluğu
+No actionable P0, P1, or P2 mismatch remains.
 
-- Bu browser oturumu görünüm override'ını 1280 px altında uygulamadığı için 390 px görüntü kanıtı yenilenemedi. CSS kırılımları 767 px ve 360 px için tanımlı; fiziksel mobil tarayıcıda son dokunmatik kontrol P3 takip işi olarak kalıyor.
+## Comparison history
+
+- Earlier P1: a new button had been added beside the top logo, contrary to the revised request. Fixed by removing it.
+- Earlier P1: the series/XP mini card remained visible. Fixed by removing the card from the desktop sidebar.
+- Earlier P1: the bottom control ended the session. Fixed by changing it to navigation-only behavior and verifying profile access afterward.
+
+## Follow-up polish
+
+No P3 follow-up is required for the requested scope.
 
 final result: passed

@@ -26577,6 +26577,20 @@ body.theme-night,
     transform: translateY(-1px) scale(1.03) !important;
   }
 
+  .kk-app-shell.theme-light .kk-sidebar-entry-button {
+    color: #4f46e5 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(79, 70, 229, 0.18) !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-entry-button:hover,
+  .kk-app-shell.theme-light .kk-sidebar-entry-button:focus-visible {
+    color: #3730a3 !important;
+    background: #eef2ff !important;
+    border-color: rgba(79, 70, 229, 0.34) !important;
+    box-shadow: 0 12px 24px rgba(79, 70, 229, 0.14) !important;
+  }
+
   .kk-app-shell.theme-light .kk-sidebar-logout svg {
     width: 20px !important;
     height: 20px !important;
