@@ -604,24 +604,47 @@ body.theme-light,
   -webkit-text-fill-color: currentColor !important;
 }
 
-/* OBP is intentionally dark and is also available outside the app shell. */
-.kk-obp-page,
-.kk-obp-page :where(h1, h2, h3, h4, p, small, span, strong, b, li, label, svg) {
+/* OBP uses a dark canvas, but its calculator and information cards are light. */
+.kk-obp-page {
   color: #f8fafc !important;
   -webkit-text-fill-color: currentColor !important;
 }
 
 .kk-obp-page :where(input, select, textarea, option) {
-  border-color: rgba(226, 232, 240, 0.24) !important;
-  background: #111827 !important;
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
 }
 
 .kk-obp-page :where(input, textarea)::placeholder {
-  color: #cbd5e1 !important;
-  -webkit-text-fill-color: #cbd5e1 !important;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
   opacity: 1;
+}
+
+.kk-obp-page .kk-obp-light-card :where(h1, h2, h3, h4, strong, b, label),
+.theme-light .kk-obp-page .kk-obp-light-card :where(h1, h2, h3, h4, strong, b, label) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+.kk-obp-page .kk-obp-light-card :where(p, small, span, li),
+.theme-light .kk-obp-page .kk-obp-light-card :where(p, small, span, li) {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+.kk-obp-page .kk-obp-light-card :where(svg),
+.theme-light .kk-obp-page .kk-obp-light-card :where(svg) {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.kk-obp-page .kk-obp-light-card .kk-obp-ring-center :where(span, strong),
+.theme-light .kk-obp-page .kk-obp-light-card .kk-obp-ring-center :where(span, strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 /* Keyboard users must be able to see the active control on every category. */
