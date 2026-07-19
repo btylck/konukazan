@@ -694,6 +694,92 @@ body.theme-light,
   }
 }
 
+/* Theme-light surface contracts: keep accent icons, coach actions and chart labels readable. */
+body.theme-light #root .kk-premium-test-card .kk-test-icon {
+  background: linear-gradient(135deg, #4338ca 0%, #5b5ce2 52%, #6d28d9 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 26px rgba(79, 70, 229, 0.22) !important;
+}
+
+body.theme-light #root .kk-premium-test-card .kk-test-icon svg,
+body.theme-light #root .kk-premium-test-card .kk-test-icon svg :where(*) {
+  color: #ffffff !important;
+  fill: none !important;
+  stroke: #ffffff !important;
+}
+
+body.theme-light #root .kk-coach-avatar {
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+}
+
+body.theme-light #root .kk-coach-avatar svg,
+body.theme-light #root .kk-coach-avatar svg :where(*) {
+  color: #ffffff !important;
+  fill: none !important;
+  stroke: #ffffff !important;
+}
+
+body.theme-light #root .kk-coach-message.is-ai .kk-coach-message-action {
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(49, 46, 129, 0.2) !important;
+}
+
+body.theme-light #root .kk-coach-message.is-ai .kk-coach-message-action:hover {
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 100%) !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel {
+  border-color: #dbe3ef !important;
+  background: linear-gradient(145deg, #ffffff 0%, #f8faff 100%) !important;
+  color: #0f172a !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-surface {
+  border-color: #c7d2fe !important;
+  background: rgba(238, 242, 255, 0.72) !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-chart {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%) !important;
+  box-shadow: inset 0 0 0 1px #dbe3ef !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-value {
+  border: 1px solid #dbe3ef !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-day {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-table {
+  border-color: #dbe3ef !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-table p:nth-child(1) {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-table p:nth-child(2) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+body.theme-light #root .kk-stats-weekly-panel .kk-stats-weekly-table p:nth-child(3) {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
 @media (min-width: 768px) {
   .kk-cookie-banner {
     left: 50% !important;
@@ -1153,4 +1239,20 @@ body.theme-light #root a.primary-button svg :where(*) {
     color: #3730a3 !important;
     -webkit-text-fill-color: #3730a3 !important;
   }
+}
+
+/* Final icon foreground lock: must follow the app-wide Lucide token fallback. */
+body.theme-light #root .kk-app-shell .kk-premium-test-card .kk-test-icon svg.lucide,
+body.theme-light #root .kk-app-shell .kk-coach-avatar svg.lucide {
+  --kk-icon-color: #ffffff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  fill: none !important;
+  stroke: #ffffff !important;
+}
+
+body.theme-light #root .kk-app-shell .kk-premium-test-card .kk-test-icon svg.lucide :where(*),
+body.theme-light #root .kk-app-shell .kk-coach-avatar svg.lucide :where(*) {
+  fill: none !important;
+  stroke: #ffffff !important;
 }
