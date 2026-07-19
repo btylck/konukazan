@@ -1,33 +1,32 @@
-# Sidebar Entry Button Design QA
+# Sidebar Entry Button Position Design QA
 
-- source visual truth path: `C:\Users\batuy\AppData\Local\Temp\codex-clipboard-0ea2e0f5-637d-4227-ac43-b1223c8063a2.png` and `C:\Users\batuy\AppData\Local\Temp\codex-clipboard-11c7ccf2-31f0-41f4-a82b-a755d16e938b.png`
-- implementation screenshot path: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f7652-410c-7643-b3b6-f7758e066b17\sidebar-entry-qa\implementation-full.jpg`
-- combined comparison path: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f7652-410c-7643-b3b6-f7758e066b17\sidebar-entry-qa\comparison.png`
+- source visual truth path: `C:\Users\batuy\AppData\Local\Temp\codex-clipboard-de20f068-8a25-473c-bfbb-edafd305e117.png`
+- implementation screenshot path: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f7652-410c-7643-b3b6-f7758e066b17\sidebar-button-lowered\implementation.jpg`
+- combined comparison path: `C:\Users\batuy\.codex\visualizations\2026\07\18\019f7652-410c-7643-b3b6-f7758e066b17\sidebar-button-lowered\comparison.png`
 - viewport: 1280 x 720 desktop
 - state: authenticated student, `/app/dashboard`, light theme, collapsed desktop sidebar
 
 ## Full-view comparison evidence
 
-The implementation preserves the 76 px icon-only sidebar and its existing white/indigo visual language. The logo remains alone in the top brand card. The former series/XP card is absent, leaving a clean gap before the bottom return control.
+The implementation preserves the 76 px icon-only sidebar and moves the return control to the rail's bottom edge. At 1280 x 720 the measured bottom gap is 8 px.
 
 ## Focused region comparison evidence
 
-The combined comparison shows the supplied top and bottom sidebar crops beside the rendered implementation. The unwanted logo-adjacent control is absent. The supplied series/XP block is removed. The existing bottom control remains in the same rail position and uses the established Lucide line-icon treatment.
+The combined comparison shows the supplied sidebar crop beside the rendered bottom rail. The control is visibly lower and detached from the final navigation item while retaining its original size, radius, icon, and color treatment.
 
 ## Required fidelity surfaces
 
-- Fonts and typography: no sidebar typography changed; the icon-only rail remains label-free visually while accessible labels are retained.
-- Spacing and layout rhythm: sidebar width, logo card size, navigation alignment, and 44 px bottom control size remain consistent with the source.
-- Colors and visual tokens: the return control uses the existing white surface and indigo accent instead of the former destructive red logout treatment.
-- Image quality and asset fidelity: the supplied KonuKazan logo asset is unchanged; the return symbol uses the project's existing Lucide icon library.
-- Copy and content: accessible name and tooltip now read `Ana giriş sayfasına dön`.
+- Fonts and typography: no typography changed; the icon-only control keeps its accessible label without visible text.
+- Spacing and layout rhythm: the button is absolutely anchored 8 px above the viewport bottom; the navigation reserves 49 px below itself so the control cannot overlap the final menu item.
+- Colors and visual tokens: the existing white surface and indigo accent remain unchanged.
+- Image quality and asset fidelity: the control continues to use the project's existing Lucide line icon.
+- Copy and content: the accessible name and tooltip remain `Ana giris sayfasina don`; visible copy is unchanged because the rail is icon-only.
 
 ## Interaction verification
 
-- Clicking the bottom control navigates from `/app/dashboard` to `/`.
-- Returning to `/app/profile` succeeds without authentication loss, proving that the saved profile/session remains intact.
-- The top brand card contains no button.
-- The sidebar contains no `.kk-sidebar-mini-card` instance.
+- The control remains a 44 px target at the bottom of the desktop rail.
+- The navigation has reserved clearance and does not overlap the control.
+- Its existing navigation-only behavior and saved session behavior are unchanged.
 
 ## Findings
 
@@ -35,9 +34,7 @@ No actionable P0, P1, or P2 mismatch remains.
 
 ## Comparison history
 
-- Earlier P1: a new button had been added beside the top logo, contrary to the revised request. Fixed by removing it.
-- Earlier P1: the series/XP mini card remained visible. Fixed by removing the card from the desktop sidebar.
-- Earlier P1: the bottom control ended the session. Fixed by changing it to navigation-only behavior and verifying profile access afterward.
+- Earlier P2: the return control sat directly after the final navigation group and appeared too high. Fixed by anchoring it to `bottom: 0.55rem` and reserving navigation clearance.
 
 ## Follow-up polish
 

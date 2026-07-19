@@ -26578,9 +26578,18 @@ body.theme-night,
   }
 
   .kk-app-shell.theme-light .kk-sidebar-entry-button {
+    position: absolute !important;
+    left: 50% !important;
+    bottom: 0.55rem !important;
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
     color: #4f46e5 !important;
     background: rgba(255, 255, 255, 0.92) !important;
     border-color: rgba(79, 70, 229, 0.18) !important;
+  }
+
+  .kk-app-shell.theme-light .kk-sidebar-nav {
+    margin-bottom: 3.5rem !important;
   }
 
   .kk-app-shell.theme-light .kk-sidebar-entry-button:hover,
@@ -26589,6 +26598,7 @@ body.theme-night,
     background: #eef2ff !important;
     border-color: rgba(79, 70, 229, 0.34) !important;
     box-shadow: 0 12px 24px rgba(79, 70, 229, 0.14) !important;
+    transform: translateX(-50%) translateY(-1px) scale(1.03) !important;
   }
 
   .kk-app-shell.theme-light .kk-sidebar-logout svg {
